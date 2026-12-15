@@ -19,6 +19,7 @@ import '../providers/terminal_provider.dart';
 import '../services/live_device_screen_tracker_service.dart';
 import 'widgets/ai_screen_generator_dialog.dart';
 import 'widgets/android_debug_controls.dart';
+import 'widgets/dot_grid_background.dart';
 import 'widgets/embedded_code_viewer.dart';
 import 'widgets/project_packages_permissions_hub.dart';
 import 'widgets/route_connector_painter.dart';
@@ -1089,6 +1090,14 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 child: RepaintBoundary(
                   child: Stack(
                     children: [
+                      // Dot-grid background in viewport coordinates: only
+                      // on-screen dots are painted, following pan/zoom.
+                      Positioned.fill(
+                        child: DotGridBackground(
+                          controller: _transformationController,
+                        ),
+                      ),
+
                       // Zoomable & Pannable Canvas (RepaintBoundary isolates zooming/panning/dragging)
                       RepaintBoundary(
                         child: InteractiveViewer(
@@ -1103,7 +1112,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                             height: 6000,
                             child: Stack(
                               children: [
-                                // Canvas Paint Layer (Dot-Grid + Curved Arrow Connections)
+                                // Canvas Paint Layer (Curved Arrow Connections)
                                 Positioned.fill(
                                   child: CustomPaint(
                                     painter: RouteConnectorPainter(

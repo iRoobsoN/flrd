@@ -17,19 +17,12 @@ class RouteConnectorPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Draw Subtle Dot-Grid Background
-    final dotPaint = Paint()
-      ..color = AppColors.border.withOpacity(0.35)
-      ..style = PaintingStyle.fill;
-
-    const spacing = 28.0;
-    for (double x = 0; x < size.width; x += spacing) {
-      for (double y = 0; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), 1.0, dotPaint);
-      }
-    }
-
-    // 2. Draw Connections Between Nodes
+    // The dot-grid background lives in DotGridBackground, painted in
+    // viewport coordinates behind the InteractiveViewer. Painting it
+    // here meant ~76k circles across the whole 10000x6000 canvas layer
+    // on every repaint, which made pan/zoom feel heavy.
+    //
+    // Draw Connections Between Nodes
     final nodeMap = {for (var n in nodes) n.id: n};
 
     for (final node in nodes) {
