@@ -1,371 +1,155 @@
 <div align="center">
 
-# ⚡ FLRD (Flutter Rapid Deployment)
+# ⚡ FLRD — Flutter Rapid Deployment
 
-**The sleek desktop launcher & visual studio to scaffold and engineer production-ready Flutter apps in seconds.**
+**A visual desktop studio and CLI to scaffold, inspect, and evolve Flutter apps — with AI generation that is planned, verified, and reversible.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![CI Pipeline](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml/badge.svg)](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml)
-[![Release: v0.2.1](https://img.shields.io/badge/Release-v0.2.1-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.2.1)
+[![CI](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml/badge.svg)](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/Release-v0.2.1-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.2.1)
 [![Download Windows x64](https://img.shields.io/badge/Download-Windows_x64_(.zip)-28a745?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/iRoobsoN/flrd/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)](CONTRIBUTING.md)
-[![Donate PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=robson.dv14@gmail.com&currency_code=USD)
-[![Donate Pix](https://img.shields.io/badge/Apoie_com-PIX-32BCAD?style=for-the-badge&logo=pix&logoColor=white)](#-support-the-project--apoie-o-projeto)
+
+Built by **[Robson David](https://github.com/iRoobsoN)** — FLRD stands for **FL**utter **R**apid **D**eployment (and **FL**utter **R**obson **D**avid).
 
 <p align="center">
-  <em>"A Flutter visual studio designed to scaffold and evolve Flutter apps."</em>
-  <br />
-  Conceived by <strong>Robson David</strong> (<strong>FL</strong>utter <strong>R</strong>obson <strong>D</strong>avid / <strong>F</strong>lutter <strong>R</strong>apid <strong>D</strong>eployment)
+  <img src="assets/screenshots/preview.png" alt="FLRD desktop interface" width="100%" />
 </p>
 
-<p align="center">
-  <img src="assets/screenshots/preview.png" alt="FLRD Desktop Interface" width="100%" style="border-radius: 10px;" />
-</p>
-
-[Features](#-key-features) • [App Studio](#-visual-app-studio--route-flowchart) • [Embedded Editor](#-embedded-code-viewer--editor) • [Wizard](#-interactive-6-step-project-wizard) • [AI Studio](#-real-ai-screen-studio-gemini-15-flash) • [Marketplace](#-community-templates-marketplace) • [Billing & Plans](#-multi-tier-stripe-monetization-starter--studio-pro) • [Reverse Engineering](#-reverse-engineering--project-ingestion) • [Download](#-download--getting-started) • [Donate](#-support-the-project--apoie-o-projeto)
+[Why FLRD](#why-flrd) • [Highlights](#highlights) • [Quick start](#quick-start) • [Presets](#stack-presets) • [AI studio](#ai-screen-studio-bring-your-own-key) • [Diagnostics](#diagnostics-that-fix-things) • [Status](#project-status) • [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-## 💡 The Problem
+## Why FLRD
 
-Every time you have an idea for a new mobile app, SaaS, or hackathon MVP, running `flutter create` gives you... a single `main.dart` with a counter app.
+`flutter create` gives you a counter app. Turning it into a real project means wiring routing and route guards, auth, state management, theming, folder structure, environment handling, and native Android/iOS permissions before you write a single feature.
 
-To turn that into a real application, you spend the next **2 to 3 hours** doing repetitive, non-creative plumbing:
-- ⏳ Configuring router and route guards (`go_router`)
-- ⏳ Setting up auth state and session listeners (Supabase / Firebase)
-- ⏳ Wiring state management boilerplate (Riverpod / Bloc / SQLite)
-- ⏳ Configuring dark/light mode persistence and WCAG contrast
-- ⏳ Creating folder structures, `.env` handlers, and responsive layouts
-- ⏳ Manually synchronizing native Android and iOS permissions
+FLRD moves those decisions into a visual studio (or a CLI, if you prefer the terminal): pick a stack preset, navigation style, auth layer, permissions, and theme, and FLRD generates a structured Flutter project on top of your locally installed Flutter SDK — so the scaffold follows the SDK version you actually have, instead of a frozen template.
 
-**FLRD kills the boilerplate tax.** You configure your project visually in a stunning desktop UI, explore the architecture in an interactive route flowchart, generate new screens using Gemini 1.5 Flash AI, edit code directly inside the embedded editor, hit **Generate**, and your IDE opens with a fully functional, production-structured app ready for feature code.
+After generation, the same studio keeps working on the project: it maps your routes on an interactive canvas, edits Dart code in place, generates new screens with AI under a plan-verify-rollback flow, and diagnoses the build and device problems that usually eat an afternoon.
 
----
+## Highlights
 
-## ✨ Key Features
+- **Visual App Studio** — Interactive route flowchart with pan/zoom canvas, Bézier connectors, route cards showing path, auth-guard status, and native permissions. Click a node to inspect details or edit its Dart code in the embedded editor with syntax highlighting, then save back to disk.
+- **6-step project wizard** — Stack preset, navigation shell (bottom tabs, drawer, or adaptive rail), auth layer (Supabase, Firebase, or mock), native permissions, theme with a live contrast checker, and a dependency review step before anything is written.
+- **AI screen generation, verified** — Bring your own Gemini API key (default model: `gemini-2.5-flash`). Generation is *Plan-First*: FLRD shows the plan, writes files with backups, runs `flutter analyze` afterwards, and can roll back if verification fails. No key, no fake output — AI features simply stay off.
+- **Import existing projects** — Point FLRD at a folder with a `pubspec.yaml` and it statically scans dependencies, `AndroidManifest.xml`, and `Info.plist`, detects screens and state-management approach, and renders the route topology on the studio canvas.
+- **Native config without hand-editing** — Permissions, `minSdk`/`targetSdk`, namespace, and iOS plist entries are written by FLRD's parsers (XML/YAML/plist + targeted Dart source analysis) instead of manual edits in fragile native files.
+- **Companion CLI** — The same scaffolding from the terminal, interactive or flag-driven (see below).
+- **Three languages** — Interface in Português (🇧🇷), English (🇺🇸), and Español (🇪🇸), switchable at runtime without restart.
+- **Tested like a tool should be** — 533 test cases across 42 test files, with `flutter analyze` and `flutter test` running in CI on every push, and a Windows release pipeline on GitHub Actions.
 
-- 🌐 **FLRD Studio Hub & Multi-language (i18n)**:
-  - Central launchpad with quick actions: *Novo Projeto*, *Importar Projeto*, and *Explorar Marketplace*.
-  - Instant reactive language switching across **Português (🇧🇷)**, **English (🇺🇸)**, and **Español (🇪🇸)** without application restart.
-- 🗺️ **Visual App Studio & Interactive Route Flowchart**:
-  - Infinite pan/zoom canvas powered by `InteractiveViewer` with center/reset controls.
-  - Custom Bézier curved connectors with directional arrows and blueprint dot grid.
-  - Interactive route cards with route paths, `AuthGuard` status pills, `AI Gen` badges, and permission chips.
-- 💻 **Embedded Code Viewer & Editor**:
-  - Glassmorphic side inspector panel (440px) with segmented switcher: `[⚙️ Detalhes da Rota]` and `[💻 Ver Código Dart]`.
-  - Monospace gutter line numbers with real-time Dart token syntax highlighting matching Obsidian Glass dark theme.
-  - Direct atomic file writing to disk (`File.writeAsString`) and one-click clipboard copying.
-  - Fullscreen 750px modal code dialog (`_showFullscreenCodeModal`) for wide-screen code inspection.
-- 🧠 **Real AI Screen Studio (Google Gemini 1.5 Flash)**:
-  - Direct Google Gemini 1.5 Flash REST API integration with Bring-Your-Own-Key (BYOK) privacy.
-  - Strict architectural prompt conditioning enforcing design tokens, state management, and error handling.
-  - Generates physical `.dart` files on disk with folder scaffolding and injects them into the flowchart.
-  - Resilient offline fallback generator for guaranteed continuity without network access.
-- 🛍️ **Community Templates Marketplace & Consistency Manifest**:
-  - Curated initial kits: NovaBank (FinTech), SaaSHero (Subscription SaaS), FoodDelivery Pro (Logistics), OfflineVault (Encrypted Local Storage), and FitPulse (Health Tracking).
-  - Anti-drift Consistency Manifest (`.flrd/manifest.json`): locks design tokens, state management rules, and AI prompts against code fragmentation.
-  - Automated 75% creator / 25% platform revenue split model.
-- 📂 **Reverse Engineering & Project Ingestion**:
-  - Deep static analysis of existing Flutter codebases: detects state management (Riverpod, BLoC, SQLite, Provider), scans `AndroidManifest.xml` and `Info.plist`, discovers screen files, and generates a visual route topology with manifest file.
-- ⚙️ **Frictionless Native Config (Android & iOS)**:
-  - Smart `build.gradle` / `.gradle.kts` setup: automated `minSdkVersion`, `targetSdkVersion`, `multidex`, and namespace configuration without editing fragile native files.
-  - Painless iOS `Info.plist` & `Podfile` configuration with safe deployment targets.
-- 🎨 **Smart Contrast Theme Engine**:
-  - Live preview of Light & Dark modes with automated WCAG AAA contrast calculation.
-  - Persistent theme switching (System, Dark, Light) saved to local preferences.
-- 🛡️ **Smart Permission Wizard**:
-  - Checkbox selection for Camera, Location (GPS), Photo Gallery, Notifications, and Biometrics.
-  - Automatically writes correct permissions to `AndroidManifest.xml` and compliant descriptions to iOS `Info.plist`.
-  - Generates pre-built `PermissionService` with user-friendly pre-permission rationale dialogs.
-- 🔐 **Pre-Wired Authentication**: Supabase, Firebase, or Mock Auth — splash screen, onboarding, login, register, and protected routes are already wired up.
-- 📦 **Native Windows Cloud Release Pipeline**: Pre-compiled `.zip` release generated on GitHub Actions runners for instant zero-dependency execution.
+## Diagnostics that fix things
 
----
+Most scaffolding tools stop at generation. FLRD also helps when the project stops building:
 
-## 🗺️ Visual App Studio & Route Flowchart
+- **Flutter Doctor, interpreted** — Runs `flutter doctor -v` plus local toolchain probes and groups results into ready vs. pending, with guided fixes instead of raw log output.
+- **Android build diagnostics** — Detects Gradle/compileSdk/Java/CMake problems, stale Gradle daemons, and SDK license issues, and offers one-click patches with revert.
+- **Live device tooling** — ADB device discovery and troubleshooting, device screenshots from the studio toolbar, and a non-intrusive indicator of the active phone screen via the Dart VM Service.
+- **Embedded terminal** — Multi-tab interactive shells (PowerShell/CMD/system shell) inside the studio, with command history, so fixes can be applied without leaving the app.
+- **Package & permission hub** — See current dependencies first, browse pub.dev on demand, and audit native permissions in one place.
 
-<p align="center">
-  <img src="assets/screenshots/studio_showcase.png" alt="FLRD Visual App Studio Showcase" width="100%" style="border-radius: 10px;" />
-</p>
+## Quick start
 
-FLRD provides an interactive visual studio where developers can visually inspect, connect, and configure their entire application flow:
+### Option A — Windows app (easiest)
 
-```mermaid
-graph TD
-    Hub["FLRD Studio Hub"] --> Wizard["Project Wizard / Importer"]
-    Wizard --> Studio["App Studio Screen"]
-    Studio --> Flowchart["Interactive Route Flowchart"]
-    Studio --> Permissions["Native Permissions Inspector"]
-    Studio --> Packages["Architecture & Packages"]
-    Flowchart --> Inspector["Glassmorphic Inspector Panel (440px)"]
-    Inspector --> CodeViewer["Embedded Code Viewer & Editor"]
-    Inspector --> FullscreenModal["Fullscreen Code Modal (750px)"]
-    Flowchart --> AiGen["AI Screen Generator (Gemini 1.5 Flash)"]
-    AiGen --> DiskWrite["Physical .dart File Scaffolding"]
-```
+1. Download `flrd-windows-x64.zip` from the [latest release](https://github.com/iRoobsoN/flrd/releases/latest).
+2. Extract it and run `flrd.exe`.
 
----
+> The desktop app currently ships for **Windows**. Generating and running Flutter projects also requires the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed on your machine — FLRD drives your local SDK rather than bundling one. The latest published release is **v0.2.1**; the `main` branch contains newer studio and diagnostics work that has not been cut into a release yet.
 
-## 💻 Embedded Code Viewer & Editor
+### Option B — CLI
 
-Never leave the studio to check your Dart code. Click on any route node in the flowchart and toggle the **[💻 Ver Código Dart]** tab:
-
-- **Syntax Highlighting**: Real-time token parsing for keywords (`class`, `return`, `final`), types (`Widget`, `BuildContext`), strings, numbers, annotations, and comments.
-- **Disk Synchronization**: Hit **"Salvar no Disco"** to atomically write changes straight to disk (`flush: true`).
-- **Fullscreen Modal**: Need more room? Open the 750px wide code dialog with monospace line numbering and expanded layout.
-
----
-
-## 🧙‍♂️ Interactive 6-Step Project Wizard
-
-<p align="center">
-  <img src="assets/screenshots/wizard_showcase.png" alt="FLRD Interactive Project Wizard" width="100%" style="border-radius: 10px;" />
-</p>
-
-Scaffold brand new production-grade Flutter apps in under 30 seconds with curated decisions:
-1. **Curated Presets**: SaaS Indie Hacker (Riverpod + Supabase), Clean-Lite Enterprise (BLoC + Dio), or Offline-First Utility (SQLite).
-2. **Navigation Engine**: Bottom Navigation Bar (Mobile), Responsive Navigation Rail (Desktop/Web), or Drawer.
-3. **Authentication Layer**: Supabase, Firebase, or Mock Auth with pre-wired route guards.
-4. **Native Device Permissions**: Camera, Location, Gallery, Notifications, and Biometrics safely injected into native files.
-5. **Theme & Contrast Engine**: WCAG AAA compliant light and dark modes with persistent user preferences.
-6. **Instant Scaffold**: Generates complete directory structures, tests, and configurations ready for your feature code.
-
----
-
-## 🧠 Real AI Screen Studio (Gemini 1.5 Flash)
-
-Generate complete, production-ready Flutter screens straight from plain-text prompts:
-
-1. **Enter Your Gemini API Key (BYOK)** in the Settings dialog (⚙️).
-2. Click **"🤖 Gerar Tela com IA"** in the Studio flowchart canvas.
-3. Choose your Screen Type (Formulário, Dashboard, Listagem, Detalhes, Perfil) and describe your requirements.
-4. Gemini 1.5 Flash writes the widget code, saves it to `lib/presentation/screens/{screen_name}.dart`, and attaches a new interactive node with Bézier connectors onto the flowchart!
-
----
-
-## 🛍️ Community Templates Marketplace
-
-<p align="center">
-  <img src="assets/screenshots/marketplace_showcase.png" alt="FLRD Template Marketplace" width="100%" style="border-radius: 10px;" />
-</p>
-
-Discover and share complete, production-grade application starters:
-
-- **Curated Starter Kits**: NovaBank (FinTech), SaaSHero (Subscription SaaS), FoodDelivery Pro (Logistics), OfflineVault (Encrypted Local Storage), and FitPulse (Health Tracking).
-- **Anti-Drift Consistency Manifest (`.flrd/manifest.json`)**:
-  Every marketplace template locks its design tokens, state management rules, and AI prompts:
-
-```mermaid
-flowchart LR
-    Template["Community Template"] --> Manifest[".flrd/manifest.json"]
-    UserPrompt["Developer / AI Prompt"] --> AiEngine["Gemini AI Service"]
-    Manifest -->|"Design Tokens & Rules"| AiEngine
-    AiEngine -->|"Consistent Screen Code"| Disk["lib/presentation/screens/*.dart"]
-    Disk -->|"Zero Architectural Drift"| AppStudio["FLRD App Studio"]
-```
-
-- **Fair Monetization for Creators**:
-  75% of every template sale is transferred directly to the creator's payout account via Stripe Connect, with 25% sustaining FLRD's open-source infrastructure.
-
----
-
-## 💳 Multi-Tier Stripe Monetization (Starter & Studio Pro)
-
-<p align="center">
-  <img src="assets/screenshots/billing_showcase.png" alt="FLRD Multi-Tier Stripe Billing Dialog" width="100%" style="border-radius: 10px;" />
-</p>
-
-FLRD includes native multi-tier recurring billing powered by **Stripe**, offering monthly and annual subscriptions with 2 months free:
-
-| Feature / Capability | FLRD Starter (\$15/mo or \$149/yr) | FLRD Studio Pro (\$35/mo or \$299/yr) |
-| :--- | :---: | :---: |
-| **Unlimited Project Scaffolding** | ✅ Included | ✅ Included |
-| **Visual App Studio & Flowchart** | ✅ Included | ✅ Included |
-| **Curated Community Templates** | ✅ Included | ✅ Included |
-| **AI Screen Generation Quota** | ⚡ Managed Quota (100 screens/mo) | 🚀 **Unlimited BYOK** (No limits) |
-| **Reverse Engineering Local Codebases** | ❌ Studio Pro Only | 📂 **Full AST & Native Ingestion** |
-| **Marketplace Seller Permissions** | ❌ Standard User | 💎 **Verified Seller (75% Payout)** |
-| **Batch Screen Generation** | ❌ Standard User | 🧠 **Batch Multi-Screen Synthesis** |
-| **VIP Core Support & Early Presets** | ❌ Standard | ⭐ **Priority Channel** |
-
----
-
-## 📂 Reverse Engineering & Project Ingestion
-
-Already have an existing Flutter app? FLRD can reverse engineer it:
-
-1. Click **"Importar Projeto Existente"** on the Hub.
-2. Select your project folder containing `pubspec.yaml`.
-3. `ProjectAnalyzerService` statically scans dependencies (Riverpod, BLoC, SQLite), parses `AndroidManifest.xml` and `Info.plist`, identifies all screen files, and renders your visual route topology on the App Studio canvas!
-
----
-
-## 📊 Why FLRD over alternatives?
-
-| Feature | `flutter create` | Very Good CLI | Mason CLI | **FLRD Desktop Studio** |
-| :--- | :---: | :---: | :---: | :---: |
-| **Interface** | CLI only | CLI only | CLI only | 🎨 **Visual Desktop Studio** |
-| **Setup Time** | 2-3 hours | 30-45 min | 20-30 min | ⚡ **< 30 seconds** |
-| **Interactive Route Map** | ❌ None | ❌ None | ❌ None | ✅ **Visual Flowchart Canvas** |
-| **Embedded Code Editor** | ❌ None | ❌ None | ❌ None | ✅ **Real-time Dart Highlighting** |
-| **Integrated AI Engine** | ❌ None | ❌ None | ❌ None | 🧠 **Gemini 1.5 Flash (BYOK)** |
-| **Reverse Engineering** | ❌ None | ❌ None | ❌ None | 📂 **Imports Existing Apps** |
-| **Live Theme Preview** | ❌ None | ❌ None | ❌ None | ✅ **WCAG AAA Contrast Engine** |
-| **Multi-Language (i18n)** | ❌ None | ❌ None | ❌ None | 🌐 **PT-BR, EN-US, ES-ES** |
-| **Target Audience** | Beginners | Large Enterprises | Brick Authors | 🚀 **Indie Devs, Creators & MVPs** |
-
----
-
-## 📦 Curated Stack Presets
-
-FLRD comes packed with opinionated recipes designed for velocity:
-
-### 1. 🚀 SaaS & Indie Hacker
-* **State Management:** Riverpod (v2.x)
-* **Backend / Auth:** Supabase Auth + Database
-* **Routing:** GoRouter with unbypassable route guards (`refreshListenable`)
-* **UI Components:** Modern, minimalist design system (Shadcn-inspired)
-
-### 2. ⚡ Clean-Lite (Scalable Starter)
-* **State Management:** BLoC / Cubit with Dart 3 pattern matching
-* **Networking:** Dio + Pretty Dio Logger
-* **Service Locator:** GetIt
-* **Architecture:** Pragmatic Feature-First structure
-
-### 3. 📱 Offline-First Utility
-* **Local Database:** SQLite (`sqflite`) with DatabaseHelper singleton
-* **State Management:** Provider / Riverpod with in-memory cache
-* **Preferences:** `shared_preferences` with theme persistence
-
----
-
-## 🚀 Download & Getting Started
-
-### Option A: Pre-compiled Windows App (Easiest & Fastest)
-
-1. Download the latest release:  
-   👉 **[Download `flrd-windows-x64.zip` from GitHub Releases](https://github.com/iRoobsoN/flrd/releases/latest)**
-2. Extract the ZIP to your desired location.
-3. Double-click `flrd.exe` and start building!
-
----
-
-### Option B: Companion CLI (Terminal Lovers)
-
-Run directly or activate globally:
 ```bash
-# Quick interactive wizard:
+# Interactive wizard
 dart run bin/flrd.dart
 
-# Or scaffold via direct flags:
+# Flag-driven scaffolding
 dart run bin/flrd.dart create my_saas_app --preset=saas --nav=tabs
-
-# Enterprise Clean-Lite scaffold:
 dart run bin/flrd.dart create my_corp_app --preset=clean-lite --nav=adaptive --org=com.company
+dart run bin/flrd.dart create my_notes_app --preset=offline --permissions=camera,notifications
 ```
 
----
+### Option C — Run from source
 
-### Option C: Run from Source
+```bash
+git clone https://github.com/iRoobsoN/flrd.git
+cd flrd
+flutter pub get
+flutter run -d windows
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/iRoobsoN/flrd.git
-   cd flrd
-   ```
+## Stack presets
 
-2. Get dependencies:
-   ```bash
-   flutter pub get
-   ```
+| Preset | State management | Backend / storage | Routing | Best for |
+| --- | --- | --- | --- | --- |
+| **SaaS & Indie Hacker** (`saas`) | Riverpod | Supabase auth + database | GoRouter with auth guards | Subscription apps and MVPs |
+| **Clean-Lite** (`clean-lite`) | BLoC / Cubit | Dio networking, GetIt DI | Feature-first structure | Larger, longer-lived codebases |
+| **Offline-First Utility** (`offline`) | Provider / Riverpod | SQLite + shared preferences | Local-first navigation | Tools that must work without a network |
 
-3. Run the desktop application:
-   ```bash
-   # Windows
-   flutter run -d windows
+Every preset includes splash/onboarding/auth screens wired to the chosen auth layer, light/dark theming with persisted preference, and generated tests for the scaffolded structure.
 
-   # macOS
-   flutter run -d macos
+## AI screen studio (bring your own key)
 
-   # Linux
-   flutter run -d linux
-   ```
+1. Add your Gemini API key in Settings. It is stored locally on your machine; FLRD calls the Gemini API directly with your key.
+2. In the studio canvas, choose **Generate screen with AI**, pick a screen type (form, dashboard, list, details, profile), and describe what you need — including where it should be placed in the navigation.
+3. FLRD presents a **plan first**: files to create or modify, placement, and dependencies. Nothing is written until you approve.
+4. On approval, files are written with timestamped backups, the new screen is injected into the route graph, and `flutter analyze` verifies the result. If verification fails, you can roll back.
 
----
+The generator is conditioned on the project's own context snapshot — existing routes, design tokens, and state-management rules — so generated screens follow the architecture already in the project instead of drifting from it.
 
-## 🛠️ Architecture & Anti-Obsolescence
+## Architecture
 
-FLRD is designed from the ground up to avoid the classic "scaffolding rot" that kills code generation tools:
+FLRD is a Flutter desktop app (Riverpod for state) organized feature-first: `wizard`, `studio`, `ai`, `generator`, `projects`, `marketplace`, `settings`, `auth`, and `hub`, plus a Dart CLI in `bin/`.
 
-- 🛡️ **Host SDK Grounded**: Delegates root project creation to your machine's active `flutter create` command.
-- 📦 **Dynamic Package Solver**: Resolves live dependencies at generation time via the `pub.dev` API and `flutter pub add`.
-- 🧩 **Decoupled Templates**: Templates are synchronized and independent from the desktop binary.
-- 🔍 **Semantic Parsers**: Uses AST, XML, and Plist parsers to safely inject permissions and configurations without breaking native files.
-- 🔄 **Continuous Canary Testing**: Automated weekly CI testing every template against the latest Flutter releases.
+Design choices worth knowing:
 
-> 📖 Read our full [**ARCHITECTURE.md**](ARCHITECTURE.md) for detailed diagrams, state flow, and system design.
+- **Host-SDK grounded** — Project creation delegates to your installed `flutter create`, and dependencies are resolved at generation time through the pub.dev API and `flutter pub add`, which keeps scaffolds from rotting as Flutter evolves.
+- **Parsers, not string templates, for native files** — Android/iOS configuration is mutated through XML/YAML/plist parsing and targeted source analysis, with backups before writes.
+- **Verification over generation** — AI output is treated as untrusted until `flutter analyze` passes; backups and rollback are part of the write path, not an afterthought.
 
----
+Full details in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## 🗺️ Roadmap
+## Project status
 
-- [x] Initial project identity and architecture design
-- [x] Premium Desktop UI Shell (Obsidian Glass, custom titlebar & 6-step wizard)
-- [x] Native AST Injectors (Semantic AndroidManifest & iOS Info.plist mutation)
-- [x] Production-Ready Code Presets (SaaS, Clean-Lite, Offline-First)
-- [x] Companion CLI Mode (`bin/flrd.dart` for terminal lovers)
-- [x] Multi-Language Support (i18n: PT-BR, EN-US, ES-ES)
-- [x] Interactive Route Flowchart Canvas (`AppStudioScreen`)
-- [x] Embedded Code Viewer & Editor with real-time Dart syntax highlighting
-- [x] Google Gemini 1.5 Flash AI Screen Generation (BYOK)
-- [x] Community Templates Marketplace with consistency manifests
-- [x] Reverse Engineering & Existing Project Ingestion
-- [x] Automated Windows Native Release Pipeline on GitHub Actions
-- [ ] Direct Mobile Live Preview via ADB / Local Network
-- [ ] Custom Community Bricks Plugin Creator
+FLRD is an actively developed open-source project, and this README separates what works today from what is still experimental:
 
----
+| Area | Status |
+| --- | --- |
+| Project wizard, presets, and CLI | ✅ Available |
+| Visual studio, route flowchart, embedded editor | ✅ Available |
+| AI screen generation (BYOK Gemini, Plan-First + verify + rollback) | ✅ Available |
+| Project import / route topology | ✅ Available |
+| Doctor, Android/ADB diagnostics, embedded terminal | ✅ Available |
+| Windows releases via GitHub Actions | ✅ Available |
+| Templates marketplace (catalog, submission, guardian checks) | 🧪 Experimental — checkout is simulated; no real payments or creator payouts yet |
+| Subscription plans (Starter / Studio Pro) | 🧪 Experimental — Stripe checkout is in test mode; nothing is charged |
+| macOS / Linux desktop builds | 🔜 Planned — currently Windows only |
 
-## ☕ Support the Project / Apoie o Projeto
+## Roadmap
 
-If **FLRD** saves you hours of boilerplate setup or helps you ship your MVP faster, consider supporting ongoing development:
+- [ ] Cut a release with the current studio/diagnostics work and refresh the changelog
+- [ ] macOS and Linux desktop builds
+- [ ] Marketplace payments and creator payouts for real (Stripe Connect)
+- [ ] Subscription billing out of test mode, with entitlement checks in the app
+- [ ] Community template bricks / plugin creator
+- [ ] Deeper static analysis of Dart sources
 
-<div align="center">
+## Contributing
 
-| 🌎 International (PayPal) | 🇧🇷 Brasil (Pix) |
-| :---: | :---: |
-| [![PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=robson.dv14@gmail.com&currency_code=USD) | [![PIX](https://img.shields.io/badge/Chave_Pix-robson.dv14@gmail.com-32BCAD?style=for-the-badge&logo=pix&logoColor=white)](#) |
-| **Email:** `robson.dv14@gmail.com` | **Chave Pix (E-mail):** `robson.dv14@gmail.com` |
+Issues and pull requests are welcome. If you try FLRD on a real project, a report of what worked and what broke is the most valuable contribution there is. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and guidelines, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
-</div>
+## Support the project
 
----
+If FLRD saves you setup time, you can support development via PayPal or Pix (`robson.dv14@gmail.com`). Starring the repo and sharing it with other Flutter developers helps just as much.
 
-## 🤝 Contributing
+## License
 
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Distributed under the MIT License. See [LICENSE](LICENSE).
 
 ---
 
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-<div align="center">
-
-Crafted with 💙 by **[Robson David](https://github.com/iRoobsoN)**  
-*Building tools to supercharge Flutter developers worldwide.*
-
-</div>
+Crafted by **[Robson David](https://github.com/iRoobsoN)** — building tools for Flutter developers.
