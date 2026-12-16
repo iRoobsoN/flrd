@@ -1,0 +1,310 @@
+{{UI_IMPORT}}
+
+import '../../config/niche_config.dart';
+import '../../models/models.dart';
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../boutique_components.dart';
+
+class NewAppointmentDialog extends StatefulWidget {
+  final BusinessStore store;
+  final DateTime initialDate;
+
+  const NewAppointmentDialog({
+    super.key,
+    required this.store,
+    required this.initialDate,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required BusinessStore store,
+    required DateTime initialDate,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => NewAppointmentDialog(
+        store: store,
+        initialDate: initialDate,
+      ),
+    );
+  }
+
+  @override
+  State<NewAppointmentDialog> createState() => _NewAppointmentDialogState();
+}
+
+class _NewAppointmentDialogState extends State<NewAppointmentDialog> {
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _notesCtrl = TextEditingController();
+  CustomerRecord? _selectedCustomer;
+  ServiceItem? _selectedService;
+  late DateTime _selectedDate;
+  int _selectedHour = 10;
+  int _selectedMinute = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = DateTime(
+      widget.initialDate.year,
+      widget.initialDate.month,
+      widget.initialDate.day,
+    );
+    final active = widget.store.activeServices;
+    if (active.isNotEmpty) {
+      _selectedService = active.first;
+    }
+    _selectedHour = widget.store.profile.workStartHour.clamp(8, 18);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime.now().subtract(const Duration(days: 30)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null) {
+      setState(() {
+        _selectedDate = DateTime(picked.year, picked.month, picked.day);
+        _error = null;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    final service = _selectedService;
+    final customerName = _selectedCustomer?.name ?? _nameCtrl.text.trim();
+    if (service == null) {
+      setState(() => _error = 'Selecione um ${NicheConfig.serviceSingular}.');
+      return;
+    }
+    if (customerName.isEmpty) {
+      setState(
+        () => _error = 'Informe o nome do(a) ${NicheConfig.customerSingular}.',
+      );
+      return;
+    }
+
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _selectedHour,
+      _selectedMinute,
+    );
+
+    final booking = Booking(
+      id: 'bkg_${DateTime.now().millisecondsSinceEpoch}',
+      customerId: _selectedCustomer?.id ?? '',
+      customerName: customerName,
+      serviceId: service.id,
+      serviceName: service.name,
+      dateTime: start,
+      durationMinutes: service.durationMinutes,
+      price: service.price,
+      status: BookingStatus.confirmed,
+      notes: _notesCtrl.text.trim(),
+    );
+
+    final conflictErr = await widget.store.addBooking(booking);
+    if (!mounted) return;
+    if (conflictErr != null) {
+      setState(() => _error = conflictErr);
+      return;
+    }
+
+    widget.store.setAgendaDate(_selectedDate);
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Agendado: $customerName às ${PtBrFormat.time(start)} (${service.name}).',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeServices = widget.store.activeServices;
+    final hours = List.generate(
+      (widget.store.profile.workEndHour - widget.store.profile.workStartHour)
+          .clamp(1, 16),
+      (i) => widget.store.profile.workStartHour + i,
+    );
+
+    return LuxuryModalFrame(
+      title: 'Novo Agendamento',
+      subtitle: 'Validação determinística automática de conflito de horário',
+      icon: Icons.event_available_rounded,
+      footer: Row(
+        children: [
+          if (_selectedService != null)
+            Text(
+              '${PtBrFormat.currency(_selectedService!.price)} • ${_selectedService!.durationMinutes} min',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primaryDark,
+              ),
+            ),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: const Text('Confirmar Horário'),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_error != null) ...[
+            LuxuryCard(
+              color: AppColors.alertSoft,
+              borderColor: AppColors.alert.withValues(alpha: 0.4),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline_rounded, color: AppColors.alert),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(
+                        color: AppColors.alert,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            controller: _nameCtrl,
+            onChanged: (_) {
+              if (_selectedCustomer != null) {
+                setState(() => _selectedCustomer = null);
+              }
+            },
+            decoration: InputDecoration(
+              labelText: 'Nome do(a) ${NicheConfig.customerSingular}',
+              hintText: 'Digite ou escolha abaixo',
+            ),
+          ),
+          if (widget.store.customers.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: widget.store.customers.take(6).map((c) {
+                final selected = _selectedCustomer?.id == c.id;
+                return ChoiceChip(
+                  label: Text(PtBrFormat.firstName(c.name)),
+                  selected: selected,
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedCustomer = c;
+                      _nameCtrl.text = c.name;
+                      _error = null;
+                    });
+                  },
+                );
+              }).toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text(
+            'Escolha o ${NicheConfig.serviceSingular}',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: activeServices.map((s) {
+              final selected = _selectedService?.id == s.id;
+              return ChoiceChip(
+                label: Text('${s.name} (${PtBrFormat.currency(s.price)})'),
+                selected: selected,
+                onSelected: (_) => setState(() {
+                  _selectedService = s;
+                  _error = null;
+                }),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                  label: Text(PtBrFormat.editorialDate(_selectedDate)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Horário',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: hours.expand((h) => [0, 30].map((m) => (h, m))).map((pair) {
+              final candidate = DateTime(
+                _selectedDate.year,
+                _selectedDate.month,
+                _selectedDate.day,
+                pair.$1,
+                pair.$2,
+              );
+              final duration = _selectedService?.durationMinutes ?? 60;
+              final conflict = widget.store.hasSlotConflict(
+                start: candidate,
+                durationMinutes: duration,
+              );
+              final selected =
+                  _selectedHour == pair.$1 && _selectedMinute == pair.$2;
+              return ChoiceChip(
+                label: Text(PtBrFormat.time(candidate)),
+                selected: selected,
+                onSelected: conflict
+                    ? null
+                    : (_) => setState(() {
+                          _selectedHour = pair.$1;
+                          _selectedMinute = pair.$2;
+                          _error = null;
+                        }),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _notesCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Observações (opcional)',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

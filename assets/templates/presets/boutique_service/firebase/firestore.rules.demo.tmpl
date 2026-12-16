@@ -1,0 +1,433 @@
+rules_version = '2';
+
+// =============================================================================
+// FLRD Preset: Boutique Service OS — Single-Tenant Demo / MVP Security Rules
+// =============================================================================
+//
+// WARNING — PROTOTYPE / DEMO SINGLE-TENANT MODE (NO FIREBASE AUTH):
+//   This ruleset intentionally allows unauthenticated reads and writes strictly
+//   scoped to a single tenant (`{{TENANT_ID}}`) for rapid prototyping and quick
+//   APK <-> Web synchronization.
+//
+//   DO NOT use this file in production or to store real, sensitive LGPD / PII
+//   customer data (names, phone numbers, health alerts, financial records).
+//   Anyone who obtains your Firebase config and tenant slug can read, modify,
+//   or delete documents inside `/tenants/{{TENANT_ID}}`.
+//
+//   Before launching publicly or handling real client data:
+//     1. Switch to `firestore.rules.prod.tmpl` (Multi-Tenant SaaS mode with
+//        Firebase Authentication custom claims: `request.auth.token.tenantId`).
+//     2. Enable Firebase App Check to mitigate automated abuse and scraping.
+//     3. Review and test all rules with the Firebase Local Emulator Suite.
+//
+// Template placeholder:
+//   `{{TENANT_ID}}` is replaced at generation time with an alphanumeric /
+//   underscore tenant slug (e.g. `studio_bella`). If this file is accidentally
+//   deployed unrendered, `isValidTenantId()` fails closed and denies all access.
+//
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// Document: /tenants/{tenantId}
+//   Document ID: Tenant slug (`{{TENANT_ID}}`, 1..64 chars, `[a-zA-Z0-9_-]+`)
+//   Access: get/create/update scoped to target tenant; list/delete DENIED
+//   Fields:
+//     - profile: map (required)
+//         - businessName: string (required, 1..120)
+//         - ownerName: string (required, 1..120)
+//         - assistantName: string (required, 1..120)
+//         - phone: string (required, 0..40)
+//         - workStartHour: int (required, 0..22, < workEndHour)
+//         - workEndHour: int (required, 1..23, > workStartHour)
+//         - voiceEnabled: bool (required)
+//         - geminiApiKey: string (optional, MUST be '' if present — zero-secret)
+//     - billing: map (required)
+//         - plan: string (required, enum: starter|pro|studio|enterprise)
+//         - status: string (required, enum: active|trial|past_due|paused|cancelled)
+//         - monthlyAllowance: int (required, 0..1000000)
+//         - creditsRemaining: int (required, 0..1000000)
+//         - extraCredits: int (required, 0..1000000)
+//         - lastPaymentDate: string|null (optional, 0..40)
+//         - nextDueDate: string|null (optional, 0..40)
+//         - ledger: list (required, size <= 50; note CEL cannot loop elements)
+//     - seededAt: timestamp|string (optional, ISO-8601 string 0..64 or timestamp;
+//         mutable in demo mode to permit demo data re-seeding)
+//     - updatedAt: timestamp|string (optional, ISO-8601 string 0..64 or timestamp)
+//
+// Collection: /tenants/{tenantId}/services/{serviceId}
+//   Fields (all required):
+//     - id: string (1..120, == serviceId on create, immutable on update)
+//     - name: string (1..120)
+//     - price: int|float (0..1000000)
+//     - durationMinutes: int (5..720)
+//     - returnCycleDays: int (0..730)
+//     - description: string (0..600)
+//     - restrictions: string (0..600)
+//     - active: bool
+//
+// Collection: /tenants/{tenantId}/customers/{customerId}
+//   Fields:
+//     - id: string (required, 1..120, == customerId on create, immutable)
+//     - name: string (required, 1..120)
+//     - phone: string (required, 0..40)
+//     - profileTag: string (required, 0..120)
+//     - criticalAlertText: string (required, 0..300)
+//     - specialFlag: bool (required)
+//     - recordNotes: string (required, 0..2000)
+//     - lastVisitDate: string|null (optional, 0..64)
+//     - lastServiceName: string|null (optional, 0..120)
+//     - history: list (required, size <= 250; note CEL cannot loop elements)
+//
+// Collection: /tenants/{tenantId}/bookings/{bookingId}
+//   Fields (all required):
+//     - id: string (1..120, == bookingId on create, immutable on update)
+//     - customerId: string (0..120)
+//     - customerName: string (1..120)
+//     - serviceId: string (1..120)
+//     - serviceName: string (1..120)
+//     - dateTime: string (1..64)
+//     - durationMinutes: int (5..720)
+//     - price: int|float (0..1000000)
+//     - status: string (enum: pending|confirmed|completed|cancelled)
+//     - bookedByAi: bool
+//     - isOnlineRequest: bool
+//     - notes: string (0..1000)
+//
+// Collection: /tenants/{tenantId}/transactions/{txId}
+//   Fields (all required):
+//     - id: string (1..120, == txId on create, immutable on update)
+//     - title: string (1..160)
+//     - customerName: string (0..120)
+//     - amount: int|float (0..10000000)
+//     - date: string (1..64)
+//     - paymentMethod: string (enum: pix|credit|debit|cash|transfer|other)
+//     - isIncome: bool
+//     - category: string (1..80)
+//
+// Collection: /tenants/{tenantId}/notifications/{notifId}
+//   Fields:
+//     - id: string (required, 1..120, == notifId on create, immutable)
+//     - title: string (required, 1..160)
+//     - body: string (required, 0..500)
+//     - createdAt: string (required, 1..64, immutable on update)
+//     - isRead: bool (required)
+//     - appointmentId: string|null (optional, 0..120)
+//     - appointmentDate: string|null (optional, 0..64)
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    // Validates single-segment tenant slug format; fails closed if the
+    // unrendered `{{TENANT_ID}}` placeholder is ever deployed literally.
+    function isValidTenantId(tenantId) {
+      return tenantId is string &&
+             tenantId.size() >= 1 &&
+             tenantId.size() <= 64 &&
+             tenantId.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // Scopes all demo operations strictly to the configured single tenant.
+    function isTargetTenant(tenantId) {
+      return isValidTenantId(tenantId) && tenantId == '{{TENANT_ID}}';
+    }
+
+    // Validates subcollection document IDs (prevents traversal and oversized IDs).
+    function isValidDocId(docId) {
+      return docId is string &&
+             docId.size() >= 1 &&
+             docId.size() <= 120 &&
+             docId != '.' &&
+             docId != '..' &&
+             docId.matches('^[a-zA-Z0-9_.:+-]+$');
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data is map && data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data is map && data.keys().hasAll(fields);
+    }
+
+    function hasExactFields(data, fields) {
+      return hasOnlyAllowedFields(data, fields) && hasRequiredFields(data, fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // Explicitly allows int or float; bounded comparisons also reject NaN/Infinity.
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) &&
+             val >= minVal &&
+             val <= maxVal;
+    }
+
+    // Note: Firestore Rules v2 CEL does not support loops over list elements.
+    // Consider migrating high-volume lists to subcollections in production.
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Validates ISO-8601 format only (not calendar validity such as Feb 31).
+    // Prefer Firestore `timestamp` where logical date accuracy is required.
+    function isValidIsoDateString(val, maxLen) {
+      return val is string &&
+             val.size() <= maxLen &&
+             (val == '' ||
+              val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:?\\d{2})?)?$'));
+    }
+
+    function isOptionalTimestampOrIsoString(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp ||
+             isValidIsoDateString(data[field], 64);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // =========================================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // =========================================================================
+
+    function isValidTenantProfile(profile) {
+      return hasOnlyAllowedFields(profile, [
+               'businessName', 'ownerName', 'assistantName', 'phone',
+               'workStartHour', 'workEndHour', 'voiceEnabled', 'geminiApiKey'
+             ]) &&
+             hasRequiredFields(profile, [
+               'businessName', 'ownerName', 'assistantName', 'phone',
+               'workStartHour', 'workEndHour', 'voiceEnabled'
+             ]) &&
+             isBoundedString(profile.businessName, 1, 120) &&
+             isBoundedString(profile.ownerName, 1, 120) &&
+             isBoundedString(profile.assistantName, 1, 120) &&
+             isBoundedString(profile.phone, 0, 40) &&
+             isValidIntRange(profile.workStartHour, 0, 22) &&
+             isValidIntRange(profile.workEndHour, 1, 23) &&
+             profile.workEndHour > profile.workStartHour &&
+             profile.voiceEnabled is bool &&
+             // CRITICAL ZERO-SECRET POLICY: reject any non-empty Gemini API key.
+             (!('geminiApiKey' in profile) ||
+              (profile.geminiApiKey is string && profile.geminiApiKey == ''));
+    }
+
+    function isValidTenantBilling(billing) {
+      return hasOnlyAllowedFields(billing, [
+               'plan', 'status', 'monthlyAllowance', 'creditsRemaining',
+               'extraCredits', 'lastPaymentDate', 'nextDueDate', 'ledger'
+             ]) &&
+             hasRequiredFields(billing, [
+               'plan', 'status', 'monthlyAllowance', 'creditsRemaining',
+               'extraCredits', 'ledger'
+             ]) &&
+             billing.plan is string &&
+             billing.plan in ['starter', 'pro', 'studio', 'enterprise'] &&
+             billing.status is string &&
+             billing.status in ['active', 'trial', 'past_due', 'paused', 'cancelled'] &&
+             isValidIntRange(billing.monthlyAllowance, 0, 1000000) &&
+             isValidIntRange(billing.creditsRemaining, 0, 1000000) &&
+             isValidIntRange(billing.extraCredits, 0, 1000000) &&
+             isOptionalNullableString(billing, 'lastPaymentDate', 40) &&
+             isOptionalNullableString(billing, 'nextDueDate', 40) &&
+             isValidList(billing.ledger, 50);
+    }
+
+    function isValidTenantRoot(data) {
+      return hasOnlyAllowedFields(data, ['profile', 'billing', 'seededAt', 'updatedAt']) &&
+             hasRequiredFields(data, ['profile', 'billing']) &&
+             isValidTenantProfile(data.profile) &&
+             isValidTenantBilling(data.billing) &&
+             isOptionalTimestampOrIsoString(data, 'seededAt') &&
+             isOptionalTimestampOrIsoString(data, 'updatedAt');
+    }
+
+    function isValidService(data) {
+      return hasExactFields(data, [
+               'id', 'name', 'price', 'durationMinutes',
+               'returnCycleDays', 'description', 'restrictions', 'active'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.name, 1, 120) &&
+             isValidNumberRange(data.price, 0, 1000000) &&
+             isValidIntRange(data.durationMinutes, 5, 720) &&
+             isValidIntRange(data.returnCycleDays, 0, 730) &&
+             isBoundedString(data.description, 0, 600) &&
+             isBoundedString(data.restrictions, 0, 600) &&
+             data.active is bool;
+    }
+
+    function isValidCustomer(data) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'name', 'phone', 'profileTag', 'criticalAlertText',
+               'specialFlag', 'recordNotes', 'lastVisitDate', 'lastServiceName',
+               'history'
+             ]) &&
+             hasRequiredFields(data, [
+               'id', 'name', 'phone', 'profileTag', 'criticalAlertText',
+               'specialFlag', 'recordNotes', 'history'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.name, 1, 120) &&
+             isBoundedString(data.phone, 0, 40) &&
+             isBoundedString(data.profileTag, 0, 120) &&
+             isBoundedString(data.criticalAlertText, 0, 300) &&
+             data.specialFlag is bool &&
+             isBoundedString(data.recordNotes, 0, 2000) &&
+             isOptionalNullableString(data, 'lastVisitDate', 64) &&
+             isOptionalNullableString(data, 'lastServiceName', 120) &&
+             isValidList(data.history, 250);
+    }
+
+    function isValidBooking(data) {
+      return hasExactFields(data, [
+               'id', 'customerId', 'customerName', 'serviceId', 'serviceName',
+               'dateTime', 'durationMinutes', 'price', 'status', 'bookedByAi',
+               'isOnlineRequest', 'notes'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.customerId, 0, 120) &&
+             isBoundedString(data.customerName, 1, 120) &&
+             isBoundedString(data.serviceId, 1, 120) &&
+             isBoundedString(data.serviceName, 1, 120) &&
+             isBoundedString(data.dateTime, 1, 64) &&
+             isValidIntRange(data.durationMinutes, 5, 720) &&
+             isValidNumberRange(data.price, 0, 1000000) &&
+             data.status is string &&
+             data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+             data.bookedByAi is bool &&
+             data.isOnlineRequest is bool &&
+             isBoundedString(data.notes, 0, 1000);
+    }
+
+    function isValidTransaction(data) {
+      return hasExactFields(data, [
+               'id', 'title', 'customerName', 'amount',
+               'date', 'paymentMethod', 'isIncome', 'category'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.title, 1, 160) &&
+             isBoundedString(data.customerName, 0, 120) &&
+             isValidNumberRange(data.amount, 0, 10000000) &&
+             isBoundedString(data.date, 1, 64) &&
+             data.paymentMethod is string &&
+             data.paymentMethod in ['pix', 'credit', 'debit', 'cash', 'transfer', 'other'] &&
+             data.isIncome is bool &&
+             isBoundedString(data.category, 1, 80);
+    }
+
+    function isValidNotification(data) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'title', 'body', 'createdAt',
+               'isRead', 'appointmentId', 'appointmentDate'
+             ]) &&
+             hasRequiredFields(data, [
+               'id', 'title', 'body', 'createdAt', 'isRead'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.title, 1, 160) &&
+             isBoundedString(data.body, 0, 500) &&
+             isBoundedString(data.createdAt, 1, 64) &&
+             data.isRead is bool &&
+             isOptionalNullableString(data, 'appointmentId', 120) &&
+             isOptionalNullableString(data, 'appointmentDate', 64);
+    }
+
+    // =========================================================================
+    // Single-Tenant Demo Match Rules (`/tenants/{{TENANT_ID}}`)
+    // =========================================================================
+
+    match /tenants/{tenantId} {
+      // Prevent listing all tenants; allow reading/writing only the demo tenant.
+      allow get: if isTargetTenant(tenantId);
+      allow list: if false;
+      allow create, update: if isTargetTenant(tenantId) &&
+                               isValidTenantRoot(request.resource.data);
+      allow delete: if false;
+
+      match /services/{serviceId} {
+        allow read, delete: if isTargetTenant(tenantId);
+        allow create: if isTargetTenant(tenantId) &&
+                         isValidDocId(serviceId) &&
+                         isValidService(request.resource.data) &&
+                         request.resource.data.id == serviceId;
+        allow update: if isTargetTenant(tenantId) &&
+                         isValidService(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+      }
+
+      match /customers/{customerId} {
+        allow read, delete: if isTargetTenant(tenantId);
+        allow create: if isTargetTenant(tenantId) &&
+                         isValidDocId(customerId) &&
+                         isValidCustomer(request.resource.data) &&
+                         request.resource.data.id == customerId;
+        allow update: if isTargetTenant(tenantId) &&
+                         isValidCustomer(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+      }
+
+      match /bookings/{bookingId} {
+        allow read, delete: if isTargetTenant(tenantId);
+        allow create: if isTargetTenant(tenantId) &&
+                         isValidDocId(bookingId) &&
+                         isValidBooking(request.resource.data) &&
+                         request.resource.data.id == bookingId;
+        allow update: if isTargetTenant(tenantId) &&
+                         isValidBooking(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+      }
+
+      match /transactions/{txId} {
+        allow read, delete: if isTargetTenant(tenantId);
+        allow create: if isTargetTenant(tenantId) &&
+                         isValidDocId(txId) &&
+                         isValidTransaction(request.resource.data) &&
+                         request.resource.data.id == txId;
+        allow update: if isTargetTenant(tenantId) &&
+                         isValidTransaction(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+      }
+
+      match /notifications/{notifId} {
+        allow read, delete: if isTargetTenant(tenantId);
+        allow create: if isTargetTenant(tenantId) &&
+                         isValidDocId(notifId) &&
+                         isValidNotification(request.resource.data) &&
+                         request.resource.data.id == notifId;
+        allow update: if isTargetTenant(tenantId) &&
+                         isValidNotification(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+      }
+    }
+
+    // =========================================================================
+    // Default Deny — block every unspecified collection or nested subcollection
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

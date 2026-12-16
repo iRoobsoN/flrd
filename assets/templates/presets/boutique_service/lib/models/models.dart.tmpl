@@ -1,0 +1,956 @@
+import 'package:flutter/foundation.dart';
+
+enum BookingStatus {
+  pending('pending', 'Pendente'),
+  confirmed('confirmed', 'Confirmado'),
+  completed('completed', 'Concluído'),
+  cancelled('cancelled', 'Cancelado');
+
+  final String key;
+  final String label;
+
+  const BookingStatus(this.key, this.label);
+
+  static BookingStatus fromKey(String? raw) {
+    for (final status in values) {
+      if (status.key == raw) return status;
+    }
+    return BookingStatus.pending;
+  }
+}
+
+enum PaymentMethod {
+  pix('pix', 'Pix'),
+  credit('credit', 'Crédito'),
+  debit('debit', 'Débito'),
+  cash('cash', 'Dinheiro'),
+  transfer('transfer', 'Transferência'),
+  other('other', 'Outro');
+
+  final String key;
+  final String label;
+
+  const PaymentMethod(this.key, this.label);
+
+  static PaymentMethod fromKey(String? raw) {
+    final normalized = (raw ?? '').trim().toLowerCase();
+    for (final method in values) {
+      if (method.key == normalized || method.label.toLowerCase() == normalized) {
+        return method;
+      }
+    }
+    return PaymentMethod.pix;
+  }
+}
+
+@immutable
+class BusinessProfile {
+  final String businessName;
+  final String ownerName;
+  final String assistantName;
+  final String phone;
+  final int workStartHour;
+  final int workEndHour;
+  final bool voiceEnabled;
+
+  /// Local-only secret stored exclusively in `SharedPreferences`.
+  /// NEVER uploaded to Cloud Firestore.
+  final String geminiApiKey;
+
+  const BusinessProfile({
+    required this.businessName,
+    required this.ownerName,
+    required this.assistantName,
+    required this.phone,
+    this.workStartHour = 9,
+    this.workEndHour = 19,
+    this.voiceEnabled = true,
+    this.geminiApiKey = '',
+  });
+
+  bool get hasLiveAiKey => geminiApiKey.trim().isNotEmpty;
+
+  BusinessProfile copyWith({
+    String? businessName,
+    String? ownerName,
+    String? assistantName,
+    String? phone,
+    int? workStartHour,
+    int? workEndHour,
+    bool? voiceEnabled,
+    String? geminiApiKey,
+  }) {
+    return BusinessProfile(
+      businessName: businessName ?? this.businessName,
+      ownerName: ownerName ?? this.ownerName,
+      assistantName: assistantName ?? this.assistantName,
+      phone: phone ?? this.phone,
+      workStartHour: workStartHour ?? this.workStartHour,
+      workEndHour: workEndHour ?? this.workEndHour,
+      voiceEnabled: voiceEnabled ?? this.voiceEnabled,
+      geminiApiKey: geminiApiKey ?? this.geminiApiKey,
+    );
+  }
+
+  /// Includes `geminiApiKey` ONLY when [includeLocalSecrets] is true (local cache).
+  Map<String, dynamic> toJson({bool includeLocalSecrets = false}) => {
+        'businessName': businessName,
+        'ownerName': ownerName,
+        'assistantName': assistantName,
+        'phone': phone,
+        'workStartHour': workStartHour,
+        'workEndHour': workEndHour,
+        'voiceEnabled': voiceEnabled,
+        'geminiApiKey': includeLocalSecrets ? geminiApiKey : '',
+      };
+
+  factory BusinessProfile.fromJson(
+    Map<String, dynamic> json, {
+    required BusinessProfile fallback,
+  }) {
+    final start = _asInt(json['workStartHour'], fallback.workStartHour).clamp(0, 22);
+    final rawEnd = _asInt(json['workEndHour'], fallback.workEndHour).clamp(1, 23);
+    final end = rawEnd > start ? rawEnd : (start + 1).clamp(1, 23);
+    return BusinessProfile(
+      businessName: _asNonEmpty(json['businessName'], fallback.businessName),
+      ownerName: _asNonEmpty(json['ownerName'], fallback.ownerName),
+      assistantName: _asNonEmpty(json['assistantName'], fallback.assistantName),
+      phone: (json['phone'] ?? fallback.phone).toString(),
+      workStartHour: start,
+      workEndHour: end,
+      voiceEnabled: json['voiceEnabled'] is bool
+          ? json['voiceEnabled'] as bool
+          : fallback.voiceEnabled,
+      geminiApiKey: (json['geminiApiKey'] ?? '').toString(),
+    );
+  }
+}
+
+@immutable
+class BillingLedgerEntry {
+  final String id;
+  final DateTime timestamp;
+  final String action;
+  final int delta;
+  final String note;
+
+  const BillingLedgerEntry({
+    required this.id,
+    required this.timestamp,
+    required this.action,
+    required this.delta,
+    required this.note,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'timestamp': timestamp.toIso8601String(),
+        'action': action,
+        'delta': delta,
+        'note': note,
+      };
+
+  factory BillingLedgerEntry.fromJson(Map<String, dynamic> json) {
+    return BillingLedgerEntry(
+      id: _asNonEmpty(json['id'], 'evt_0'),
+      timestamp: _asDate(json['timestamp'], DateTime.now()),
+      action: _asNonEmpty(json['action'], 'Uso de IA'),
+      delta: _asInt(json['delta'], 0),
+      note: (json['note'] ?? '').toString(),
+    );
+  }
+}
+
+@immutable
+class BillingState {
+  static const int maxLedgerEntries = 50;
+
+  final String plan;
+  final String status;
+  final int monthlyAllowance;
+  final int creditsRemaining;
+  final int extraCredits;
+  final DateTime? lastPaymentDate;
+  final DateTime? nextDueDate;
+  final List<BillingLedgerEntry> ledger;
+
+  const BillingState({
+    this.plan = 'studio',
+    this.status = 'active',
+    this.monthlyAllowance = 120,
+    this.creditsRemaining = 116,
+    this.extraCredits = 20,
+    this.lastPaymentDate,
+    this.nextDueDate,
+    this.ledger = const [],
+  });
+
+  int get totalAvailableCredits => creditsRemaining + extraCredits;
+
+  bool canAfford(int cost) =>
+      cost <= 0 || (status == 'active' && totalAvailableCredits >= cost);
+
+  String get planLabel => switch (plan) {
+        'starter' => 'Starter',
+        'pro' => 'Pro',
+        'enterprise' => 'Enterprise',
+        _ => 'Studio Boutique',
+      };
+
+  String get statusLabel => switch (status) {
+        'active' => 'Ativo',
+        'trial' => 'Teste',
+        'past_due' => 'Pendente',
+        'paused' => 'Pausado',
+        _ => 'Cancelado',
+      };
+
+  BillingState copyWith({
+    String? plan,
+    String? status,
+    int? monthlyAllowance,
+    int? creditsRemaining,
+    int? extraCredits,
+    DateTime? lastPaymentDate,
+    DateTime? nextDueDate,
+    List<BillingLedgerEntry>? ledger,
+  }) {
+    final bounded = ledger != null
+        ? List<BillingLedgerEntry>.unmodifiable(
+            ledger.length > maxLedgerEntries
+                ? ledger.sublist(0, maxLedgerEntries)
+                : ledger,
+          )
+        : this.ledger;
+    return BillingState(
+      plan: plan ?? this.plan,
+      status: status ?? this.status,
+      monthlyAllowance: monthlyAllowance ?? this.monthlyAllowance,
+      creditsRemaining: creditsRemaining ?? this.creditsRemaining,
+      extraCredits: extraCredits ?? this.extraCredits,
+      lastPaymentDate: lastPaymentDate ?? this.lastPaymentDate,
+      nextDueDate: nextDueDate ?? this.nextDueDate,
+      ledger: bounded,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'plan': plan,
+        'status': status,
+        'monthlyAllowance': monthlyAllowance,
+        'creditsRemaining': creditsRemaining,
+        'extraCredits': extraCredits,
+        'lastPaymentDate': lastPaymentDate?.toIso8601String(),
+        'nextDueDate': nextDueDate?.toIso8601String(),
+        'ledger': ledger
+            .take(maxLedgerEntries)
+            .map((entry) => entry.toJson())
+            .toList(),
+      };
+
+  factory BillingState.fromJson(Map<String, dynamic> json) {
+    final rawLedger = json['ledger'];
+    final entries = <BillingLedgerEntry>[];
+    if (rawLedger is List) {
+      for (final item in rawLedger.take(maxLedgerEntries)) {
+        if (item is Map) {
+          entries.add(BillingLedgerEntry.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+    return BillingState(
+      plan: _asNonEmpty(json['plan'], 'studio'),
+      status: _asNonEmpty(json['status'], 'active'),
+      monthlyAllowance: _asInt(json['monthlyAllowance'], 120).clamp(0, 1000000),
+      creditsRemaining: _asInt(json['creditsRemaining'], 116).clamp(0, 1000000),
+      extraCredits: _asInt(json['extraCredits'], 0).clamp(0, 1000000),
+      lastPaymentDate: _asNullableDate(json['lastPaymentDate']),
+      nextDueDate: _asNullableDate(json['nextDueDate']),
+      ledger: List<BillingLedgerEntry>.unmodifiable(entries),
+    );
+  }
+}
+
+@immutable
+class ServiceItem {
+  final String id;
+  final String name;
+  final double price;
+  final int durationMinutes;
+  final int returnCycleDays;
+  final String description;
+  final String restrictions;
+  final bool active;
+
+  const ServiceItem({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.durationMinutes,
+    required this.returnCycleDays,
+    required this.description,
+    this.restrictions = '',
+    this.active = true,
+  });
+
+  ServiceItem copyWith({
+    String? id,
+    String? name,
+    double? price,
+    int? durationMinutes,
+    int? returnCycleDays,
+    String? description,
+    String? restrictions,
+    bool? active,
+  }) {
+    return ServiceItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      returnCycleDays: returnCycleDays ?? this.returnCycleDays,
+      description: description ?? this.description,
+      restrictions: restrictions ?? this.restrictions,
+      active: active ?? this.active,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'price': price,
+        'durationMinutes': durationMinutes,
+        'returnCycleDays': returnCycleDays,
+        'description': description,
+        'restrictions': restrictions,
+        'active': active,
+      };
+
+  factory ServiceItem.fromJson(Map<String, dynamic> json) {
+    return ServiceItem(
+      id: _asNonEmpty(json['id'], 'srv_0'),
+      name: _asNonEmpty(json['name'], 'Serviço'),
+      price: _asDouble(json['price'], 0).clamp(0, 1000000),
+      durationMinutes: _asInt(json['durationMinutes'], 60).clamp(5, 720),
+      returnCycleDays: _asInt(json['returnCycleDays'], 30).clamp(0, 730),
+      description: (json['description'] ?? '').toString(),
+      restrictions: (json['restrictions'] ?? '').toString(),
+      active: json['active'] is bool ? json['active'] as bool : true,
+    );
+  }
+}
+
+@immutable
+class ServiceLog {
+  final String id;
+  final DateTime date;
+  final String serviceName;
+  final String notes;
+  final double amountPaid;
+  final PaymentMethod paymentMethod;
+
+  const ServiceLog({
+    required this.id,
+    required this.date,
+    required this.serviceName,
+    required this.notes,
+    required this.amountPaid,
+    required this.paymentMethod,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'date': date.toIso8601String(),
+        'serviceName': serviceName,
+        'notes': notes,
+        'amountPaid': amountPaid,
+        'paymentMethod': paymentMethod.key,
+      };
+
+  factory ServiceLog.fromJson(Map<String, dynamic> json) {
+    return ServiceLog(
+      id: _asNonEmpty(json['id'], 'log_0'),
+      date: _asDate(json['date'], DateTime.now()),
+      serviceName: _asNonEmpty(json['serviceName'], 'Atendimento'),
+      notes: (json['notes'] ?? '').toString(),
+      amountPaid: _asDouble(json['amountPaid'], 0),
+      paymentMethod: PaymentMethod.fromKey(json['paymentMethod']?.toString()),
+    );
+  }
+}
+
+@immutable
+class CustomerRecord {
+  static const int maxHistoryEntries = 250;
+
+  final String id;
+  final String name;
+  final String phone;
+  final String profileTag;
+  final String criticalAlertText;
+  final bool specialFlag;
+  final String recordNotes;
+  final DateTime? lastVisitDate;
+  final String? lastServiceName;
+  final List<ServiceLog> history;
+
+  const CustomerRecord({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.profileTag,
+    this.criticalAlertText = '',
+    this.specialFlag = false,
+    this.recordNotes = '',
+    this.lastVisitDate,
+    this.lastServiceName,
+    this.history = const [],
+  });
+
+  bool get hasCriticalAlert => criticalAlertText.trim().isNotEmpty;
+
+  CustomerRecord copyWith({
+    String? id,
+    String? name,
+    String? phone,
+    String? profileTag,
+    String? criticalAlertText,
+    bool? specialFlag,
+    String? recordNotes,
+    DateTime? lastVisitDate,
+    String? lastServiceName,
+    List<ServiceLog>? history,
+  }) {
+    final bounded = history != null
+        ? List<ServiceLog>.unmodifiable(
+            history.length > maxHistoryEntries
+                ? history.sublist(0, maxHistoryEntries)
+                : history,
+          )
+        : this.history;
+    return CustomerRecord(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      profileTag: profileTag ?? this.profileTag,
+      criticalAlertText: criticalAlertText ?? this.criticalAlertText,
+      specialFlag: specialFlag ?? this.specialFlag,
+      recordNotes: recordNotes ?? this.recordNotes,
+      lastVisitDate: lastVisitDate ?? this.lastVisitDate,
+      lastServiceName: lastServiceName ?? this.lastServiceName,
+      history: bounded,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'phone': phone,
+        'profileTag': profileTag,
+        'criticalAlertText': criticalAlertText,
+        'specialFlag': specialFlag,
+        'recordNotes': recordNotes,
+        'lastVisitDate': lastVisitDate?.toIso8601String(),
+        'lastServiceName': lastServiceName,
+        'history':
+            history.take(maxHistoryEntries).map((h) => h.toJson()).toList(),
+      };
+
+  factory CustomerRecord.fromJson(Map<String, dynamic> json) {
+    final rawHistory = json['history'];
+    final logs = <ServiceLog>[];
+    if (rawHistory is List) {
+      for (final item in rawHistory.take(maxHistoryEntries)) {
+        if (item is Map) {
+          logs.add(ServiceLog.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+    return CustomerRecord(
+      id: _asNonEmpty(json['id'], 'cli_0'),
+      name: _asNonEmpty(json['name'], 'Cliente'),
+      phone: (json['phone'] ?? '').toString(),
+      profileTag: (json['profileTag'] ?? '').toString(),
+      criticalAlertText: (json['criticalAlertText'] ?? '').toString(),
+      specialFlag: json['specialFlag'] is bool ? json['specialFlag'] as bool : false,
+      recordNotes: (json['recordNotes'] ?? '').toString(),
+      lastVisitDate: _asNullableDate(json['lastVisitDate']),
+      lastServiceName: json['lastServiceName']?.toString(),
+      history: List<ServiceLog>.unmodifiable(logs),
+    );
+  }
+}
+
+@immutable
+class Booking {
+  final String id;
+  final String customerId;
+  final String customerName;
+  final String serviceId;
+  final String serviceName;
+  final DateTime dateTime;
+  final int durationMinutes;
+  final double price;
+  final BookingStatus status;
+  final bool bookedByAi;
+  final bool isOnlineRequest;
+  final String notes;
+  final DateTime? acceptedPrivacyAt;
+
+  const Booking({
+    required this.id,
+    required this.customerId,
+    required this.customerName,
+    required this.serviceId,
+    required this.serviceName,
+    required this.dateTime,
+    required this.durationMinutes,
+    required this.price,
+    required this.status,
+    this.bookedByAi = false,
+    this.isOnlineRequest = false,
+    this.notes = '',
+    this.acceptedPrivacyAt,
+  });
+
+  DateTime get endTime => dateTime.add(Duration(minutes: durationMinutes));
+
+  /// Pending online requests do NOT lock slots until manually approved (anti-spam).
+  bool get blocksAgendaSlot =>
+      status == BookingStatus.confirmed || status == BookingStatus.completed;
+
+  Booking copyWith({
+    String? id,
+    String? customerId,
+    String? customerName,
+    String? serviceId,
+    String? serviceName,
+    DateTime? dateTime,
+    int? durationMinutes,
+    double? price,
+    BookingStatus? status,
+    bool? bookedByAi,
+    bool? isOnlineRequest,
+    String? notes,
+    DateTime? acceptedPrivacyAt,
+  }) {
+    return Booking(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      serviceId: serviceId ?? this.serviceId,
+      serviceName: serviceName ?? this.serviceName,
+      dateTime: dateTime ?? this.dateTime,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      price: price ?? this.price,
+      status: status ?? this.status,
+      bookedByAi: bookedByAi ?? this.bookedByAi,
+      isOnlineRequest: isOnlineRequest ?? this.isOnlineRequest,
+      notes: notes ?? this.notes,
+      acceptedPrivacyAt: acceptedPrivacyAt ?? this.acceptedPrivacyAt,
+    );
+  }
+
+  /// Strict `/bookings` schema (`hasOnly` compliant across demo & prod rules).
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'customerId': customerId,
+        'customerName': customerName,
+        'serviceId': serviceId,
+        'serviceName': serviceName,
+        'dateTime': dateTime.toIso8601String(),
+        'durationMinutes': durationMinutes,
+        'price': price,
+        'status': status.key,
+        'bookedByAi': bookedByAi,
+        'isOnlineRequest': isOnlineRequest,
+        'notes': notes,
+      };
+
+  /// Multi-tenant `/booking_requests` payload including LGPD consent timestamp.
+  Map<String, dynamic> toPublicRequestJson({String? customerPhone}) => {
+        ...toJson(),
+        if (customerPhone != null && customerPhone.trim().isNotEmpty)
+          'customerPhone': customerPhone.trim(),
+        'createdAt': DateTime.now().toIso8601String(),
+        if (acceptedPrivacyAt != null)
+          'acceptedPrivacyAt': acceptedPrivacyAt!.toIso8601String(),
+      };
+
+  /// Zero-PII anonymized `/public_slots` entry.
+  Map<String, dynamic> toPublicSlotJson() => {
+        'id': id,
+        'dateTime': dateTime.toIso8601String(),
+        'durationMinutes': durationMinutes,
+      };
+
+  factory Booking.fromJson(Map<String, dynamic> json) {
+    return Booking(
+      id: _asNonEmpty(json['id'], 'bkg_0'),
+      customerId: (json['customerId'] ?? '').toString(),
+      customerName: _asNonEmpty(json['customerName'], 'Cliente'),
+      serviceId: _asNonEmpty(json['serviceId'], 'srv_0'),
+      serviceName: _asNonEmpty(json['serviceName'], 'Serviço'),
+      dateTime: _asDate(json['dateTime'], DateTime.now()),
+      durationMinutes: _asInt(json['durationMinutes'], 60).clamp(5, 720),
+      price: _asDouble(json['price'], 0).clamp(0, 1000000),
+      status: BookingStatus.fromKey(json['status']?.toString()),
+      bookedByAi: json['bookedByAi'] is bool ? json['bookedByAi'] as bool : false,
+      isOnlineRequest: json['isOnlineRequest'] is bool
+          ? json['isOnlineRequest'] as bool
+          : false,
+      notes: (json['notes'] ?? '').toString(),
+      acceptedPrivacyAt: _asNullableDate(json['acceptedPrivacyAt']),
+    );
+  }
+}
+
+@immutable
+class FinancialTransaction {
+  final String id;
+  final String title;
+  final String customerName;
+  final double amount;
+  final DateTime date;
+  final PaymentMethod paymentMethod;
+  final bool isIncome;
+  final String category;
+
+  const FinancialTransaction({
+    required this.id,
+    required this.title,
+    this.customerName = '',
+    required this.amount,
+    required this.date,
+    required this.paymentMethod,
+    required this.isIncome,
+    required this.category,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'customerName': customerName,
+        'amount': amount,
+        'date': date.toIso8601String(),
+        'paymentMethod': paymentMethod.key,
+        'isIncome': isIncome,
+        'category': category,
+      };
+
+  factory FinancialTransaction.fromJson(Map<String, dynamic> json) {
+    return FinancialTransaction(
+      id: _asNonEmpty(json['id'], 'tx_0'),
+      title: _asNonEmpty(json['title'], 'Lançamento'),
+      customerName: (json['customerName'] ?? '').toString(),
+      amount: _asDouble(json['amount'], 0).clamp(0, 10000000),
+      date: _asDate(json['date'], DateTime.now()),
+      paymentMethod: PaymentMethod.fromKey(json['paymentMethod']?.toString()),
+      isIncome: json['isIncome'] is bool ? json['isIncome'] as bool : true,
+      category: _asNonEmpty(json['category'], 'Atendimento'),
+    );
+  }
+}
+
+@immutable
+class BusinessNotification {
+  final String id;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final bool isRead;
+  final String? appointmentId;
+  final DateTime? appointmentDate;
+
+  const BusinessNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.createdAt,
+    this.isRead = false,
+    this.appointmentId,
+    this.appointmentDate,
+  });
+
+  BusinessNotification copyWith({bool? isRead}) {
+    return BusinessNotification(
+      id: id,
+      title: title,
+      body: body,
+      createdAt: createdAt,
+      isRead: isRead ?? this.isRead,
+      appointmentId: appointmentId,
+      appointmentDate: appointmentDate,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'body': body,
+        'createdAt': createdAt.toIso8601String(),
+        'isRead': isRead,
+        'appointmentId': appointmentId,
+        'appointmentDate': appointmentDate?.toIso8601String(),
+      };
+
+  factory BusinessNotification.fromJson(Map<String, dynamic> json) {
+    return BusinessNotification(
+      id: _asNonEmpty(json['id'], 'ntf_0'),
+      title: _asNonEmpty(json['title'], 'Notificação'),
+      body: (json['body'] ?? '').toString(),
+      createdAt: _asDate(json['createdAt'], DateTime.now()),
+      isRead: json['isRead'] is bool ? json['isRead'] as bool : false,
+      appointmentId: json['appointmentId']?.toString(),
+      appointmentDate: _asNullableDate(json['appointmentDate']),
+    );
+  }
+}
+
+@immutable
+class ReturnOpportunity {
+  final CustomerRecord customer;
+  final ServiceItem? service;
+  final String lastServiceName;
+  final int daysSinceLastVisit;
+  final int returnCycleDays;
+  final double estimatedRevenue;
+
+  const ReturnOpportunity({
+    required this.customer,
+    required this.service,
+    required this.lastServiceName,
+    required this.daysSinceLastVisit,
+    required this.returnCycleDays,
+    required this.estimatedRevenue,
+  });
+
+  int get daysOverdue => (daysSinceLastVisit - returnCycleDays).clamp(0, 9999);
+}
+
+@immutable
+class AiChatMessage {
+  final String id;
+  final bool isUser;
+  final String text;
+  final DateTime timestamp;
+  final int creditsUsed;
+  final String? badge;
+
+  const AiChatMessage({
+    required this.id,
+    required this.isUser,
+    required this.text,
+    required this.timestamp,
+    this.creditsUsed = 0,
+    this.badge,
+  });
+}
+
+/// Multi-Tenant RBAC roles enforced both in the UI and in `firestore.rules`.
+enum TenantRole {
+  owner('owner', 'Proprietário (Owner)'),
+  admin('admin', 'Gerente (Admin)'),
+  staff('staff', 'Profissional (Staff)');
+
+  final String key;
+  final String label;
+
+  const TenantRole(this.key, this.label);
+
+  bool get canViewCashflow => this == TenantRole.owner || this == TenantRole.admin;
+  bool get canManageServices => this == TenantRole.owner || this == TenantRole.admin;
+  bool get canManageTeam => this == TenantRole.owner;
+  bool get canManageBilling => this == TenantRole.owner;
+
+  static TenantRole fromKey(String? raw) {
+    for (final r in values) {
+      if (r.key == raw?.trim().toLowerCase()) return r;
+    }
+    return TenantRole.owner;
+  }
+}
+
+@immutable
+class TenantSummary {
+  final String id;
+  final String slug;
+  final String businessName;
+  final TenantRole role;
+  final String plan;
+  final String status;
+  final String primaryHex;
+  final int creditsRemaining;
+  final double estimatedMrr;
+
+  const TenantSummary({
+    required this.id,
+    required this.slug,
+    required this.businessName,
+    this.role = TenantRole.owner,
+    this.plan = 'studio',
+    this.status = 'active',
+    this.primaryHex = '',
+    this.creditsRemaining = 120,
+    this.estimatedMrr = 149.0,
+  });
+
+  TenantSummary copyWith({
+    String? businessName,
+    TenantRole? role,
+    String? plan,
+    String? status,
+    String? primaryHex,
+    int? creditsRemaining,
+    double? estimatedMrr,
+  }) {
+    return TenantSummary(
+      id: id,
+      slug: slug,
+      businessName: businessName ?? this.businessName,
+      role: role ?? this.role,
+      plan: plan ?? this.plan,
+      status: status ?? this.status,
+      primaryHex: primaryHex ?? this.primaryHex,
+      creditsRemaining: creditsRemaining ?? this.creditsRemaining,
+      estimatedMrr: estimatedMrr ?? this.estimatedMrr,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'businessName': businessName,
+        'role': role.key,
+        'plan': plan,
+        'status': status,
+        'primaryHex': primaryHex,
+        'creditsRemaining': creditsRemaining,
+        'estimatedMrr': estimatedMrr,
+      };
+
+  factory TenantSummary.fromJson(Map<String, dynamic> json) {
+    final id = _asNonEmpty(json['id'], 'tenant_default');
+    return TenantSummary(
+      id: id,
+      slug: _asNonEmpty(json['slug'], id.replaceAll('_', '-')),
+      businessName: _asNonEmpty(json['businessName'], 'Empresa'),
+      role: TenantRole.fromKey(json['role']?.toString()),
+      plan: _asNonEmpty(json['plan'], 'studio'),
+      status: _asNonEmpty(json['status'], 'active'),
+      primaryHex: (json['primaryHex'] ?? '').toString(),
+      creditsRemaining: _asInt(json['creditsRemaining'], 120),
+      estimatedMrr: _asDouble(json['estimatedMrr'], 149.0),
+    );
+  }
+}
+
+@immutable
+class TeamMember {
+  final String uid;
+  final String email;
+  final String displayName;
+  final TenantRole role;
+  final bool active;
+  final double commissionPct;
+  final DateTime invitedAt;
+
+  const TeamMember({
+    required this.uid,
+    required this.email,
+    required this.displayName,
+    required this.role,
+    this.active = true,
+    this.commissionPct = 0,
+    required this.invitedAt,
+  });
+
+  TeamMember copyWith({
+    String? displayName,
+    TenantRole? role,
+    bool? active,
+    double? commissionPct,
+  }) {
+    return TeamMember(
+      uid: uid,
+      email: email,
+      displayName: displayName ?? this.displayName,
+      role: role ?? this.role,
+      active: active ?? this.active,
+      commissionPct: commissionPct ?? this.commissionPct,
+      invitedAt: invitedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'uid': uid,
+        'email': email,
+        'displayName': displayName,
+        'role': role.key,
+        'active': active,
+        'commissionPct': commissionPct,
+        'invitedAt': invitedAt.toIso8601String(),
+      };
+
+  factory TeamMember.fromJson(Map<String, dynamic> json) {
+    return TeamMember(
+      uid: _asNonEmpty(json['uid'], 'mbr_0'),
+      email: _asNonEmpty(json['email'], 'equipe@empresa.com'),
+      displayName: _asNonEmpty(json['displayName'], 'Membro'),
+      role: TenantRole.fromKey(json['role']?.toString()),
+      active: json['active'] is bool ? json['active'] as bool : true,
+      commissionPct: _asDouble(json['commissionPct'], 0).clamp(0, 100),
+      invitedAt: _asDate(json['invitedAt'], DateTime.now()),
+    );
+  }
+}
+
+@immutable
+class PublicBusySlot {
+  final String id;
+  final DateTime dateTime;
+  final int durationMinutes;
+
+  const PublicBusySlot({
+    required this.id,
+    required this.dateTime,
+    required this.durationMinutes,
+  });
+
+  DateTime get endTime => dateTime.add(Duration(minutes: durationMinutes));
+
+  factory PublicBusySlot.fromJson(Map<String, dynamic> json) {
+    return PublicBusySlot(
+      id: _asNonEmpty(json['id'], 'slot_0'),
+      dateTime: _asDate(json['dateTime'], DateTime.now()),
+      durationMinutes: _asInt(json['durationMinutes'], 60).clamp(5, 720),
+    );
+  }
+}
+
+String _asNonEmpty(dynamic value, String fallback) {
+  final text = (value ?? '').toString().trim();
+  return text.isEmpty ? fallback : text;
+}
+
+int _asInt(dynamic value, int fallback) {
+  if (value is int) return value;
+  if (value is num) return value.round();
+  return int.tryParse((value ?? '').toString()) ?? fallback;
+}
+
+double _asDouble(dynamic value, double fallback) {
+  if (value is num) return value.toDouble();
+  return double.tryParse((value ?? '').toString().replaceAll(',', '.')) ??
+      fallback;
+}
+
+DateTime _asDate(dynamic value, DateTime fallback) {
+  return _asNullableDate(value) ?? fallback;
+}
+
+DateTime? _asNullableDate(dynamic value) {
+  if (value == null) return null;
+  if (value is DateTime) return value;
+  return DateTime.tryParse(value.toString());
+}

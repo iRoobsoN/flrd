@@ -675,7 +675,7 @@ class DartWidgetInjectorService {
     }
     final cleanExpr = _stripTrailingSeparator(callSite);
     final indentedExpr = _indentSnippet(cleanExpr, indent);
-    return '$indent$_customStartMarker\n$indentedExpr,\n$indent$_customEndMarker';
+    return '$indent$_customStartMarker\n$indentedExpr,\n$indent$_customEndMarker\n${indent}const SizedBox(height: 16),';
   }
 
   static ({_AnchorKind kind, String? needle}) _parseAnchorDirective(
@@ -1110,7 +1110,13 @@ class DartWidgetInjectorService {
     String needle, {
     bool caseSensitive = false,
   }) {
-    final cleanNeedle = needle.trim();
+    // Plan anchors often include the trailing comma of the source line
+    // (e.g. "const SizedBox(height: 24),"), but child element snippets do
+    // not include that separator. Strip it so the anchor can match.
+    var cleanNeedle = needle.trim();
+    while (cleanNeedle.endsWith(',') || cleanNeedle.endsWith(';')) {
+      cleanNeedle = cleanNeedle.substring(0, cleanNeedle.length - 1).trimRight();
+    }
     if (cleanNeedle.isEmpty) return false;
     if (caseSensitive) {
       return snippet.contains(cleanNeedle);
@@ -1246,7 +1252,19 @@ class DartWidgetInjectorService {
     final wrapped = _wrapCallSite(callSite, elemIndent);
 
     if (!insertAfter) {
-      final anchorLineStart = _lineStartAt(code, target.fullStart);
+      var anchorLineStart = _lineStartAt(code, target.fullStart);
+      // If the target is a previously injected widget, insert before its
+      // START marker so marker pairs never nest.
+      final beforeTarget = code.substring(0, anchorLineStart);
+      final startMarkerIndex = beforeTarget.lastIndexOf(_customStartMarker);
+      if (startMarkerIndex != -1 &&
+          beforeTarget
+              .substring(startMarkerIndex)
+              .replaceAll(_customStartMarker, '')
+              .trim()
+              .isEmpty) {
+        anchorLineStart = _lineStartAt(code, startMarkerIndex);
+      }
       if (anchorLineStart > strip.openBracket) {
         return '${code.substring(0, anchorLineStart)}'
             '$wrapped\n'
@@ -1259,7 +1277,25 @@ class DartWidgetInjectorService {
     }
 
     if (target.commaIndex != null) {
-      final afterComma = target.commaIndex! + 1;
+      var afterComma = target.commaIndex! + 1;
+      // If the target is a previously injected widget, insert after its
+      // END marker (and the spacing SizedBox that follows it) so marker
+      // pairs never nest.
+      final afterTarget = code.substring(afterComma);
+      final endMarkerMatch = RegExp(
+        r'^[ \t]*\r?\n[ \t]*' +
+            RegExp.escape(_customEndMarker) +
+            r'[ \t]*\r?\n([ \t]*const SizedBox\(height: 16\),[ \t]*\r?\n)?',
+      ).firstMatch(afterTarget);
+      if (endMarkerMatch != null) {
+        afterComma += endMarkerMatch.end;
+        final restAfterBlock = code.substring(afterComma);
+        final hasLeadingNewline =
+            RegExp(r'^[ \t]*\r?\n').hasMatch(restAfterBlock);
+        return '${code.substring(0, afterComma)}'
+            '$wrapped'
+            '${hasLeadingNewline ? restAfterBlock : '\n$elemIndent${restAfterBlock.trimLeft()}'}';
+      }
       final rest = code.substring(afterComma);
       final hasLeadingNewline = RegExp(r'^[ \t]*\r?\n').hasMatch(rest);
       return '${code.substring(0, afterComma)}\n'

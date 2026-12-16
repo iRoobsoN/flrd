@@ -8,7 +8,15 @@ void main(List<String> arguments) async {
   void addSharedOptions(ArgParser p) {
     p
       ..addOption('org', abbr: 'o', defaultsTo: 'com.example', help: 'Organization / Reverse domain identifier')
-      ..addOption('preset', abbr: 'p', defaultsTo: 'saas', allowed: ['saas', 'clean-lite', 'offline'], help: 'Architectural preset')
+      ..addOption('preset', abbr: 'p', defaultsTo: 'saas', allowed: ['saas', 'clean-lite', 'offline', 'boutique-service'], help: 'Architectural preset')
+      ..addOption('niche', defaultsTo: 'estetica', help: 'NichePack ID for boutique-service (estetica, barbearia_premium, odontologia, petshop, personal, psicologia)')
+      ..addOption('tenant-id', defaultsTo: '', help: 'Firestore tenantId for boutique-service (defaults to project name)')
+      ..addOption('firebase-project', defaultsTo: '', help: 'Optional Firebase project ID for .firebaserc and Hosting URL')
+      ..addOption('tenancy', defaultsTo: '', allowed: ['', 'local', 'single', 'multi'], help: 'Tenancy tier for boutique-service (local | single | multi)')
+      ..addOption('seed-mode', defaultsTo: 'rich_demo', allowed: ['rich_demo', 'catalog_only', 'empty_workspace'], help: 'Initial seed data for boutique-service (rich_demo | catalog_only | empty_workspace)')
+      ..addOption('billing-gateway', defaultsTo: 'both', allowed: ['both', 'asaas', 'stripe'], help: 'Cloud Functions billing webhook gateway (both | asaas | stripe)')
+      ..addOption('auth-mode', defaultsTo: 'demo', allowed: ['demo', 'prod'], help: 'Legacy alias for Firestore rules mode (demo | prod)')
+      ..addMultiOption('platforms', defaultsTo: const ['android', 'ios', 'web'], help: 'Comma-separated Flutter platforms (android,ios,web,windows,macos,linux)')
       ..addOption('nav', abbr: 'n', defaultsTo: 'tabs', allowed: ['tabs', 'drawer', 'adaptive'], help: 'Navigation shell style')
       ..addOption('path', defaultsTo: '.', help: 'Target parent directory')
       ..addMultiOption('permissions', help: 'Comma-separated permissions: camera,location,notifications,photos,biometrics')
@@ -131,6 +139,7 @@ ${parser.usage}
 Examples:
   flrd create my_saas_app --preset=saas --nav=tabs
   flrd create enterprise_app --preset=clean-lite --nav=adaptive --org=com.mycorp
+  flrd create navalha_ouro --preset=boutique-service --niche=barbearia_premium --tenancy=multi --seed-mode=catalog_only --billing-gateway=asaas --platforms=android,web
   flrd --interactive
 ''');
 }
@@ -151,6 +160,14 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
   }
 
   final presetStr = getOption<String>('preset', 'saas');
+  final nicheStr = getOption<String>('niche', 'estetica');
+  final tenantIdStr = getOption<String>('tenant-id', '');
+  final firebaseProjectStr = getOption<String>('firebase-project', '');
+  final tenancyStr = getOption<String>('tenancy', '');
+  final seedModeStr = getOption<String>('seed-mode', 'rich_demo');
+  final billingGatewayStr = getOption<String>('billing-gateway', 'both');
+  final authModeStr = getOption<String>('auth-mode', 'demo');
+  final rawPlatforms = getOption<List<String>>('platforms', const ['android', 'ios', 'web']);
   final navStr = getOption<String>('nav', 'tabs');
   final org = getOption<String>('org', 'com.example');
   final path = getOption<String>('path', '.');
@@ -162,6 +179,9 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
       break;
     case 'offline':
       preset = PresetType.offline;
+      break;
+    case 'boutique-service':
+      preset = PresetType.boutiqueService;
       break;
     case 'saas':
     default:
@@ -203,14 +223,47 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
     }
   }
 
-  return ProjectConfig(
+  final allowedPlatforms = const {'android', 'ios', 'web', 'windows', 'macos', 'linux'};
+  final targetPlatforms = rawPlatforms
+      .map((item) => item.trim().toLowerCase())
+      .where(allowedPlatforms.contains)
+      .toSet();
+
+  final isBoutique = preset == PresetType.boutiqueService;
+  final nichePack = isBoutique ? NichePack.byId(nicheStr) : null;
+  var firebaseConfig = FirebaseBlueprintConfig(
+    tenantId: tenantIdStr.trim().isNotEmpty ? tenantIdStr.trim() : projectName,
+    projectId: firebaseProjectStr.trim(),
+    authMode: FirebaseAuthMode.fromId(authModeStr),
+    billingGateway: BillingGateway.fromId(billingGatewayStr),
+  );
+  if (tenancyStr.trim().isNotEmpty) {
+    firebaseConfig = firebaseConfig.withTenancyModel(
+      TenancyModel.fromId(tenancyStr),
+    );
+  }
+
+  final baseConfig = ProjectConfig(
     projectName: projectName,
     orgId: org,
     outputPath: path,
     preset: preset,
-    navigationStyle: nav,
+    navigationStyle: isBoutique &&
+            !results.wasParsed('nav') &&
+            !(results.command?.wasParsed('nav') ?? false)
+        ? NavigationStyle.adaptiveRail
+        : nav,
     permissions: permissions.isEmpty ? {DevicePermission.notifications} : permissions,
+    targetPlatforms:
+        targetPlatforms.isEmpty ? const {'android', 'ios', 'web'} : targetPlatforms,
+    seedMode: SeedMode.fromId(seedModeStr),
+    nichePack: nichePack,
+    firebaseConfig: firebaseConfig,
   );
+  if (nichePack != null) {
+    return baseConfig.copyWith(seedColor: nichePack.branding.palette.primaryColor);
+  }
+  return baseConfig;
 }
 
 Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
@@ -245,11 +298,26 @@ Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
   stdout.writeln('  [1] SaaS / Indie Hacker (Riverpod + Supabase + Router Guards)');
   stdout.writeln('  [2] Clean-Lite (BLoC 8.x + Dio + GetIt DI)');
   stdout.writeln('  [3] Offline-First Utility (SQLite / Drift + Provider)');
+  stdout.writeln('  [4] Boutique Service OS (Whitelabel Multi-Nicho + Firestore + /#/agendar)');
   stdout.write('Enter choice [1]: ');
   final presetChoice = stdin.readLineSync()?.trim();
   PresetType preset = PresetType.saas;
   if (presetChoice == '2') preset = PresetType.cleanLite;
   if (presetChoice == '3') preset = PresetType.offline;
+  if (presetChoice == '4') preset = PresetType.boutiqueService;
+
+  NichePack? nichePack;
+  var firebaseConfig = const FirebaseBlueprintConfig();
+  if (preset == PresetType.boutiqueService) {
+    stdout.write('? Niche preset (estetica, barbearia_premium, odontologia, petshop, personal, psicologia) [estetica]: ');
+    final nicheInput = stdin.readLineSync()?.trim();
+    nichePack = NichePack.byId(nicheInput);
+    stdout.write('? Firestore tenantId [$name]: ');
+    final tenantInput = stdin.readLineSync()?.trim();
+    firebaseConfig = FirebaseBlueprintConfig(
+      tenantId: (tenantInput != null && tenantInput.isNotEmpty) ? tenantInput : name,
+    );
+  }
 
   // 4. Navigation Style
   stdout.writeln('\n? Choose a Navigation Layout:');
@@ -274,6 +342,8 @@ Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
     preset: preset,
     navigationStyle: nav,
     permissions: const {DevicePermission.notifications},
+    nichePack: nichePack,
+    firebaseConfig: firebaseConfig,
   );
 }
 

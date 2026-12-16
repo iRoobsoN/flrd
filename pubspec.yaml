@@ -1,7 +1,7 @@
 name: flrd
 description: "Flutter Rapid Deployment - The sleek desktop launcher for generating production-ready Flutter MVPs in seconds."
 publish_to: "none"
-version: 0.2.1
+version: 0.3.0
 
 environment:
   sdk: ">=3.2.0 <4.0.0"
@@ -44,3 +44,18 @@ flutter:
   uses-material-design: true
   assets:
     - assets/templates/
+    - assets/templates/presets/boutique_service/audio/
+    - assets/templates/presets/boutique_service/firebase/
+    - assets/templates/presets/boutique_service/lib/
+    - assets/templates/presets/boutique_service/lib/config/
+    - assets/templates/presets/boutique_service/lib/data/
+    - assets/templates/presets/boutique_service/lib/models/
+    - assets/templates/presets/boutique_service/lib/screens/
+    - assets/templates/presets/boutique_service/lib/screens/saas/
+    - assets/templates/presets/boutique_service/lib/services/
+    - assets/templates/presets/boutique_service/lib/state/
+    - assets/templates/presets/boutique_service/lib/theme/
+    - assets/templates/presets/boutique_service/lib/utils/
+    - assets/templates/presets/boutique_service/lib/widgets/
+    - assets/templates/presets/boutique_service/lib/widgets/dialogs/
+    - assets/templates/presets/boutique_service/test/

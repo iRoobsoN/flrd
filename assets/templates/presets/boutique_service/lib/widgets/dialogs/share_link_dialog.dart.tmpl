@@ -1,0 +1,172 @@
+import 'package:flutter/services.dart';
+{{UI_IMPORT}}
+
+import '../../config/niche_config.dart';
+import '../../services/voice_assistant_service.dart';
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../boutique_components.dart';
+
+class ShareLinkDialog extends StatelessWidget {
+  final BusinessStore store;
+  final VoidCallback onOpenPublicPreview;
+
+  const ShareLinkDialog({
+    super.key,
+    required this.store,
+    required this.onOpenPublicPreview,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required BusinessStore store,
+    required VoidCallback onOpenPublicPreview,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => ShareLinkDialog(
+        store: store,
+        onOpenPublicPreview: onOpenPublicPreview,
+      ),
+    );
+  }
+
+  Future<void> _copy(BuildContext context, String text, String label) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    await VoiceAssistantService.play(
+      VoiceClip.linkCopied,
+      enabled: store.profile.voiceEnabled,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$label copiado!')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = store.publicBookingUrl;
+    return LuxuryModalFrame(
+      title: 'Link do Cliente',
+      subtitle: 'Agendamento guiado em #${NicheConfig.publicRoute} • 0 créditos IA • Anti-spam',
+      icon: Icons.link_rounded,
+      footer: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                onOpenPublicPreview();
+              },
+              icon: const Icon(Icons.visibility_outlined, size: 18),
+              label: const Text('Abrir Prévia'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () => _copy(context, url, 'Link público'),
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('Copiar Link'),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LuxuryCard(
+            color: AppColors.primarySoft,
+            borderColor: AppColors.primary.withValues(alpha: 0.3),
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                const Icon(Icons.public_rounded, color: AppColors.primaryDark),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SelectableText(
+                    url,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _CopyableTemplateCard(
+            title: 'Mensagem de Ausência (WhatsApp Business)',
+            text: store.awayWhatsappCopy,
+            onCopy: () => _copy(
+              context,
+              store.awayWhatsappCopy,
+              'Mensagem de ausência',
+            ),
+          ),
+          const SizedBox(height: 12),
+          _CopyableTemplateCard(
+            title: 'Bio do Instagram',
+            text: store.instagramBioCopy,
+            onCopy: () => _copy(
+              context,
+              store.instagramBioCopy,
+              'Bio do Instagram',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CopyableTemplateCard extends StatelessWidget {
+  final String title;
+  final String text;
+  final VoidCallback onCopy;
+
+  const _CopyableTemplateCard({
+    required this.title,
+    required this.text,
+    required this.onCopy,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LuxuryCard(
+      padding: const EdgeInsets.all(14),
+      color: AppColors.surfaceWarm.withValues(alpha: 0.55),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onCopy,
+                icon: const Icon(Icons.copy_rounded, size: 15),
+                label: const Text('Copiar'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            text,
+            style: const TextStyle(
+              color: AppColors.ink,
+              fontSize: 12.5,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

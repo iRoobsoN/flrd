@@ -1,0 +1,79 @@
+{{UI_IMPORT}}
+
+/// Compile-time whitelabel manifesto synthesized by FLRD from the selected `NichePack`.
+class NicheConfig {
+  NicheConfig._();
+
+  static const String projectSlug = '{{PROJECT_NAME}}';
+  static const String nicheId = '{{NICHE_ID}}';
+  static const String nicheLabel = '{{NICHE_LABEL}}';
+  static const String locale = '{{LOCALE}}';
+  static const String currencySymbol = '{{CURRENCY_SYMBOL}}';
+
+  // Wizard selections actually honored by the generated app
+  static const String navigationStyle = '{{NAVIGATION_STYLE}}';
+  static const bool enableDarkTheme = {{ENABLE_DARK_THEME}};
+  static const String seedMode = '{{SEED_MODE}}';
+  static const bool isMultiTenantSaas = {{IS_MULTI_TENANT}};
+  static const bool includeSuperAdmin = {{INCLUDE_SUPER_ADMIN}};
+  static const String defaultTenantSlug = '{{TENANT_SLUG}}';
+  static const String billingGateway = '{{BILLING_GATEWAY}}';
+
+  // Branding defaults (editable at runtime in BusinessProfile via SettingsDialog)
+  static const String defaultBusinessName = '{{DEFAULT_BUSINESS_NAME}}';
+  static const String defaultOwnerName = '{{DEFAULT_OWNER_NAME}}';
+  static const String defaultAssistantName = '{{DEFAULT_ASSISTANT_NAME}}';
+  static const IconData brandIcon = Icons.{{BRAND_ICON}};
+  static const String displayFont = '{{DISPLAY_FONT}}';
+  static const String bodyFont = '{{BODY_FONT}}';
+
+  // Domain vocabulary
+  static const String businessSingular = '{{VOCAB_BUSINESS_SINGULAR}}';
+  static const String professionalTitle = '{{VOCAB_PROFESSIONAL_TITLE}}';
+  static const String customerSingular = '{{VOCAB_CUSTOMER_SINGULAR}}';
+  static const String customerPlural = '{{VOCAB_CUSTOMER_PLURAL}}';
+  static const String serviceSingular = '{{VOCAB_SERVICE_SINGULAR}}';
+  static const String servicePlural = '{{VOCAB_SERVICE_PLURAL}}';
+  static const String recordSectionTitle = '{{VOCAB_RECORD_SECTION_TITLE}}';
+  static const String profileTagLabel = '{{VOCAB_PROFILE_TAG_LABEL}}';
+  static const String profileTagDefault = '{{VOCAB_PROFILE_TAG_DEFAULT}}';
+  static const String criticalAlertLabel = '{{VOCAB_CRITICAL_ALERT_LABEL}}';
+  static const String specialFlagLabel = '{{VOCAB_SPECIAL_FLAG_LABEL}}';
+  static const String restrictionsLabel = '{{VOCAB_RESTRICTIONS_LABEL}}';
+  static const String publicRoute = '{{PUBLIC_ROUTE}}';
+
+  static const List<String> tabLabels = [
+    '{{TAB_LABEL_0}}',
+    '{{TAB_LABEL_1}}',
+    '{{TAB_LABEL_2}}',
+    '{{TAB_LABEL_3}}',
+    '{{TAB_LABEL_4}}',
+  ];
+
+  static const List<IconData> tabIcons = [
+    Icons.{{TAB_ICON_0}},
+    Icons.{{TAB_ICON_1}},
+    Icons.{{TAB_ICON_2}},
+    Icons.{{TAB_ICON_3}},
+    Icons.{{TAB_ICON_4}},
+  ];
+
+  // Public & retention copy templates
+  static const String welcomeGreetingTemplate = '{{COPY_WELCOME}}';
+  static const String awayWhatsappTemplate = '{{COPY_AWAY_WHATSAPP}}';
+  static const String instagramBioTemplate = '{{COPY_INSTAGRAM_BIO}}';
+  static const String returnMessageTemplate = '{{COPY_RETURN_MESSAGE}}';
+
+  // Native & Web bridge identifiers
+  static const String voiceChannelName = '{{PROJECT_NAME}}/voice';
+  static const String webJsPrefix = '{{WEB_JS_PREFIX}}';
+  static const bool offlineVoiceEnabledByDefault = {{INCLUDE_VOICE_PACK}};
+
+  static String formatTemplate(String template, Map<String, String> values) {
+    var result = template;
+    values.forEach((key, value) {
+      result = result.replaceAll('{$key}', value);
+    });
+    return result;
+  }
+}

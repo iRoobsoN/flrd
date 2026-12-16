@@ -370,43 +370,96 @@ class _DependenciesReviewBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Optional clean-minimal scaffold switch
+        if (config.preset == PresetType.boutiqueService) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'DADOS INICIAIS (MANTÉM 100% DAS TELAS DO PRESET)',
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: SeedMode.values.map((mode) {
+                    return ChoiceChip(
+                      key: ValueKey('deps_seed_mode_${mode.id}'),
+                      label: Text(mode.label, style: const TextStyle(fontSize: 11)),
+                      selected: config.seedMode == mode,
+                      onSelected: (_) => ref
+                          .read(wizardProvider.notifier)
+                          .updateConfig((c) => c.copyWith(seedMode: mode)),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  config.seedMode.description,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+
+        // Explicit blank-shell switch (clearly distinguished from empty seed data!)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: config.minimalScaffold
+                ? AppColors.danger.withValues(alpha: 0.08)
+                : AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: config.minimalScaffold
-                  ? AppColors.secondary.withOpacity(0.45)
+                  ? AppColors.danger.withValues(alpha: 0.65)
                   : AppColors.borderSubtle,
             ),
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.cleaning_services_rounded,
-                size: 16,
-                color: AppColors.secondary,
+              Icon(
+                config.minimalScaffold
+                    ? Icons.warning_amber_rounded
+                    : Icons.cleaning_services_rounded,
+                size: 18,
+                color: config.minimalScaffold ? AppColors.danger : AppColors.secondary,
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Modo Estrutura Mínima Limpa (sem arquivos de exemplo do preset)',
+                      'Esqueleto Mínimo (NÃO gera telas do preset)',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: config.minimalScaffold
+                            ? AppColors.danger
+                            : AppColors.textPrimary,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      'Gera apenas pubspec customizado, AppTheme, main.dart enxuto e permissões nativas.',
+                    const Text(
+                      'Descarta todas as telas de domínio, Firebase e modais do template. Mantém apenas o menu de navegação escolhido, tema, cores e PermissionService (e remove pacotes não usados). Para remover só dados fictícios, use "Produção Limpo" acima!',
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 10.5,
+                        height: 1.3,
                       ),
                     ),
                   ],
@@ -415,7 +468,7 @@ class _DependenciesReviewBodyState
               Switch.adaptive(
                 key: const ValueKey('advanced_minimal_scaffold_switch'),
                 value: config.minimalScaffold,
-                activeColor: AppColors.secondary,
+                activeColor: AppColors.danger,
                 onChanged: (val) => ref
                     .read(wizardProvider.notifier)
                     .updateConfig((c) => c.copyWith(minimalScaffold: val)),

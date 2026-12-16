@@ -71,6 +71,47 @@ class BottomActionBar extends ConsumerWidget {
           const SizedBox(width: 10),
 
           // Optional quick access to review/edit planned pubspec.yaml dependencies
+          if (state.config.shouldSynthesizeMinimalApp) ...[
+            Tooltip(
+              message:
+                  'ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.',
+              child: InkWell(
+                key: const ValueKey('bottom_bar_minimal_warning_badge'),
+                borderRadius: BorderRadius.circular(6),
+                onTap: () => DependenciesReviewDialog.show(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.danger.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 13,
+                        color: AppColors.danger,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'ESQUELETO MÍNIMO',
+                        style: TextStyle(
+                          color: AppColors.danger,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           Tooltip(
             message:
                 'Opções Avançadas (Opcional): revisar dependências antes de criar',
@@ -81,7 +122,7 @@ class BottomActionBar extends ConsumerWidget {
               child: _Badge(
                 label: 'Deps',
                 value:
-                    '${state.config.resolvedPackagesToInstall.length}${state.config.hasCustomDependencies ? "*" : ""}',
+                    '${state.config.resolvedPackagesForGenerator.length}${state.config.hasCustomDependencies ? "*" : ""}',
                 icon: Icons.tune_rounded,
               ),
             ),
@@ -93,17 +134,18 @@ class BottomActionBar extends ConsumerWidget {
             TextButton.icon(
               key: const ValueKey('wizard_back_button'),
               onPressed: () => notifier.previousStep(),
-              icon: const Icon(Icons.arrow_back_rounded, size: 16),
+              icon: const Icon(Icons.arrow_back_rounded, size: 15),
               label: const Text('Voltar'),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                visualDensity: VisualDensity.compact,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
           ],
 
-          if (!isLastStep)
+          if (!isLastStep) ...[
             ElevatedButton.icon(
               key: const ValueKey('wizard_next_button'),
               onPressed: () {
@@ -112,33 +154,31 @@ class BottomActionBar extends ConsumerWidget {
                   AppToast.error(context, err);
                 }
               },
-              icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 15),
               label: const Text('Continuar'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.surfaceHover,
                 foregroundColor: AppColors.textPrimary,
                 elevation: 0,
                 side: const BorderSide(color: AppColors.border),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                visualDensity: VisualDensity.compact,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+          ],
 
-          const SizedBox(width: 10),
-
-          // Primary Launch / Generate Button (blocked until all 6 steps completed)
+          // Primary Launch / Generate Button (Fast-Track: unlocked as soon as Step 1 is valid)
           _GenerateHeroButton(
             enabled: canGenerate,
-            remainingSteps: WizardStep.values.length - state.completedCount,
             onPressed: () {
               if (!canGenerate) {
-                final pending = state.firstIncompleteStep;
-                AppToast.info(
-                  context,
-                  'Passe por todas as 6 etapas antes de criar o projeto (pendente: ${pending.title}).',
-                );
+                final err = state.validateStep(WizardStep.project) ??
+                    'Defina nome, org e pasta de destino na Etapa 1 antes de criar.';
+                AppToast.info(context, err);
                 return;
               }
               onGenerate();
@@ -199,12 +239,10 @@ class _Badge extends StatelessWidget {
 
 class _GenerateHeroButton extends StatefulWidget {
   final bool enabled;
-  final int remainingSteps;
   final VoidCallback onPressed;
 
   const _GenerateHeroButton({
     required this.enabled,
-    required this.remainingSteps,
     required this.onPressed,
   });
 
@@ -219,12 +257,12 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
   Widget build(BuildContext context) {
     final label = widget.enabled
         ? 'Criar Projeto Flutter'
-        : 'Faltam ${widget.remainingSteps} ${widget.remainingSteps == 1 ? "etapa" : "etapas"}';
+        : 'Defina nome e pasta';
 
     return Tooltip(
       message: widget.enabled
-          ? 'Todas as etapas concluídas. Clique para gerar o app!'
-          : 'Passe por todas as 6 etapas para liberar a criação.',
+          ? 'Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.'
+          : 'Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.',
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
@@ -236,7 +274,7 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
           onTap: widget.onPressed,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               gradient: widget.enabled ? AppColors.primaryGradient : null,
               color: widget.enabled ? null : AppColors.surfaceCard,

@@ -1,0 +1,351 @@
+{{UI_IMPORT}}
+
+import '../../config/firebase_tenant_config.dart';
+import '../../state/business_store.dart';
+import '../../state/tenant_session_store.dart';
+import '../../theme/app_theme.dart';
+import '../boutique_components.dart';
+
+class SettingsDialog extends StatefulWidget {
+  final BusinessStore store;
+  final TenantSessionStore? session;
+
+  const SettingsDialog({super.key, required this.store, this.session});
+
+  static Future<void> show(
+    BuildContext context,
+    BusinessStore store, {
+    TenantSessionStore? session,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => SettingsDialog(store: store, session: session),
+    );
+  }
+
+  @override
+  State<SettingsDialog> createState() => _SettingsDialogState();
+}
+
+class _SettingsDialogState extends State<SettingsDialog> {
+  late final TextEditingController _businessCtrl;
+  late final TextEditingController _ownerCtrl;
+  late final TextEditingController _assistantCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _apiKeyCtrl;
+  late int _startHour;
+  late int _endHour;
+  late bool _voiceEnabled;
+  bool _obscureKey = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.store.profile;
+    _businessCtrl = TextEditingController(text: p.businessName);
+    _ownerCtrl = TextEditingController(text: p.ownerName);
+    _assistantCtrl = TextEditingController(text: p.assistantName);
+    _phoneCtrl = TextEditingController(text: p.phone);
+    _apiKeyCtrl = TextEditingController(text: p.geminiApiKey);
+    _startHour = p.workStartHour;
+    _endHour = p.workEndHour;
+    _voiceEnabled = p.voiceEnabled;
+  }
+
+  @override
+  void dispose() {
+    _businessCtrl.dispose();
+    _ownerCtrl.dispose();
+    _assistantCtrl.dispose();
+    _phoneCtrl.dispose();
+    _apiKeyCtrl.dispose();
+    super.dispose();
+  }
+
+  static const List<Color> _brandSwatches = [
+    AppColors.primary,
+    Color(0xFF0EA5E9),
+    Color(0xFF6366F1),
+    Color(0xFF10B981),
+    Color(0xFF8C5A3C),
+    Color(0xFF2D6A6A),
+    Color(0xFFD97706),
+    Color(0xFFE11D48),
+  ];
+
+  String _selectedHex = '';
+
+  Future<void> _save() async {
+    final updated = widget.store.profile.copyWith(
+      businessName: _businessCtrl.text.trim().isEmpty
+          ? widget.store.profile.businessName
+          : _businessCtrl.text.trim(),
+      ownerName: _ownerCtrl.text.trim().isEmpty
+          ? widget.store.profile.ownerName
+          : _ownerCtrl.text.trim(),
+      assistantName: _assistantCtrl.text.trim().isEmpty
+          ? widget.store.profile.assistantName
+          : _assistantCtrl.text.trim(),
+      phone: _phoneCtrl.text.trim(),
+      workStartHour: _startHour,
+      workEndHour: _endHour <= _startHour ? _startHour + 1 : _endHour,
+      voiceEnabled: _voiceEnabled,
+      geminiApiKey: _apiKeyCtrl.text.trim(),
+    );
+    await widget.store.updateProfile(
+      updated,
+      brandPrimaryHex: _selectedHex.isEmpty ? null : _selectedHex,
+    );
+    if (_selectedHex.isNotEmpty && widget.session != null) {
+      await widget.session!.updateActiveBrandColor(_selectedHex);
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Personalização salva com sucesso.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LuxuryModalFrame(
+      title: 'Personalizar Negócio',
+      subtitle:
+          'Tenant: ${FirebaseTenantConfig.tenantId} • ${widget.store.isCloudConnected ? "Firestore online" : "Modo offline-first"}',
+      icon: Icons.tune_rounded,
+      footer: Row(
+        children: [
+          TextButton.icon(
+            onPressed: () async {
+              await widget.store.resetDemoData();
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Dados de demonstração restaurados.')),
+              );
+            },
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+            label: const Text('Resetar Demo'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.alert),
+          ),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: _save,
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: const Text('Salvar'),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _businessCtrl,
+            decoration: const InputDecoration(labelText: 'Nome do negócio'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _ownerCtrl,
+                  decoration: const InputDecoration(labelText: 'Responsável'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _assistantCtrl,
+                  decoration: const InputDecoration(labelText: 'Assistente IA'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _phoneCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'WhatsApp do negócio',
+              hintText: '11999990000',
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Expediente diário',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _HourStepper(
+                  label: 'Início',
+                  hour: _startHour,
+                  onDecrease: _startHour > 6
+                      ? () => setState(() => _startHour--)
+                      : null,
+                  onIncrease: _startHour < _endHour - 1
+                      ? () => setState(() => _startHour++)
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _HourStepper(
+                  label: 'Fim',
+                  hour: _endHour,
+                  onDecrease: _endHour > _startHour + 1
+                      ? () => setState(() => _endHour--)
+                      : null,
+                  onIncrease: _endHour < 23
+                      ? () => setState(() => _endHour++)
+                      : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          LuxuryCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            color: AppColors.surfaceWarm.withValues(alpha: 0.55),
+            child: Row(
+              children: [
+                const Icon(Icons.volume_up_rounded, color: AppColors.primaryDark),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Voz neural offline (R\$ 0)',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                      Text(
+                        'Reproduz alertas locais sem custo de TTS.',
+                        style: TextStyle(color: AppColors.muted, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _voiceEnabled,
+                  onChanged: (v) => setState(() => _voiceEnabled = v),
+                ),
+              ],
+            ),
+          ),
+          if (widget.session != null) ...[
+            const SizedBox(height: 14),
+            const Text(
+              'Cor primária desta empresa (ao vivo)',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: _brandSwatches.map((color) {
+                final hex = AppColors.toHex(color);
+                final currentHex = _selectedHex.isNotEmpty
+                    ? _selectedHex
+                    : (widget.session!.activeTenant?.primaryHex ?? '');
+                final active = currentHex == hex;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedHex = hex),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: active ? AppColors.inkOf(context) : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                    child: active
+                        ? const Icon(Icons.check, size: 15, color: Colors.white)
+                        : null,
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          TextField(
+            controller: _apiKeyCtrl,
+            obscureText: _obscureKey,
+            decoration: InputDecoration(
+              labelText: 'Gemini API Key (opcional • somente local)',
+              hintText: 'Deixe vazio para modo Demo offline',
+              suffixIcon: IconButton(
+                onPressed: () => setState(() => _obscureKey = !_obscureKey),
+                icon: Icon(
+                  _obscureKey ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Segurança: a chave Gemini fica salva apenas neste aparelho (SharedPreferences) e NUNCA é enviada ao Cloud Firestore.',
+            style: TextStyle(color: AppColors.muted, fontSize: 11.5),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HourStepper extends StatelessWidget {
+  final String label;
+  final int hour;
+  final VoidCallback? onDecrease;
+  final VoidCallback? onIncrease;
+
+  const _HourStepper({
+    required this.label,
+    required this.hour,
+    this.onDecrease,
+    this.onIncrease,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceWarm.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                Text(
+                  '${hour.toString().padLeft(2, '0')}:00',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: onDecrease,
+            icon: const Icon(Icons.remove_circle_outline_rounded, size: 19),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: onIncrease,
+            icon: const Icon(Icons.add_circle_outline_rounded, size: 19),
+          ),
+        ],
+      ),
+    );
+  }
+}

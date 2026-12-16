@@ -1,0 +1,65 @@
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+Future<bool> playWebChime(String jsPrefix) async {
+  try {
+    final fn = globalContext.getProperty('${jsPrefix}PlayChime'.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      final result = (fn as JSFunction).callAsFunction();
+      if (result != null && result.isA<JSBoolean>()) {
+        return (result as JSBoolean).toDart;
+      }
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+String webNotifyPermissionStatus(String jsPrefix) {
+  try {
+    final fn =
+        globalContext.getProperty('${jsPrefix}NotifyPermissionStatus'.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      final result = (fn as JSFunction).callAsFunction();
+      if (result != null && result.isA<JSString>()) {
+        return (result as JSString).toDart;
+      }
+    }
+  } catch (_) {}
+  return 'unsupported';
+}
+
+Future<String> requestWebNotifyPermission(String jsPrefix) async {
+  try {
+    final fn =
+        globalContext.getProperty('${jsPrefix}RequestNotifyPermission'.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      final promise = (fn as JSFunction).callAsFunction();
+      if (promise != null && promise.isA<JSPromise>()) {
+        final resolved = await (promise as JSPromise).toDart;
+        if (resolved != null && resolved.isA<JSString>()) {
+          return (resolved as JSString).toDart;
+        }
+      }
+    }
+  } catch (_) {}
+  return 'denied';
+}
+
+Future<bool> showWebNotification(
+  String jsPrefix,
+  String title,
+  String body,
+) async {
+  try {
+    final fn = globalContext.getProperty('${jsPrefix}Notify'.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      final result =
+          (fn as JSFunction).callAsFunction(null, title.toJS, body.toJS);
+      if (result != null && result.isA<JSBoolean>()) {
+        return (result as JSBoolean).toDart;
+      }
+    }
+  } catch (_) {}
+  return false;
+}

@@ -1,0 +1,197 @@
+{{UI_IMPORT}}
+
+import '../../config/niche_config.dart';
+import '../../state/business_store.dart';
+import '../../state/tenant_session_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../../widgets/boutique_components.dart';
+
+/// Multi-Tenant SaaS subscription & gateway paywall screen (Asaas BR / Stripe).
+class BillingPaywallScreen extends StatefulWidget {
+  final TenantSessionStore session;
+  final BusinessStore store;
+
+  const BillingPaywallScreen({
+    super.key,
+    required this.session,
+    required this.store,
+  });
+
+  @override
+  State<BillingPaywallScreen> createState() => _BillingPaywallScreenState();
+}
+
+class _BillingPaywallScreenState extends State<BillingPaywallScreen> {
+  String _selectedGateway =
+      NicheConfig.billingGateway == 'stripe' ? 'stripe' : 'asaas';
+
+  static const _plans = [
+    (
+      id: 'starter',
+      name: 'Starter',
+      price: 59.0,
+      credits: 60,
+      seats: '1 profissional',
+      perks: ['Agenda + Link público por slug', 'Radar de Retorno ilimitado', '60 créditos IA/mês'],
+    ),
+    (
+      id: 'pro',
+      name: 'Pro',
+      price: 99.0,
+      credits: 150,
+      seats: 'Até 3 profissionais',
+      perks: ['Tudo do Starter + RBAC', 'Push FCM em tempo real', '150 créditos IA/mês'],
+    ),
+    (
+      id: 'studio',
+      name: 'Studio Boutique',
+      price: 149.0,
+      credits: 350,
+      seats: 'Até 8 profissionais',
+      perks: ['Multi-unidades + cor própria', 'Relatórios de caixa completos', '350 créditos IA/mês'],
+    ),
+    (
+      id: 'enterprise',
+      name: 'Enterprise',
+      price: 299.0,
+      credits: 1000,
+      seats: 'Ilimitado',
+      perks: ['SLA prioritário + domínio próprio', 'Webhooks e API', '1.000 créditos IA/mês'],
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final activePlan = widget.session.activeTenant?.plan ?? widget.store.billing.plan;
+    final showBoth = NicheConfig.billingGateway == 'both';
+
+    return Scaffold(
+      backgroundColor: AppColors.bgOf(context),
+      appBar: AppBar(title: const Text('Planos & Assinatura SaaS')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(18),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showBoth) ...[
+                  LuxuryPillSwitch(
+                    options: const ['Asaas (Pix / Boleto BR)', 'Stripe (Cartão Global)'],
+                    selectedIndex: _selectedGateway == 'asaas' ? 0 : 1,
+                    onChanged: (i) =>
+                        setState(() => _selectedGateway = i == 0 ? 'asaas' : 'stripe'),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: _plans.map((plan) {
+                    final current = activePlan == plan.id;
+                    return SizedBox(
+                      width: 280,
+                      child: LuxuryCard(
+                        padding: const EdgeInsets.all(18),
+                        borderColor:
+                            current ? AppColors.primaryOf(context) : null,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    plan.name,
+                                    style: AppTheme.displayStyle(
+                                      fontSize: 20,
+                                      color: AppColors.inkOf(context),
+                                    ),
+                                  ),
+                                ),
+                                if (current)
+                                  const LuxuryBadge(
+                                    label: 'Atual',
+                                    background: AppColors.successSoft,
+                                    foreground: AppColors.success,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${PtBrFormat.currency(plan.price)}/mês',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primaryOf(context),
+                              ),
+                            ),
+                            Text(
+                              plan.seats,
+                              style: TextStyle(
+                                color: AppColors.mutedOf(context),
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            ...plan.perks.map(
+                              (perk) => Padding(
+                                padding: const EdgeInsets.only(bottom: 5),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.check_rounded,
+                                      size: 15,
+                                      color: AppColors.success,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        perk,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: current
+                                    ? null
+                                    : () {
+                                        widget.session
+                                            .updateActivePlan(plan.id, plan.price);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Plano ${plan.name} selecionado via ${_selectedGateway.toUpperCase()} (em produção, finalize via Cloud Function billingWebhook).',
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                child: Text(
+                                  current
+                                      ? 'Plano Ativo'
+                                      : 'Assinar (${_selectedGateway.toUpperCase()})',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

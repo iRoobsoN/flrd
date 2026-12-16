@@ -1,0 +1,80 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../config/niche_config.dart';
+import 'alert_feedback_service.dart';
+import 'voice_player_stub.dart'
+    if (dart.library.js_interop) 'voice_player_web.dart';
+
+/// 15 zero-cost offline neural voice clips (`assets/audio/voice/<id>.mp3`).
+enum VoiceClip {
+  welcome('welcome'),
+  newBooking('new_booking'),
+  bookingApproved('booking_approved'),
+  bookingCompleted('booking_completed'),
+  bookingCancelled('booking_cancelled'),
+  returnRadar('return_radar'),
+  briefingReady('briefing_ready'),
+  voiceSaved('voice_saved'),
+  daySummary('day_summary'),
+  cashflowOk('cashflow_ok'),
+  slotConflict('slot_conflict'),
+  linkCopied('link_copied'),
+  creditsLow('credits_low'),
+  settingsSaved('settings_saved'),
+  alertTest('alert_test');
+
+  final String id;
+  const VoiceClip(this.id);
+
+  String get assetPath => 'assets/audio/voice/$id.mp3';
+}
+
+/// Plays offline voice clips via native Android `MethodChannel` (`MediaPlayer`)
+/// or HTML5 `Audio` on Web, falling back gently to a soft chime if MP3 clips
+/// have not been added yet. Zero recurring TTS cost and zero heavy plugins.
+class VoiceAssistantService {
+  VoiceAssistantService._();
+
+  static const MethodChannel _channel =
+      MethodChannel(NicheConfig.voiceChannelName);
+
+  static Future<void> play(
+    VoiceClip clip, {
+    required bool enabled,
+    bool fallbackToChime = false,
+  }) async {
+    if (!enabled) return;
+
+    var played = false;
+    if (kIsWeb) {
+      played = await playWebVoiceClip(NicheConfig.webJsPrefix, clip.id);
+    } else if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final result = await _channel.invokeMethod<bool>(
+          'playAsset',
+          {'assetPath': clip.assetPath},
+        );
+        played = result ?? false;
+      } catch (_) {
+        played = false;
+      }
+    }
+
+    if (!played && fallbackToChime) {
+      await AlertFeedbackService.playChime();
+    }
+  }
+
+  static Future<void> stop() async {
+    if (kIsWeb) {
+      await stopWebVoiceClip(NicheConfig.webJsPrefix);
+      return;
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await _channel.invokeMethod<bool>('stop');
+      } catch (_) {}
+    }
+  }
+}

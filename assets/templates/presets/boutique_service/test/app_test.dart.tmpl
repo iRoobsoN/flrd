@@ -1,0 +1,215 @@
+{{UI_IMPORT}}
+import 'package:flutter_test/flutter_test.dart';
+{{GOOGLE_FONTS_TEST_IMPORT}}
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:{{PROJECT_NAME}}/config/niche_config.dart';
+import 'package:{{PROJECT_NAME}}/main.dart';
+import 'package:{{PROJECT_NAME}}/models/models.dart';
+import 'package:{{PROJECT_NAME}}/services/firestore_sync_service.dart';
+import 'package:{{PROJECT_NAME}}/state/business_store.dart';
+import 'package:{{PROJECT_NAME}}/state/tenant_session_store.dart';
+
+void main() {
+  setUpAll(() {
+{{GOOGLE_FONTS_TEST_SETUP}}
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('Boutique Service OS — Domain, Anti-Spam & Multi-Tenant Rules', () {
+    test('Pending online request does NOT block agenda slot or inflate cashflow', () async {
+      final store = BusinessStore();
+      await store.load(enableCloudSync: false);
+
+      if (store.activeServices.isEmpty) {
+        await store.saveService(
+          const ServiceItem(
+            id: 'srv_test',
+            name: 'Serviço Teste',
+            price: 150.0,
+            durationMinutes: 60,
+            returnCycleDays: 30,
+            description: 'Descrição teste',
+          ),
+        );
+      }
+
+      final initialRealized = store.realizedMonthIncome;
+      final initialExpected = store.expectedMonthIncome;
+      final service = store.activeServices.first;
+      final targetSlot = DateTime.now().add(const Duration(days: 3));
+      final slot = DateTime(targetSlot.year, targetSlot.month, targetSlot.day, 11, 0);
+
+      final req = await store.submitPublicBookingRequest(
+        service: service,
+        dateTime: slot,
+        customerName: 'Visitante Online',
+        customerPhone: '11988887777',
+        acceptedPrivacyAt: DateTime.now(),
+      );
+
+      expect(req.status, BookingStatus.pending);
+      expect(req.isOnlineRequest, isTrue);
+      expect(req.acceptedPrivacyAt, isNotNull);
+      expect(store.hasSlotConflict(start: slot, durationMinutes: service.durationMinutes), isFalse);
+      expect(store.realizedMonthIncome, initialRealized);
+      expect(store.expectedMonthIncome, initialExpected);
+
+      // Approving locks the slot and enables completion into cashflow.
+      final approved = await store.approveOnlineRequest(req.id);
+      expect(approved.error, isNull);
+      expect(approved.approved?.status, BookingStatus.confirmed);
+      expect(store.hasSlotConflict(start: slot, durationMinutes: service.durationMinutes), isTrue);
+
+      await store.completeBooking(
+        bookingId: req.id,
+        paymentMethod: PaymentMethod.pix,
+      );
+      expect(store.realizedMonthIncome, closeTo(initialRealized + service.price, 0.01));
+    });
+
+    test('Radar de Retorno calculates recoverable revenue and builds message with 0 AI credits', () async {
+      final store = BusinessStore();
+      await store.load(enableCloudSync: false);
+
+      if (NicheConfig.seedMode != 'rich_demo') {
+        await store.saveService(
+          const ServiceItem(
+            id: 'srv_ret',
+            name: 'Serviço Recorrente',
+            price: 180.0,
+            durationMinutes: 60,
+            returnCycleDays: 20,
+            description: 'Teste',
+          ),
+        );
+        await store.saveCustomer(
+          CustomerRecord(
+            id: 'cli_ret',
+            name: 'Cliente Retorno',
+            phone: '11999990001',
+            profileTag: 'VIP',
+            lastVisitDate: DateTime.now().subtract(const Duration(days: 35)),
+            lastServiceName: 'Serviço Recorrente',
+          ),
+        );
+      }
+
+      final creditsBefore = store.billing.totalAvailableCredits;
+      final opportunities = store.returnOpportunities;
+      expect(opportunities, isNotEmpty);
+      expect(store.recoverableRevenue, greaterThan(0));
+
+      final message = store.buildReturnMessage(opportunities.first);
+      expect(message.trim(), isNotEmpty);
+      expect(store.billing.totalAvailableCredits, creditsBefore);
+    });
+
+    test('AI Credit Gatekeeper debits, caps ledger at 50, blocks insufficient balance, and resets', () async {
+      final store = BusinessStore();
+      await store.load(enableCloudSync: false);
+
+      final startCredits = store.billing.totalAvailableCredits;
+      final ok = store.consumeAiCredits(
+        cost: 2,
+        action: 'Teste',
+        note: 'Verificação',
+      );
+      expect(ok, isTrue);
+      expect(store.billing.totalAvailableCredits, startCredits - 2);
+
+      final denied = store.consumeAiCredits(
+        cost: startCredits + 500,
+        action: 'Excesso',
+        note: 'Deve bloquear',
+      );
+      expect(denied, isFalse);
+
+      await store.simulateMonthlyCreditReset();
+      expect(store.billing.creditsRemaining, store.billing.monthlyAllowance);
+      expect(store.billing.ledger.length, lessThanOrEqualTo(BillingState.maxLedgerEntries));
+    });
+
+    test('Zero-Secret Policy strips geminiApiKey from Firestore payloads', () {
+      const profile = BusinessProfile(
+        businessName: 'Studio Teste',
+        ownerName: 'Ana',
+        assistantName: 'Clara',
+        phone: '11999990000',
+        geminiApiKey: 'AIzaSy_SECRET_SHOULD_NEVER_SYNC',
+      );
+
+      final sanitized = TenantFirestoreSyncService.sanitizeProfileJson(profile);
+      expect(sanitized['geminiApiKey'], '');
+      expect(profile.toJson(includeLocalSecrets: false)['geminiApiKey'], '');
+      expect(profile.toJson(includeLocalSecrets: true)['geminiApiKey'], isNotEmpty);
+    });
+
+    test('RBAC TenantRole guards cashflow, team, and billing permissions', () {
+      expect(TenantRole.owner.canViewCashflow, isTrue);
+      expect(TenantRole.owner.canManageTeam, isTrue);
+      expect(TenantRole.admin.canViewCashflow, isTrue);
+      expect(TenantRole.admin.canManageTeam, isFalse);
+      expect(TenantRole.staff.canViewCashflow, isFalse);
+      expect(TenantRole.staff.canManageBilling, isFalse);
+    });
+  });
+
+  group('Boutique Service OS — Mobile Layout & Public Link Smoke Tests', () {
+    testWidgets('HomeShell renders on 390x820 phone viewport without overflow across tabs', (tester) async {
+      tester.view.physicalSize = const Size(390, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final session = TenantSessionStore();
+      if (NicheConfig.isMultiTenantSaas) {
+        await session.enterDemoSession();
+      }
+      final store = BusinessStore();
+      await store.load(enableCloudSync: false);
+
+      await tester.pumpWidget(
+        BoutiqueServiceApp(store: store, session: session),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      for (var tab = 0; tab < 5; tab++) {
+        store.setTabIndex(tab);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('Public booking route renders deterministic flow with 0 AI credit usage', (tester) async {
+      tester.view.physicalSize = const Size(390, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final store = BusinessStore();
+      await store.load(enableCloudSync: false);
+      final creditsBefore = store.billing.totalAvailableCredits;
+
+      await tester.pumpWidget(
+        BoutiqueServiceApp(
+          store: store,
+          forcePublicRoute: true,
+          initialTenantSlug: NicheConfig.defaultTenantSlug,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Começar Agendamento'), findsOneWidget);
+      await tester.tap(find.text('Começar Agendamento'));
+      await tester.pumpAndSettle();
+
+      expect(store.billing.totalAvailableCredits, creditsBefore);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

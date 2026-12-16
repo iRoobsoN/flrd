@@ -52,3 +52,6 @@ screenshots/
 .env
 .env.*
 !.env.example
+
+# Local AI agent customizations (ECC / Antigravity)
+.agents/

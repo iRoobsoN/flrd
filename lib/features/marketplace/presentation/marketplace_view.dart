@@ -10,6 +10,7 @@ class MarketplaceView extends ConsumerWidget {
 
   static const List<String> _categories = [
     'All',
+    'Whitelabel',
     'Fintech',
     'SaaS',
     'E-Commerce',

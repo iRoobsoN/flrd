@@ -1,0 +1,88 @@
+import '../models/models.dart';
+
+class AuthUserInfo {
+  final String uid;
+  final String email;
+  final String displayName;
+  final String? claimTenantId;
+  final TenantRole claimRole;
+  final bool isSuperAdmin;
+  final bool isDemoSession;
+
+  const AuthUserInfo({
+    required this.uid,
+    required this.email,
+    required this.displayName,
+    this.claimTenantId,
+    this.claimRole = TenantRole.owner,
+    this.isSuperAdmin = false,
+    this.isDemoSession = true,
+  });
+}
+
+/// Offline / single-tenant auth stub when `firebase_auth` is not installed.
+class TenantAuthService {
+  TenantAuthService._();
+
+  static bool get isLiveFirebaseAvailable => false;
+
+  static Future<AuthUserInfo?> restoreSession() async => null;
+
+  static Future<({AuthUserInfo? user, String? error})> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.contains('@') || password.length < 6) {
+      return (
+        user: null,
+        error: 'Informe um e-mail válido e senha com ao menos 6 caracteres.',
+      );
+    }
+    return (
+      user: AuthUserInfo(
+        uid: 'local_${cleanEmail.hashCode.abs()}',
+        email: cleanEmail,
+        displayName: cleanEmail.split('@').first,
+        claimRole: TenantRole.owner,
+        isSuperAdmin: true,
+        isDemoSession: true,
+      ),
+      error: null,
+    );
+  }
+
+  static Future<({AuthUserInfo? user, String? error})> signUp({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    final cleanName = displayName.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      return (user: null, error: 'Informe seu nome completo.');
+    }
+    if (!cleanEmail.contains('@') || password.length < 6) {
+      return (
+        user: null,
+        error: 'Informe um e-mail válido e senha com ao menos 6 caracteres.',
+      );
+    }
+    return (
+      user: AuthUserInfo(
+        uid: 'local_${DateTime.now().millisecondsSinceEpoch}',
+        email: cleanEmail,
+        displayName: cleanName,
+        claimRole: TenantRole.owner,
+        isSuperAdmin: true,
+        isDemoSession: true,
+      ),
+      error: null,
+    );
+  }
+
+  static Future<String?> sendPasswordReset(String email) async =>
+      'Modo offline: configure o Firebase Auth para enviar recuperação por e-mail.';
+
+  static Future<void> signOut() async {}
+}

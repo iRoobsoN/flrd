@@ -1,0 +1,122 @@
+import '../config/firebase_tenant_config.dart';
+import '../models/models.dart';
+
+class PublicTenantSnapshot {
+  final String tenantId;
+  final String? businessName;
+  final String? primaryHex;
+  final int? workStartHour;
+  final int? workEndHour;
+  final List<ServiceItem> activeServices;
+  final List<PublicBusySlot> busySlots;
+
+  const PublicTenantSnapshot({
+    required this.tenantId,
+    this.businessName,
+    this.primaryHex,
+    this.workStartHour,
+    this.workEndHour,
+    this.activeServices = const [],
+    this.busySlots = const [],
+  });
+}
+
+/// Offline-only synchronization stub generated when Firebase packages were
+/// excluded in the FLRD wizard. Preserves the exact same contract & zero-secret policy.
+class TenantFirestoreSyncService {
+  String _tenantId;
+
+  TenantFirestoreSyncService({String? tenantId})
+      : _tenantId = tenantId ?? FirebaseTenantConfig.tenantId;
+
+  String get tenantId => _tenantId;
+  bool get isConnected => false;
+
+  void setTenantId(String nextTenantId) {
+    final cleaned = nextTenantId.trim();
+    if (cleaned.isNotEmpty) _tenantId = cleaned;
+  }
+
+  /// Strips local-only credentials (`geminiApiKey`) before any persistence/export.
+  static Map<String, dynamic> sanitizeProfileJson(BusinessProfile profile) {
+    final json = profile.toJson(includeLocalSecrets: false);
+    json['geminiApiKey'] = '';
+    return json;
+  }
+
+  Future<String?> resolveTenantIdBySlug(String slug) async {
+    final cleaned = slug.trim().toLowerCase();
+    return cleaned.isEmpty ? null : cleaned.replaceAll('-', '_');
+  }
+
+  Future<PublicTenantSnapshot?> fetchPublicBookingSnapshot(
+    String targetTenantId,
+  ) async =>
+      null;
+
+  Future<bool> startRealtimeSync({
+    required BusinessProfile fallbackProfile,
+    required void Function(BusinessProfile profile, BillingState billing)
+        onRootUpdated,
+    required void Function(List<ServiceItem> items) onServicesUpdated,
+    required void Function(List<CustomerRecord> items) onCustomersUpdated,
+    required void Function(List<Booking> items) onBookingsUpdated,
+    required void Function(List<FinancialTransaction> items)
+        onTransactionsUpdated,
+    required void Function(List<BusinessNotification> items)
+        onNotificationsUpdated,
+    required Future<void> Function() onSeedRemoteIfEmpty,
+    bool includeFinancials = true,
+  }) async {
+    return false;
+  }
+
+  Future<void> pushRoot({
+    required BusinessProfile profile,
+    required BillingState billing,
+    bool isSeed = false,
+    String? slug,
+    String? primaryHex,
+  }) async {}
+
+  Future<void> syncPublicProfile(
+    BusinessProfile profile, {
+    String? slug,
+    String? primaryHex,
+  }) async {}
+
+  Future<void> syncPublicSlot(Booking booking) async {}
+
+  Future<void> upsertService(ServiceItem item) async {}
+
+  Future<void> deleteService(String id) async {}
+
+  Future<void> upsertCustomer(CustomerRecord record) async {}
+
+  Future<void> deleteCustomer(String id) async {}
+
+  Future<void> upsertBooking(Booking booking) async {}
+
+  Future<void> submitPublicBookingRequest(
+    Booking booking, {
+    String? customerPhone,
+    String? targetTenantId,
+  }) async {}
+
+  Future<void> resolvePublicBookingRequest(
+    String requestId,
+    BookingStatus status,
+  ) async {}
+
+  Future<void> deleteBooking(String id) async {}
+
+  Future<void> upsertTransaction(FinancialTransaction tx) async {}
+
+  Future<void> upsertNotification(BusinessNotification notification) async {}
+
+  Future<void> upsertMember(TeamMember member) async {}
+
+  Future<void> deleteMember(String uid) async {}
+
+  Future<void> stop() async {}
+}

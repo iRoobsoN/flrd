@@ -76,8 +76,9 @@ class ProjectAnalyzerService {
       dependencies.addAll(deps.keys.map((k) => k.toString()));
     }
 
-    // 2. Detect PresetType
-    final PresetType preset = _detectPreset(dependencies);
+    // 2. Detect PresetType (prefer explicit .flrd/manifest.json declaration first)
+    final PresetType preset = await _detectPresetFromManifest(cleanPath) ??
+        _detectPreset(dependencies);
 
     // 3. Detect DevicePermissions (Android + iOS)
     final detectedPermissions = await _detectPermissions(cleanPath);
@@ -97,6 +98,7 @@ class ProjectAnalyzerService {
       projectName: projectName,
       orgId: orgId,
       preset: preset,
+      dependencies: dependencies,
       navigationStyle: navigationStyle,
       permissions: detectedPermissions,
       routeNodes: routeNodes,
@@ -125,6 +127,38 @@ class ProjectAnalyzerService {
     );
   }
 
+  /// Reads `.flrd/manifest.json` if present to detect an explicitly registered preset.
+  static Future<PresetType?> _detectPresetFromManifest(
+    String projectPath,
+  ) async {
+    final manifestFile = File(p.join(projectPath, '.flrd', 'manifest.json'));
+    if (!await manifestFile.exists()) return null;
+    try {
+      final raw = await manifestFile.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final value = (decoded['preset'] ?? '').toString().trim().toLowerCase();
+      switch (value) {
+        case 'boutiqueservice':
+        case 'boutique_service':
+        case 'boutique-service':
+          return PresetType.boutiqueService;
+        case 'cleanlite':
+        case 'clean_lite':
+        case 'clean-lite':
+          return PresetType.cleanLite;
+        case 'offline':
+          return PresetType.offline;
+        case 'saas':
+          return PresetType.saas;
+        default:
+          return null;
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Detects the project's architectural preset based on dependencies.
   static PresetType _detectPreset(Set<String> dependencies) {
     if (dependencies.contains('flutter_riverpod') || dependencies.contains('riverpod')) {
@@ -138,6 +172,10 @@ class ProjectAnalyzerService {
         dependencies.contains('isar') ||
         dependencies.contains('hive')) {
       return PresetType.offline;
+    }
+    if (dependencies.contains('cloud_firestore') &&
+        dependencies.contains('shared_preferences')) {
+      return PresetType.boutiqueService;
     }
     return PresetType.saas;
   }
@@ -963,6 +1001,7 @@ class ProjectAnalyzerService {
     required String projectName,
     required String orgId,
     required PresetType preset,
+    required Set<String> dependencies,
     required NavigationStyle navigationStyle,
     required Set<DevicePermission> permissions,
     required List<RouteNode> routeNodes,
@@ -993,10 +1032,10 @@ class ProjectAnalyzerService {
     manifestData['presetName'] = preset.name;
     manifestData['stateManagement'] =
         manifestData['stateManagement'] ?? _defaultStateManagementForPreset(preset);
-    manifestData['designSystem'] =
-        manifestData['designSystem'] ?? 'Obsidian Glass Dark (Material 3 AAA)';
-    manifestData['routingPattern'] =
-        manifestData['routingPattern'] ?? 'GoRouter ShellRoute with Guards';
+    manifestData['designSystem'] = manifestData['designSystem'] ??
+        _defaultDesignSystemForPreset(preset);
+    manifestData['routingPattern'] = manifestData['routingPattern'] ??
+        _defaultRoutingPatternForPreset(preset, dependencies);
     manifestData['navigationStyle'] = navigationStyle.name;
     manifestData['permissions'] = permissions.map((p) => p.name).toList();
     manifestData['screenNames'] = routeNodes.map((n) => n.title).toList();
@@ -1032,6 +1071,8 @@ class ProjectAnalyzerService {
         return 'cleanLite';
       case PresetType.offline:
         return 'offline';
+      case PresetType.boutiqueService:
+        return 'boutiqueService';
     }
   }
 
@@ -1043,7 +1084,33 @@ class ProjectAnalyzerService {
         return 'BLoC + Dio + GetIt';
       case PresetType.offline:
         return 'Drift / Isar + Provider';
+      case PresetType.boutiqueService:
+        return 'BusinessStore (ChangeNotifier) + SharedPreferences + Cloud Firestore Realtime';
     }
+  }
+
+  static String _defaultDesignSystemForPreset(PresetType preset) {
+    switch (preset) {
+      case PresetType.boutiqueService:
+        return 'Boutique Editorial (Material 3 • Warm Surface Cards)';
+      case PresetType.saas:
+      case PresetType.cleanLite:
+      case PresetType.offline:
+        return 'Material 3 Dynamic Seed Color (Light & Dark)';
+    }
+  }
+
+  static String _defaultRoutingPatternForPreset(
+    PresetType preset,
+    Set<String> dependencies,
+  ) {
+    if (dependencies.contains('go_router')) {
+      return 'GoRouter Declarative Routes';
+    }
+    if (preset == PresetType.boutiqueService) {
+      return 'Dual Route (Navigator Admin Shell + Public Booking Hash Route)';
+    }
+    return 'Flutter Navigator (MaterialPageRoute)';
   }
 }
 

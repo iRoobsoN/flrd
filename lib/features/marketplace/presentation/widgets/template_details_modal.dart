@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../wizard/models/project_config.dart';
 import '../../../wizard/presentation/controllers/wizard_controller.dart';
 import '../../../wizard/presentation/wizard_screen.dart';
 import '../../models/marketplace_template.dart';
@@ -20,14 +21,21 @@ class TemplateDetailsModal extends ConsumerWidget {
 
   void _installTemplate(BuildContext context, WidgetRef ref) {
     final suggestedName = template.id.replaceAll('-', '_');
-    final currentConfig = ref.read(wizardProvider).config;
+    // Start from a clean ProjectConfig so prior `minimalScaffold` or
+    // `excludedPackages` flags NEVER leak silently into a Marketplace template.
+    final preservedOutputPath = ref.read(wizardProvider).config.outputPath;
     ref.read(wizardProvider.notifier).resetWizard(
-          initialConfig: currentConfig.copyWith(
+          initialConfig: ProjectConfig(
             projectName: suggestedName,
             orgId: 'com.app.${template.id.replaceAll('-', '')}',
+            outputPath: preservedOutputPath,
             preset: template.preset,
             navigationStyle: template.navigationStyle,
             seedColor: template.accentColor,
+            nichePack: template.initialNichePack,
+            minimalScaffold: false,
+            seedMode: SeedMode.richDemo,
+            useCustomSeedForBoutique: false,
           ),
         );
 
@@ -142,49 +150,65 @@ class TemplateDetailsModal extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
-                child: Row(
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 16,
-                      color: Colors.amber,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 16,
+                          color: Colors.amber,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${t.rating} (${t.reviewsCount} avaliações)',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${t.rating} (${t.reviewsCount} avaliações)',
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.download_rounded,
+                          size: 16,
+                          color: AppColors.secondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${t.downloadsCount} downloads',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 16),
-                    const Icon(
-                      Icons.download_rounded,
-                      size: 16,
-                      color: AppColors.secondary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${t.downloadsCount} downloads',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    const Icon(
-                      Icons.layers_rounded,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${t.screensCount} telas inclusas',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.layers_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${t.screensCount} telas inclusas',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

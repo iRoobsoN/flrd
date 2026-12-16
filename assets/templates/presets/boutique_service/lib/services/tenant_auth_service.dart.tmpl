@@ -1,0 +1,169 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import '../models/models.dart';
+
+class AuthUserInfo {
+  final String uid;
+  final String email;
+  final String displayName;
+  final String? claimTenantId;
+  final TenantRole claimRole;
+  final bool isSuperAdmin;
+  final bool isDemoSession;
+
+  const AuthUserInfo({
+    required this.uid,
+    required this.email,
+    required this.displayName,
+    this.claimTenantId,
+    this.claimRole = TenantRole.owner,
+    this.isSuperAdmin = false,
+    this.isDemoSession = false,
+  });
+}
+
+/// Dual-mode authentication bridge: uses real `FirebaseAuth` (including custom
+/// claims `tenantId`, `role`, `superAdmin`) once configured via `flutterfire configure`,
+/// and falls back cleanly to a local demo session when running offline before setup.
+class TenantAuthService {
+  TenantAuthService._();
+
+  static bool get isLiveFirebaseAvailable => Firebase.apps.isNotEmpty;
+
+  static Future<AuthUserInfo?> restoreSession() async {
+    if (!isLiveFirebaseAvailable) return null;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    return _mapFirebaseUser(user);
+  }
+
+  static Future<({AuthUserInfo? user, String? error})> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.contains('@') || password.length < 6) {
+      return (
+        user: null,
+        error: 'Informe um e-mail válido e senha com ao menos 6 caracteres.',
+      );
+    }
+    if (!isLiveFirebaseAvailable) {
+      return (
+        user: AuthUserInfo(
+          uid: 'demo_${cleanEmail.hashCode.abs()}',
+          email: cleanEmail,
+          displayName: cleanEmail.split('@').first,
+          claimRole: TenantRole.owner,
+          isSuperAdmin: true,
+          isDemoSession: true,
+        ),
+        error: null,
+      );
+    }
+    try {
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: cleanEmail,
+        password: password,
+      );
+      final user = cred.user;
+      if (user == null) {
+        return (user: null, error: 'Não foi possível iniciar sessão.');
+      }
+      return (user: await _mapFirebaseUser(user), error: null);
+    } on FirebaseAuthException catch (e) {
+      return (user: null, error: e.message ?? 'Falha de autenticação (${e.code}).');
+    } catch (e) {
+      return (user: null, error: 'Erro ao autenticar: $e');
+    }
+  }
+
+  static Future<({AuthUserInfo? user, String? error})> signUp({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    final cleanName = displayName.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      return (user: null, error: 'Informe seu nome completo.');
+    }
+    if (!cleanEmail.contains('@') || password.length < 6) {
+      return (
+        user: null,
+        error: 'Informe um e-mail válido e senha com ao menos 6 caracteres.',
+      );
+    }
+    if (!isLiveFirebaseAvailable) {
+      return (
+        user: AuthUserInfo(
+          uid: 'demo_${DateTime.now().millisecondsSinceEpoch}',
+          email: cleanEmail,
+          displayName: cleanName,
+          claimRole: TenantRole.owner,
+          isSuperAdmin: true,
+          isDemoSession: true,
+        ),
+        error: null,
+      );
+    }
+    try {
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: cleanEmail,
+        password: password,
+      );
+      final user = cred.user;
+      if (user == null) {
+        return (user: null, error: 'Não foi possível criar conta.');
+      }
+      await user.updateDisplayName(cleanName);
+      return (user: await _mapFirebaseUser(user), error: null);
+    } on FirebaseAuthException catch (e) {
+      return (user: null, error: e.message ?? 'Falha ao cadastrar (${e.code}).');
+    } catch (e) {
+      return (user: null, error: 'Erro ao cadastrar: $e');
+    }
+  }
+
+  static Future<String?> sendPasswordReset(String email) async {
+    final clean = email.trim().toLowerCase();
+    if (!clean.contains('@')) return 'Informe um e-mail válido.';
+    if (!isLiveFirebaseAvailable) {
+      return 'Modo offline: conecte o Firebase para enviar e-mails reais de recuperação.';
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: clean);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message ?? 'Falha ao enviar recuperação (${e.code}).';
+    }
+  }
+
+  static Future<void> signOut() async {
+    if (!isLiveFirebaseAvailable) return;
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
+  }
+
+  static Future<AuthUserInfo> _mapFirebaseUser(User user) async {
+    Map<String, dynamic> claims = const {};
+    try {
+      final token = await user.getIdTokenResult();
+      claims = token.claims ?? const {};
+    } catch (_) {}
+    final rawTenant = claims['tenantId']?.toString().trim();
+    return AuthUserInfo(
+      uid: user.uid,
+      email: user.email ?? '',
+      displayName: (user.displayName ?? '').trim().isNotEmpty
+          ? user.displayName!.trim()
+          : (user.email?.split('@').first ?? 'Usuário'),
+      claimTenantId: (rawTenant != null && rawTenant.isNotEmpty) ? rawTenant : null,
+      claimRole: TenantRole.fromKey(claims['role']?.toString()),
+      isSuperAdmin: claims['superAdmin'] == true,
+      isDemoSession: false,
+    );
+  }
+}

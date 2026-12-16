@@ -6,6 +6,7 @@ import 'package:flrd/core/theme/app_colors.dart';
 import 'package:flrd/features/projects/models/registered_project.dart';
 import 'package:flrd/features/studio/models/route_node.dart';
 import 'package:flrd/features/studio/presentation/app_studio_screen.dart';
+import 'package:flrd/features/studio/presentation/widgets/route_connector_painter.dart';
 import 'package:flrd/features/studio/presentation/widgets/route_node_card.dart';
 import 'package:flrd/features/studio/providers/studio_provider.dart';
 import 'package:flrd/features/wizard/models/project_config.dart';
@@ -552,9 +553,31 @@ void main() {
       await gesture.moveBy(const Offset(30, 30)); // exceed slop
       await tester.pump();
 
-      // Move by 72 screen pixels (in scaled coordinates: 72 / 1.44 = 50, then compensated by scale 1.44: 50 / 1.44 = 34.72)
+      // Move by 72 screen pixels at 1.44x zoom -> GestureDetector inside
+      // InteractiveViewer already delivers 72 / 1.44 = 50.0 canvas units so
+      // the card tracks the mouse 1:1 visually (no double division by scale).
+      final screenCenterAfterSlop = tester.getCenter(cardFinder);
       await gesture.moveBy(const Offset(72, 72));
       await tester.pump();
+
+      final screenCenterDuringDrag = tester.getCenter(cardFinder);
+      expect(
+        screenCenterDuringDrag.dx - screenCenterAfterSlop.dx,
+        closeTo(72.0, 1.0),
+      );
+      expect(
+        screenCenterDuringDrag.dy - screenCenterAfterSlop.dy,
+        closeTo(72.0, 1.0),
+      );
+
+      // Provider is NOT spammed mid-drag; final position commits once on drop.
+      final midDragProviderPos = container
+          .read(studioProvider)
+          .nodes
+          .firstWhere((n) => n.id == initialNode.id)
+          .position;
+      expect(midDragProviderPos, currentPos);
+
       await gesture.up();
       await tester.pump();
 
@@ -563,8 +586,76 @@ void main() {
           .nodes
           .firstWhere((n) => n.id == initialNode.id);
 
-      expect(zoomedNode.position.dx, closeTo(currentPos.dx + (50.0 / 1.44), 0.5));
-      expect(zoomedNode.position.dy, closeTo(currentPos.dy + (50.0 / 1.44), 0.5));
+      expect(zoomedNode.position.dx, closeTo(currentPos.dx + 50.0, 0.5));
+      expect(zoomedNode.position.dy, closeTo(currentPos.dy + 50.0, 0.5));
+    });
+  });
+
+  group('Flowchart Rendering Performance & Zoom Readout Tests', () {
+    test('ViewportDotGridPainter keeps dot count bounded across extreme zoom levels', () {
+      const fullHd = Size(1920, 1080);
+      for (final scale in const [0.1, 0.25, 0.5, 1.0, 2.0, 2.5]) {
+        final step = ViewportDotGridPainter.effectiveScreenSpacing(scale: scale);
+        expect(step, greaterThanOrEqualTo(16.0));
+        final count = ViewportDotGridPainter.estimateDotCount(
+          viewportSize: fullHd,
+          scale: scale,
+        );
+        // Previously 10000x6000 / 28^2 = 76,398 individual drawCircle calls!
+        expect(
+          count,
+          lessThan(9000),
+          reason: 'Scale $scale exceeded bounded viewport dot count ($count)',
+        );
+      }
+      expect(
+        ViewportDotGridPainter.estimateDotCount(
+          viewportSize: const Size(1280, 800),
+          scale: 1.0,
+        ),
+        lessThan(1500),
+      );
+    });
+
+    testWidgets('Zoom percentage pill updates live and resets to 100% on tap',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final project = RegisteredProject(
+        id: 'zoom_pill_proj',
+        name: 'Zoom Pill Test',
+        orgId: 'com.test.zoompill',
+        path: 'C:/test/path',
+        preset: PresetType.saas,
+        navigationStyle: NavigationStyle.tabs,
+        permissions: const {},
+        lastModified: DateTime.now(),
+        routeCount: 3,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(home: AppStudioScreen(project: project)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final pill = find.byKey(const ValueKey('canvas_zoom_percent_button'));
+      expect(pill, findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Aumentar Zoom'));
+      await tester.pump();
+      expect(find.text('120%'), findsOneWidget);
+
+      await tester.tap(pill);
+      await tester.pump();
+      expect(find.text('100%'), findsOneWidget);
+      await tester.pumpAndSettle();
     });
   });
 }

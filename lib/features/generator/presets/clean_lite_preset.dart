@@ -32,6 +32,11 @@ class CleanLitePreset {
     await _writeScreens(targetPath, config);
     await _writeRouter(targetPath, config);
     await _writeMain(targetPath, config);
+    await PresetFileHelper.writeSmokeTestAndReadme(
+      targetPath: targetPath,
+      config: config,
+      presetName: 'Clean-Lite Scalable',
+    );
   }
 
   static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
@@ -442,7 +447,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.primary.withOpacity(0.12),
+                            color: theme.colorScheme.primary.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(Icons.shield_rounded, size: 36, color: theme.colorScheme.primary),
@@ -841,12 +846,12 @@ class MyApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp.router(
-        title: '${config.projectName}',
+        title: '${PresetFileHelper.displayName(config.projectName)}',
         debugShowCheckedModeBanner: false,
         routerConfig: appRouter,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        themeMode: ${config.enableDarkTheme ? 'ThemeMode.dark' : 'ThemeMode.system'},
+        themeMode: ${config.enableDarkTheme ? 'ThemeMode.system' : 'ThemeMode.light'},
       ),
     );
   }

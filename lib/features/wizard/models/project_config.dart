@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'niche_pack.dart';
+export 'niche_pack.dart';
 export 'project_name_validator.dart';
 
 enum NavigationStyle {
@@ -141,6 +143,38 @@ enum PresetType {
       'Funciona integralmente offline',
     ],
     icon: Icons.wifi_off_rounded,
+  ),
+  boutiqueService(
+    name: 'Boutique Service OS (Whitelabel)',
+    tagline:
+        'Firestore Realtime + Offline Cache + Link /#/agendar + IA Gestora',
+    friendlySubtitle: 'Negócios de Serviço, Agendamento, Retorno & Caixa',
+    badgeLabel: 'Whitelabel • Multi-Nicho',
+    plainExplanation:
+        'Motor whitelabel completo e auditado (6 telas + 9 modais) com estética editorial, link público determinístico /#/agendar (0 créditos IA), radar de retorno no WhatsApp, voz offline e sync Firestore.',
+    idealFor:
+        'Estética, barbearia, odontologia, pet shop, pilates, psicologia ou qualquer negócio de serviço recorrente.',
+    appExamples: [
+      'Clínica de estética, spa ou sobrancelhas',
+      'Barbearia boutique & visagismo',
+      'Odontologia, psicologia ou pet shop',
+      'Personal trainer, pilates ou tatuagem',
+    ],
+    generatedPackages: [
+      'http',
+      'shared_preferences',
+      'google_fonts',
+      'url_launcher',
+      'firebase_core',
+      'cloud_firestore',
+    ],
+    technicalHighlights: [
+      '6 telas + 9 modais responsivos (mobile + desktop)',
+      'Link público /#/agendar com aprovação anti-spam',
+      'Radar de retorno no WhatsApp + caixa completo',
+      'Offline-first + Cloud Firestore realtime + zero segredos',
+    ],
+    icon: Icons.storefront_rounded,
   );
 
   final String name;
@@ -264,6 +298,14 @@ class ProjectConfig {
   final List<String> extraPackages;
   final bool minimalScaffold;
 
+  /// Whitelabel Boutique Service OS options (used when [preset] == [PresetType.boutiqueService]).
+  final NichePack? nichePack;
+  final FirebaseBlueprintConfig firebaseConfig;
+  final SeedMode seedMode;
+  final bool useCustomSeedForBoutique;
+  final bool includeOfflineVoicePack;
+  final bool useMaterialUiPackage;
+
   const ProjectConfig({
     this.projectName = 'my_awesome_app',
     this.orgId = 'com.example',
@@ -280,7 +322,34 @@ class ProjectConfig {
     this.excludedPackages = const {},
     this.extraPackages = const [],
     this.minimalScaffold = false,
+    this.nichePack,
+    this.firebaseConfig = const FirebaseBlueprintConfig(),
+    this.seedMode = SeedMode.richDemo,
+    this.useCustomSeedForBoutique = false,
+    this.includeOfflineVoicePack = true,
+    this.useMaterialUiPackage = false,
   });
+
+  /// Returns the selected [NichePack] or the default Estética reference pack.
+  NichePack get effectiveNichePack => nichePack ?? NichePack.defaultPack;
+
+  /// Active palette honoring custom [seedColor] when the user customized colors in Step 4.
+  NichePalette get effectiveBoutiquePalette {
+    final base = effectiveNichePack.branding.palette;
+    return useCustomSeedForBoutique ? base.deriveFromSeed(seedColor) : base;
+  }
+
+  /// True when the Boutique preset should generate Firebase Core + Cloud Firestore imports.
+  bool get boutiqueUsesFirebase =>
+      firebaseConfig.enabled &&
+      resolvedPackagesToInstall.contains('firebase_core') &&
+      resolvedPackagesToInstall.contains('cloud_firestore');
+
+  /// True when the Boutique preset is configured for Multi-Tenant SaaS with Firebase Auth.
+  bool get boutiqueUsesFirebaseAuth =>
+      boutiqueUsesFirebase &&
+      firebaseConfig.isMultiTenantSaas &&
+      resolvedPackagesToInstall.contains('firebase_auth');
 
   static const Map<String, ({String reason, bool requiredByFullTemplate})>
       _packageCatalog = {
@@ -325,8 +394,32 @@ class ProjectConfig {
       requiredByFullTemplate: true,
     ),
     'shared_preferences': (
-      reason: 'Armazenamento chave-valor para preferências do usuário no Offline.',
+      reason: 'Cache offline-first e persistência local de preferências e API Key.',
       requiredByFullTemplate: true,
+    ),
+    'http': (
+      reason: 'Chamadas REST para Gemini API (Assistente IA opcional no Boutique OS).',
+      requiredByFullTemplate: true,
+    ),
+    'url_launcher': (
+      reason: 'Deep links 1-clique para WhatsApp (wa.me/55...) e abertura do link público.',
+      requiredByFullTemplate: true,
+    ),
+    'firebase_core': (
+      reason: 'Inicialização Firebase (opcional: desmarque para rodar 100% offline).',
+      requiredByFullTemplate: false,
+    ),
+    'cloud_firestore': (
+      reason: 'Sync em tempo real multi-dispositivo APK <-> Web (opcional).',
+      requiredByFullTemplate: false,
+    ),
+    'firebase_auth': (
+      reason: 'Login, cadastro e Custom Claims tenantId/role no modo Multi-Tenant SaaS.',
+      requiredByFullTemplate: false,
+    ),
+    'material_ui': (
+      reason: 'Pacote Material UI separado (apenas para Flutter SDK >= 3.50).',
+      requiredByFullTemplate: false,
     ),
     'permission_handler': (
       reason: 'Wrapper PermissionService em Dart (AndroidManifest e Info.plist continuam injetados).',
@@ -337,15 +430,41 @@ class ProjectConfig {
   /// Complete list of dependencies planned for `pubspec.yaml`, annotated with
   /// their origin, role, and whether the user opted to include/exclude each one.
   List<PlannedDependency> get plannedDependencies {
-    final baseNames = <String>[
-      'go_router',
-      'google_fonts',
-      ...switch (preset) {
-        PresetType.saas => ['flutter_riverpod', 'supabase_flutter'],
-        PresetType.cleanLite => ['flutter_bloc', 'dio', 'get_it'],
-        PresetType.offline => ['sqflite', 'path', 'provider', 'shared_preferences'],
-      },
-    ];
+    final baseNames = switch (preset) {
+      PresetType.saas => [
+          'go_router',
+          'google_fonts',
+          'flutter_riverpod',
+          'supabase_flutter',
+        ],
+      PresetType.cleanLite => [
+          'go_router',
+          'google_fonts',
+          'flutter_bloc',
+          'dio',
+          'get_it',
+        ],
+      PresetType.offline => [
+          'go_router',
+          'google_fonts',
+          'sqflite',
+          'path',
+          'provider',
+          'shared_preferences',
+        ],
+      PresetType.boutiqueService => [
+          'http',
+          'shared_preferences',
+          'google_fonts',
+          'url_launcher',
+          if (firebaseConfig.enabled) ...[
+            'firebase_core',
+            'cloud_firestore',
+            if (firebaseConfig.isMultiTenantSaas) 'firebase_auth',
+          ],
+          if (useMaterialUiPackage) 'material_ui',
+        ],
+    };
 
     final seen = <String>{};
     final items = <PlannedDependency>[];
@@ -387,6 +506,22 @@ class ProjectConfig {
       .map((dep) => dep.name)
       .toList();
 
+  /// Packages actually installed by `ProjectGenerator`. In explicit blank
+  /// [minimalScaffold] mode, drops unused domain dependencies unless added manually.
+  List<String> get resolvedPackagesForGenerator {
+    if (!minimalScaffold) return resolvedPackagesToInstall;
+    final kept = <String>[];
+    for (final dep in plannedDependencies) {
+      if (!dep.isIncluded) continue;
+      if (dep.isExtra ||
+          dep.name == 'google_fonts' ||
+          dep.name == 'permission_handler') {
+        kept.add(dep.name);
+      }
+    }
+    return kept;
+  }
+
   /// True if the user excluded any package directly imported by the preset's
   /// full template boilerplate files.
   bool get hasMissingTemplatePackages => plannedDependencies
@@ -414,6 +549,12 @@ class ProjectConfig {
     Set<String>? excludedPackages,
     List<String>? extraPackages,
     bool? minimalScaffold,
+    NichePack? nichePack,
+    FirebaseBlueprintConfig? firebaseConfig,
+    SeedMode? seedMode,
+    bool? useCustomSeedForBoutique,
+    bool? includeOfflineVoicePack,
+    bool? useMaterialUiPackage,
   }) {
     return ProjectConfig(
       projectName: projectName ?? this.projectName,
@@ -431,6 +572,14 @@ class ProjectConfig {
       excludedPackages: excludedPackages ?? this.excludedPackages,
       extraPackages: extraPackages ?? this.extraPackages,
       minimalScaffold: minimalScaffold ?? this.minimalScaffold,
+      nichePack: nichePack ?? this.nichePack,
+      firebaseConfig: firebaseConfig ?? this.firebaseConfig,
+      seedMode: seedMode ?? this.seedMode,
+      useCustomSeedForBoutique:
+          useCustomSeedForBoutique ?? this.useCustomSeedForBoutique,
+      includeOfflineVoicePack:
+          includeOfflineVoicePack ?? this.includeOfflineVoicePack,
+      useMaterialUiPackage: useMaterialUiPackage ?? this.useMaterialUiPackage,
     );
   }
 }

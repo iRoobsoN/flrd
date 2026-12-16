@@ -1,0 +1,376 @@
+{
+  "name": "flrd",
+  "orgId": "com.example",
+  "preset": "saas",
+  "presetName": "SaaS / Indie Hacker",
+  "stateManagement": "Riverpod 2.5 + AsyncNotifier",
+  "designSystem": "Obsidian Glass Dark (Material 3 AAA)",
+  "routingPattern": "GoRouter ShellRoute with Guards",
+  "navigationStyle": "tabs",
+  "permissions": [],
+  "screenNames": [
+    "Root / Entry",
+    "SplashScreen",
+    "LoginPage",
+    "HomePage",
+    "SettingsPage",
+    "ShellScreen",
+    "ItemsScreen",
+    "SettingsScreen",
+    "ShellScreen",
+    "HomeScreen",
+    "SplashScreen",
+    "LoginScreen",
+    "RegisterScreen",
+    "HomeScreen",
+    "ExploreScreen",
+    "ProfileScreen",
+    "ShellScreen",
+    "HubScreen",
+    "ProjectsGridView",
+    "MarketplaceView",
+    "GeneratedScreen",
+    "AppStudioScreen",
+    "EmbeddedCodeViewer",
+    "WizardScreen"
+  ],
+  "routes": [
+    {
+      "id": "root",
+      "path": "/",
+      "title": "Root / Entry",
+      "subtitle": "App initial route & shell navigation",
+      "isProtected": false,
+      "position": {
+        "x": 50.0,
+        "y": 220.0
+      },
+      "filePath": "lib/main.dart",
+      "permissions": []
+    },
+    {
+      "id": "splash_screen",
+      "path": "/splash",
+      "title": "SplashScreen",
+      "subtitle": "Auto-detected in clean_lite_preset.dart",
+      "isProtected": false,
+      "position": {
+        "x": 380.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/generator/presets/clean_lite_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "login_page",
+      "path": "/login",
+      "title": "LoginPage",
+      "subtitle": "Auto-detected in clean_lite_preset.dart",
+      "isProtected": false,
+      "position": {
+        "x": 380.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/generator/presets/clean_lite_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "home_page",
+      "path": "/home",
+      "title": "HomePage",
+      "subtitle": "Auto-detected in clean_lite_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 380.0,
+        "y": 390.0
+      },
+      "filePath": "lib/features/generator/presets/clean_lite_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "settings_page",
+      "path": "/settings",
+      "title": "SettingsPage",
+      "subtitle": "Auto-detected in clean_lite_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 380.0,
+        "y": 545.0
+      },
+      "filePath": "lib/features/generator/presets/clean_lite_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "shell_screen",
+      "path": "/shell",
+      "title": "ShellScreen",
+      "subtitle": "Auto-detected in clean_lite_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 710.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/generator/presets/clean_lite_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "items_screen",
+      "path": "/items",
+      "title": "ItemsScreen",
+      "subtitle": "Auto-detected in offline_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 710.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/generator/presets/offline_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "settings_screen",
+      "path": "/settings",
+      "title": "SettingsScreen",
+      "subtitle": "Auto-detected in offline_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 710.0,
+        "y": 390.0
+      },
+      "filePath": "lib/features/generator/presets/offline_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "shell_screen_2",
+      "path": "/shell",
+      "title": "ShellScreen",
+      "subtitle": "Auto-detected in offline_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 1700.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/generator/presets/offline_preset.dart",
+      "parentRouteId": "shell_screen",
+      "permissions": []
+    },
+    {
+      "id": "home_screen",
+      "path": "/home",
+      "title": "HomeScreen",
+      "subtitle": "Auto-detected route: HomeScreen",
+      "isProtected": true,
+      "position": {
+        "x": 710.0,
+        "y": 545.0
+      },
+      "filePath": "lib/features/generator/presets/preset_file_helper.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "splash_screen_2",
+      "path": "/splash",
+      "title": "SplashScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": false,
+      "position": {
+        "x": 1700.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "splash_screen",
+      "permissions": []
+    },
+    {
+      "id": "login_screen",
+      "path": "/login",
+      "title": "LoginScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": false,
+      "position": {
+        "x": 1040.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "register_screen",
+      "path": "/register",
+      "title": "RegisterScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": false,
+      "position": {
+        "x": 1040.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "home_screen_2",
+      "path": "/home",
+      "title": "HomeScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 1040.0,
+        "y": 390.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "explore_screen",
+      "path": "/explore",
+      "title": "ExploreScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 1040.0,
+        "y": 545.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "profile_screen",
+      "path": "/profile",
+      "title": "ProfileScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 1370.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "shell_screen_3",
+      "path": "/shell",
+      "title": "ShellScreen",
+      "subtitle": "Auto-detected in saas_preset.dart",
+      "isProtected": true,
+      "position": {
+        "x": 1700.0,
+        "y": 390.0
+      },
+      "filePath": "lib/features/generator/presets/saas_preset.dart",
+      "parentRouteId": "shell_screen",
+      "permissions": []
+    },
+    {
+      "id": "hub_screen",
+      "path": "/hub",
+      "title": "HubScreen",
+      "subtitle": "Auto-detected route: HubScreen",
+      "isProtected": true,
+      "position": {
+        "x": 1370.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/hub/presentation/hub_screen.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "projects_grid_view",
+      "path": "/projects-grid",
+      "title": "ProjectsGridView",
+      "subtitle": "Auto-detected route: ProjectsGridView",
+      "isProtected": true,
+      "position": {
+        "x": 1700.0,
+        "y": 545.0
+      },
+      "filePath": "lib/features/hub/presentation/widgets/projects_grid_view.dart",
+      "parentRouteId": "hub_screen",
+      "permissions": []
+    },
+    {
+      "id": "marketplace_view",
+      "path": "/marketplace",
+      "title": "MarketplaceView",
+      "subtitle": "Auto-detected route: MarketplaceView",
+      "isProtected": true,
+      "position": {
+        "x": 2030.0,
+        "y": 80.0
+      },
+      "filePath": "lib/features/marketplace/presentation/marketplace_view.dart",
+      "parentRouteId": "hub_screen",
+      "permissions": []
+    },
+    {
+      "id": "generated_screen",
+      "path": "/generated",
+      "title": "GeneratedScreen",
+      "subtitle": "Auto-detected route: GeneratedScreen",
+      "isProtected": true,
+      "position": {
+        "x": 1370.0,
+        "y": 390.0
+      },
+      "filePath": "lib/features/studio/domain/screen_material.dart",
+      "parentRouteId": "root",
+      "permissions": []
+    },
+    {
+      "id": "app_studio_screen",
+      "path": "/app-studio",
+      "title": "AppStudioScreen",
+      "subtitle": "Auto-detected route: AppStudioScreen",
+      "isProtected": true,
+      "position": {
+        "x": 2360.0,
+        "y": 220.0
+      },
+      "filePath": "lib/features/studio/presentation/app_studio_screen.dart",
+      "parentRouteId": "projects_grid_view",
+      "permissions": []
+    },
+    {
+      "id": "embedded_code_viewer",
+      "path": "/embedded-code-viewer",
+      "title": "EmbeddedCodeViewer",
+      "subtitle": "Auto-detected route: EmbeddedCodeViewer",
+      "isProtected": true,
+      "position": {
+        "x": 2690.0,
+        "y": 220.0
+      },
+      "filePath": "lib/features/studio/presentation/widgets/embedded_code_viewer.dart",
+      "parentRouteId": "app_studio_screen",
+      "permissions": []
+    },
+    {
+      "id": "wizard_screen",
+      "path": "/wizard",
+      "title": "WizardScreen",
+      "subtitle": "Auto-detected route: WizardScreen",
+      "isProtected": true,
+      "position": {
+        "x": 2030.0,
+        "y": 235.0
+      },
+      "filePath": "lib/features/wizard/presentation/wizard_screen.dart",
+      "parentRouteId": "hub_screen",
+      "permissions": []
+    }
+  ],
+  "aiPromptRules": "Todas as novas telas devem respeitar o design system Obsidian Glass e a arquitetura SaaS / Indie Hacker.",
+  "lastAnalyzed": "2026-12-15T22:50:34.945943"
+}

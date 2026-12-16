@@ -1,0 +1,469 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import '../config/firebase_tenant_config.dart';
+import '../config/niche_config.dart';
+import '../models/models.dart';
+
+class PublicTenantSnapshot {
+  final String tenantId;
+  final String? businessName;
+  final String? primaryHex;
+  final int? workStartHour;
+  final int? workEndHour;
+  final List<ServiceItem> activeServices;
+  final List<PublicBusySlot> busySlots;
+
+  const PublicTenantSnapshot({
+    required this.tenantId,
+    this.businessName,
+    this.primaryHex,
+    this.workStartHour,
+    this.workEndHour,
+    this.activeServices = const [],
+    this.busySlots = const [],
+  });
+}
+
+/// Realtime Cloud Firestore synchronization service scoped strictly to
+/// `/tenants/{tenantId}/*` with silent offline fallback, Zero-Secret Policy,
+/// and LGPD multi-tenant `public_profile` / `public_slots` / `booking_requests` split.
+class TenantFirestoreSyncService {
+  String _tenantId;
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
+  bool _connected = false;
+
+  TenantFirestoreSyncService({String? tenantId})
+      : _tenantId = tenantId ?? FirebaseTenantConfig.tenantId;
+
+  String get tenantId => _tenantId;
+  bool get isConnected => _connected;
+
+  void setTenantId(String nextTenantId) {
+    final cleaned = nextTenantId.trim();
+    if (cleaned.isNotEmpty) {
+      _tenantId = cleaned;
+    }
+  }
+
+  bool get _hasFirebaseApp => Firebase.apps.isNotEmpty;
+
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
+
+  DocumentReference<Map<String, dynamic>> get _tenantDoc =>
+      _db.collection('tenants').doc(_tenantId);
+
+  /// Strips local-only credentials (`geminiApiKey`) before ANY Firestore write.
+  static Map<String, dynamic> sanitizeProfileJson(BusinessProfile profile) {
+    final json = profile.toJson(includeLocalSecrets: false);
+    json['geminiApiKey'] = '';
+    return json;
+  }
+
+  /// Resolves a public URL slug (`/#/s/{slug}/agendar`) via `/slugs/{slug}`.
+  Future<String?> resolveTenantIdBySlug(String slug) async {
+    final cleaned = slug.trim().toLowerCase();
+    if (cleaned.isEmpty) return null;
+    if (!_hasFirebaseApp) return cleaned.replaceAll('-', '_');
+    try {
+      final doc = await _db.collection('slugs').doc(cleaned).get();
+      final data = doc.data();
+      if (doc.exists && data != null && data['active'] != false) {
+        final resolved = data['tenantId']?.toString().trim();
+        if (resolved != null && resolved.isNotEmpty) return resolved;
+      }
+    } catch (_) {}
+    return cleaned.replaceAll('-', '_');
+  }
+
+  /// Zero-PII public read for `/#/s/{slug}/agendar` matching `firestore.rules.prod.tmpl`.
+  Future<PublicTenantSnapshot?> fetchPublicBookingSnapshot(
+    String targetTenantId,
+  ) async {
+    if (!_hasFirebaseApp) return null;
+    try {
+      final tenantRef = _db.collection('tenants').doc(targetTenantId);
+      final profileSnap =
+          await tenantRef.collection('public_profile').doc('info').get();
+      final servicesSnap = await tenantRef
+          .collection('services')
+          .where('active', isEqualTo: true)
+          .get();
+      final slotsSnap = await tenantRef.collection('public_slots').get();
+
+      final profileData = profileSnap.data();
+      final services = servicesSnap.docs
+          .map((d) => ServiceItem.fromJson({...d.data(), 'id': d.id}))
+          .toList();
+      final slots = slotsSnap.docs
+          .map((d) => PublicBusySlot.fromJson({...d.data(), 'id': d.id}))
+          .toList();
+
+      return PublicTenantSnapshot(
+        tenantId: targetTenantId,
+        businessName: profileData?['businessName']?.toString(),
+        primaryHex: profileData?['primaryHex']?.toString(),
+        workStartHour: profileData?['workStartHour'] is int
+            ? profileData!['workStartHour'] as int
+            : null,
+        workEndHour: profileData?['workEndHour'] is int
+            ? profileData!['workEndHour'] as int
+            : null,
+        activeServices: services,
+        busySlots: slots,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Starts realtime `.snapshots()` listeners in background (silent offline fallback).
+  Future<bool> startRealtimeSync({
+    required BusinessProfile fallbackProfile,
+    required void Function(BusinessProfile profile, BillingState billing)
+        onRootUpdated,
+    required void Function(List<ServiceItem> items) onServicesUpdated,
+    required void Function(List<CustomerRecord> items) onCustomersUpdated,
+    required void Function(List<Booking> items) onBookingsUpdated,
+    required void Function(List<FinancialTransaction> items)
+        onTransactionsUpdated,
+    required void Function(List<BusinessNotification> items)
+        onNotificationsUpdated,
+    required Future<void> Function() onSeedRemoteIfEmpty,
+    bool includeFinancials = true,
+  }) async {
+    await stop();
+    if (!_hasFirebaseApp) {
+      _connected = false;
+      return false;
+    }
+
+    try {
+      final rootSnap = await _tenantDoc.get();
+      if (!rootSnap.exists) {
+        await onSeedRemoteIfEmpty();
+      }
+
+      _subscriptions.add(
+        _tenantDoc.snapshots().listen(
+          (doc) {
+            final data = doc.data();
+            if (data == null) return;
+            final rawProfile = data['profile'];
+            final rawBilling = data['billing'];
+            final profile = rawProfile is Map
+                ? BusinessProfile.fromJson(
+                    Map<String, dynamic>.from(rawProfile),
+                    fallback: fallbackProfile,
+                  )
+                : fallbackProfile;
+            final billing = rawBilling is Map
+                ? BillingState.fromJson(Map<String, dynamic>.from(rawBilling))
+                : const BillingState();
+            onRootUpdated(profile, billing);
+          },
+          onError: (_) {},
+        ),
+      );
+
+      _subscriptions.add(
+        _tenantDoc.collection('services').snapshots().listen(
+          (snap) {
+            final items = snap.docs
+                .map((d) => ServiceItem.fromJson({...d.data(), 'id': d.id}))
+                .toList();
+            onServicesUpdated(items);
+          },
+          onError: (_) {},
+        ),
+      );
+
+      _subscriptions.add(
+        _tenantDoc.collection('customers').snapshots().listen(
+          (snap) {
+            final items = snap.docs
+                .map((d) => CustomerRecord.fromJson({...d.data(), 'id': d.id}))
+                .toList();
+            onCustomersUpdated(items);
+          },
+          onError: (_) {},
+        ),
+      );
+
+      _subscriptions.add(
+        _tenantDoc.collection('bookings').snapshots().listen(
+          (snap) {
+            final items = snap.docs
+                .map((d) => Booking.fromJson({...d.data(), 'id': d.id}))
+                .toList();
+            onBookingsUpdated(items);
+          },
+          onError: (_) {},
+        ),
+      );
+
+      if (FirebaseTenantConfig.productionMultiTenantMode) {
+        _subscriptions.add(
+          _tenantDoc.collection('booking_requests').snapshots().listen(
+            (snap) {
+              // Public requests flow in separately under LGPD multi-tenant rules.
+              final requests = snap.docs
+                  .map((d) => Booking.fromJson({...d.data(), 'id': d.id}))
+                  .where((b) => b.status == BookingStatus.pending)
+                  .toList();
+              if (requests.isNotEmpty) {
+                onBookingsUpdated(requests);
+              }
+            },
+            onError: (_) {},
+          ),
+        );
+      }
+
+      if (includeFinancials) {
+        _subscriptions.add(
+          _tenantDoc.collection('transactions').snapshots().listen(
+            (snap) {
+              final items = snap.docs
+                  .map(
+                    (d) => FinancialTransaction.fromJson(
+                      {...d.data(), 'id': d.id},
+                    ),
+                  )
+                  .toList();
+              onTransactionsUpdated(items);
+            },
+            onError: (_) {},
+          ),
+        );
+      }
+
+      _subscriptions.add(
+        _tenantDoc.collection('notifications').snapshots().listen(
+          (snap) {
+            final items = snap.docs
+                .map(
+                  (d) =>
+                      BusinessNotification.fromJson({...d.data(), 'id': d.id}),
+                )
+                .toList();
+            onNotificationsUpdated(items);
+          },
+          onError: (_) {},
+        ),
+      );
+
+      _connected = true;
+      return true;
+    } catch (_) {
+      _connected = false;
+      return false;
+    }
+  }
+
+  Future<void> pushRoot({
+    required BusinessProfile profile,
+    required BillingState billing,
+    bool isSeed = false,
+    String? slug,
+    String? primaryHex,
+  }) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      final nowIso = DateTime.now().toIso8601String();
+      final payload = <String, dynamic>{
+        'profile': sanitizeProfileJson(profile),
+        if (!FirebaseTenantConfig.productionMultiTenantMode || isSeed)
+          'billing': billing.toJson(),
+        if (FirebaseTenantConfig.productionMultiTenantMode &&
+            primaryHex != null &&
+            RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(primaryHex))
+          'brandingOverride': {
+            'businessName': profile.businessName,
+            'primaryHex': primaryHex,
+            if (slug != null && slug.isNotEmpty) 'slug': slug,
+          },
+        'updatedAt': nowIso,
+        if (isSeed) 'seededAt': nowIso,
+      };
+      await _tenantDoc.set(payload, SetOptions(merge: true));
+      if (FirebaseTenantConfig.productionMultiTenantMode) {
+        await syncPublicProfile(profile, slug: slug, primaryHex: primaryHex);
+      }
+    } catch (_) {}
+  }
+
+  /// Writes zero-PII `/public_profile/info` read by `/#/s/{slug}/agendar`.
+  Future<void> syncPublicProfile(
+    BusinessProfile profile, {
+    String? slug,
+    String? primaryHex,
+  }) async {
+    if (!_hasFirebaseApp || !FirebaseTenantConfig.productionMultiTenantMode) {
+      return;
+    }
+    try {
+      await _tenantDoc.collection('public_profile').doc('info').set({
+        'businessName': profile.businessName,
+        'assistantName': profile.assistantName,
+        'workStartHour': profile.workStartHour,
+        'workEndHour': profile.workEndHour,
+        'nicheLabel': NicheConfig.nicheLabel,
+        if (slug != null && slug.isNotEmpty) 'slug': slug,
+        if (primaryHex != null &&
+            RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(primaryHex))
+          'primaryHex': primaryHex,
+      });
+    } catch (_) {}
+  }
+
+  /// Mirrors confirmed/completed bookings into zero-PII `/public_slots/{id}`
+  /// and removes cancelled/pending slots so public booking stays accurate without leaking PII.
+  Future<void> syncPublicSlot(Booking booking) async {
+    if (!_hasFirebaseApp || !FirebaseTenantConfig.productionMultiTenantMode) {
+      return;
+    }
+    try {
+      final ref = _tenantDoc.collection('public_slots').doc(booking.id);
+      if (booking.blocksAgendaSlot) {
+        await ref.set(booking.toPublicSlotJson());
+      } else {
+        await ref.delete();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> upsertService(ServiceItem item) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc.collection('services').doc(item.id).set(item.toJson());
+    } catch (_) {}
+  }
+
+  Future<void> deleteService(String id) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc.collection('services').doc(id).delete();
+    } catch (_) {}
+  }
+
+  Future<void> upsertCustomer(CustomerRecord record) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc
+          .collection('customers')
+          .doc(record.id)
+          .set(record.toJson());
+    } catch (_) {}
+  }
+
+  Future<void> deleteCustomer(String id) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc.collection('customers').doc(id).delete();
+    } catch (_) {}
+  }
+
+  Future<void> upsertBooking(Booking booking) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc
+          .collection('bookings')
+          .doc(booking.id)
+          .set(booking.toJson());
+      await syncPublicSlot(booking);
+    } catch (_) {}
+  }
+
+  Future<void> submitPublicBookingRequest(
+    Booking booking, {
+    String? customerPhone,
+    String? targetTenantId,
+  }) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      final ref = _db.collection('tenants').doc(targetTenantId ?? _tenantId);
+      if (FirebaseTenantConfig.productionMultiTenantMode) {
+        await ref
+            .collection('booking_requests')
+            .doc(booking.id)
+            .set(booking.toPublicRequestJson(customerPhone: customerPhone));
+      } else {
+        await ref.collection('bookings').doc(booking.id).set(booking.toJson());
+      }
+    } catch (_) {}
+  }
+
+  Future<void> resolvePublicBookingRequest(
+    String requestId,
+    BookingStatus status,
+  ) async {
+    if (!_hasFirebaseApp || !FirebaseTenantConfig.productionMultiTenantMode) {
+      return;
+    }
+    try {
+      await _tenantDoc
+          .collection('booking_requests')
+          .doc(requestId)
+          .set({'status': status.key}, SetOptions(merge: true));
+    } catch (_) {}
+  }
+
+  Future<void> deleteBooking(String id) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc.collection('bookings').doc(id).delete();
+      if (FirebaseTenantConfig.productionMultiTenantMode) {
+        await _tenantDoc.collection('public_slots').doc(id).delete();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> upsertTransaction(FinancialTransaction tx) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc.collection('transactions').doc(tx.id).set(tx.toJson());
+    } catch (_) {}
+  }
+
+  Future<void> upsertNotification(BusinessNotification notification) async {
+    if (!_hasFirebaseApp) return;
+    try {
+      await _tenantDoc
+          .collection('notifications')
+          .doc(notification.id)
+          .set(notification.toJson());
+    } catch (_) {}
+  }
+
+  Future<void> upsertMember(TeamMember member) async {
+    if (!_hasFirebaseApp || !FirebaseTenantConfig.productionMultiTenantMode) {
+      return;
+    }
+    try {
+      await _tenantDoc
+          .collection('members')
+          .doc(member.uid)
+          .set(member.toJson());
+    } catch (_) {}
+  }
+
+  Future<void> deleteMember(String uid) async {
+    if (!_hasFirebaseApp || !FirebaseTenantConfig.productionMultiTenantMode) {
+      return;
+    }
+    try {
+      await _tenantDoc.collection('members').doc(uid).delete();
+    } catch (_) {}
+  }
+
+  Future<void> stop() async {
+    for (final sub in _subscriptions) {
+      await sub.cancel();
+    }
+    _subscriptions.clear();
+    _connected = false;
+  }
+}

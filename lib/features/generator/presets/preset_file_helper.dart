@@ -107,8 +107,89 @@ $darkFontFamily      appBarTheme: AppBarTheme(
     );
   }
 
-  /// Generates a clean minimal entry point + theme without template boilerplate
-  /// when the user chooses minimal scaffold or excludes template packages.
+
+  /// Human-readable app title from a snake_case package name
+  /// (my_awesome_app -> My Awesome App).
+  static String displayName(String projectName) {
+    return projectName
+        .split('_')
+        .where((part) => part.isNotEmpty)
+        .map((part) => part[0].toUpperCase() + part.substring(1))
+        .join(' ');
+  }
+
+  /// Replaces the default `flutter create` counter test (which references a
+  /// `MyApp` class that presets do not generate, breaking `flutter test` on a
+  /// brand-new project) with a valid smoke test, and writes a README that
+  /// explains the generated preset instead of the stock Flutter template.
+  static Future<void> writeSmokeTestAndReadme({
+    required String targetPath,
+    required ProjectConfig config,
+    required String presetName,
+    String extraReadmeSection = '',
+  }) async {
+    await writeFile(
+      projectRoot: targetPath,
+      relativePath: 'test/widget_test.dart',
+      content: '''
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:${config.projectName}/core/theme/app_theme.dart';
+
+void main() {
+  testWidgets('App theme builds in light and dark mode',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        home: const Scaffold(body: Center(child: Text('FLRD'))),
+      ),
+    );
+
+    expect(find.text('FLRD'), findsOneWidget);
+  });
+}
+''',
+    );
+
+    await writeFile(
+      projectRoot: targetPath,
+      relativePath: 'README.md',
+      content: '''
+# ${displayName(config.projectName)}
+
+Generated with [FLRD](https://github.com/iRoobsoN/flrd) using the
+**$presetName** preset.
+
+## Run
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Structure
+
+- `lib/core/` — theme, router and shared services.
+- `lib/features/` — feature-first screens and providers.
+- `test/` — smoke test for the generated theme.
+
+$extraReadmeSection
+## Next steps
+
+1. Rename the app title and icons for your product.
+2. Replace the sample screens with your real flows.
+3. Run `flutter analyze` and `flutter test` before shipping.
+''',
+    );
+  }
+
+  /// Generates a clean, polished minimal shell WITHOUT domain boilerplate when
+  /// the user explicitly activates `minimalScaffold` or excludes required preset
+  /// packages — still honoring [ProjectConfig.navigationStyle], [ProjectConfig.seedColor],
+  /// and [ProjectConfig.enableDarkTheme] so no wizard selection is ever wasted.
   static Future<void> synthesizeMinimalApp({
     required String targetPath,
     required ProjectConfig config,
@@ -120,6 +201,7 @@ $darkFontFamily      appBarTheme: AppBarTheme(
         config.enableDarkTheme ? '      darkTheme: AppTheme.darkTheme,\n' : '';
     final themeMode =
         config.enableDarkTheme ? 'ThemeMode.system' : 'ThemeMode.light';
+    final navStyleName = config.navigationStyle.name;
 
     await writeFile(
       projectRoot: targetPath,
@@ -133,8 +215,22 @@ void main() {
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+  ThemeMode _themeMode = $themeMode;
+
+  void _toggleTheme() {
+    setState(() {
+      _themeMode =
+          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,22 +238,187 @@ class MainApp extends StatelessWidget {
       title: '$escapedName',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-$darkThemeLine      themeMode: $themeMode,
-      home: const HomeScreen(),
+$darkThemeLine      themeMode: _themeMode,
+      home: HomeScreen(
+        onToggleTheme: ${config.enableDarkTheme ? '_toggleTheme' : 'null'},
+      ),
     );
   }
 }
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  final VoidCallback? onToggleTheme;
+
+  const HomeScreen({super.key, this.onToggleTheme});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const String _navigationMode = '$navStyleName';
+  int _selectedIndex = 0;
+
+  static const _destinations = [
+    (label: 'Início', icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
+    (label: 'Explorar', icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded),
+    (label: 'Ajustes', icon: Icons.tune_outlined, activeIcon: Icons.tune_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('$escapedName')),
-      body: const Center(
-        child: Text('Estrutura limpa pronta para desenvolver.'),
+    final scheme = Theme.of(context).colorScheme;
+    final isWide = MediaQuery.sizeOf(context).width >= 820;
+    final useDrawer = _navigationMode == 'drawer';
+    final useRail = _navigationMode == 'adaptiveRail' && isWide;
+
+    final bodyContent = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: scheme.primaryContainer,
+                  child: Icon(
+                    _destinations[_selectedIndex].activeIcon,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  _destinations[_selectedIndex].label,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Esqueleto mínimo pronto para desenvolver ($escapedName). '
+                  'Cor primária, tema e navegação (${config.navigationStyle.ptLabel}) já configurados.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Seção ativa: \${_destinations[_selectedIndex].label}',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.bolt_rounded, size: 18),
+                  label: const Text('Começar a construir'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('$escapedName'),
+        actions: [
+          if (widget.onToggleTheme != null)
+            IconButton(
+              tooltip: 'Alternar tema claro/escuro',
+              onPressed: widget.onToggleTheme,
+              icon: const Icon(Icons.brightness_6_outlined),
+            ),
+        ],
+      ),
+      drawer: useDrawer
+          ? Drawer(
+              child: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        '$escapedName',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: scheme.primary,
+                            ),
+                      ),
+                    ),
+                    const Divider(),
+                    for (var i = 0; i < _destinations.length; i++)
+                      ListTile(
+                        leading: Icon(
+                          i == _selectedIndex
+                              ? _destinations[i].activeIcon
+                              : _destinations[i].icon,
+                        ),
+                        title: Text(_destinations[i].label),
+                        selected: i == _selectedIndex,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        onTap: () {
+                          setState(() => _selectedIndex = i);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+      body: useRail
+          ? Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (i) =>
+                      setState(() => _selectedIndex = i),
+                  labelType: NavigationRailLabelType.all,
+                  destinations: [
+                    for (final d in _destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.activeIcon),
+                        label: Text(d.label),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: bodyContent),
+              ],
+            )
+          : bodyContent,
+      bottomNavigationBar: (!useDrawer && !useRail)
+          ? NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (i) => setState(() => _selectedIndex = i),
+              destinations: [
+                for (final d in _destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.activeIcon),
+                    label: d.label,
+                  ),
+              ],
+            )
+          : null,
     );
   }
 }

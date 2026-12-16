@@ -35,6 +35,7 @@ class MarketplaceTemplate {
   final Color accentColor;
   final IconData icon;
   final TemplateManifestContext manifest;
+  final NichePack? initialNichePack;
 
   const MarketplaceTemplate({
     required this.id,
@@ -54,6 +55,7 @@ class MarketplaceTemplate {
     required this.accentColor,
     required this.icon,
     required this.manifest,
+    this.initialNichePack,
   });
 
   bool get isFree => priceUsd == 0.0;

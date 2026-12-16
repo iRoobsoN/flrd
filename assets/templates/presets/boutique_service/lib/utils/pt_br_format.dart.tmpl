@@ -1,0 +1,150 @@
+import '../config/niche_config.dart';
+
+/// Zero-dependency Brazilian Portuguese formatter replacing `package:intl`
+/// to prevent SDK version conflicts across Flutter releases.
+class PtBrFormat {
+  PtBrFormat._();
+
+  static const List<String> _weekdaysShort = [
+    'Seg',
+    'Ter',
+    'Qua',
+    'Qui',
+    'Sex',
+    'Sáb',
+    'Dom',
+  ];
+
+  static const List<String> _weekdaysLong = [
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado',
+    'Domingo',
+  ];
+
+  static const List<String> _monthsShort = [
+    'jan',
+    'fev',
+    'mar',
+    'abr',
+    'mai',
+    'jun',
+    'jul',
+    'ago',
+    'set',
+    'out',
+    'nov',
+    'dez',
+  ];
+
+  static String currency(double value, {bool showSymbol = true}) {
+    final negative = value < 0;
+    final abs = value.abs();
+    final fixed = abs.toStringAsFixed(2);
+    final parts = fixed.split('.');
+    final intPart = parts[0];
+    final decPart = parts[1];
+
+    final grouped = StringBuffer();
+    for (var i = 0; i < intPart.length; i++) {
+      final remaining = intPart.length - i;
+      grouped.write(intPart[i]);
+      if (remaining > 1 && remaining % 3 == 1) {
+        grouped.write('.');
+      }
+    }
+
+    final prefix = showSymbol ? '${NicheConfig.currencySymbol} ' : '';
+    return '${negative ? '-' : ''}$prefix$grouped,$decPart';
+  }
+
+  static String time(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  static String shortDate(DateTime dt) {
+    final d = dt.day.toString().padLeft(2, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    return '$d/$m';
+  }
+
+  static String fullDate(DateTime dt) {
+    final d = dt.day.toString().padLeft(2, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    return '$d/$m/${dt.year}';
+  }
+
+  static String editorialDate(DateTime dt) {
+    return '${weekdayLong(dt)}, ${dt.day} de ${_monthsShort[dt.month - 1]}';
+  }
+
+  static String dayMonthShort(DateTime dt) {
+    return '${dt.day.toString().padLeft(2, '0')} ${_monthsShort[dt.month - 1]}';
+  }
+
+  static String weekdayShort(DateTime dt) => _weekdaysShort[dt.weekday - 1];
+
+  static String weekdayLong(DateTime dt) => _weekdaysLong[dt.weekday - 1];
+
+  static String dateTime(DateTime dt) => '${shortDate(dt)} às ${time(dt)}';
+
+  static bool sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  static String relativeDayLabel(DateTime dt, {DateTime? reference}) {
+    final now = reference ?? DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(dt.year, dt.month, dt.day);
+    final diff = target.difference(today).inDays;
+    if (diff == 0) return 'Hoje';
+    if (diff == 1) return 'Amanhã';
+    if (diff == -1) return 'Ontem';
+    return '${weekdayShort(dt)}, ${shortDate(dt)}';
+  }
+
+  static String relativeDaysAgo(int days) {
+    if (days <= 0) return 'hoje';
+    if (days == 1) return '1 dia';
+    return '$days dias';
+  }
+
+  static String digitsOnly(String input) =>
+      input.replaceAll(RegExp(r'[^0-9]'), '');
+
+  static String phoneBr(String raw) {
+    final digits = digitsOnly(raw);
+    if (digits.length == 11) {
+      return '(${digits.substring(0, 2)}) ${digits.substring(2, 7)}-${digits.substring(7)}';
+    }
+    if (digits.length == 10) {
+      return '(${digits.substring(0, 2)}) ${digits.substring(2, 6)}-${digits.substring(6)}';
+    }
+    return raw;
+  }
+
+  static String firstName(String fullName) {
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return 'cliente';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  static Uri whatsappUri({
+    required String phone,
+    required String message,
+  }) {
+    var digits = digitsOnly(phone);
+    if (digits.length == 10 || digits.length == 11) {
+      digits = '55$digits';
+    }
+    final encoded = Uri.encodeComponent(message);
+    if (digits.isEmpty) {
+      return Uri.parse('https://wa.me/?text=$encoded');
+    }
+    return Uri.parse('https://wa.me/$digits?text=$encoded');
+  }
+}

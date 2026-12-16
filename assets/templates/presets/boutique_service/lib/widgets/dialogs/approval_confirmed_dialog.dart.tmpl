@@ -1,0 +1,90 @@
+import 'package:flutter/services.dart';
+{{UI_IMPORT}}
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../models/models.dart';
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../boutique_components.dart';
+
+class ApprovalConfirmedDialog extends StatelessWidget {
+  final BusinessStore store;
+  final Booking booking;
+
+  const ApprovalConfirmedDialog({
+    super.key,
+    required this.store,
+    required this.booking,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required BusinessStore store,
+    required Booking booking,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => ApprovalConfirmedDialog(store: store, booking: booking),
+    );
+  }
+
+  String _extractPhone() {
+    final customer = store.findCustomerForBooking(booking);
+    if (customer != null && customer.phone.trim().isNotEmpty) {
+      return customer.phone;
+    }
+    final match =
+        RegExp(r'\(?\d{2}\)?\s?\d{4,5}-?\d{4}').firstMatch(booking.notes);
+    return match?.group(0) ?? '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final message = store.buildApprovalConfirmationMessage(booking);
+    final phone = _extractPhone();
+
+    return LuxuryModalFrame(
+      title: 'Pedido Aprovado!',
+      subtitle:
+          'Horário reservado na agenda: ${PtBrFormat.editorialDate(booking.dateTime)} às ${PtBrFormat.time(booking.dateTime)}',
+      icon: Icons.verified_rounded,
+      footer: Row(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: message));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Confirmação copiada!')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 17),
+            label: const Text('Copiar'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () async {
+                final uri = PtBrFormat.whatsappUri(phone: phone, message: message);
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              },
+              style: FilledButton.styleFrom(backgroundColor: AppColors.secondary),
+              icon: const Icon(Icons.send_rounded, size: 17),
+              label: const Text('Confirmar no WhatsApp'),
+            ),
+          ),
+        ],
+      ),
+      child: LuxuryCard(
+        color: AppColors.successSoft,
+        borderColor: AppColors.success.withValues(alpha: 0.35),
+        padding: const EdgeInsets.all(14),
+        child: Text(
+          message,
+          style: const TextStyle(fontSize: 13, height: 1.45),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,1402 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/firebase_tenant_config.dart';
+import '../config/niche_config.dart';
+import '../data/seed_data.dart';
+import '../models/models.dart';
+import '../services/ai_assistant_service.dart';
+import '../services/alert_feedback_service.dart';
+import '../services/firestore_sync_service.dart';
+import '../services/voice_assistant_service.dart';
+import '../utils/pt_br_format.dart';
+
+class VoiceNoteParseResult {
+  final String customerName;
+  final String serviceName;
+  final double amount;
+  final PaymentMethod paymentMethod;
+  final int returnInDays;
+  final String notes;
+
+  const VoiceNoteParseResult({
+    required this.customerName,
+    required this.serviceName,
+    required this.amount,
+    required this.paymentMethod,
+    required this.returnInDays,
+    required this.notes,
+  });
+}
+
+/// Offline-first reactive state engine (`ChangeNotifier`) backed by
+/// `SharedPreferences` local cache and optional realtime Cloud Firestore sync.
+class BusinessStore extends ChangeNotifier {
+  static const String _cacheKey = 'flrd_boutique_state_{{PROJECT_NAME}}_v1';
+  static const String _localApiKeyPref =
+      'flrd_boutique_local_gemini_key_{{PROJECT_NAME}}';
+
+  final TenantFirestoreSyncService _sync;
+  String _activeTenantSlug = NicheConfig.defaultTenantSlug;
+  String? _activeBrandHex;
+
+  BusinessProfile _profile;
+  BillingState _billing;
+  List<ServiceItem> _services;
+  List<CustomerRecord> _customers;
+  List<Booking> _bookings;
+  List<FinancialTransaction> _transactions;
+  List<BusinessNotification> _notifications;
+
+  final List<AiChatMessage> _managerMessages = [];
+  final List<AiChatMessage> _whatsappMessages = [];
+  Booking? _pendingWhatsappBooking;
+
+  bool _loaded = false;
+  bool _cloudConnected = false;
+  int _activeTabIndex = 0;
+  DateTime _selectedAgendaDate;
+  bool _isBusyAi = false;
+
+  BusinessStore({
+    TenantFirestoreSyncService? syncService,
+    DateTime? clockNow,
+  })  : _sync = syncService ?? TenantFirestoreSyncService(),
+        _selectedAgendaDate = _dayOnly(clockNow ?? DateTime.now()),
+        _profile = const BusinessProfile(
+          businessName: NicheConfig.defaultBusinessName,
+          ownerName: NicheConfig.defaultOwnerName,
+          assistantName: NicheConfig.defaultAssistantName,
+          phone: '11999990000',
+        ),
+        _billing = const BillingState(),
+        _services = const [],
+        _customers = const [],
+        _bookings = const [],
+        _transactions = const [],
+        _notifications = const [] {
+    _applySeed(clockNow: clockNow);
+  }
+
+  static DateTime _dayOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+
+  BusinessProfile get profile => _profile;
+  BillingState get billing => _billing;
+  List<ServiceItem> get services => List.unmodifiable(_services);
+  List<ServiceItem> get activeServices =>
+      List.unmodifiable(_services.where((s) => s.active));
+  List<CustomerRecord> get customers => List.unmodifiable(_customers);
+  List<Booking> get bookings => List.unmodifiable(_bookings);
+  List<FinancialTransaction> get transactions =>
+      List.unmodifiable(_transactions);
+  List<BusinessNotification> get notifications =>
+      List.unmodifiable(_notifications);
+  List<AiChatMessage> get managerMessages =>
+      List.unmodifiable(_managerMessages);
+  List<AiChatMessage> get whatsappMessages =>
+      List.unmodifiable(_whatsappMessages);
+  Booking? get pendingWhatsappBooking => _pendingWhatsappBooking;
+
+  bool get isLoaded => _loaded;
+  bool get isCloudConnected => _cloudConnected;
+  int get activeTabIndex => _activeTabIndex;
+  DateTime get selectedAgendaDate => _selectedAgendaDate;
+  bool get isBusyAi => _isBusyAi;
+
+  int get unreadNotificationsCount =>
+      _notifications.where((n) => !n.isRead).length;
+
+  /// Public share URL (`Uri.base.origin` on Web or `FirebaseTenantConfig.publicHostingUrl` on APK).
+  /// In Multi-Tenant SaaS mode, scopes cleanly to `/#/s/{tenantSlug}/agendar`.
+  String get publicBookingUrl {
+    final route = NicheConfig.publicRoute;
+    final hashPath = NicheConfig.isMultiTenantSaas
+        ? '/s/$_activeTenantSlug$route'
+        : route;
+    if (kIsWeb) {
+      final origin = Uri.base.origin;
+      if (origin.startsWith('http')) {
+        return '$origin/#$hashPath';
+      }
+    }
+    return '${FirebaseTenantConfig.publicHostingUrl}/#$hashPath';
+  }
+
+  String get activeTenantId => _sync.tenantId;
+  String get activeTenantSlug => _activeTenantSlug;
+
+  /// Switches the store to another tenant workspace (Multi-Tenant SaaS).
+  Future<void> switchTenant({
+    required String tenantId,
+    required String slug,
+    String? businessName,
+    String? primaryHex,
+    bool enableCloudSync = true,
+    bool includeFinancials = true,
+  }) async {
+    _sync.setTenantId(tenantId);
+    _activeTenantSlug = slug;
+    _activeBrandHex = primaryHex;
+    _applySeed();
+    if (businessName != null && businessName.trim().isNotEmpty) {
+      _profile = _profile.copyWith(businessName: businessName.trim());
+    }
+    await load(
+      enableCloudSync: enableCloudSync,
+      includeFinancials: includeFinancials,
+    );
+  }
+
+  /// Resolves a slug from `/#/s/{slug}/agendar` and loads zero-PII public data.
+  Future<PublicTenantSnapshot?> loadPublicTenantBySlug(String slug) async {
+    _activeTenantSlug = slug;
+    final tenantId = await _sync.resolveTenantIdBySlug(slug);
+    if (tenantId == null) return null;
+    return _sync.fetchPublicBookingSnapshot(tenantId);
+  }
+
+  String get awayWhatsappCopy => NicheConfig.formatTemplate(
+        NicheConfig.awayWhatsappTemplate,
+        {
+          'businessName': _profile.businessName,
+          'ownerName': _profile.ownerName,
+          'publicUrl': publicBookingUrl,
+        },
+      );
+
+  String get instagramBioCopy => NicheConfig.formatTemplate(
+        NicheConfig.instagramBioTemplate,
+        {
+          'businessName': _profile.businessName,
+          'publicUrl': publicBookingUrl,
+        },
+      );
+
+  List<Booking> get pendingOnlineRequests {
+    final list = _bookings
+        .where((b) => b.isOnlineRequest && b.status == BookingStatus.pending)
+        .toList()
+      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    return list;
+  }
+
+  List<Booking> bookingsForDay(DateTime day) {
+    final list = _bookings
+        .where((b) => PtBrFormat.sameDay(b.dateTime, day))
+        .toList()
+      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    return list;
+  }
+
+  List<Booking> get todayBookings {
+    final today = DateTime.now();
+    return bookingsForDay(today)
+        .where((b) => b.status != BookingStatus.cancelled)
+        .toList();
+  }
+
+  CustomerRecord? findCustomerForBooking(Booking booking) {
+    if (booking.customerId.isNotEmpty) {
+      for (final c in _customers) {
+        if (c.id == booking.customerId) return c;
+      }
+    }
+    final target = booking.customerName.trim().toLowerCase();
+    for (final c in _customers) {
+      if (c.name.trim().toLowerCase() == target) return c;
+    }
+    return null;
+  }
+
+  ServiceItem? findServiceById(String id) {
+    for (final s in _services) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  // ---- Deterministic Slot Engine (0 AI credits) ----
+
+  /// Returns `true` if [start] + [durationMinutes] overlaps any confirmed or
+  /// completed booking. Pending online requests NEVER lock a slot (anti-spam).
+  bool hasSlotConflict({
+    required DateTime start,
+    required int durationMinutes,
+    String? ignoreBookingId,
+  }) {
+    final end = start.add(Duration(minutes: durationMinutes));
+    for (final b in _bookings) {
+      if (b.id == ignoreBookingId) continue;
+      if (!b.blocksAgendaSlot) continue;
+      if (!PtBrFormat.sameDay(b.dateTime, start)) continue;
+      final overlaps = start.isBefore(b.endTime) && end.isAfter(b.dateTime);
+      if (overlaps) return true;
+    }
+    return false;
+  }
+
+  /// Generates 30-minute candidate slots inside work hours without conflicts.
+  List<DateTime> availableSlotsForDay({
+    required DateTime day,
+    required int durationMinutes,
+    int stepMinutes = 60,
+    DateTime? referenceNow,
+  }) {
+    final now = referenceNow ?? DateTime.now();
+    final slots = <DateTime>[];
+    final workStart =
+        DateTime(day.year, day.month, day.day, _profile.workStartHour, 0);
+    final workEnd =
+        DateTime(day.year, day.month, day.day, _profile.workEndHour, 0);
+
+    var cursor = workStart;
+    while (!cursor.add(Duration(minutes: durationMinutes)).isAfter(workEnd)) {
+      final isFutureEnough =
+          !PtBrFormat.sameDay(day, now) || cursor.isAfter(now);
+      if (isFutureEnough &&
+          !hasSlotConflict(start: cursor, durationMinutes: durationMinutes)) {
+        slots.add(cursor);
+      }
+      cursor = cursor.add(Duration(minutes: stepMinutes));
+    }
+    return slots;
+  }
+
+  List<DateTime> nextFreeSlots({
+    int durationMinutes = 60,
+    int maxCount = 6,
+    DateTime? referenceNow,
+  }) {
+    final now = referenceNow ?? DateTime.now();
+    final today = _dayOnly(now);
+    final collected = <DateTime>[];
+    for (var offset = 0; offset < 10 && collected.length < maxCount; offset++) {
+      final day = today.add(Duration(days: offset));
+      final slots = availableSlotsForDay(
+        day: day,
+        durationMinutes: durationMinutes,
+        referenceNow: now,
+      );
+      for (final slot in slots) {
+        collected.add(slot);
+        if (collected.length >= maxCount) break;
+      }
+    }
+    return collected;
+  }
+
+  // ---- Retention Engine: Radar de Retorno ("Dinheiro na Mesa", 0 AI credits) ----
+
+  List<ReturnOpportunity> get returnOpportunities {
+    final now = DateTime.now();
+    final list = <ReturnOpportunity>[];
+    for (final c in _customers) {
+      final lastVisit = c.lastVisitDate;
+      if (lastVisit == null) continue;
+      final daysAgo = now.difference(lastVisit).inDays;
+      ServiceItem? matched;
+      if (c.lastServiceName != null) {
+        final lower = c.lastServiceName!.toLowerCase();
+        for (final s in _services) {
+          if (s.name.toLowerCase() == lower) {
+            matched = s;
+            break;
+          }
+        }
+      }
+      final cycle = matched?.returnCycleDays ?? 30;
+      if (cycle <= 0) continue;
+      if (daysAgo >= cycle) {
+        list.add(
+          ReturnOpportunity(
+            customer: c,
+            service: matched,
+            lastServiceName: c.lastServiceName ??
+                (matched?.name ?? NicheConfig.serviceSingular),
+            daysSinceLastVisit: daysAgo,
+            returnCycleDays: cycle,
+            estimatedRevenue: matched?.price ?? 120.0,
+          ),
+        );
+      }
+    }
+    list.sort((a, b) => b.daysOverdue.compareTo(a.daysOverdue));
+    return list;
+  }
+
+  double get recoverableRevenue => returnOpportunities.fold<double>(
+        0,
+        (sum, item) => sum + item.estimatedRevenue,
+      );
+
+  /// Deterministic personalized WhatsApp return message (0 AI credits).
+  String buildReturnMessage(ReturnOpportunity opportunity) {
+    final slots = nextFreeSlots(
+      durationMinutes: opportunity.service?.durationMinutes ?? 60,
+      maxCount: 2,
+    );
+    final slotHint = slots.isEmpty
+        ? 'Tenho horários especiais essa semana.'
+        : 'Tenho vaga livre ${slots.map((s) => '${PtBrFormat.relativeDayLabel(s).toLowerCase()} às ${PtBrFormat.time(s)}').join(' ou ')}.';
+
+    return NicheConfig.formatTemplate(
+      NicheConfig.returnMessageTemplate,
+      {
+        'customerFirstName': PtBrFormat.firstName(opportunity.customer.name),
+        'ownerName': _profile.ownerName,
+        'businessName': _profile.businessName,
+        'daysAgo': PtBrFormat.relativeDaysAgo(opportunity.daysSinceLastVisit),
+        'lastServiceName': opportunity.lastServiceName,
+        'price': PtBrFormat.currency(opportunity.estimatedRevenue),
+        'slotHint': slotHint,
+      },
+    );
+  }
+
+  String buildApprovalConfirmationMessage(Booking booking) {
+    return 'Olá ${PtBrFormat.firstName(booking.customerName)}! ✨ '
+        'Seu pedido na *${_profile.businessName}* foi *CONFIRMADO*!\n\n'
+        '• ${NicheConfig.serviceSingular[0].toUpperCase()}${NicheConfig.serviceSingular.substring(1)}: ${booking.serviceName}\n'
+        '• Data: ${PtBrFormat.editorialDate(booking.dateTime)} às ${PtBrFormat.time(booking.dateTime)}\n'
+        '• Valor: ${PtBrFormat.currency(booking.price)}\n\n'
+        'Qualquer dúvida ou ajuste, é só responder por aqui. Até breve!';
+  }
+
+  // ---- Cashflow Metrics (pending online requests NEVER inflate revenue) ----
+
+  double get realizedMonthIncome {
+    final now = DateTime.now();
+    return _transactions
+        .where(
+          (tx) =>
+              tx.isIncome &&
+              tx.date.year == now.year &&
+              tx.date.month == now.month,
+        )
+        .fold<double>(0, (sum, tx) => sum + tx.amount);
+  }
+
+  double get expectedMonthIncome {
+    final now = DateTime.now();
+    return _bookings
+        .where(
+          (b) =>
+              b.status == BookingStatus.confirmed &&
+              b.dateTime.year == now.year &&
+              b.dateTime.month == now.month,
+        )
+        .fold<double>(0, (sum, b) => sum + b.price);
+  }
+
+  double get monthExpenses {
+    final now = DateTime.now();
+    return _transactions
+        .where(
+          (tx) =>
+              !tx.isIncome &&
+              tx.date.year == now.year &&
+              tx.date.month == now.month,
+        )
+        .fold<double>(0, (sum, tx) => sum + tx.amount);
+  }
+
+  double get netMonthBalance => realizedMonthIncome - monthExpenses;
+
+  double get averageTicket {
+    final incomes = _transactions.where((tx) => tx.isIncome).toList();
+    if (incomes.isEmpty) return 0;
+    final total = incomes.fold<double>(0, (sum, tx) => sum + tx.amount);
+    return total / incomes.length;
+  }
+
+  Map<PaymentMethod, double> get incomeByPaymentMethod {
+    final map = <PaymentMethod, double>{};
+    for (final tx in _transactions.where((t) => t.isIncome)) {
+      map[tx.paymentMethod] = (map[tx.paymentMethod] ?? 0) + tx.amount;
+    }
+    return map;
+  }
+
+  List<MapEntry<String, double>> get topServicesRevenue {
+    final map = <String, double>{};
+    for (final tx in _transactions.where((t) => t.isIncome)) {
+      map[tx.title] = (map[tx.title] ?? 0) + tx.amount;
+    }
+    final list = map.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return list;
+  }
+
+  // ---- Navigation helpers ----
+
+  void setTabIndex(int index) {
+    final clamped = index.clamp(0, 4);
+    if (_activeTabIndex == clamped) return;
+    _activeTabIndex = clamped;
+    notifyListeners();
+  }
+
+  void setAgendaDate(DateTime date, {bool openAgendaTab = false}) {
+    _selectedAgendaDate = _dayOnly(date);
+    if (openAgendaTab) {
+      _activeTabIndex = 1;
+    }
+    notifyListeners();
+  }
+
+  // ---- Lifecycle & Persistence ----
+
+  String get _scopedCacheKey => '${_cacheKey}_${_sync.tenantId}';
+
+  Future<void> load({
+    bool enableCloudSync = true,
+    bool includeFinancials = true,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedKey = prefs.getString(_localApiKeyPref) ?? '';
+      final raw = prefs.getString(_scopedCacheKey) ?? prefs.getString(_cacheKey);
+      if (raw != null && raw.trim().isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          _hydrateFromJson(decoded, localApiKey: savedKey);
+        }
+      } else if (savedKey.isNotEmpty) {
+        _profile = _profile.copyWith(geminiApiKey: savedKey);
+      }
+    } catch (_) {
+      // Keep seed data if cache cannot be decoded.
+    }
+
+    _ensureInitialAiGreetings();
+    _loaded = true;
+    notifyListeners();
+
+    if (enableCloudSync && FirebaseTenantConfig.cloudSyncEnabled) {
+      _cloudConnected = await _sync.startRealtimeSync(
+        fallbackProfile: _profile,
+        includeFinancials: includeFinancials,
+        onRootUpdated: (remoteProfile, remoteBilling) {
+          // ALWAYS keep the local-only Gemini API key untouched.
+          _profile = remoteProfile.copyWith(
+            geminiApiKey: _profile.geminiApiKey,
+          );
+          _billing = remoteBilling;
+          _persistLocalCache();
+          notifyListeners();
+        },
+        onServicesUpdated: (items) {
+          _services = items;
+          _persistLocalCache();
+          notifyListeners();
+        },
+        onCustomersUpdated: (items) {
+          _customers = items;
+          _persistLocalCache();
+          notifyListeners();
+        },
+        onBookingsUpdated: (items) {
+          final merged = <String, Booking>{
+            for (final existing in _bookings) existing.id: existing,
+          };
+          for (final item in items) {
+            merged[item.id] = item;
+          }
+          _bookings = merged.values.toList();
+          _persistLocalCache();
+          notifyListeners();
+        },
+        onTransactionsUpdated: (items) {
+          _transactions = items;
+          _persistLocalCache();
+          notifyListeners();
+        },
+        onNotificationsUpdated: (items) {
+          final previousUnread = unreadNotificationsCount;
+          _notifications = items
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          _persistLocalCache();
+          notifyListeners();
+          if (unreadNotificationsCount > previousUnread) {
+            final newest = _notifications.first;
+            AlertFeedbackService.triggerAlert(
+              title: newest.title,
+              body: newest.body,
+            );
+            VoiceAssistantService.play(
+              VoiceClip.newBooking,
+              enabled: _profile.voiceEnabled,
+            );
+          }
+        },
+        onSeedRemoteIfEmpty: _pushAllToRemoteSeed,
+      );
+      notifyListeners();
+    }
+  }
+
+  Future<void> _pushAllToRemoteSeed() async {
+    await _sync.pushRoot(
+      profile: _profile,
+      billing: _billing,
+      isSeed: true,
+      slug: _activeTenantSlug,
+      primaryHex: _activeBrandHex,
+    );
+    for (final s in _services) {
+      await _sync.upsertService(s);
+    }
+    for (final c in _customers) {
+      await _sync.upsertCustomer(c);
+    }
+    for (final b in _bookings) {
+      await _sync.upsertBooking(b);
+    }
+    for (final t in _transactions) {
+      await _sync.upsertTransaction(t);
+    }
+    for (final n in _notifications) {
+      await _sync.upsertNotification(n);
+    }
+  }
+
+  void _applySeed({DateTime? clockNow}) {
+    final bundle = SeedData.build(now: clockNow);
+    _profile = bundle.profile;
+    _billing = bundle.billing;
+    _services = List<ServiceItem>.from(bundle.services);
+    _customers = List<CustomerRecord>.from(bundle.customers);
+    _bookings = List<Booking>.from(bundle.bookings);
+    _transactions = List<FinancialTransaction>.from(bundle.transactions);
+    _notifications = List<BusinessNotification>.from(bundle.notifications);
+    _ensureInitialAiGreetings(forceReset: true);
+  }
+
+  void _ensureInitialAiGreetings({bool forceReset = false}) {
+    if (forceReset) {
+      _managerMessages.clear();
+      _whatsappMessages.clear();
+      _pendingWhatsappBooking = null;
+    }
+    if (_managerMessages.isEmpty) {
+      _managerMessages.add(
+        AiChatMessage(
+          id: 'ai_mgr_welcome',
+          isUser: false,
+          text:
+              'Olá, ${_profile.ownerName}! Sou ${_profile.assistantName}, sua assistente gestora ✨\n'
+              'Posso analisar seu caixa, listar vagas livres, resumir o Radar de Retorno ou criar legendas para o Instagram.',
+          timestamp: DateTime.now(),
+          badge: '0 créditos',
+        ),
+      );
+    }
+    if (_whatsappMessages.isEmpty) {
+      _whatsappMessages.add(
+        AiChatMessage(
+          id: 'ai_wa_welcome',
+          isUser: false,
+          text:
+              'Simulador pronto! Digite uma mensagem como se fosse um(a) ${NicheConfig.customerSingular} no WhatsApp (ex.: "Qual o valor?" ou "Quero agendar").',
+          timestamp: DateTime.now(),
+          badge: 'Simulador',
+        ),
+      );
+    }
+  }
+
+  void _hydrateFromJson(
+    Map<String, dynamic> json, {
+    required String localApiKey,
+  }) {
+    if (json['profile'] is Map) {
+      _profile = BusinessProfile.fromJson(
+        Map<String, dynamic>.from(json['profile'] as Map),
+        fallback: _profile,
+      ).copyWith(geminiApiKey: localApiKey);
+    }
+    if (json['billing'] is Map) {
+      _billing = BillingState.fromJson(
+        Map<String, dynamic>.from(json['billing'] as Map),
+      );
+    }
+    if (json['services'] is List) {
+      final parsed = (json['services'] as List)
+          .whereType<Map>()
+          .map((m) => ServiceItem.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+      if (parsed.isNotEmpty) _services = parsed;
+    }
+    if (json['customers'] is List) {
+      _customers = (json['customers'] as List)
+          .whereType<Map>()
+          .map((m) => CustomerRecord.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+    if (json['bookings'] is List) {
+      _bookings = (json['bookings'] as List)
+          .whereType<Map>()
+          .map((m) => Booking.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+    if (json['transactions'] is List) {
+      _transactions = (json['transactions'] as List)
+          .whereType<Map>()
+          .map(
+            (m) => FinancialTransaction.fromJson(Map<String, dynamic>.from(m)),
+          )
+          .toList();
+    }
+    if (json['notifications'] is List) {
+      _notifications = (json['notifications'] as List)
+          .whereType<Map>()
+          .map(
+            (m) => BusinessNotification.fromJson(Map<String, dynamic>.from(m)),
+          )
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    }
+  }
+
+  Future<void> _persistLocalCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_localApiKeyPref, _profile.geminiApiKey.trim());
+      final payload = jsonEncode({
+        'profile': _profile.toJson(includeLocalSecrets: false),
+        'billing': _billing.toJson(),
+        'services': _services.map((e) => e.toJson()).toList(),
+        'customers': _customers.map((e) => e.toJson()).toList(),
+        'bookings': _bookings.map((e) => e.toJson()).toList(),
+        'transactions': _transactions.map((e) => e.toJson()).toList(),
+        'notifications': _notifications.map((e) => e.toJson()).toList(),
+      });
+      await prefs.setString(_scopedCacheKey, payload);
+    } catch (_) {}
+  }
+
+  // ---- Profile & Demo Reset ----
+
+  Future<void> updateProfile(
+    BusinessProfile updated, {
+    String? brandPrimaryHex,
+  }) async {
+    final start = updated.workStartHour.clamp(0, 22);
+    final end = updated.workEndHour <= start
+        ? (start + 1).clamp(1, 23)
+        : updated.workEndHour.clamp(1, 23);
+    _profile = updated.copyWith(workStartHour: start, workEndHour: end);
+    if (brandPrimaryHex != null) {
+      _activeBrandHex = brandPrimaryHex;
+    }
+    notifyListeners();
+    await _persistLocalCache();
+    // Sanitized automatically — geminiApiKey is NEVER uploaded to Firestore.
+    await _sync.pushRoot(
+      profile: _profile,
+      billing: _billing,
+      slug: _activeTenantSlug,
+      primaryHex: _activeBrandHex,
+    );
+    await VoiceAssistantService.play(
+      VoiceClip.settingsSaved,
+      enabled: _profile.voiceEnabled,
+    );
+  }
+
+  Future<void> resetDemoData() async {
+    final preservedKey = _profile.geminiApiKey;
+    _applySeed();
+    _profile = _profile.copyWith(geminiApiKey: preservedKey);
+    notifyListeners();
+    await _persistLocalCache();
+    await _pushAllToRemoteSeed();
+  }
+
+  // ---- Services CRUD ----
+
+  Future<void> saveService(ServiceItem item) async {
+    final idx = _services.indexWhere((s) => s.id == item.id);
+    if (idx >= 0) {
+      _services = [..._services]..[idx] = item;
+    } else {
+      _services = [..._services, item];
+    }
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertService(item);
+  }
+
+  Future<void> deleteService(String serviceId) async {
+    _services = _services.where((s) => s.id != serviceId).toList();
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.deleteService(serviceId);
+  }
+
+  // ---- Customers CRUD ----
+
+  Future<void> saveCustomer(CustomerRecord record) async {
+    final idx = _customers.indexWhere((c) => c.id == record.id);
+    if (idx >= 0) {
+      _customers = [..._customers]..[idx] = record;
+    } else {
+      _customers = [record, ..._customers];
+    }
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertCustomer(record);
+  }
+
+  Future<void> deleteCustomer(String customerId) async {
+    _customers = _customers.where((c) => c.id != customerId).toList();
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.deleteCustomer(customerId);
+  }
+
+  // ---- Bookings & Anti-Spam Public Link ----
+
+  /// Creates a manual confirmed booking after deterministic conflict validation.
+  /// Returns an error message when conflicting, or `null` on success.
+  Future<String?> addBooking(Booking booking) async {
+    if (booking.blocksAgendaSlot &&
+        hasSlotConflict(
+          start: booking.dateTime,
+          durationMinutes: booking.durationMinutes,
+          ignoreBookingId: booking.id,
+        )) {
+      await VoiceAssistantService.play(
+        VoiceClip.slotConflict,
+        enabled: _profile.voiceEnabled,
+      );
+      return 'Já existe um atendimento confirmado nesse horário (${PtBrFormat.time(booking.dateTime)}).';
+    }
+    _bookings = [..._bookings, booking];
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertBooking(booking);
+    return null;
+  }
+
+  /// Submits a deterministic public `/#/agendar` (or `/#/s/{slug}/agendar`) request (0 AI credits).
+  /// Enters as `pending` + `isOnlineRequest: true` and does NOT block slots or inflate revenue.
+  Future<Booking> submitPublicBookingRequest({
+    required ServiceItem service,
+    required DateTime dateTime,
+    required String customerName,
+    required String customerPhone,
+    String notes = '',
+    DateTime? acceptedPrivacyAt,
+    String? targetTenantId,
+  }) async {
+    final now = DateTime.now();
+    final id = 'req_${now.millisecondsSinceEpoch}';
+    final cleanPhone = PtBrFormat.phoneBr(customerPhone.trim());
+    final combinedNotes = [
+      if (cleanPhone.isNotEmpty) 'Tel: $cleanPhone',
+      if (notes.trim().isNotEmpty) notes.trim(),
+      'Pedido via link ${NicheConfig.isMultiTenantSaas ? '/s/$_activeTenantSlug${NicheConfig.publicRoute}' : NicheConfig.publicRoute}.',
+    ].join(' • ');
+
+    final request = Booking(
+      id: id,
+      customerId: '',
+      customerName: customerName.trim(),
+      serviceId: service.id,
+      serviceName: service.name,
+      dateTime: dateTime,
+      durationMinutes: service.durationMinutes,
+      price: service.price,
+      status: BookingStatus.pending,
+      bookedByAi: false,
+      isOnlineRequest: true,
+      notes: combinedNotes,
+      acceptedPrivacyAt: acceptedPrivacyAt ?? now,
+    );
+
+    final notification = BusinessNotification(
+      id: 'ntf_${now.millisecondsSinceEpoch}',
+      title: 'Novo pedido online aguardando aprovação',
+      body:
+          '${request.customerName} pediu ${service.name} para ${PtBrFormat.relativeDayLabel(dateTime)} às ${PtBrFormat.time(dateTime)}.',
+      createdAt: now,
+      isRead: false,
+      appointmentId: request.id,
+      appointmentDate: dateTime,
+    );
+
+    _bookings = [request, ..._bookings];
+    _notifications = [notification, ..._notifications];
+    notifyListeners();
+
+    await _persistLocalCache();
+    await _sync.submitPublicBookingRequest(
+      request,
+      customerPhone: cleanPhone,
+      targetTenantId: targetTenantId,
+    );
+    if (!FirebaseTenantConfig.productionMultiTenantMode) {
+      await _sync.upsertNotification(notification);
+    }
+    return request;
+  }
+
+  /// Approves a pending online request after verifying slot availability.
+  /// Returns `null` on error (conflict), or the approved [Booking].
+  Future<({Booking? approved, String? error})> approveOnlineRequest(
+    String bookingId,
+  ) async {
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx < 0) return (approved: null, error: 'Pedido não encontrado.');
+    final current = _bookings[idx];
+
+    if (hasSlotConflict(
+      start: current.dateTime,
+      durationMinutes: current.durationMinutes,
+      ignoreBookingId: current.id,
+    )) {
+      await VoiceAssistantService.play(
+        VoiceClip.slotConflict,
+        enabled: _profile.voiceEnabled,
+      );
+      return (
+        approved: null,
+        error:
+            'Conflito: já há atendimento confirmado em ${PtBrFormat.dateTime(current.dateTime)}.',
+      );
+    }
+
+    // Ensure customer record exists so history & return radar track them later.
+    var customerId = current.customerId;
+    if (customerId.isEmpty) {
+      final phoneMatch =
+          RegExp(r'\(?\d{2}\)?\s?\d{4,5}-?\d{4}').firstMatch(current.notes);
+      final extractedPhone =
+          phoneMatch != null ? PtBrFormat.digitsOnly(phoneMatch.group(0)!) : '';
+      final existing = findCustomerForBooking(current);
+      if (existing != null) {
+        customerId = existing.id;
+      } else {
+        final newCustomer = CustomerRecord(
+          id: 'cli_${DateTime.now().millisecondsSinceEpoch}',
+          name: current.customerName,
+          phone: extractedPhone,
+          profileTag: NicheConfig.profileTagDefault,
+          recordNotes: 'Cadastrado automaticamente via aprovação de pedido online.',
+        );
+        customerId = newCustomer.id;
+        _customers = [newCustomer, ..._customers];
+        await _sync.upsertCustomer(newCustomer);
+      }
+    }
+
+    final approved = current.copyWith(
+      customerId: customerId,
+      status: BookingStatus.confirmed,
+    );
+    _bookings = [..._bookings]..[idx] = approved;
+    _markNotificationsForBookingRead(bookingId);
+    notifyListeners();
+
+    await _persistLocalCache();
+    await _sync.upsertBooking(approved);
+    await _sync.resolvePublicBookingRequest(bookingId, BookingStatus.confirmed);
+    await VoiceAssistantService.play(
+      VoiceClip.bookingApproved,
+      enabled: _profile.voiceEnabled,
+    );
+    return (approved: approved, error: null);
+  }
+
+  Future<void> declineOnlineRequest(String bookingId) async {
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx < 0) return;
+    final cancelled = _bookings[idx].copyWith(status: BookingStatus.cancelled);
+    _bookings = [..._bookings]..[idx] = cancelled;
+    _markNotificationsForBookingRead(bookingId);
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertBooking(cancelled);
+    await _sync.resolvePublicBookingRequest(bookingId, BookingStatus.cancelled);
+    await VoiceAssistantService.play(
+      VoiceClip.bookingCancelled,
+      enabled: _profile.voiceEnabled,
+    );
+  }
+
+  Future<void> cancelBooking(String bookingId) =>
+      declineOnlineRequest(bookingId);
+
+  /// Marks a booking as completed, records a `ServiceLog` in the customer's
+  /// sheet, updates `lastVisitDate`, and posts income to Cashflow.
+  Future<void> completeBooking({
+    required String bookingId,
+    required PaymentMethod paymentMethod,
+    String sessionNotes = '',
+    double? overrideAmount,
+  }) async {
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx < 0) return;
+    final booking = _bookings[idx];
+    final amount = overrideAmount ?? booking.price;
+    final now = DateTime.now();
+
+    final completed = booking.copyWith(
+      status: BookingStatus.completed,
+      price: amount,
+    );
+    _bookings = [..._bookings]..[idx] = completed;
+
+    final tx = FinancialTransaction(
+      id: 'tx_${now.millisecondsSinceEpoch}',
+      title: booking.serviceName,
+      customerName: booking.customerName,
+      amount: amount,
+      date: now,
+      paymentMethod: paymentMethod,
+      isIncome: true,
+      category: 'Atendimento',
+    );
+    _transactions = [tx, ..._transactions];
+
+    final customer = findCustomerForBooking(booking);
+    if (customer != null) {
+      final log = ServiceLog(
+        id: 'log_${now.millisecondsSinceEpoch}',
+        date: now,
+        serviceName: booking.serviceName,
+        notes: sessionNotes.trim().isEmpty
+            ? 'Atendimento finalizado sem intercorrências.'
+            : sessionNotes.trim(),
+        amountPaid: amount,
+        paymentMethod: paymentMethod,
+      );
+      final updatedCustomer = customer.copyWith(
+        lastVisitDate: now,
+        lastServiceName: booking.serviceName,
+        history: [log, ...customer.history],
+      );
+      final cIdx = _customers.indexWhere((c) => c.id == customer.id);
+      if (cIdx >= 0) {
+        _customers = [..._customers]..[cIdx] = updatedCustomer;
+        await _sync.upsertCustomer(updatedCustomer);
+      }
+    }
+
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertBooking(completed);
+    await _sync.upsertTransaction(tx);
+    await VoiceAssistantService.play(
+      VoiceClip.bookingCompleted,
+      enabled: _profile.voiceEnabled,
+    );
+  }
+
+  // ---- Cashflow CRUD ----
+
+  Future<void> addTransaction(FinancialTransaction tx) async {
+    _transactions = [tx, ..._transactions];
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertTransaction(tx);
+    await VoiceAssistantService.play(
+      VoiceClip.cashflowOk,
+      enabled: _profile.voiceEnabled,
+    );
+  }
+
+  // ---- Notifications ----
+
+  void _markNotificationsForBookingRead(String bookingId) {
+    _notifications = _notifications.map((n) {
+      if (n.appointmentId == bookingId && !n.isRead) {
+        final updated = n.copyWith(isRead: true);
+        _sync.upsertNotification(updated);
+        return updated;
+      }
+      return n;
+    }).toList();
+  }
+
+  Future<void> markNotificationRead(String notificationId) async {
+    final idx = _notifications.indexWhere((n) => n.id == notificationId);
+    if (idx < 0 || _notifications[idx].isRead) return;
+    final updated = _notifications[idx].copyWith(isRead: true);
+    _notifications = [..._notifications]..[idx] = updated;
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertNotification(updated);
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    _notifications =
+        _notifications.map((n) => n.copyWith(isRead: true)).toList();
+    notifyListeners();
+    await _persistLocalCache();
+    for (final n in _notifications) {
+      await _sync.upsertNotification(n);
+    }
+  }
+
+  Future<void> triggerTestNotification() async {
+    final now = DateTime.now();
+    final testNotif = BusinessNotification(
+      id: 'ntf_test_${now.millisecondsSinceEpoch}',
+      title: 'Alerta de teste — ${_profile.businessName}',
+      body:
+          'Notificações sonoras e visuais operando corretamente (0 créditos IA).',
+      createdAt: now,
+      isRead: false,
+      appointmentDate: now,
+    );
+    _notifications = [testNotif, ..._notifications];
+    notifyListeners();
+    await _persistLocalCache();
+    await AlertFeedbackService.triggerAlert(
+      title: testNotif.title,
+      body: testNotif.body,
+    );
+    await VoiceAssistantService.play(
+      VoiceClip.alertTest,
+      enabled: _profile.voiceEnabled,
+    );
+  }
+
+  // ---- AI Credit Gatekeeper & Billing Ledger ----
+
+  bool consumeAiCredits({
+    required int cost,
+    required String action,
+    required String note,
+  }) {
+    if (cost <= 0) return true;
+    if (!_billing.canAfford(cost)) {
+      VoiceAssistantService.play(
+        VoiceClip.creditsLow,
+        enabled: _profile.voiceEnabled,
+      );
+      return false;
+    }
+
+    var remainingMonthly = _billing.creditsRemaining;
+    var remainingExtra = _billing.extraCredits;
+    if (remainingMonthly >= cost) {
+      remainingMonthly -= cost;
+    } else {
+      final leftover = cost - remainingMonthly;
+      remainingMonthly = 0;
+      remainingExtra = (remainingExtra - leftover).clamp(0, 1000000);
+    }
+
+    final entry = BillingLedgerEntry(
+      id: 'evt_${DateTime.now().millisecondsSinceEpoch}',
+      timestamp: DateTime.now(),
+      action: action,
+      delta: -cost,
+      note: note,
+    );
+
+    _billing = _billing.copyWith(
+      creditsRemaining: remainingMonthly,
+      extraCredits: remainingExtra,
+      ledger: [entry, ..._billing.ledger],
+    );
+    notifyListeners();
+    _persistLocalCache();
+    _sync.pushRoot(profile: _profile, billing: _billing);
+    return true;
+  }
+
+  Future<void> simulateMonthlyCreditReset() async {
+    final now = DateTime.now();
+    final entry = BillingLedgerEntry(
+      id: 'evt_reset_${now.millisecondsSinceEpoch}',
+      timestamp: now,
+      action: 'Renovação Mensal',
+      delta: _billing.monthlyAllowance,
+      note: 'Reset de franquia (${_billing.planLabel})',
+    );
+    _billing = _billing.copyWith(
+      status: 'active',
+      creditsRemaining: _billing.monthlyAllowance,
+      lastPaymentDate: now,
+      nextDueDate: now.add(const Duration(days: 30)),
+      ledger: [entry, ..._billing.ledger],
+    );
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.pushRoot(profile: _profile, billing: _billing);
+  }
+
+  Future<void> addExtraCredits(int amount) async {
+    if (amount <= 0) return;
+    final now = DateTime.now();
+    final entry = BillingLedgerEntry(
+      id: 'evt_topup_${now.millisecondsSinceEpoch}',
+      timestamp: now,
+      action: 'Pacote Extra',
+      delta: amount,
+      note: 'Créditos avulsos sem expiração',
+    );
+    _billing = _billing.copyWith(
+      extraCredits: _billing.extraCredits + amount,
+      ledger: [entry, ..._billing.ledger],
+    );
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.pushRoot(profile: _profile, billing: _billing);
+  }
+
+  // ---- AI Studio Actions ----
+
+  Future<String?> sendManagerPrompt(String prompt) async {
+    final trimmed = prompt.trim();
+    if (trimmed.isEmpty) return null;
+
+    if (!consumeAiCredits(
+      cost: AiAssistantService.managerChatCreditCost,
+      action: 'Assistente Gestora',
+      note: trimmed.length > 48 ? '${trimmed.substring(0, 48)}...' : trimmed,
+    )) {
+      return 'Saldo insuficiente de créditos IA. Abra o painel de créditos para renovar ou adicionar extras.';
+    }
+
+    _managerMessages.add(
+      AiChatMessage(
+        id: 'u_${DateTime.now().millisecondsSinceEpoch}',
+        isUser: true,
+        text: trimmed,
+        timestamp: DateTime.now(),
+      ),
+    );
+    _isBusyAi = true;
+    notifyListeners();
+
+    final reply = await AiAssistantService.answerManagerPrompt(
+      prompt: trimmed,
+      profile: _profile,
+      services: _services,
+      todayBookings: todayBookings,
+      pendingOnlineRequests: pendingOnlineRequests,
+      returnOpportunities: returnOpportunities,
+      realizedMonthIncome: realizedMonthIncome,
+      expectedMonthIncome: expectedMonthIncome,
+      monthExpenses: monthExpenses,
+      nextFreeSlots: nextFreeSlots(),
+    );
+
+    _managerMessages.add(
+      AiChatMessage(
+        id: 'a_${DateTime.now().millisecondsSinceEpoch}',
+        isUser: false,
+        text: reply.text,
+        timestamp: DateTime.now(),
+        creditsUsed: AiAssistantService.managerChatCreditCost,
+        badge: reply.usedLiveGemini ? 'Gemini Live • 1 cr' : 'Demo • 1 cr',
+      ),
+    );
+    _isBusyAi = false;
+    notifyListeners();
+    return null;
+  }
+
+  Future<String?> sendWhatsappSimulation(String message) async {
+    final trimmed = message.trim();
+    if (trimmed.isEmpty) return null;
+
+    if (!consumeAiCredits(
+      cost: AiAssistantService.whatsappSimCreditCost,
+      action: 'Simulador WhatsApp',
+      note: trimmed.length > 48 ? '${trimmed.substring(0, 48)}...' : trimmed,
+    )) {
+      return 'Saldo insuficiente de créditos IA.';
+    }
+
+    _whatsappMessages.add(
+      AiChatMessage(
+        id: 'wu_${DateTime.now().millisecondsSinceEpoch}',
+        isUser: true,
+        text: trimmed,
+        timestamp: DateTime.now(),
+      ),
+    );
+    _isBusyAi = true;
+    notifyListeners();
+
+    final reply = await AiAssistantService.simulateWhatsappReply(
+      customerMessage: trimmed,
+      profile: _profile,
+      activeServices: activeServices,
+      nextFreeSlots: nextFreeSlots(),
+    );
+
+    _pendingWhatsappBooking = reply.suggestedBooking;
+    _whatsappMessages.add(
+      AiChatMessage(
+        id: 'wa_${DateTime.now().millisecondsSinceEpoch}',
+        isUser: false,
+        text: reply.text,
+        timestamp: DateTime.now(),
+        creditsUsed: AiAssistantService.whatsappSimCreditCost,
+        badge: reply.usedLiveGemini ? 'Gemini Live • 1 cr' : 'Demo • 1 cr',
+      ),
+    );
+    _isBusyAi = false;
+    notifyListeners();
+    return null;
+  }
+
+  Future<String?> confirmWhatsappSuggestedBooking() async {
+    final draft = _pendingWhatsappBooking;
+    if (draft == null) return 'Nenhum agendamento sugerido.';
+    final err = await addBooking(draft);
+    if (err != null) return err;
+    _pendingWhatsappBooking = null;
+    notifyListeners();
+    return null;
+  }
+
+  // ---- Voice Note Extraction (Post-Session, 2 AI credits) ----
+
+  VoiceNoteParseResult previewVoiceNote(String transcript) {
+    final lower = transcript.toLowerCase();
+
+    var customerName = _customers.isNotEmpty ? _customers.first.name : 'Cliente';
+    for (final c in _customers) {
+      final first = PtBrFormat.firstName(c.name).toLowerCase();
+      if (first.length >= 3 && lower.contains(first)) {
+        customerName = c.name;
+        break;
+      }
+    }
+
+    var matchedService = _services.isNotEmpty
+        ? _services.first
+        : const ServiceItem(
+            id: 'srv_default',
+            name: 'Atendimento',
+            price: 150,
+            durationMinutes: 60,
+            returnCycleDays: 30,
+            description: '',
+          );
+    for (final s in _services) {
+      final token = s.name
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .firstWhere((w) => w.length >= 4, orElse: () => '');
+      if (token.isNotEmpty && lower.contains(token)) {
+        matchedService = s;
+        break;
+      }
+    }
+
+    final moneyMatch = RegExp(r'(?:r\$\s*)?(\d{2,5}(?:[.,]\d{1,2})?)')
+        .firstMatch(lower);
+    final amount = moneyMatch != null
+        ? (double.tryParse(moneyMatch.group(1)!.replaceAll(',', '.')) ??
+            matchedService.price)
+        : matchedService.price;
+
+    var method = PaymentMethod.pix;
+    if (lower.contains('créd') || lower.contains('cred') || lower.contains('cartão')) {
+      method = PaymentMethod.credit;
+    } else if (lower.contains('déb') || lower.contains('deb')) {
+      method = PaymentMethod.debit;
+    } else if (lower.contains('dinheir')) {
+      method = PaymentMethod.cash;
+    }
+
+    final returnMatch = RegExp(r'(\d{1,3})\s*dias').firstMatch(lower);
+    final returnInDays = returnMatch != null
+        ? (int.tryParse(returnMatch.group(1)!) ?? matchedService.returnCycleDays)
+        : matchedService.returnCycleDays;
+
+    return VoiceNoteParseResult(
+      customerName: customerName,
+      serviceName: matchedService.name,
+      amount: amount,
+      paymentMethod: method,
+      returnInDays: returnInDays,
+      notes: transcript.trim(),
+    );
+  }
+
+  Future<String?> saveVoiceNoteRecord(VoiceNoteParseResult parsed) async {
+    if (!consumeAiCredits(
+      cost: AiAssistantService.voiceNoteCreditCost,
+      action: 'Nota por Voz',
+      note: '${parsed.customerName} • ${parsed.serviceName}',
+    )) {
+      return 'Saldo insuficiente de créditos IA (custo: 2 créditos).';
+    }
+
+    final now = DateTime.now();
+    final tx = FinancialTransaction(
+      id: 'tx_voice_${now.millisecondsSinceEpoch}',
+      title: parsed.serviceName,
+      customerName: parsed.customerName,
+      amount: parsed.amount,
+      date: now,
+      paymentMethod: parsed.paymentMethod,
+      isIncome: true,
+      category: 'Atendimento (Voz)',
+    );
+    _transactions = [tx, ..._transactions];
+
+    final existingIdx = _customers.indexWhere(
+      (c) => c.name.toLowerCase() == parsed.customerName.toLowerCase(),
+    );
+    final log = ServiceLog(
+      id: 'log_voice_${now.millisecondsSinceEpoch}',
+      date: now,
+      serviceName: parsed.serviceName,
+      notes:
+          '${parsed.notes}${parsed.returnInDays > 0 ? ' • Retorno sugerido em ${parsed.returnInDays} dias.' : ''}',
+      amountPaid: parsed.amount,
+      paymentMethod: parsed.paymentMethod,
+    );
+
+    if (existingIdx >= 0) {
+      final current = _customers[existingIdx];
+      final updated = current.copyWith(
+        lastVisitDate: now,
+        lastServiceName: parsed.serviceName,
+        history: [log, ...current.history],
+      );
+      _customers = [..._customers]..[existingIdx] = updated;
+      await _sync.upsertCustomer(updated);
+    } else {
+      final created = CustomerRecord(
+        id: 'cli_${now.millisecondsSinceEpoch}',
+        name: parsed.customerName,
+        phone: '',
+        profileTag: NicheConfig.profileTagDefault,
+        lastVisitDate: now,
+        lastServiceName: parsed.serviceName,
+        history: [log],
+      );
+      _customers = [created, ..._customers];
+      await _sync.upsertCustomer(created);
+    }
+
+    notifyListeners();
+    await _persistLocalCache();
+    await _sync.upsertTransaction(tx);
+    await VoiceAssistantService.play(
+      VoiceClip.voiceSaved,
+      enabled: _profile.voiceEnabled,
+    );
+    return null;
+  }
+
+  @override
+  void dispose() {
+    _sync.stop();
+    super.dispose();
+  }
+}

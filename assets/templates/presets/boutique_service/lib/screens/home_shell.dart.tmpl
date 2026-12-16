@@ -1,0 +1,754 @@
+{{UI_IMPORT}}
+
+import '../config/niche_config.dart';
+import '../state/business_store.dart';
+import '../state/tenant_session_store.dart';
+import '../theme/app_theme.dart';
+import '../widgets/boutique_components.dart';
+import '../widgets/dialogs/billing_dialog.dart';
+import '../widgets/dialogs/notification_center_dialog.dart';
+import '../widgets/dialogs/settings_dialog.dart';
+import '../widgets/dialogs/voice_note_dialog.dart';
+import 'agenda_screen.dart';
+import 'ai_studio_screen.dart';
+import 'customers_screen.dart';
+import 'dashboard_screen.dart';
+import 'saas/billing_paywall_screen.dart';
+import 'saas/super_admin_screen.dart';
+import 'saas/team_members_screen.dart';
+import 'saas/workspace_switcher_sheet.dart';
+import 'services_finance_screen.dart';
+
+/// Responsive administrative shell honoring ALL 3 FLRD `NavigationStyle` options:
+/// - `tabs`: dark floating dock on mobile & centered dock on desktop
+/// - `drawer`: collapsible editorial `Drawer` menu
+/// - `adaptiveRail`: floating dock on mobile (`< 900px`) + `NavigationRail` on desktop
+class HomeShell extends StatefulWidget {
+  final BusinessStore store;
+  final TenantSessionStore? session;
+  final VoidCallback onOpenPublicBooking;
+
+  const HomeShell({
+    super.key,
+    required this.store,
+    this.session,
+    required this.onOpenPublicBooking,
+  });
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  bool _phonePreviewMode = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final canTogglePhonePreview = screenWidth >= 980;
+
+    if (_phonePreviewMode && canTogglePhonePreview) {
+      return Scaffold(
+        backgroundColor: AppColors.surfaceWarmOf(context),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.smartphone_rounded,
+                      size: 18,
+                      color: AppColors.primaryOf(context),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Modo Celular (390 × 820)',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                    const SizedBox(width: 16),
+                    FilledButton.tonalIcon(
+                      onPressed: () => setState(() => _phonePreviewMode = false),
+                      icon: const Icon(Icons.desktop_windows_rounded, size: 16),
+                      label: const Text('Voltar ao Desktop'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: Container(
+                    width: 390,
+                    height: 820,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: AppColors.bgOf(context),
+                      borderRadius: BorderRadius.circular(36),
+                      border: Border.all(color: AppColors.espresso, width: 8),
+                      boxShadow: AppShadows.floatingDock,
+                    ),
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        size: const Size(390, 820),
+                        padding: const EdgeInsets.only(top: 12, bottom: 16),
+                        viewPadding: const EdgeInsets.only(top: 12, bottom: 16),
+                      ),
+                      child: _ShellBody(
+                        store: widget.store,
+                        session: widget.session,
+                        onOpenPublicBooking: widget.onOpenPublicBooking,
+                        showPhonePreviewToggle: false,
+                        onTogglePhonePreview: () {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return _ShellBody(
+      store: widget.store,
+      session: widget.session,
+      onOpenPublicBooking: widget.onOpenPublicBooking,
+      showPhonePreviewToggle: canTogglePhonePreview,
+      onTogglePhonePreview: () => setState(() => _phonePreviewMode = true),
+    );
+  }
+}
+
+class _ShellBody extends StatelessWidget {
+  final BusinessStore store;
+  final TenantSessionStore? session;
+  final VoidCallback onOpenPublicBooking;
+  final bool showPhonePreviewToggle;
+  final VoidCallback onTogglePhonePreview;
+
+  const _ShellBody({
+    required this.store,
+    required this.session,
+    required this.onOpenPublicBooking,
+    required this.showPhonePreviewToggle,
+    required this.onTogglePhonePreview,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final listenable = session != null
+        ? Listenable.merge([store, session!])
+        : store as Listenable;
+
+    return ListenableBuilder(
+      listenable: listenable,
+      builder: (context, _) {
+        final useDrawer = LuxuryLayout.usesDrawer;
+        final useRail = LuxuryLayout.isDesktopRail(context);
+        final showDock = LuxuryLayout.showsFloatingDock(context);
+        final activeTab = store.activeTabIndex;
+        final unread = store.unreadNotificationsCount;
+        final credits = store.billing.totalAvailableCredits;
+        final isMulti = NicheConfig.isMultiTenantSaas && session != null;
+        final canViewCashflow = session?.activeRole.canViewCashflow ?? true;
+        final isDark = AppColors.isDark(context);
+
+        final page = switch (activeTab) {
+          0 => DashboardScreen(
+              store: store,
+              onOpenPublicBooking: onOpenPublicBooking,
+            ),
+          1 => AgendaScreen(store: store),
+          2 => CustomersScreen(store: store),
+          3 => ServicesFinanceScreen(
+              store: store,
+              canViewCashflow: canViewCashflow,
+            ),
+          _ => AiStudioScreen(store: store),
+        };
+
+        return Scaffold(
+          backgroundColor: AppColors.bgOf(context),
+          drawer: useDrawer
+              ? _BoutiqueDrawer(
+                  store: store,
+                  session: session,
+                  selectedIndex: activeTab,
+                  onSelect: (idx) {
+                    store.setTabIndex(idx);
+                    Navigator.of(context).pop();
+                  },
+                  onOpenPublicBooking: () {
+                    Navigator.of(context).pop();
+                    onOpenPublicBooking();
+                  },
+                )
+              : null,
+          appBar: AppBar(
+            titleSpacing: useDrawer ? 4 : 16,
+            title: GestureDetector(
+              onTap: isMulti
+                  ? () => WorkspaceSwitcherSheet.show(
+                        context,
+                        session: session!,
+                        store: store,
+                      )
+                  : null,
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryOf(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      NicheConfig.brandIcon,
+                      color: Colors.white,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                store.profile.businessName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.displayStyle(
+                                  fontSize: 17,
+                                  height: 1.1,
+                                  color: AppColors.inkOf(context),
+                                ),
+                              ),
+                            ),
+                            if (isMulti) ...[
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.unfold_more_rounded,
+                                size: 15,
+                                color: AppColors.mutedOf(context),
+                              ),
+                            ],
+                          ],
+                        ),
+                        Text(
+                          isMulti
+                              ? '${session!.activeRole.key.toUpperCase()} • /s/${store.activeTenantSlug}'
+                              : (store.isCloudConnected
+                                  ? 'Sincronizado • ${NicheConfig.nicheLabel}'
+                                  : 'Offline-first • ${NicheConfig.nicheLabel}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.mutedOf(context),
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              InkWell(
+                borderRadius: BorderRadius.circular(99),
+                onTap: () => BillingDialog.show(context, store),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceWarm
+                        : AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(
+                      color: AppColors.primaryOf(context).withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 13,
+                        color: AppColors.primaryOf(context),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$credits',
+                        style: TextStyle(
+                          color: isDark
+                              ? AppColors.darkInk
+                              : AppColors.primaryDark,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Nota pós-atendimento por voz',
+                onPressed: () => VoiceNoteDialog.show(context, store),
+                icon: const Icon(Icons.mic_none_rounded, size: 20),
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                tooltip: 'Central de alertas',
+                onPressed: () => NotificationCenterDialog.show(context, store),
+                visualDensity: VisualDensity.compact,
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded, size: 21),
+                    if (unread > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4.5,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.alert,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            unread > 9 ? '9+' : '$unread',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (NicheConfig.enableDarkTheme && session != null)
+                IconButton(
+                  tooltip: isDark ? 'Tema claro' : 'Tema escuro',
+                  onPressed: () => session!.toggleThemeMode(context),
+                  icon: Icon(
+                    isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                    size: 19,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+              if (showPhonePreviewToggle)
+                IconButton(
+                  tooltip: 'Modo Celular (390×820)',
+                  onPressed: onTogglePhonePreview,
+                  icon: const Icon(Icons.smartphone_rounded, size: 20),
+                ),
+              if (isMulti)
+                PopupMenuButton<String>(
+                  tooltip: 'Menu SaaS',
+                  icon: const Icon(Icons.more_vert_rounded, size: 20),
+                  onSelected: (value) {
+                    if (value == 'settings') {
+                      SettingsDialog.show(context, store, session: session);
+                    } else if (value == 'workspaces') {
+                      WorkspaceSwitcherSheet.show(
+                        context,
+                        session: session!,
+                        store: store,
+                      );
+                    } else if (value == 'team') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TeamMembersScreen(session: session!),
+                        ),
+                      );
+                    } else if (value == 'plans') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => BillingPaywallScreen(
+                            session: session!,
+                            store: store,
+                          ),
+                        ),
+                      );
+                    } else if (value == 'superadmin') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SuperAdminScreen(session: session!),
+                        ),
+                      );
+                    } else if (value == 'logout') {
+                      session!.signOut();
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'settings',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.tune_rounded, size: 18),
+                        title: Text('Personalizar & Cor'),
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'workspaces',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.hub_outlined, size: 18),
+                        title: Text('Workspaces / Papel RBAC'),
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'team',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.groups_outlined, size: 18),
+                        title: Text('Equipe (RBAC)'),
+                      ),
+                    ),
+                    if (session!.activeRole.canManageBilling)
+                      const PopupMenuItem(
+                        value: 'plans',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.workspace_premium_outlined, size: 18),
+                          title: Text('Planos & Assinatura'),
+                        ),
+                      ),
+                    if (session!.isSuperAdmin)
+                      const PopupMenuItem(
+                        value: 'superadmin',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.admin_panel_settings_outlined, size: 18),
+                          title: Text('SuperAdmin SaaS'),
+                        ),
+                      ),
+                    const PopupMenuDivider(),
+                    const PopupMenuItem(
+                      value: 'logout',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.logout_rounded, size: 18, color: AppColors.alert),
+                        title: Text('Sair', style: TextStyle(color: AppColors.alert)),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                IconButton(
+                  tooltip: 'Personalizar negócio',
+                  onPressed: () =>
+                      SettingsDialog.show(context, store, session: session),
+                  icon: const Icon(Icons.tune_rounded, size: 20),
+                  visualDensity: VisualDensity.compact,
+                ),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: useRail
+              ? Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceOf(context),
+                        border: Border(
+                          right: BorderSide(color: AppColors.borderOf(context)),
+                        ),
+                      ),
+                      child: NavigationRail(
+                        selectedIndex: activeTab,
+                        onDestinationSelected: store.setTabIndex,
+                        extended: MediaQuery.sizeOf(context).width >= 1180,
+                        backgroundColor: AppColors.surfaceOf(context),
+                        indicatorColor: isDark
+                            ? AppColors.darkSurfaceWarm
+                            : AppColors.primarySoft,
+                        selectedIconTheme:
+                            IconThemeData(color: AppColors.primaryOf(context)),
+                        unselectedIconTheme:
+                            IconThemeData(color: AppColors.mutedOf(context)),
+                        selectedLabelTextStyle: TextStyle(
+                          color: AppColors.inkOf(context),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                        unselectedLabelTextStyle: TextStyle(
+                          color: AppColors.mutedOf(context),
+                          fontSize: 12.5,
+                        ),
+                        destinations: List.generate(
+                          5,
+                          (i) => NavigationRailDestination(
+                            icon: Icon(NicheConfig.tabIcons[i]),
+                            label: Text(NicheConfig.tabLabels[i]),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: page),
+                  ],
+                )
+              : Stack(
+                  children: [
+                    Positioned.fill(child: page),
+                    if (showDock)
+                      Positioned(
+                        left: 14,
+                        right: 14,
+                        bottom: LuxuryLayout.mobileDockMargin +
+                            MediaQuery.paddingOf(context).bottom,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: _MobileFloatingDock(
+                              selectedIndex: activeTab,
+                              onSelect: store.setTabIndex,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _BoutiqueDrawer extends StatelessWidget {
+  final BusinessStore store;
+  final TenantSessionStore? session;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onOpenPublicBooking;
+
+  const _BoutiqueDrawer({
+    required this.store,
+    required this.session,
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onOpenPublicBooking,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isMulti = NicheConfig.isMultiTenantSaas && session != null;
+    return Drawer(
+      backgroundColor: AppColors.surfaceOf(context),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(14),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryOf(context),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(
+                      NicheConfig.brandIcon,
+                      color: Colors.white,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          store.profile.businessName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.displayStyle(
+                            fontSize: 18,
+                            color: AppColors.inkOf(context),
+                          ),
+                        ),
+                        Text(
+                          NicheConfig.nicheLabel,
+                          style: TextStyle(
+                            color: AppColors.mutedOf(context),
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            for (var i = 0; i < 5; i++)
+              ListTile(
+                leading: Icon(
+                  NicheConfig.tabIcons[i],
+                  color: i == selectedIndex
+                      ? AppColors.primaryOf(context)
+                      : AppColors.mutedOf(context),
+                ),
+                title: Text(
+                  NicheConfig.tabLabels[i],
+                  style: TextStyle(
+                    fontWeight:
+                        i == selectedIndex ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                selected: i == selectedIndex,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                onTap: () => onSelect(i),
+              ),
+            const Divider(height: 24),
+            ListTile(
+              leading: const Icon(Icons.public_rounded),
+              title: const Text('Prévia Link Público'),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              onTap: onOpenPublicBooking,
+            ),
+            if (isMulti) ...[
+              ListTile(
+                leading: const Icon(Icons.groups_outlined),
+                title: const Text('Equipe (RBAC)'),
+                onTap: () {
+                  final nav = Navigator.of(context);
+                  nav.pop();
+                  nav.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TeamMembersScreen(session: session!),
+                    ),
+                  );
+                },
+              ),
+              if (session!.activeRole.canManageBilling)
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium_outlined),
+                  title: const Text('Planos & Assinatura'),
+                  onTap: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    nav.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BillingPaywallScreen(
+                          session: session!,
+                          store: store,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              if (session!.isSuperAdmin)
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: const Text('SuperAdmin SaaS'),
+                  onTap: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    nav.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => SuperAdminScreen(session: session!),
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileFloatingDock extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  const _MobileFloatingDock({
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return Container(
+      height: LuxuryLayout.mobileDockHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurfaceWarm : AppColors.espresso,
+        borderRadius: BorderRadius.circular(24),
+        border: isDark ? Border.all(color: AppColors.darkBorder) : null,
+        boxShadow: AppShadows.floatingDock,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: List.generate(5, (i) {
+          final active = i == selectedIndex;
+          final shortLabel = NicheConfig.tabLabels[i].split(' ').first;
+          return Expanded(
+            child: InkWell(
+              onTap: () => onSelect(i),
+              borderRadius: BorderRadius.circular(18),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                decoration: BoxDecoration(
+                  color: active
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      NicheConfig.tabIcons[i],
+                      size: 20,
+                      color: active
+                          ? AppColors.accent
+                          : Colors.white.withValues(alpha: 0.68),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      shortLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}

@@ -1,0 +1,169 @@
+{{UI_IMPORT}}
+
+import '../../models/models.dart';
+import '../../state/business_store.dart';
+import '../../state/tenant_session_store.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/boutique_components.dart';
+import 'tenant_onboarding_screen.dart';
+
+/// Adaptive modal for switching active Multi-Tenant workspaces (filiais/empresas)
+/// and previewing RBAC roles (`Owner` / `Admin` / `Staff`) in local Demo mode.
+class WorkspaceSwitcherSheet extends StatelessWidget {
+  final TenantSessionStore session;
+  final BusinessStore store;
+
+  const WorkspaceSwitcherSheet({
+    super.key,
+    required this.session,
+    required this.store,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required TenantSessionStore session,
+    required BusinessStore store,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => ListenableBuilder(
+        listenable: session,
+        builder: (ctx, _) => WorkspaceSwitcherSheet(
+          session: session,
+          store: store,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeId = session.activeTenantId;
+    final isDemo = session.currentUser?.isDemoSession == true;
+
+    return LuxuryModalFrame(
+      title: 'Workspaces & Permissões',
+      subtitle: 'Alterne de empresa/filial sem sair da conta',
+      icon: Icons.hub_outlined,
+      footer: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.push(
+                  MaterialPageRoute<void>(
+                    builder: (ctx) => TenantOnboardingScreen(
+                      session: session,
+                      store: store,
+                      onCompleted: () => Navigator.of(ctx).pop(),
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add_business_outlined, size: 18),
+              label: const Text('Nova Empresa / Filial'),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ...session.workspaces.map((ws) {
+            final selected = ws.id == activeId;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LuxuryCard(
+                padding: const EdgeInsets.all(14),
+                borderColor: selected ? AppColors.primaryOf(context) : null,
+                onTap: () async {
+                  await session.switchWorkspace(ws.id);
+                  await store.switchTenant(
+                    tenantId: ws.id,
+                    slug: ws.slug,
+                    businessName: ws.businessName,
+                    primaryHex: ws.primaryHex,
+                    includeFinancials: session.activeRole.canViewCashflow,
+                  );
+                  if (!context.mounted) return;
+                  Navigator.of(context).pop();
+                },
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: AppColors.primarySoft,
+                      child: Text(
+                        ws.businessName.isNotEmpty
+                            ? ws.businessName[0].toUpperCase()
+                            : 'W',
+                        style: const TextStyle(
+                          color: AppColors.primaryDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ws.businessName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            '/#/s/${ws.slug} • ${ws.plan.toUpperCase()} • ${ws.role.label}',
+                            style: TextStyle(
+                              color: AppColors.mutedOf(context),
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (selected)
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.primaryOf(context),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }),
+          if (isDemo) ...[
+            const SizedBox(height: 12),
+            const Divider(),
+            const SizedBox(height: 10),
+            const Text(
+              'Simular Papel RBAC (Modo Demo)',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Teste como o app oculta o Fluxo de Caixa e Equipe para profissionais (Staff).',
+              style: TextStyle(color: AppColors.mutedOf(context), fontSize: 11.5),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: TenantRole.values.map((role) {
+                return ChoiceChip(
+                  label: Text(role.label, style: const TextStyle(fontSize: 11.5)),
+                  selected: session.activeRole == role,
+                  onSelected: (_) => session.setDemoRole(role),
+                );
+              }).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

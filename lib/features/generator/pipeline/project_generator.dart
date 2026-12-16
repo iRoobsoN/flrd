@@ -4,10 +4,12 @@ import 'package:process_run/process_run.dart';
 import '../../wizard/models/project_config.dart';
 import '../injectors/android_manifest_injector.dart';
 import '../injectors/ios_plist_injector.dart';
+import '../injectors/native_gradle_and_ios_injector.dart';
 import '../injectors/pubspec_injector.dart';
 import '../presets/saas_preset.dart';
 import '../presets/clean_lite_preset.dart';
 import '../presets/offline_preset.dart';
+import '../presets/boutique_service_preset.dart';
 import '../presets/preset_file_helper.dart';
 import '../services/permission_service_template.dart';
 
@@ -30,6 +32,8 @@ class ProjectGenerator {
         return 'clean-lite';
       case PresetType.offline:
         return 'offline';
+      case PresetType.boutiqueService:
+        return 'boutique-service';
     }
   }
 
@@ -104,19 +108,26 @@ class ProjectGenerator {
     }
 
     try {
-      // Step 1: Base Flutter Scaffold
-      onLog('🚀 Step 1/5: Running flutter create via host SDK...');
-      final createRes = await runExecutableArguments(
-        'flutter',
-        [
-          'create',
-          '--org',
-          config.orgId,
-          '--project-name',
-          config.projectName,
-          targetPath,
-        ],
+      // Step 1: Base Flutter Scaffold (honoring selected targetPlatforms!)
+      final platforms = config.targetPlatforms
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => const {'android', 'ios', 'web', 'windows', 'macos', 'linux'}.contains(e))
+          .toList()
+        ..sort();
+      final createArgs = <String>[
+        'create',
+        '--org',
+        config.orgId,
+        '--project-name',
+        config.projectName,
+        if (platforms.isNotEmpty) '--platforms=${platforms.join(",")}',
+        targetPath,
+      ];
+      onLog(
+        '🚀 Step 1/5: Running flutter create via host SDK'
+        '${platforms.isNotEmpty ? " (plataformas: ${platforms.join(", ")})" : ""}...',
       );
+      final createRes = await runExecutableArguments('flutter', createArgs);
 
       if (createRes.exitCode != 0) {
         final err = createRes.stderr.toString().trim();
@@ -140,9 +151,9 @@ class ProjectGenerator {
       }
 
       // Step 3: Resolving Dynamic Dependencies & Pubspec
-      final packagesToAdd = config.resolvedPackagesToInstall;
+      final packagesToAdd = config.resolvedPackagesForGenerator;
       if (packagesToAdd.isEmpty) {
-        onLog('📦 Step 3/5: Nenhuma dependência externa selecionada (modo mínimo limpo).');
+        onLog('📦 Step 3/5: Nenhuma dependência externa selecionada (esqueleto mínimo limpo).');
       } else {
         onLog('📦 Step 3/5: Instalando dependências selecionadas (${packagesToAdd.join(", ")})...');
         bool pubSuccess = false;
@@ -177,14 +188,28 @@ class ProjectGenerator {
         }
       }
 
+      // Step 3.5: Apply real Android minSdk/multiDex/compileSdk & iOS deployment target
+      final nativeResult = await NativeGradleAndIosInjector.inject(
+        projectRoot: targetPath,
+        config: config,
+      );
+      if (nativeResult.androidGradleUpdated) {
+        final compileInfo = nativeResult.appliedCompileSdk != null
+            ? ', compileSdk=${nativeResult.appliedCompileSdk} (auto)'
+            : '';
+        onLog(
+          '🔧 Android Gradle atualizado: minSdk=${nativeResult.appliedMinSdk}'
+          '${nativeResult.appliedMultiDex ? ", multiDex=true" : ""}$compileInfo.',
+        );
+      }
+      if (nativeResult.iosUpdated) {
+        onLog('🍎 iOS deployment target atualizado para ${config.iosTarget}.');
+      }
+
       // Step 4: Synthesize Lib & Theme
       onLog('🎨 Step 4/5: Synthesizing project code & theme...');
       await synthesizeProjectCode(targetPath, config);
-      onLog(
-        config.shouldSynthesizeMinimalApp
-            ? '✅ Estrutura mínima limpa gerada sem boilerplate indesejado.'
-            : '✅ Full architectural preset with auth guards applied.',
-      );
+      onLog(_buildStep4CompletionLog(config));
 
       onLog('🎉 Step 5/5: FLRD scaffolding complete! Opening project...');
       return true;
@@ -215,6 +240,22 @@ class ProjectGenerator {
     }
   }
 
+  static String _buildStep4CompletionLog(ProjectConfig config) {
+    if (config.shouldSynthesizeMinimalApp) {
+      return '✅ Esqueleto mínimo gerado com navegação (${config.navigationStyle.ptLabel}) e tema configurado.';
+    }
+    switch (config.preset) {
+      case PresetType.saas:
+        return '✅ Preset SaaS gerado (Riverpod + GoRouter + Auth Guards).';
+      case PresetType.cleanLite:
+        return '✅ Preset Clean-Lite gerado (BLoC + Dio + GetIt).';
+      case PresetType.offline:
+        return '✅ Preset Offline-First gerado (SQLite + Provider + SharedPreferences).';
+      case PresetType.boutiqueService:
+        return '✅ Boutique Service OS gerado (${config.effectiveNichePack.nicheLabel} • ${config.firebaseConfig.tenancyModel.shortLabel} • dados: ${config.seedMode.label} • nav: ${config.navigationStyle.ptLabel}).';
+    }
+  }
+
   /// Synthesizes the Dart code into [targetPath], adapting cleanly when the user
   /// enabled minimal scaffold mode or excluded template packages.
   static Future<void> synthesizeProjectCode(
@@ -223,20 +264,20 @@ class ProjectGenerator {
   ) async {
     final packages = config.resolvedPackagesToInstall;
 
-    if (config.shouldSynthesizeMinimalApp) {
-      await PresetFileHelper.synthesizeMinimalApp(
-        targetPath: targetPath,
-        config: config,
-      );
-      return;
-    }
-
     if (config.permissions.isNotEmpty &&
         packages.contains('permission_handler')) {
       await PermissionServiceTemplate.synthesize(
         targetPath,
         config.permissions,
       );
+    }
+
+    if (config.shouldSynthesizeMinimalApp) {
+      await PresetFileHelper.synthesizeMinimalApp(
+        targetPath: targetPath,
+        config: config,
+      );
+      return;
     }
 
     switch (config.preset) {
@@ -248,6 +289,9 @@ class ProjectGenerator {
         break;
       case PresetType.offline:
         await OfflinePreset.synthesize(targetPath, config);
+        break;
+      case PresetType.boutiqueService:
+        await BoutiqueServicePreset.synthesize(targetPath, config);
         break;
     }
   }

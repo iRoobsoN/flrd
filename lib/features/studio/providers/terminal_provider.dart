@@ -40,10 +40,13 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
   final Map<String, _ShellProcessHandle> _processes = {};
   final Map<String, Timer> _diagTimers = {};
   final Map<String, String> _lastDiagnosedSignature = {};
+  final Map<String, List<TerminalLine>> _pendingLinesByTab = {};
+  Timer? _flushTimer;
   int _nextShellNumber = 1;
   bool _disposed = false;
 
   static const int _maxLinesPerTab = 800;
+  static const Duration _lineBatchWindow = Duration(milliseconds: 8);
 
   TerminalNotifier(
     this._service, {
@@ -75,12 +78,18 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     selectTab(TerminalWorkspaceState.debugTabId);
   }
 
-  void setPanelHeight(double nextHeight) {
+  void setPanelHeight(double nextHeight, {double? maxHeight}) {
+    final upperBound = maxHeight == null
+        ? TerminalWorkspaceState.maxPanelHeight
+        : maxHeight.clamp(
+            TerminalWorkspaceState.minPanelHeight,
+            TerminalWorkspaceState.maxPanelHeight,
+          );
     final clamped = nextHeight.clamp(
       TerminalWorkspaceState.minPanelHeight,
-      TerminalWorkspaceState.maxPanelHeight,
+      upperBound,
     );
-    if ((clamped - state.panelHeight).abs() < 0.5) return;
+    if ((clamped - state.panelHeight).abs() < 0.1) return;
     state = state.copyWith(panelHeight: clamped);
   }
 
@@ -305,6 +314,7 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       await _service.killProcessTree(existing.process);
     }
     if (_disposed) return;
+    _pendingLinesByTab.remove(tabId);
 
     final index = state.tabs.indexWhere((t) => t.id == tabId);
     if (index == -1) return;
@@ -321,6 +331,7 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
   void clearTab(String tabId) {
     final tab = _findTab(tabId);
     if (tab == null || !tab.isInteractiveShell) return;
+    _pendingLinesByTab.remove(tabId);
     _diagTimers.remove(tabId)?.cancel();
     _lastDiagnosedSignature.remove(tabId);
     _updateTab(tabId, (t) => t.copyWith(lines: const [], diagnostic: null));
@@ -610,21 +621,19 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     final tab = _findTab(tabId);
     if (tab == null) return;
 
-    final updatedLines = List<TerminalLine>.from(tab.lines)
-      ..add(
-        TerminalLine(
-          timestamp: DateTime.now(),
-          text: cleaned,
-          isError: isError,
-          isSystem: isSystem,
-          isCommandEcho: isCommandEcho,
-          isResolution: isResolution,
-        ),
-      );
-    if (updatedLines.length > _maxLinesPerTab) {
-      updatedLines.removeRange(0, updatedLines.length - _maxLinesPerTab);
-    }
-    _updateTab(tabId, (t) => t.copyWith(lines: updatedLines));
+    final entry = TerminalLine(
+      timestamp: DateTime.now(),
+      text: cleaned,
+      isError: isError,
+      isSystem: isSystem,
+      isCommandEcho: isCommandEcho,
+      isResolution: isResolution,
+    );
+
+    // Coalesce rapid bursts of stdout/stderr emitted within half a 60Hz frame
+    // into a single immutable state broadcast to keep UI scrolling/resizing crisp.
+    _pendingLinesByTab.putIfAbsent(tabId, () => <TerminalLine>[]).add(entry);
+    _flushTimer ??= Timer(_lineBatchWindow, _flushPendingLines);
 
     if (!isResolution &&
         !isSystem &&
@@ -634,9 +643,38 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     }
   }
 
+  void _flushPendingLines() {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    if (_disposed || _pendingLinesByTab.isEmpty) return;
+
+    final pendingSnapshot = Map<String, List<TerminalLine>>.from(_pendingLinesByTab);
+    _pendingLinesByTab.clear();
+
+    var changed = false;
+    final updatedTabs = List<TerminalTabSession>.from(state.tabs);
+    for (var i = 0; i < updatedTabs.length; i++) {
+      final batch = pendingSnapshot[updatedTabs[i].id];
+      if (batch == null || batch.isEmpty) continue;
+      final merged = List<TerminalLine>.from(updatedTabs[i].lines)..addAll(batch);
+      if (merged.length > _maxLinesPerTab) {
+        merged.removeRange(0, merged.length - _maxLinesPerTab);
+      }
+      updatedTabs[i] = updatedTabs[i].copyWith(lines: merged);
+      changed = true;
+    }
+
+    if (changed) {
+      state = state.copyWith(tabs: updatedTabs);
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    _pendingLinesByTab.clear();
     for (final timer in _diagTimers.values) {
       timer.cancel();
     }

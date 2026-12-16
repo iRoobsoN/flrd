@@ -1,0 +1,392 @@
+{{UI_IMPORT}}
+
+import '../config/niche_config.dart';
+import '../models/models.dart';
+import '../state/business_store.dart';
+import '../theme/app_theme.dart';
+import '../utils/pt_br_format.dart';
+import '../widgets/boutique_components.dart';
+import '../widgets/dialogs/return_message_dialog.dart';
+
+/// "Clientes / Fichas" screen with instant search, critical alert & special flag
+/// badges, editable niche record sheet, `ServiceLog` timeline, and 1-click return message.
+class CustomersScreen extends StatefulWidget {
+  final BusinessStore store;
+
+  const CustomersScreen({super.key, required this.store});
+
+  @override
+  State<CustomersScreen> createState() => _CustomersScreenState();
+}
+
+class _CustomersScreenState extends State<CustomersScreen> {
+  String _query = '';
+
+  Future<void> _openEditor(
+    BuildContext context, {
+    CustomerRecord? existing,
+  }) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final phoneCtrl = TextEditingController(text: existing?.phone ?? '');
+    final tagCtrl = TextEditingController(
+      text: existing?.profileTag ?? NicheConfig.profileTagDefault,
+    );
+    final alertCtrl =
+        TextEditingController(text: existing?.criticalAlertText ?? '');
+    final notesCtrl = TextEditingController(text: existing?.recordNotes ?? '');
+    var specialFlag = existing?.specialFlag ?? false;
+
+    final saved = await showAdaptiveLuxuryModal<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => LuxuryModalFrame(
+          title: existing == null
+              ? 'Novo(a) ${NicheConfig.customerSingular}'
+              : existing.name,
+          subtitle: NicheConfig.recordSectionTitle,
+          icon: Icons.badge_outlined,
+          footer: Row(
+            children: [
+              if (existing != null)
+                TextButton(
+                  onPressed: () async {
+                    await widget.store.deleteCustomer(existing.id);
+                    if (!ctx.mounted) return;
+                    Navigator.of(ctx).pop(false);
+                  },
+                  style: TextButton.styleFrom(foregroundColor: AppColors.alert),
+                  child: const Text('Excluir'),
+                ),
+              const Spacer(),
+              FilledButton.icon(
+                onPressed: () {
+                  if (nameCtrl.text.trim().isEmpty) return;
+                  Navigator.of(ctx).pop(true);
+                },
+                icon: const Icon(Icons.check_rounded, size: 17),
+                label: const Text('Salvar Ficha'),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Nome completo'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: phoneCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'WhatsApp / Telefone',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: tagCtrl,
+                decoration: const InputDecoration(
+                  labelText: NicheConfig.profileTagLabel,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: alertCtrl,
+                decoration: const InputDecoration(
+                  labelText: NicheConfig.criticalAlertLabel,
+                  hintText: 'Deixe vazio se não houver alertas',
+                ),
+              ),
+              const SizedBox(height: 10),
+              LuxuryCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                color: AppColors.surfaceWarm.withValues(alpha: 0.55),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        NicheConfig.specialFlagLabel,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: specialFlag,
+                      onChanged: (v) => setModalState(() => specialFlag = v),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Observações & preferências',
+                ),
+              ),
+              if (existing != null && existing.history.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'Histórico (${existing.history.length})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...existing.history.take(8).map(
+                      (log) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: LuxuryCard(
+                          padding: const EdgeInsets.all(12),
+                          color: AppColors.surfaceWarm.withValues(alpha: 0.45),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      log.serviceName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    PtBrFormat.currency(log.amountPaid),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                      color: AppColors.success,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${PtBrFormat.fullDate(log.date)} • ${log.paymentMethod.label}',
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              if (log.notes.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  log.notes,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (saved == true) {
+      final record = (existing ??
+              CustomerRecord(
+                id: 'cli_${DateTime.now().millisecondsSinceEpoch}',
+                name: nameCtrl.text.trim(),
+                phone: phoneCtrl.text.trim(),
+                profileTag: tagCtrl.text.trim(),
+              ))
+          .copyWith(
+        name: nameCtrl.text.trim(),
+        phone: phoneCtrl.text.trim(),
+        profileTag: tagCtrl.text.trim(),
+        criticalAlertText: alertCtrl.text.trim(),
+        specialFlag: specialFlag,
+        recordNotes: notesCtrl.text.trim(),
+      );
+      await widget.store.saveCustomer(record);
+    }
+
+    nameCtrl.dispose();
+    phoneCtrl.dispose();
+    tagCtrl.dispose();
+    alertCtrl.dispose();
+    notesCtrl.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store;
+    final radarByCustomerId = {
+      for (final op in store.returnOpportunities) op.customer.id: op,
+    };
+
+    final filtered = store.customers.where((c) {
+      if (_query.trim().isEmpty) return true;
+      final q = _query.toLowerCase();
+      return c.name.toLowerCase().contains(q) ||
+          c.phone.toLowerCase().contains(q) ||
+          c.profileTag.toLowerCase().contains(q) ||
+          c.criticalAlertText.toLowerCase().contains(q);
+    }).toList();
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        18,
+        12,
+        18,
+        LuxuryLayout.scrollableBottomPadding(context),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1060),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LuxurySectionHeader(
+                title: NicheConfig.tabLabels[2],
+                subtitle:
+                    '${store.customers.length} fichas • ${NicheConfig.recordSectionTitle}',
+                trailing: FilledButton.icon(
+                  onPressed: () => _openEditor(context),
+                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
+                  label: const Text('Nova Ficha'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText:
+                      'Buscar por nome, telefone, ${NicheConfig.profileTagLabel.toLowerCase()} ou alerta...',
+                ),
+              ),
+              const SizedBox(height: 14),
+              if (filtered.isEmpty)
+                const LuxuryEmptyState(
+                  icon: Icons.people_outline_rounded,
+                  title: 'Nenhuma ficha encontrada',
+                  description: 'Tente outro termo ou cadastre uma nova ficha.',
+                )
+              else
+                ...filtered.map((c) {
+                  final opportunity = radarByCustomerId[c.id];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: LuxuryCard(
+                      padding: const EdgeInsets.all(15),
+                      onTap: () => _openEditor(context, existing: c),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.primarySoft,
+                                child: Text(
+                                  c.name.isNotEmpty
+                                      ? c.name[0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      c.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${PtBrFormat.phoneBr(c.phone)} • ${c.profileTag}',
+                                      style: const TextStyle(
+                                        color: AppColors.muted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: AppColors.muted,
+                              ),
+                            ],
+                          ),
+                          if (c.hasCriticalAlert ||
+                              c.specialFlag ||
+                              opportunity != null) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (c.hasCriticalAlert)
+                                  LuxuryBadge(
+                                    label: c.criticalAlertText,
+                                    background: AppColors.alertSoft,
+                                    foreground: AppColors.alert,
+                                    icon: Icons.warning_amber_rounded,
+                                  ),
+                                if (c.specialFlag)
+                                  const LuxuryBadge(
+                                    label: NicheConfig.specialFlagLabel,
+                                    background: AppColors.accentSoft,
+                                    foreground: AppColors.ink,
+                                  ),
+                                if (opportunity != null)
+                                  LuxuryBadge(
+                                    label:
+                                        'Retorno há ${opportunity.daysSinceLastVisit}d',
+                                    background: AppColors.successSoft,
+                                    foreground: AppColors.success,
+                                    icon: Icons.autorenew_rounded,
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (opportunity != null) ...[
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: FilledButton.tonalIcon(
+                                onPressed: () => ReturnMessageDialog.show(
+                                  context,
+                                  store: store,
+                                  opportunity: opportunity,
+                                ),
+                                icon: const Icon(Icons.send_rounded, size: 15),
+                                label: const Text('Enviar Msg de Retorno'),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

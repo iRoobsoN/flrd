@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - 2026-12-15
+
+### ✨ Verified AI Generation & Build Diagnostics
+
+This release collects the studio and diagnostics work since v0.2.12: AI screen generation became a plan-approve-verify-rollback flow, and FLRD learned to diagnose and fix Android/Windows build problems instead of just reporting them.
+
+#### Added
+* **Plan-First AI engine**: generation plans (files, placement, dependencies) are shown and approved before any write, with timestamped backups.
+* **Post-write verification**: `flutter analyze` runs after AI generation, with rollback when verification fails.
+* **Gemini 2.5 BYOK**: default model `gemini-2.5-flash`, locally persisted API key, and a project context snapshot conditioning generation on existing routes, tokens, and state-management rules.
+* **Natural-language placement** and multi-file Dart widget injection into existing navigation.
+* **Android build diagnostics** with one-click fixes for Java/Gradle/CMake, JDK, Dart compile, and Gradle `compileSdk` issues.
+* **Windows toolchain remediation**: Registry/WinGet/MSVC environment injection, CMake/Ninja/Vulkan fixes, stale Gradle daemon reset.
+* **Runtime crash diagnostics** with AI fix suggestions, inline terminal resolutions, and C++/JNI inspection with patch apply/revert.
+* **Live device tooling**: device screenshot button and active-screen indicator via the Dart VM Service.
+* **Persistent multi-tab terminal** and multi-screen project detection.
+* **Packages & permissions hub** with current dependencies first and pub.dev on demand.
+* **Real disk project discovery** and persistence, replacing mockup projects.
+* **Doctor ready vs. pending grouping** with toolchain probes.
+* **Wizard dependency review** step and clearer stack presets with app examples.
+
+#### Changed
+* Removed the fake live simulator in favor of real runtime diagnostics.
+* README rewritten with an accurate project-status table (marketplace checkout simulated, billing in Stripe test mode, Windows-only desktop builds).
+
+#### Fixed
+* Flowchart pan/zoom performance: the dot grid is now painted in viewport coordinates with a single batched `drawPoints` call (~1.8k on-screen dots) instead of ~76k `drawCircle` calls across the whole 10000x6000 canvas.
+* CI Windows/POSIX path normalization and post-stop timer leak on Linux.
+* `cmd` vcvars64 quoting in studio diagnostics.
+* AI widget generation end-to-end hardening: removed the retired `gemini-2.0-flash` from the model cascade (its 404 masked real errors), stopped requesting duplicated code in the generation response, raised the cascade timeout to 60s, and added tolerant salvage of `extractedWidgetCode` when models emit invalid JSON escapes such as `R\$` in Dart currency strings.
+* Generated projects now compile out of the box: valid smoke test instead of the stock counter test, preset README with run instructions, display-name app titles, system/light theme honored, Supabase config scaffold (`.env.example` + `supabase_config.dart`), Riverpod 3 `legacy.dart` import for `ChangeNotifierProvider`, and `withValues` instead of deprecated `withOpacity`.
+* Widget Studio UX: panel auto-scrolls to the execution plan, generation errors keep the plan with a one-tap retry, the saved API key is fully masked, anchor matching normalizes trailing commas, inserted widgets get spacing, and marker pairs no longer nest when inserting next to a previously injected widget.
+
+---
+
 ## [0.2.1] - 2026-11-10
 
 ### 🛡️ Marketplace Guardian Suite & Anti-Plagiarism Engine

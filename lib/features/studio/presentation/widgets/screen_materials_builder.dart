@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
@@ -74,6 +75,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   bool _obscureApiKey = true;
 
   AiExecutionPlan? _activePlan;
+  final GlobalKey _planCardKey = GlobalKey();
   String? _planModelUsed;
   bool _planApproved = false;
   ProjectContextSnapshot? _capturedContext;
@@ -400,6 +402,33 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
       _aiErrorBannerMessage = null;
       _aiErrorIsKeyWarning = false;
     });
+    _scrollPlanCardIntoView();
+  }
+
+  void _scrollPlanCardIntoView() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final planContext = _planCardKey.currentContext;
+      if (planContext == null) return;
+      // Scroll only the nearest vertical scrollable (the details panel).
+      // Scrollable.ensureVisible would also scroll ancestor scrollables,
+      // including the horizontal tab PageView, switching tabs.
+      final scrollable = Scrollable.maybeOf(planContext);
+      final renderObject = planContext.findRenderObject();
+      if (scrollable == null || renderObject == null) return;
+      final viewport = RenderAbstractViewport.maybeOf(renderObject);
+      if (viewport == null) return;
+      final revealed = viewport.getOffsetToReveal(renderObject, 0.05);
+      final position = scrollable.position;
+      final target = revealed.offset.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      position.animateTo(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   Future<void> _generateFromPlan() async {
@@ -452,6 +481,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
         _aiErrorIsKeyWarning = isKeyMissing;
       });
       AppToast.error(context, message);
+      _scrollPlanCardIntoView();
       return;
     }
 
@@ -463,6 +493,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
       _aiErrorBannerMessage = null;
       _aiErrorIsKeyWarning = false;
     });
+    _scrollPlanCardIntoView();
   }
 
   void _replanWidget() {
@@ -1462,7 +1493,10 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           // Step 1/2: Execution Plan Card (stays visible with "✅ Plano Aprovado" once generated)
           if (_activePlan != null) ...[
             const SizedBox(height: 12),
-            _buildExecutionPlanCard(_activePlan!),
+            KeyedSubtree(
+              key: _planCardKey,
+              child: _buildExecutionPlanCard(_activePlan!),
+            ),
           ],
 
           // Step 2 & Step 3: Preview & Execute cards
@@ -1806,9 +1840,8 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   }
 
   String _maskApiKey(String key) {
-    final clean = key.trim();
-    if (clean.length <= 8) return '••••••••';
-    return '${clean.substring(0, 4)}••••${clean.substring(clean.length - 4)}';
+    // Never show key fragments: screenshots and demos leak them.
+    return '••••••••';
   }
 
   Widget _buildAiErrorBanner() {
@@ -1834,13 +1867,54 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              _aiErrorBannerMessage ?? '',
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 11,
-                height: 1.35,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _aiErrorBannerMessage ?? '',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
+                ),
+                if (_activePlan != null && !_aiErrorIsKeyWarning) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Seu plano foi mantido. Você pode tentar gerar de novo sem replanejar.',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ElevatedButton.icon(
+                    key: const ValueKey('widget_ai_error_retry_button'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.secondary,
+                      foregroundColor: AppColors.background,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: _isGeneratingFromPlan
+                        ? null
+                        : _generateFromPlan,
+                    icon: const Icon(Icons.refresh_rounded, size: 13),
+                    label: const Text(
+                      'Tentar gerar de novo',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           InkWell(

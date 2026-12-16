@@ -1,0 +1,42 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../config/niche_config.dart';
+import 'alert_feedback_stub.dart'
+    if (dart.library.js_interop) 'alert_feedback_web.dart';
+
+/// Cross-platform notification chime & Web Notification API bridge (0 AI credits).
+class AlertFeedbackService {
+  AlertFeedbackService._();
+
+  static Future<void> playChime() async {
+    if (kIsWeb) {
+      await playWebChime(NicheConfig.webJsPrefix);
+      return;
+    }
+    try {
+      await SystemSound.play(SystemSoundType.alert);
+      await HapticFeedback.lightImpact();
+    } catch (_) {}
+  }
+
+  static String permissionStatus() {
+    if (!kIsWeb) return 'native';
+    return webNotifyPermissionStatus(NicheConfig.webJsPrefix);
+  }
+
+  static Future<String> requestPermission() async {
+    if (!kIsWeb) return 'native';
+    return requestWebNotifyPermission(NicheConfig.webJsPrefix);
+  }
+
+  static Future<void> triggerAlert({
+    required String title,
+    required String body,
+  }) async {
+    await playChime();
+    if (kIsWeb) {
+      await showWebNotification(NicheConfig.webJsPrefix, title, body);
+    }
+  }
+}

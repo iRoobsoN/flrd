@@ -1,0 +1,117 @@
+import 'package:flutter/services.dart';
+{{UI_IMPORT}}
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../models/models.dart';
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../boutique_components.dart';
+
+class ReturnMessageDialog extends StatefulWidget {
+  final BusinessStore store;
+  final ReturnOpportunity opportunity;
+
+  const ReturnMessageDialog({
+    super.key,
+    required this.store,
+    required this.opportunity,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required BusinessStore store,
+    required ReturnOpportunity opportunity,
+  }) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => ReturnMessageDialog(
+        store: store,
+        opportunity: opportunity,
+      ),
+    );
+  }
+
+  @override
+  State<ReturnMessageDialog> createState() => _ReturnMessageDialogState();
+}
+
+class _ReturnMessageDialogState extends State<ReturnMessageDialog> {
+  late final TextEditingController _messageCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageCtrl = TextEditingController(
+      text: widget.store.buildReturnMessage(widget.opportunity),
+    );
+  }
+
+  @override
+  void dispose() {
+    _messageCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openWhatsApp() async {
+    final uri = PtBrFormat.whatsappUri(
+      phone: widget.opportunity.customer.phone,
+      message: _messageCtrl.text.trim(),
+    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final op = widget.opportunity;
+    return LuxuryModalFrame(
+      title: 'Mensagem de Retorno',
+      subtitle:
+          '${op.customer.name} • há ${op.daysSinceLastVisit} dias • ${PtBrFormat.currency(op.estimatedRevenue)} (0 créditos IA)',
+      icon: Icons.chat_bubble_outline_rounded,
+      footer: Row(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: _messageCtrl.text));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Mensagem copiada!')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 17),
+            label: const Text('Copiar'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: _openWhatsApp,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.secondary),
+              icon: const Icon(Icons.send_rounded, size: 17),
+              label: const Text('Enviar no WhatsApp'),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LuxuryBadge(
+            label:
+                'Último: ${op.lastServiceName} (ciclo de ${op.returnCycleDays}d)',
+            background: AppColors.accentSoft,
+            foreground: AppColors.ink,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _messageCtrl,
+            maxLines: 5,
+            decoration: const InputDecoration(
+              labelText: 'Mensagem personalizada (editável)',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

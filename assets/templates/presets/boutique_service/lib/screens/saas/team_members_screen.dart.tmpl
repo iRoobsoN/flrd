@@ -1,0 +1,204 @@
+{{UI_IMPORT}}
+
+import '../../models/models.dart';
+import '../../state/tenant_session_store.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/boutique_components.dart';
+
+/// Multi-Tenant RBAC team & invite management (`owner` / `admin` / `staff`).
+class TeamMembersScreen extends StatelessWidget {
+  final TenantSessionStore session;
+
+  const TeamMembersScreen({super.key, required this.session});
+
+  Future<void> _openInviteModal(BuildContext context) async {
+    final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    final commCtrl = TextEditingController(text: '30');
+    var role = TenantRole.staff;
+
+    final ok = await showAdaptiveLuxuryModal<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => LuxuryModalFrame(
+          title: 'Convidar Membro',
+          subtitle: 'Defina papel RBAC e comissão opcional',
+          icon: Icons.person_add_alt_1_outlined,
+          footer: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                if (nameCtrl.text.trim().isEmpty ||
+                    !emailCtrl.text.contains('@')) {
+                  return;
+                }
+                Navigator.of(ctx).pop(true);
+              },
+              icon: const Icon(Icons.send_rounded, size: 17),
+              label: const Text('Enviar Convite'),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Nome'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'E-mail'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: commCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Comissão (%)'),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: TenantRole.values.map((r) {
+                  return ChoiceChip(
+                    label: Text(r.label),
+                    selected: role == r,
+                    onSelected: (_) => setModalState(() => role = r),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (ok == true) {
+      await session.inviteMember(
+        displayName: nameCtrl.text.trim(),
+        email: emailCtrl.text.trim(),
+        role: role,
+        commissionPct: double.tryParse(commCtrl.text.trim()) ?? 0,
+      );
+    }
+    nameCtrl.dispose();
+    emailCtrl.dispose();
+    commCtrl.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        final canManage = session.activeRole.canManageTeam;
+        return Scaffold(
+          backgroundColor: AppColors.bgOf(context),
+          appBar: AppBar(
+            title: const Text('Equipe & Permissões (RBAC)'),
+            actions: [
+              if (canManage)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: FilledButton.icon(
+                    onPressed: () => _openInviteModal(context),
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Convidar'),
+                  ),
+                ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 820),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LuxuryCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        '• Owner: acesso total (caixa, billing, equipe e regras)\n'
+                        '• Admin: agenda, clientes, serviços e fluxo de caixa\n'
+                        '• Staff: agenda e fichas (caixa bloqueado no app e em firestore.rules)',
+                        style: TextStyle(
+                          color: AppColors.mutedOf(context),
+                          fontSize: 12.5,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    ...session.members.map(
+                      (m) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LuxuryCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: AppColors.primarySoft,
+                                child: Text(
+                                  m.displayName.isNotEmpty
+                                      ? m.displayName[0].toUpperCase()
+                                      : 'M',
+                                  style: const TextStyle(
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.displayName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${m.email}${m.commissionPct > 0 ? " • ${m.commissionPct.toStringAsFixed(0)}% comissão" : ""}',
+                                      style: TextStyle(
+                                        color: AppColors.mutedOf(context),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              LuxuryBadge(
+                                label: m.role.key.toUpperCase(),
+                                background: AppColors.primarySoft,
+                                foreground: AppColors.primaryDark,
+                              ),
+                              if (canManage && m.role != TenantRole.owner)
+                                IconButton(
+                                  tooltip: 'Remover membro',
+                                  onPressed: () => session.removeMember(m.uid),
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: AppColors.alert,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

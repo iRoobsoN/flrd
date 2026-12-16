@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -755,11 +756,19 @@ class _AndroidDebugConsolePanelState
     extends ConsumerState<AndroidDebugConsolePanel> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _commandController = TextEditingController();
+  final ValueNotifier<double?> _dragHeightNotifier = ValueNotifier<double?>(null);
+  final ValueNotifier<bool> _isResizingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _isHandleHoveredNotifier = ValueNotifier<bool>(false);
   late final FocusNode _commandFocusNode;
   int _historyCursor = -1;
   int _lastLineCount = 0;
   String _lastTabId = '';
+  bool _isPinnedToBottom = true;
   bool _isApplyingShellPatch = false;
+  double? _dragStartGlobalY;
+  double? _dragStartHeight;
+  double? _savedHeightBeforeMaximize;
+  DateTime? _lastHandleTapAt;
 
   @override
   void initState() {
@@ -779,6 +788,9 @@ class _AndroidDebugConsolePanelState
     _scrollController.dispose();
     _commandController.dispose();
     _commandFocusNode.dispose();
+    _dragHeightNotifier.dispose();
+    _isResizingNotifier.dispose();
+    _isHandleHoveredNotifier.dispose();
     super.dispose();
   }
 
@@ -833,13 +845,89 @@ class _AndroidDebugConsolePanelState
   }
 
   void _scheduleAutoScroll(int lineCount, String tabId) {
-    if (tabId == _lastTabId && lineCount <= _lastLineCount) return;
+    final tabChanged = tabId != _lastTabId;
+    if (!tabChanged && lineCount <= _lastLineCount) return;
     _lastTabId = tabId;
     _lastLineCount = lineCount;
+    if (tabChanged) {
+      _isPinnedToBottom = true;
+    }
+    if (!_isPinnedToBottom) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
     });
+  }
+
+  bool _handleTerminalScrollNotification(ScrollNotification notification) {
+    if (notification is ScrollUpdateNotification &&
+        notification.dragDetails != null) {
+      final distanceFromBottom =
+          notification.metrics.maxScrollExtent - notification.metrics.pixels;
+      _isPinnedToBottom = distanceFromBottom <= 28.0;
+    } else if (notification is ScrollEndNotification) {
+      final distanceFromBottom =
+          notification.metrics.maxScrollExtent - notification.metrics.pixels;
+      if (distanceFromBottom <= 20.0) {
+        _isPinnedToBottom = true;
+      }
+    }
+    return false;
+  }
+
+  double _computeMaxResponsiveHeight(double viewportHeight) {
+    // Allow expanding up to ~78% of the window (VS Code style) while keeping
+    // the titlebar and studio header comfortably visible.
+    final byRatio = viewportHeight * 0.78;
+    final byMargin = math.max(
+      TerminalWorkspaceState.minPanelHeight,
+      viewportHeight - 132.0,
+    );
+    return math
+        .min(byRatio, byMargin)
+        .clamp(
+          TerminalWorkspaceState.minPanelHeight,
+          TerminalWorkspaceState.maxPanelHeight,
+        );
+  }
+
+  void _toggleMaximizePanel(
+    TerminalNotifier terminalNotifier,
+    double currentEffectiveHeight,
+    double maxResponsiveHeight,
+  ) {
+    final expandedTarget = (maxResponsiveHeight * 0.88)
+        .clamp(
+          TerminalWorkspaceState.minPanelHeight,
+          maxResponsiveHeight,
+        )
+        .toDouble();
+    final isCurrentlyExpanded =
+        currentEffectiveHeight >= (expandedTarget - 16.0);
+    if (isCurrentlyExpanded) {
+      final restoreTarget = (_savedHeightBeforeMaximize ??
+              TerminalWorkspaceState.defaultPanelHeight)
+          .clamp(
+            TerminalWorkspaceState.minPanelHeight,
+            math.max(
+              TerminalWorkspaceState.minPanelHeight,
+              expandedTarget - 40.0,
+            ),
+          )
+          .toDouble();
+      _dragHeightNotifier.value = null;
+      terminalNotifier.setPanelHeight(
+        restoreTarget,
+        maxHeight: maxResponsiveHeight,
+      );
+    } else {
+      _savedHeightBeforeMaximize = currentEffectiveHeight;
+      _dragHeightNotifier.value = null;
+      terminalNotifier.setPanelHeight(
+        expandedTarget,
+        maxHeight: maxResponsiveHeight,
+      );
+    }
   }
 
   String _effectiveWorkingDirectory(TerminalWorkspaceState workspace) {
@@ -951,21 +1039,27 @@ class _AndroidDebugConsolePanelState
     _scheduleAutoScroll(lineCount, activeTab.id);
 
     final viewportHeight = MediaQuery.sizeOf(context).height;
-    final maxResponsiveHeight =
-        (viewportHeight * 0.44).clamp(140.0, TerminalWorkspaceState.maxPanelHeight);
-    final effectiveHeight = math.min(workspace.panelHeight, maxResponsiveHeight);
+    final maxResponsiveHeight = _computeMaxResponsiveHeight(viewportHeight);
+    final baseHeight = workspace.panelHeight.clamp(
+      TerminalWorkspaceState.minPanelHeight,
+      maxResponsiveHeight,
+    );
+    final hasDiagnostic =
+        (activeTab.isPinned && debugState.buildDiagnostic != null) ||
+        (!activeTab.isPinned && activeTab.diagnostic != null);
 
-    return Container(
-      key: const ValueKey('android_debug_console_panel'),
-      height: effectiveHeight,
-      decoration: const BoxDecoration(
-        color: AppColors.backgroundSecondary,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Column(
+    Widget buildPanelBody(double activeHeight) {
+      final isExpanded =
+          activeHeight >= ((maxResponsiveHeight * 0.88) - 16.0) &&
+          maxResponsiveHeight > TerminalWorkspaceState.defaultPanelHeight + 40;
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildResizeHandle(terminalNotifier, workspace.panelHeight),
+          _buildResizeHandle(
+            terminalNotifier: terminalNotifier,
+            currentEffectiveHeight: activeHeight,
+            maxResponsiveHeight: maxResponsiveHeight,
+          ),
           _buildTabStripHeader(
             context: context,
             workspace: workspace,
@@ -974,12 +1068,18 @@ class _AndroidDebugConsolePanelState
             debugNotifier: debugNotifier,
             terminalNotifier: terminalNotifier,
             shellService: shellService,
+            isExpanded: isExpanded,
+            onToggleMaximize: () => _toggleMaximizePanel(
+              terminalNotifier,
+              _dragHeightNotifier.value ?? baseHeight,
+              maxResponsiveHeight,
+            ),
           ),
           if (activeTab.isPinned && debugState.buildDiagnostic != null)
             _buildDiagnosticAssistantCard(
               context: context,
               diagnostic: debugState.buildDiagnostic!,
-              effectiveHeight: effectiveHeight,
+              effectiveHeight: activeHeight,
               isApplyingBuildFix: debugState.isApplyingBuildFix,
               isScanningOrLaunching:
                   debugState.status == DeviceRunStatus.scanning ||
@@ -1020,7 +1120,7 @@ class _AndroidDebugConsolePanelState
             _buildDiagnosticAssistantCard(
               context: context,
               diagnostic: activeTab.diagnostic!,
-              effectiveHeight: effectiveHeight,
+              effectiveHeight: activeHeight,
               isApplyingBuildFix: _isApplyingShellPatch,
               isScanningOrLaunching: false,
               fallbackLogLines: activeTab.lines
@@ -1062,9 +1162,20 @@ class _AndroidDebugConsolePanelState
               showRelaunchAfterPatchOption: false,
             ),
           Expanded(
-            child: activeTab.isPinned
-                ? _buildAndroidDebugLogList(debugState, workspace, terminalNotifier)
-                : _buildShellLineList(activeTab),
+            child: RepaintBoundary(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _handleTerminalScrollNotification,
+                child: SelectionArea(
+                  child: activeTab.isPinned
+                      ? _buildAndroidDebugLogList(
+                          debugState,
+                          workspace,
+                          terminalNotifier,
+                        )
+                      : _buildShellLineList(activeTab),
+                ),
+              ),
+            ),
           ),
           _buildCommandInputBar(
             workspace: workspace,
@@ -1072,33 +1183,157 @@ class _AndroidDebugConsolePanelState
             debugState: debugState,
           ),
         ],
-      ),
+      );
+    }
+
+    // Cache the heavy inner subtree during drag when no diagnostic card needs
+    // live height clamping, so resizing tracks the cursor at 60/120 FPS with
+    // zero tab/list/input widget rebuilds.
+    final staticBody = hasDiagnostic ? null : buildPanelBody(baseHeight);
+
+    return ValueListenableBuilder<double?>(
+      valueListenable: _dragHeightNotifier,
+      child: staticBody,
+      builder: (context, dragHeight, cachedBody) {
+        final effectiveHeight = (dragHeight ?? baseHeight).clamp(
+          TerminalWorkspaceState.minPanelHeight,
+          maxResponsiveHeight,
+        );
+        return Container(
+          key: const ValueKey('android_debug_console_panel'),
+          height: effectiveHeight,
+          decoration: const BoxDecoration(
+            color: AppColors.backgroundSecondary,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: cachedBody ?? buildPanelBody(effectiveHeight),
+        );
+      },
     );
   }
 
-  Widget _buildResizeHandle(
-    TerminalNotifier terminalNotifier,
-    double currentHeight,
-  ) {
+  Widget _buildResizeHandle({
+    required TerminalNotifier terminalNotifier,
+    required double currentEffectiveHeight,
+    required double maxResponsiveHeight,
+  }) {
+    void commitDragHeight() {
+      final finalHeight = _dragHeightNotifier.value;
+      _dragStartGlobalY = null;
+      _dragStartHeight = null;
+      _isResizingNotifier.value = false;
+      if (finalHeight != null) {
+        final clamped = finalHeight.clamp(
+          TerminalWorkspaceState.minPanelHeight,
+          maxResponsiveHeight,
+        );
+        terminalNotifier.setPanelHeight(
+          clamped,
+          maxHeight: maxResponsiveHeight,
+        );
+        _dragHeightNotifier.value = null;
+      }
+    }
+
     return MouseRegion(
       cursor: SystemMouseCursors.resizeRow,
+      onEnter: (_) => _isHandleHoveredNotifier.value = true,
+      onExit: (_) => _isHandleHoveredNotifier.value = false,
       child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onVerticalDragUpdate: (details) {
-          terminalNotifier.setPanelHeight(currentHeight - details.delta.dy);
+        key: const ValueKey('terminal_resize_handle'),
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        onTap: () {
+          final now = DateTime.now();
+          if (_lastHandleTapAt != null &&
+              now.difference(_lastHandleTapAt!) <
+                  const Duration(milliseconds: 350)) {
+            _lastHandleTapAt = null;
+            final liveHeight = (_dragHeightNotifier.value ??
+                    ref.read(terminalProvider).panelHeight)
+                .clamp(
+              TerminalWorkspaceState.minPanelHeight,
+              maxResponsiveHeight,
+            );
+            _toggleMaximizePanel(
+              terminalNotifier,
+              liveHeight,
+              maxResponsiveHeight,
+            );
+          } else {
+            _lastHandleTapAt = now;
+          }
         },
-        child: Container(
-          height: 5,
-          alignment: Alignment.center,
-          color: AppColors.surface,
-          child: Container(
-            width: 34,
-            height: 2,
-            decoration: BoxDecoration(
-              color: AppColors.border,
-              borderRadius: BorderRadius.circular(1),
-            ),
-          ),
+        onVerticalDragStart: (details) {
+          // Anchor drag to absolute pointer Y + latest visible height so 1:1
+          // tracking never loses deltas, ignores stale closures, and never
+          // develops dead zones at top/bottom bounds.
+          _lastHandleTapAt = null;
+          _dragStartGlobalY = details.globalPosition.dy;
+          final live = (_dragHeightNotifier.value ??
+                  ref.read(terminalProvider).panelHeight)
+              .clamp(
+            TerminalWorkspaceState.minPanelHeight,
+            maxResponsiveHeight,
+          );
+          _dragStartHeight = live;
+          _dragHeightNotifier.value = live;
+          _isResizingNotifier.value = true;
+        },
+        onVerticalDragUpdate: (details) {
+          final startY = _dragStartGlobalY;
+          final startH = _dragStartHeight;
+          if (startY == null || startH == null) return;
+          final rawNext = startH + (startY - details.globalPosition.dy);
+          final clamped = rawNext.clamp(
+            TerminalWorkspaceState.minPanelHeight,
+            maxResponsiveHeight,
+          );
+          // Re-anchor immediately when hitting top/bottom edge so reversing
+          // mouse direction starts resizing on the very first pixel (0 dead zone).
+          if (rawNext != clamped) {
+            _dragStartGlobalY = details.globalPosition.dy;
+            _dragStartHeight = clamped;
+          }
+          _dragHeightNotifier.value = clamped;
+        },
+        onVerticalDragEnd: (_) => commitDragHeight(),
+        onVerticalDragCancel: commitDragHeight,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            _isResizingNotifier,
+            _isHandleHoveredNotifier,
+          ]),
+          builder: (context, _) {
+            final isResizing = _isResizingNotifier.value;
+            final isHovered = _isHandleHoveredNotifier.value;
+            final isActive = isResizing || isHovered;
+            return Container(
+              height: 10,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isResizing
+                    ? AppColors.primary.withValues(alpha: 0.16)
+                    : isHovered
+                        ? AppColors.primary.withValues(alpha: 0.08)
+                        : AppColors.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: isActive ? AppColors.primary : Colors.transparent,
+                    width: isResizing ? 1.5 : 1.0,
+                  ),
+                ),
+              ),
+              child: Container(
+                width: isActive ? 54 : 36,
+                height: isActive ? 3 : 2,
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.primary : AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -1112,6 +1347,8 @@ class _AndroidDebugConsolePanelState
     required AndroidDebugNotifier debugNotifier,
     required TerminalNotifier terminalNotifier,
     required TerminalShellService shellService,
+    required bool isExpanded,
+    required VoidCallback onToggleMaximize,
   }) {
     final availableProfiles = shellService.availableProfiles();
 
@@ -1323,6 +1560,22 @@ class _AndroidDebugConsolePanelState
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
           IconButton(
+            key: const ValueKey('terminal_toggle_maximize_button'),
+            onPressed: onToggleMaximize,
+            icon: Icon(
+              isExpanded
+                  ? Icons.close_fullscreen_rounded
+                  : Icons.open_in_full_rounded,
+              size: 13.5,
+            ),
+            color: isExpanded ? AppColors.primary : AppColors.textSecondary,
+            tooltip: isExpanded
+                ? 'Restaurar altura do terminal (ou duplo clique na borda)'
+                : 'Expandir terminal (ou duplo clique na borda)',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+          ),
+          IconButton(
             key: const ValueKey('android_close_console_button'),
             onPressed: widget.onClose,
             icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 17),
@@ -1414,7 +1667,7 @@ class _AndroidDebugConsolePanelState
         ? 245.0
         : (diagnostic.hasSuggestedPatches ? 220.0 : 175.0);
     final maxCardHeight =
-        math.max(36.0, math.min(desiredCap, (effectiveHeight - 82.0) * 0.65));
+        math.max(36.0, math.min(desiredCap, (effectiveHeight - 86.0) * 0.65));
     final accentColor =
         diagnostic.isRuntimeCrash ? AppColors.danger : AppColors.warning;
 
@@ -2876,7 +3129,7 @@ class _TerminalOutputRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: SelectableText(
+          child: Text(
             text,
             style: TextStyle(
               color: color,

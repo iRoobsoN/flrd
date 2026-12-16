@@ -1,0 +1,27 @@
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+Future<bool> playWebVoiceClip(String jsPrefix, String clipId) async {
+  try {
+    final fnName = '${jsPrefix}PlayVoice';
+    final fn = globalContext.getProperty(fnName.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      final result = (fn as JSFunction).callAsFunction(null, clipId.toJS);
+      if (result != null && result.isA<JSBoolean>()) {
+        return (result as JSBoolean).toDart;
+      }
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+Future<void> stopWebVoiceClip(String jsPrefix) async {
+  try {
+    final fnName = '${jsPrefix}StopVoice';
+    final fn = globalContext.getProperty(fnName.toJS);
+    if (fn != null && fn.isA<JSFunction>()) {
+      (fn as JSFunction).callAsFunction();
+    }
+  } catch (_) {}
+}

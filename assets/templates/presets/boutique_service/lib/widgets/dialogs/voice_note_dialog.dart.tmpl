@@ -1,0 +1,170 @@
+{{UI_IMPORT}}
+
+import '../../config/niche_config.dart';
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../boutique_components.dart';
+
+class VoiceNoteDialog extends StatefulWidget {
+  final BusinessStore store;
+
+  const VoiceNoteDialog({super.key, required this.store});
+
+  static Future<void> show(BuildContext context, BusinessStore store) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => VoiceNoteDialog(store: store),
+    );
+  }
+
+  @override
+  State<VoiceNoteDialog> createState() => _VoiceNoteDialogState();
+}
+
+class _VoiceNoteDialogState extends State<VoiceNoteDialog> {
+  final TextEditingController _transcriptCtrl = TextEditingController();
+  VoiceNoteParseResult? _preview;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final sampleCustomer = widget.store.customers.isNotEmpty
+        ? PtBrFormat.firstName(widget.store.customers.first.name)
+        : 'Cliente';
+    final sampleService = widget.store.services.isNotEmpty
+        ? widget.store.services.first
+        : null;
+    final price = sampleService?.price.toStringAsFixed(0) ?? '150';
+    final srvName = sampleService?.name ?? NicheConfig.serviceSingular;
+    final cycle = sampleService?.returnCycleDays ?? 30;
+    _transcriptCtrl.text =
+        'Atendi $sampleCustomer, fez $srvName, pagou $price no Pix, retorno em $cycle dias.';
+    _preview = widget.store.previewVoiceNote(_transcriptCtrl.text);
+  }
+
+  @override
+  void dispose() {
+    _transcriptCtrl.dispose();
+    super.dispose();
+  }
+
+  void _updatePreview(String text) {
+    setState(() {
+      _preview = text.trim().isEmpty
+          ? null
+          : widget.store.previewVoiceNote(text);
+    });
+  }
+
+  Future<void> _save() async {
+    final parsed = _preview;
+    if (parsed == null) return;
+    setState(() => _saving = true);
+    final err = await widget.store.saveVoiceNoteRecord(parsed);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Evolução salva na ficha e lançada no caixa!'),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = _preview;
+    return LuxuryModalFrame(
+      title: 'Nota Pós-Atendimento',
+      subtitle: 'Dite ou cole o resumo • Extrai ficha + caixa automaticamente (2 créditos)',
+      icon: Icons.mic_none_rounded,
+      footer: Row(
+        children: [
+          LuxuryBadge(
+            label: 'Saldo: ${widget.store.billing.totalAvailableCredits} cr',
+            background: AppColors.primarySoft,
+            foreground: AppColors.primaryDark,
+          ),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: (_saving || preview == null) ? null : _save,
+            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+            label: Text(_saving ? 'Salvando...' : 'Salvar (2 cr)'),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _transcriptCtrl,
+            maxLines: 3,
+            onChanged: _updatePreview,
+            decoration: const InputDecoration(
+              labelText: 'Transcrição do atendimento',
+              hintText: 'Ex: Atendi Ana, pagou 195 no Pix, retorno em 30 dias...',
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (preview != null)
+            LuxuryCard(
+              color: AppColors.surfaceWarm.withValues(alpha: 0.6),
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Prévia extraída automaticamente',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 8),
+                  _InfoLine('Nome', preview.customerName),
+                  _InfoLine('Serviço', preview.serviceName),
+                  _InfoLine('Valor', PtBrFormat.currency(preview.amount)),
+                  _InfoLine('Pagamento', preview.paymentMethod.label),
+                  _InfoLine('Retorno', '${preview.returnInDays} dias'),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoLine(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 90,
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

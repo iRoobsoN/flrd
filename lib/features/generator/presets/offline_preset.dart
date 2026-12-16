@@ -31,6 +31,11 @@ class OfflinePreset {
     await _writeScreens(targetPath, config);
     await _writeRouter(targetPath, config);
     await _writeMain(targetPath, config);
+    await PresetFileHelper.writeSmokeTestAndReadme(
+      targetPath: targetPath,
+      config: config,
+      presetName: 'Offline-First Utility',
+    );
   }
 
   static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
@@ -382,7 +387,7 @@ class ItemsScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.storage_rounded, size: 64, color: theme.colorScheme.primary.withOpacity(0.5)),
+                      Icon(Icons.storage_rounded, size: 64, color: theme.colorScheme.primary.withValues(alpha: 0.5)),
                       const SizedBox(height: 16),
                       Text('No local records found', style: theme.textTheme.titleMedium),
                       const SizedBox(height: 4),
@@ -719,7 +724,7 @@ class OfflineApp extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
 
     return MaterialApp.router(
-      title: '${config.projectName}',
+      title: '${PresetFileHelper.displayName(config.projectName)}',
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,
       theme: AppTheme.lightTheme,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
+import '../widgets/boutique_niche_config_panel.dart';
 
 class PresetTab extends ConsumerWidget {
   const PresetTab({super.key});
@@ -42,12 +43,29 @@ class PresetTab extends ConsumerWidget {
           // Cards detalhados com exemplos de apps reais
           ...PresetType.values.map((preset) {
             final isSelected = state.config.preset == preset;
-            return _PresetCard(
-              preset: preset,
-              isSelected: isSelected,
-              onSelect: () => notifier.updateConfig(
-                (c) => c.copyWith(preset: preset),
-              ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _PresetCard(
+                  preset: preset,
+                  isSelected: isSelected,
+                  onSelect: () => notifier.updateConfig((c) {
+                    if (preset == PresetType.boutiqueService) {
+                      final pack = c.effectiveNichePack;
+                      return c.copyWith(
+                        preset: preset,
+                        nichePack: pack,
+                        navigationStyle: NavigationStyle.adaptiveRail,
+                        seedColor: pack.branding.palette.primaryColor,
+                        useCustomSeedForBoutique: false,
+                      );
+                    }
+                    return c.copyWith(preset: preset);
+                  }),
+                ),
+                if (isSelected && preset == PresetType.boutiqueService)
+                  const BoutiqueNicheConfigPanel(),
+              ],
             );
           }),
         ],
@@ -104,6 +122,10 @@ class _PresetDecisionGuide extends StatelessWidget {
               _GuideItem(
                 title: 'Offline-First Utility',
                 hint: 'Funciona direto no celular sem precisar de servidor.',
+              ),
+              _GuideItem(
+                title: 'Boutique Service OS',
+                hint: 'Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).',
               ),
             ],
           ),
@@ -178,6 +200,8 @@ class _PresetCardState extends State<_PresetCard> {
         return 'clean_lite';
       case PresetType.offline:
         return 'offline';
+      case PresetType.boutiqueService:
+        return 'boutique_service';
     }
   }
 
@@ -263,12 +287,14 @@ class _PresetCardState extends State<_PresetCard> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: p == PresetType.saas
+                            color: (p == PresetType.saas ||
+                                    p == PresetType.boutiqueService)
                                 ? AppColors.primary.withOpacity(0.2)
                                 : AppColors.surface,
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(
-                              color: p == PresetType.saas
+                              color: (p == PresetType.saas ||
+                                      p == PresetType.boutiqueService)
                                   ? AppColors.primary.withOpacity(0.45)
                                   : AppColors.borderSubtle,
                             ),
@@ -276,7 +302,8 @@ class _PresetCardState extends State<_PresetCard> {
                           child: Text(
                             p.badgeLabel,
                             style: TextStyle(
-                              color: p == PresetType.saas
+                              color: (p == PresetType.saas ||
+                                      p == PresetType.boutiqueService)
                                   ? AppColors.secondary
                                   : AppColors.textSecondary,
                               fontSize: 10,

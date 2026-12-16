@@ -37,12 +37,13 @@ void main() {
       );
     });
 
-    test('WizardNotifier blocks skipping steps and forbids creation until all 6 steps pass', () {
+    test('WizardNotifier enables Fast-Track once Step 1 identity and folder are valid', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final notifier = container.read(wizardProvider.notifier);
 
       expect(container.read(wizardProvider).currentStep, WizardStep.project);
+      expect(container.read(wizardProvider).isProjectIdentityValid, isFalse);
       expect(container.read(wizardProvider).canGenerateProject, isFalse);
 
       // Cannot jump directly to Preset or Native step before completing Step 1
@@ -55,7 +56,7 @@ void main() {
       expect(missingPathErr, isNotNull);
       expect(container.read(wizardProvider).currentStep, WizardStep.project);
 
-      // Set valid project info & destination folder
+      // Set valid project info & destination folder -> Fast-Track unlocks immediately!
       notifier.updateConfig(
         (c) => c.copyWith(
           projectName: 'delivery_express',
@@ -63,35 +64,30 @@ void main() {
           outputPath: 'C:/Projects',
         ),
       );
+      expect(container.read(wizardProvider).isProjectIdentityValid, isTrue);
+      expect(container.read(wizardProvider).canGenerateProject, isTrue);
 
-      // Advance step by step 1 -> 2 -> 3 -> 4 -> 5 -> 6
-      expect(notifier.nextStep(), isNull);
-      expect(container.read(wizardProvider).currentStep, WizardStep.preset);
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
-      // Can revisit Step 1, still cannot jump to Step 4
+      // Can jump freely across any step once Step 1 is valid
+      expect(notifier.setStep(WizardStep.theme), isTrue);
+      expect(container.read(wizardProvider).currentStep, WizardStep.theme);
+      expect(notifier.setStep(WizardStep.native), isTrue);
+      expect(container.read(wizardProvider).currentStep, WizardStep.native);
       expect(notifier.setStep(WizardStep.project), isTrue);
-      expect(notifier.setStep(WizardStep.theme), isFalse);
-      expect(notifier.setStep(WizardStep.preset), isTrue);
 
-      // Advance through preset -> navigation -> theme -> permissions -> native
+      // Sequential stepping 1 -> 2 -> 3 -> 4 -> 5 -> 6 still works seamlessly
+      expect(notifier.nextStep(), isNull); // -> preset
       expect(notifier.nextStep(), isNull); // -> navigation
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
       expect(notifier.nextStep(), isNull); // -> theme
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
       expect(notifier.nextStep(), isNull); // -> permissions
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
-      expect(notifier.nextStep(), isNull); // -> native (all 6 steps traversed)
+      expect(notifier.nextStep(), isNull); // -> native
       expect(container.read(wizardProvider).currentStep, WizardStep.native);
       expect(container.read(wizardProvider).hasCompletedAllSteps, isTrue);
       expect(container.read(wizardProvider).canGenerateProject, isTrue);
 
-      // Invalidating Step 1 (e.g. clearing outputPath) immediately re-blocks generation
+      // Invalidating Step 1 (e.g. clearing outputPath) immediately re-blocks generation & jumps
       notifier.updateConfig((c) => c.copyWith(outputPath: ''));
       expect(container.read(wizardProvider).canGenerateProject, isFalse);
+      expect(notifier.setStep(WizardStep.preset), isFalse);
 
       notifier.resetWizard();
       expect(container.read(wizardProvider).currentStep, WizardStep.project);
@@ -100,7 +96,7 @@ void main() {
   });
 
   group('WizardScreen Widget Flow & Presets UX Tests', () {
-    testWidgets('Enforces walking all 6 steps and displays clear app examples on Stack Presets', (tester) async {
+    testWidgets('Unlocks Fast-Track after Step 1 and displays clear app examples on Stack Presets', (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -120,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Step 1: Creation button starts locked & clicking it does not open generation dialog
-      expect(find.text('Faltam 6 etapas'), findsOneWidget);
+      expect(find.text('Defina nome e pasta'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('wizard_generate_button')));
       await tester.pumpAndSettle();
       expect(find.text('Generating Flutter Project...'), findsNothing);
@@ -139,7 +135,7 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
 
-      // Pick destination folder shortcut and fill project name
+      // Pick destination folder shortcut and fill project name -> Fast-Track unlocks!
       await tester.enterText(
         find.byKey(const ValueKey('wizard_project_name_input')),
         'meu_app_teste',
@@ -148,6 +144,9 @@ void main() {
       await tester.ensureVisible(projectsChip);
       await tester.tap(projectsChip);
       await tester.pumpAndSettle();
+
+      expect(container.read(wizardProvider).canGenerateProject, isTrue);
+      expect(find.text('Criar Projeto Flutter'), findsOneWidget);
 
       // Step 1 -> Step 2 (Presets)
       await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
@@ -169,36 +168,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).config.preset, PresetType.cleanLite);
 
-      // Still blocked from creating on Step 2
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
-      // Step 2 -> Step 3 (Navigation)
-      await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
-      await tester.pumpAndSettle();
-      expect(container.read(wizardProvider).currentStep, WizardStep.navigation);
-
-      // Step 3 -> Step 4 (Theme)
-      await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
-      await tester.pumpAndSettle();
-      expect(container.read(wizardProvider).currentStep, WizardStep.theme);
-
-      // Step 4 -> Step 5 (Permissions)
-      await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
-      await tester.pumpAndSettle();
-      expect(container.read(wizardProvider).currentStep, WizardStep.permissions);
-      expect(container.read(wizardProvider).canGenerateProject, isFalse);
-
-      // Step 5 -> Step 6 (Native & Review)
-      await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
+      // Fast-Track keeps Generate unlocked & lets user jump directly to Step 6
+      await tester.tap(find.byKey(const ValueKey('wizard_sidebar_step_native')));
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).currentStep, WizardStep.native);
-
-      // Now all 6 steps are completed -> Generate button unlocks and summary renders!
       expect(container.read(wizardProvider).canGenerateProject, isTrue);
       expect(find.text('Criar Projeto Flutter'), findsOneWidget);
-      expect(find.text('RESUMO FINAL DO APP (PRONTO PARA CRIAR)'), findsOneWidget);
 
-      // Can navigate back to already unlocked step via sidebar
+      // Can navigate back to Theme step via sidebar
       await tester.tap(find.byKey(const ValueKey('wizard_sidebar_step_theme')));
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).currentStep, WizardStep.theme);
@@ -401,6 +378,8 @@ void main() {
       final customized = container.read(wizardProvider).config;
       expect(customized.hasCustomDependencies, isTrue);
       expect(customized.minimalScaffold, isTrue);
+      expect(find.byKey(const ValueKey('bottom_bar_minimal_warning_badge')), findsOneWidget);
+      expect(find.byKey(const ValueKey('summary_minimal_scaffold_warning')), findsOneWidget);
       expect(customized.resolvedPackagesToInstall, contains('equatable'));
       expect(
         customized.resolvedPackagesToInstall,

@@ -1,0 +1,727 @@
+{{UI_IMPORT}}
+
+import '../config/niche_config.dart';
+import '../models/models.dart';
+import '../services/firestore_sync_service.dart';
+import '../state/business_store.dart';
+import '../theme/app_theme.dart';
+import '../utils/pt_br_format.dart';
+import '../widgets/boutique_components.dart';
+
+enum _BookingStep {
+  welcome,
+  chooseService,
+  chooseDay,
+  chooseSlot,
+  fillDetails,
+  submitted,
+}
+
+/// Public client link (`/#{{PUBLIC_ROUTE}}` or `/#/s/{slug}{{PUBLIC_ROUTE}}`):
+/// - 100% deterministic button-guided 6-step flow (**0 AI credits**).
+/// - Secondary "Menu & Valores" tab showing live active services.
+/// - Submits requests as `pending` + `isOnlineRequest = true` + LGPD consent timestamp.
+/// - Exposes ZERO sensitive customer data (reads `public_profile` + `public_slots` in Multi-Tenant).
+class PublicBookingScreen extends StatefulWidget {
+  final BusinessStore store;
+  final String? tenantSlug;
+  final VoidCallback? onExitPreview;
+
+  const PublicBookingScreen({
+    super.key,
+    required this.store,
+    this.tenantSlug,
+    this.onExitPreview,
+  });
+
+  @override
+  State<PublicBookingScreen> createState() => _PublicBookingScreenState();
+}
+
+class _PublicBookingScreenState extends State<PublicBookingScreen> {
+  int _tabIndex = 0;
+  _BookingStep _step = _BookingStep.welcome;
+  ServiceItem? _selectedService;
+  DateTime? _selectedDay;
+  DateTime? _selectedSlot;
+  Booking? _submittedBooking;
+  PublicTenantSnapshot? _remoteSnapshot;
+  bool _acceptedLgpd = false;
+
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _phoneCtrl = TextEditingController();
+  final TextEditingController _notesCtrl = TextEditingController();
+  String? _formError;
+
+  @override
+  void initState() {
+    super.initState();
+    final slug = widget.tenantSlug;
+    if (slug != null && slug.trim().isNotEmpty) {
+      widget.store.loadPublicTenantBySlug(slug).then((snap) {
+        if (mounted && snap != null) {
+          setState(() => _remoteSnapshot = snap);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  void _resetFlow() {
+    setState(() {
+      _step = _BookingStep.welcome;
+      _selectedService = null;
+      _selectedDay = null;
+      _selectedSlot = null;
+      _submittedBooking = null;
+      _formError = null;
+      _nameCtrl.clear();
+      _phoneCtrl.clear();
+      _notesCtrl.clear();
+    });
+  }
+
+  Future<void> _submit() async {
+    final service = _selectedService;
+    final slot = _selectedSlot;
+    if (service == null || slot == null) return;
+    if (_nameCtrl.text.trim().length < 2) {
+      setState(() => _formError = 'Informe seu nome para enviarmos o pedido.');
+      return;
+    }
+    if (PtBrFormat.digitsOnly(_phoneCtrl.text).length < 10) {
+      setState(() => _formError = 'Informe seu WhatsApp com DDD.');
+      return;
+    }
+    if (!_acceptedLgpd) {
+      setState(
+        () => _formError =
+            'Aceite o consentimento LGPD para usarmos seu nome e WhatsApp na confirmação.',
+      );
+      return;
+    }
+
+    final created = await widget.store.submitPublicBookingRequest(
+      service: service,
+      dateTime: slot,
+      customerName: _nameCtrl.text.trim(),
+      customerPhone: _phoneCtrl.text.trim(),
+      notes: _notesCtrl.text.trim(),
+      acceptedPrivacyAt: DateTime.now(),
+      targetTenantId: _remoteSnapshot?.tenantId,
+    );
+    if (!mounted) return;
+    setState(() {
+      _submittedBooking = created;
+      _step = _BookingStep.submitted;
+      _formError = null;
+    });
+  }
+
+  List<DateTime> _availableSlotsForDay({
+    required BusinessStore store,
+    required DateTime day,
+    required int durationMinutes,
+  }) {
+    final snapshot = _remoteSnapshot;
+    if (snapshot == null) {
+      return store.availableSlotsForDay(
+        day: day,
+        durationMinutes: durationMinutes,
+      );
+    }
+
+    final startHour = (snapshot.workStartHour ?? store.profile.workStartHour).clamp(0, 22);
+    final endHour = (snapshot.workEndHour ?? store.profile.workEndHour).clamp(startHour + 1, 23);
+    final now = DateTime.now();
+    final slots = <DateTime>[];
+    var cursor = DateTime(day.year, day.month, day.day, startHour);
+    final limit = DateTime(day.year, day.month, day.day, endHour);
+
+    while (!cursor.add(Duration(minutes: durationMinutes)).isAfter(limit)) {
+      final candidateEnd = cursor.add(Duration(minutes: durationMinutes));
+      final isFuture = candidateEnd.isAfter(now.add(const Duration(minutes: 15)));
+      if (isFuture) {
+        final overlapsBusy = snapshot.busySlots.any(
+          (busy) => cursor.isBefore(busy.endTime) && candidateEnd.isAfter(busy.dateTime),
+        );
+        if (!overlapsBusy) {
+          slots.add(cursor);
+        }
+      }
+      cursor = cursor.add(const Duration(minutes: 30));
+    }
+    return slots;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final store = widget.store;
+        final snapshot = _remoteSnapshot;
+        final businessName = (snapshot?.businessName?.trim().isNotEmpty ?? false)
+            ? snapshot!.businessName!.trim()
+            : store.profile.businessName;
+        final activeServices =
+            (snapshot != null && snapshot.activeServices.isNotEmpty)
+                ? snapshot.activeServices
+                : store.activeServices;
+        final brandAccent = AppColors.parseHex(snapshot?.primaryHex) ??
+            AppColors.primaryOf(context);
+        final greeting = NicheConfig.formatTemplate(
+          NicheConfig.welcomeGreetingTemplate,
+          {'businessName': businessName},
+        );
+        final slugLabel = (widget.tenantSlug?.trim().isNotEmpty ?? false)
+            ? ' • /s/${widget.tenantSlug!.trim()}'
+            : '';
+
+        return Scaffold(
+          backgroundColor: AppColors.bgOf(context),
+          appBar: AppBar(
+            leading: widget.onExitPreview != null
+                ? IconButton(
+                    tooltip: 'Voltar ao painel',
+                    onPressed: widget.onExitPreview,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  )
+                : null,
+            title: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: brandAccent,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(
+                    NicheConfig.brandIcon,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        businessName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.displayStyle(fontSize: 17, height: 1.1),
+                      ),
+                      Text(
+                        'Agendamento online • Sem cadastro$slugLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.mutedOf(context),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              18,
+              12,
+              18,
+              28 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LuxuryPillSwitch(
+                      options: const ['Agendar Horário', 'Menu & Valores'],
+                      selectedIndex: _tabIndex,
+                      onChanged: (idx) => setState(() => _tabIndex = idx),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_tabIndex == 1)
+                      _buildPublicMenu(activeServices)
+                    else
+                      _buildGuidedFlow(greeting, activeServices, store),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPublicMenu(List<ServiceItem> activeServices) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: activeServices
+          .map(
+            (s) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LuxuryCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          PtBrFormat.currency(s.price),
+                          style: AppTheme.displayStyle(
+                            fontSize: 17,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${s.durationMinutes} min • ${s.description}',
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.tonal(
+                        onPressed: () {
+                          setState(() {
+                            _selectedService = s;
+                            _step = _BookingStep.chooseDay;
+                            _tabIndex = 0;
+                          });
+                        },
+                        child: const Text('Escolher este horário'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _buildGuidedFlow(
+    String greeting,
+    List<ServiceItem> activeServices,
+    BusinessStore store,
+  ) {
+    final now = DateTime.now();
+    final days = List.generate(
+      7,
+      (i) => DateTime(now.year, now.month, now.day).add(Duration(days: i)),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _AssistantBubble(text: greeting),
+        const SizedBox(height: 12),
+        if (_step == _BookingStep.welcome)
+          LuxuryCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Escolha seu ${NicheConfig.serviceSingular}, dia e horário em menos de 1 minuto. O pedido passa por confirmação rápida no WhatsApp.',
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () =>
+                      setState(() => _step = _BookingStep.chooseService),
+                  icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                  label: const Text('Começar Agendamento'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => setState(() => _tabIndex = 1),
+                  child: const Text('Ver Menu & Valores'),
+                ),
+              ],
+            ),
+          ),
+        if (_step.index >= _BookingStep.chooseService.index &&
+            _selectedService != null &&
+            _step != _BookingStep.chooseService) ...[
+          _CustomerChoicePill(
+            label:
+                '${_selectedService!.name} (${PtBrFormat.currency(_selectedService!.price)})',
+            onChange: _step == _BookingStep.submitted
+                ? null
+                : () => setState(() {
+                      _step = _BookingStep.chooseService;
+                      _selectedSlot = null;
+                    }),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (_step == _BookingStep.chooseService) ...[
+          const _AssistantBubble(
+            text: '1/4 • Qual ${NicheConfig.serviceSingular} você deseja?',
+          ),
+          const SizedBox(height: 10),
+          ...activeServices.map(
+            (s) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: LuxuryCard(
+                padding: const EdgeInsets.all(14),
+                onTap: () => setState(() {
+                  _selectedService = s;
+                  _step = _BookingStep.chooseDay;
+                }),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            '${s.durationMinutes} min',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      PtBrFormat.currency(s.price),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (_selectedDay != null && _step.index > _BookingStep.chooseDay.index) ...[
+          _CustomerChoicePill(
+            label: PtBrFormat.editorialDate(_selectedDay!),
+            onChange: _step == _BookingStep.submitted
+                ? null
+                : () => setState(() {
+                      _step = _BookingStep.chooseDay;
+                      _selectedSlot = null;
+                    }),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (_step == _BookingStep.chooseDay && _selectedService != null) ...[
+          const _AssistantBubble(text: '2/4 • Qual o melhor dia para você?'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: days.map((day) {
+              final slots = _availableSlotsForDay(
+                store: store,
+                day: day,
+                durationMinutes: _selectedService!.durationMinutes,
+              );
+              return FilledButton.tonal(
+                onPressed: slots.isEmpty
+                    ? null
+                    : () => setState(() {
+                          _selectedDay = day;
+                          _step = _BookingStep.chooseSlot;
+                        }),
+                child: Text(
+                  '${PtBrFormat.relativeDayLabel(day)} (${slots.length})',
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+        if (_selectedSlot != null &&
+            _step.index > _BookingStep.chooseSlot.index) ...[
+          _CustomerChoicePill(
+            label: 'Horário: ${PtBrFormat.time(_selectedSlot!)}',
+            onChange: _step == _BookingStep.submitted
+                ? null
+                : () => setState(() => _step = _BookingStep.chooseSlot),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (_step == _BookingStep.chooseSlot &&
+            _selectedService != null &&
+            _selectedDay != null) ...[
+          const _AssistantBubble(text: '3/4 • Escolha um horário disponível:'),
+          const SizedBox(height: 10),
+          Builder(
+            builder: (context) {
+              final slots = _availableSlotsForDay(
+                store: store,
+                day: _selectedDay!,
+                durationMinutes: _selectedService!.durationMinutes,
+              );
+              if (slots.isEmpty) {
+                return LuxuryEmptyState(
+                  icon: Icons.schedule_outlined,
+                  title: 'Sem horários livres nesse dia',
+                  description: 'Escolha outro dia disponível.',
+                  action: OutlinedButton(
+                    onPressed: () =>
+                        setState(() => _step = _BookingStep.chooseDay),
+                    child: const Text('Voltar aos dias'),
+                  ),
+                );
+              }
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: slots
+                    .map(
+                      (slot) => FilledButton.tonal(
+                        onPressed: () => setState(() {
+                          _selectedSlot = slot;
+                          _step = _BookingStep.fillDetails;
+                        }),
+                        child: Text(PtBrFormat.time(slot)),
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
+        ],
+        if (_step == _BookingStep.fillDetails) ...[
+          const _AssistantBubble(
+            text: '4/4 • Informe seu nome e WhatsApp para confirmarmos:',
+          ),
+          const SizedBox(height: 10),
+          LuxuryCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_formError != null) ...[
+                  Text(
+                    _formError!,
+                    style: const TextStyle(
+                      color: AppColors.alert,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                TextField(
+                  controller: _nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Seu nome'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'WhatsApp com DDD',
+                    hintText: '(11) 99999-0000',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _notesCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Observação (opcional)',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                CheckboxListTile(
+                  value: _acceptedLgpd,
+                  onChanged: (v) => setState(() => _acceptedLgpd = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    'Concordo com o uso do meu nome e WhatsApp exclusivamente para confirmar este agendamento (LGPD).',
+                    style: TextStyle(fontSize: 11.5, height: 1.3),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: _submit,
+                  icon: const Icon(Icons.check_rounded, size: 18),
+                  label: const Text('Enviar Pedido de Horário'),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_step == _BookingStep.submitted && _submittedBooking != null) ...[
+          LuxuryCard(
+            color: AppColors.successSoft,
+            borderColor: AppColors.success.withValues(alpha: 0.4),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.verified_rounded,
+                  color: AppColors.success,
+                  size: 40,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Pedido enviado com sucesso!',
+                  textAlign: TextAlign.center,
+                  style: AppTheme.displayStyle(fontSize: 21),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${_submittedBooking!.serviceName}\n'
+                  '${PtBrFormat.editorialDate(_submittedBooking!.dateTime)} às ${PtBrFormat.time(_submittedBooking!.dateTime)}\n'
+                  '${PtBrFormat.currency(_submittedBooking!.price)}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Sua solicitação está pendente de confirmação manual e você receberá o retorno pelo WhatsApp.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
+                const SizedBox(height: 14),
+                OutlinedButton(
+                  onPressed: _resetFlow,
+                  child: const Text('Fazer Outro Pedido'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AssistantBubble extends StatelessWidget {
+  final String text;
+
+  const _AssistantBubble({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderOf(context)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: AppColors.inkOf(context),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomerChoicePill extends StatelessWidget {
+  final String label;
+  final VoidCallback? onChange;
+
+  const _CustomerChoicePill({
+    required this.label,
+    this.onChange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.espresso,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (onChange != null) ...[
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: onChange,
+                child: const Text(
+                  'alterar',
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

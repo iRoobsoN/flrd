@@ -19,7 +19,6 @@ import '../providers/terminal_provider.dart';
 import '../services/live_device_screen_tracker_service.dart';
 import 'widgets/ai_screen_generator_dialog.dart';
 import 'widgets/android_debug_controls.dart';
-import 'widgets/dot_grid_background.dart';
 import 'widgets/embedded_code_viewer.dart';
 import 'widgets/project_packages_permissions_hub.dart';
 import 'widgets/route_connector_painter.dart';
@@ -77,7 +76,10 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
   final TransformationController _transformationController =
       TransformationController();
   int _inspectorTabIndex = 0; // 0: Route Details, 1: View Dart Code
-  bool _isDraggingNode = false;
+  int _lastTabIndex = 0;
+  final ValueNotifier<bool> _isDraggingNodeNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<NodeDragOverride?> _dragOverrideNotifier =
+      ValueNotifier<NodeDragOverride?>(null);
   bool _isRescanningRoutes = false;
   bool _isDiagramCollapsed = false;
   late RegisteredProject _currentProject;
@@ -96,38 +98,52 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     });
   }
 
-  void _onNodeDragStart() {
+  Offset? _findNodePosition(String nodeId) {
+    final nodes = ref.read(studioProvider).nodes;
+    for (final node in nodes) {
+      if (node.id == nodeId) return node.position;
+    }
+    return null;
+  }
+
+  void _onNodeDragStart(RouteNode node) {
     if (!mounted) return;
-    if (!_isDraggingNode) {
-      setState(() {
-        _isDraggingNode = true;
-      });
+    _dragOverrideNotifier.value = (nodeId: node.id, position: node.position);
+    if (!_isDraggingNodeNotifier.value) {
+      _isDraggingNodeNotifier.value = true;
     }
   }
 
-  void _onNodeDragEnd() {
+  void _onNodeDragEnd(String nodeId) {
     if (!mounted) return;
-    if (_isDraggingNode) {
-      setState(() {
-        _isDraggingNode = false;
-      });
+    final active = _dragOverrideNotifier.value;
+    if (active != null && active.nodeId == nodeId) {
+      ref
+          .read(studioProvider.notifier)
+          .updateNodePosition(nodeId, active.position);
+      _dragOverrideNotifier.value = null;
+    }
+    if (_isDraggingNodeNotifier.value) {
+      _isDraggingNodeNotifier.value = false;
     }
   }
 
   Size _lastCanvasViewportSize = const Size(1200, 800);
 
   void _onNodeDragUpdate(String nodeId, Offset delta) {
-    final scale = _transformationController.value
-        .getMaxScaleOnAxis()
-        .clamp(0.1, 5.0);
-    final canvasDelta = delta / scale;
-    final studio = ref.read(studioProvider);
-    final nodeIndex = studio.nodes.indexWhere((n) => n.id == nodeId);
-    if (nodeIndex == -1) return;
-    final currentPos = studio.nodes[nodeIndex].position;
-    final newX = currentPos.dx + canvasDelta.dx;
-    final newY = currentPos.dy + canvasDelta.dy;
-    ref.read(studioProvider.notifier).updateNodePosition(nodeId, Offset(newX, newY));
+    if (delta == Offset.zero) return;
+    final current = _dragOverrideNotifier.value;
+    final basePos = (current != null && current.nodeId == nodeId)
+        ? current.position
+        : _findNodePosition(nodeId);
+    if (basePos == null) return;
+    // GestureDetector inside InteractiveViewer already receives delta transformed
+    // into canvas coordinates; applying delta directly keeps 1:1 mouse tracking
+    // across all zoom levels without double-dividing by scale.
+    _dragOverrideNotifier.value = (
+      nodeId: nodeId,
+      position: basePos + delta,
+    );
   }
 
   @override
@@ -136,7 +152,11 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     _currentProject = widget.project;
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      if (_lastTabIndex != _tabController.index) {
+        _lastTabIndex = _tabController.index;
+        setState(() {});
+      }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (kIsWeb && Uri.base.queryParameters['inspect'] == 'true') {
@@ -166,6 +186,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
   void dispose() {
     _tabController.dispose();
     _transformationController.dispose();
+    _isDraggingNodeNotifier.dispose();
+    _dragOverrideNotifier.dispose();
     super.dispose();
   }
 
@@ -218,16 +240,79 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     _transformationController.value = matrix;
   }
 
-  void _zoomIn() {
-    final matrix = _transformationController.value.clone();
-    matrix.scale(1.2, 1.2);
-    _transformationController.value = matrix;
+  Offset _resolveZoomFocalPoint() {
+    final viewportCenter = Offset(
+      _lastCanvasViewportSize.width / 2,
+      _lastCanvasViewportSize.height / 2,
+    );
+    final studio = ref.read(studioProvider);
+    final matrix = _transformationController.value;
+    final selected = studio.selectedNode;
+    if (selected != null) {
+      final cardCenter = Offset(
+        selected.position.dx + 130.0,
+        selected.position.dy + (selected.isCollapsed ? 19.0 : 55.0),
+      );
+      final screenPt = MatrixUtils.transformPoint(matrix, cardCenter);
+      if (screenPt.dx >= 0 &&
+          screenPt.dx <= _lastCanvasViewportSize.width &&
+          screenPt.dy >= 0 &&
+          screenPt.dy <= _lastCanvasViewportSize.height) {
+        return screenPt;
+      }
+    }
+    if (studio.nodes.isNotEmpty) {
+      var minX = double.infinity;
+      var minY = double.infinity;
+      var maxX = double.negativeInfinity;
+      var maxY = double.negativeInfinity;
+      for (final node in studio.nodes) {
+        final h = node.isCollapsed ? 38.0 : 110.0;
+        if (node.position.dx < minX) minX = node.position.dx;
+        if (node.position.dy < minY) minY = node.position.dy;
+        if (node.position.dx + 260.0 > maxX) maxX = node.position.dx + 260.0;
+        if (node.position.dy + h > maxY) maxY = node.position.dy + h;
+      }
+      final topLeft = MatrixUtils.transformPoint(matrix, Offset(minX, minY));
+      final bottomRight =
+          MatrixUtils.transformPoint(matrix, Offset(maxX, maxY));
+      final fitsWidth =
+          (bottomRight.dx - topLeft.dx) <= _lastCanvasViewportSize.width;
+      final fitsHeight =
+          (bottomRight.dy - topLeft.dy) <= _lastCanvasViewportSize.height;
+      if (fitsWidth && fitsHeight) {
+        return Offset(
+          (topLeft.dx + bottomRight.dx) / 2,
+          (topLeft.dy + bottomRight.dy) / 2,
+        );
+      }
+    }
+    return viewportCenter;
   }
 
-  void _zoomOut() {
-    final matrix = _transformationController.value.clone();
-    matrix.scale(0.8, 0.8);
-    _transformationController.value = matrix;
+  void _zoomBy(double factor) {
+    final current = _transformationController.value;
+    final currentScale = current.getMaxScaleOnAxis().clamp(0.1, 2.5);
+    final targetScale = (currentScale * factor).clamp(0.1, 2.5);
+    final ratio = targetScale / currentScale;
+    if ((ratio - 1.0).abs() < 0.0001) return;
+    final focal = _resolveZoomFocalPoint();
+    final next = Matrix4.identity()
+      ..translate(focal.dx, focal.dy)
+      ..scale(ratio, ratio)
+      ..translate(-focal.dx, -focal.dy)
+      ..multiply(current);
+    _transformationController.value = next;
+  }
+
+  void _zoomIn() => _zoomBy(1.2);
+
+  void _zoomOut() => _zoomBy(0.8);
+
+  void _resetZoom() {
+    final currentScale =
+        _transformationController.value.getMaxScaleOnAxis().clamp(0.1, 2.5);
+    _zoomBy(1.0 / currentScale);
   }
 
   Future<void> _rescanProjectRoutes() async {
@@ -404,9 +489,11 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
             ),
 
             if (_showAndroidConsole)
-              AndroidDebugConsolePanel(
-                projectPath: widget.project.path,
-                onClose: () => setState(() => _showAndroidConsole = false),
+              RepaintBoundary(
+                child: AndroidDebugConsolePanel(
+                  projectPath: widget.project.path,
+                  onClose: () => setState(() => _showAndroidConsole = false),
+                ),
               ),
           ],
         ),
@@ -1090,60 +1177,103 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 child: RepaintBoundary(
                   child: Stack(
                     children: [
-                      // Dot-grid background in viewport coordinates: only
-                      // on-screen dots are painted, following pan/zoom.
+                      // Viewport-only batched infinite dot-grid (1 GPU drawRawPoints call,
+                      // repaints ONLY when panning/zooming — zero cost on node drag/select).
                       Positioned.fill(
-                        child: DotGridBackground(
-                          controller: _transformationController,
+                        child: IgnorePointer(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: ViewportDotGridPainter(
+                                transformationController:
+                                    _transformationController,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
 
-                      // Zoomable & Pannable Canvas (RepaintBoundary isolates zooming/panning/dragging)
+                      // Zoomable & Pannable Canvas (RepaintBoundary isolates the viewport)
                       RepaintBoundary(
-                        child: InteractiveViewer(
-                          transformationController: _transformationController,
-                          panEnabled: !_isDraggingNode,
-                          minScale: 0.1,
-                          maxScale: 2.5,
-                          boundaryMargin: const EdgeInsets.all(5000),
-                          constrained: false,
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _isDraggingNodeNotifier,
                           child: SizedBox(
                             width: 10000,
                             height: 6000,
                             child: Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                // Canvas Paint Layer (Curved Arrow Connections)
+                                // Curved Arrow Connections (listens directly to _dragOverrideNotifier)
                                 Positioned.fill(
-                                  child: CustomPaint(
-                                    painter: RouteConnectorPainter(
-                                      nodes: studio.nodes,
-                                      selectedNodeId: studio.selectedNodeId,
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: RouteConnectorPainter(
+                                        nodes: studio.nodes,
+                                        selectedNodeId: studio.selectedNodeId,
+                                        dragOverride: _dragOverrideNotifier,
+                                      ),
                                     ),
                                   ),
                                 ),
 
-                                // Interactive Node Cards
+                                // Interactive Node Cards (each isolated in its own RepaintBoundary
+                                // and GPU-translated during drag with zero layout/rebuild churn).
                                 ...studio.nodes.map((node) {
-                                  return Positioned(
-                                    left: node.position.dx,
-                                    top: node.position.dy,
+                                  final cachedCard = RepaintBoundary(
+                                    key: ValueKey('node_card_boundary_${node.id}'),
                                     child: RouteNodeCard(
+                                      key: ValueKey('node_card_${node.id}'),
                                       node: node,
                                       isSelected: node.id == studio.selectedNodeId,
                                       isLiveOnDevice: node.id == liveDeviceNodeId,
                                       onTap: () => notifier.selectNode(node.id),
                                       onToggleCollapse: () =>
                                           notifier.toggleNodeCollapse(node.id),
-                                      onDragStart: _onNodeDragStart,
+                                      onDragStart: () => _onNodeDragStart(node),
                                       onDragUpdate: (delta) =>
                                           _onNodeDragUpdate(node.id, delta),
-                                      onDragEnd: _onNodeDragEnd,
+                                      onDragEnd: () => _onNodeDragEnd(node.id),
+                                    ),
+                                  );
+                                  return Positioned(
+                                    key: ValueKey('node_pos_${node.id}'),
+                                    left: node.position.dx,
+                                    top: node.position.dy,
+                                    child: ValueListenableBuilder<NodeDragOverride?>(
+                                      valueListenable: _dragOverrideNotifier,
+                                      child: cachedCard,
+                                      builder: (context, override, child) {
+                                        final isDragged = override != null &&
+                                            override.nodeId == node.id;
+                                        final offset = isDragged
+                                            ? override.position - node.position
+                                            : Offset.zero;
+                                        // Keep Transform.translate mounted continuously so
+                                        // starting/ending a drag never changes widget depth
+                                        // and unmounts RouteNodeCard's GestureDetector.
+                                        return Transform.translate(
+                                          offset: offset,
+                                          child: child,
+                                        );
+                                      },
                                     ),
                                   );
                                 }),
                               ],
                             ),
                           ),
+                          builder: (context, isDraggingNode, canvasChild) {
+                            return InteractiveViewer(
+                              transformationController:
+                                  _transformationController,
+                              panEnabled: !isDraggingNode,
+                              trackpadScrollCausesScale: true,
+                              minScale: 0.1,
+                              maxScale: 2.5,
+                              boundaryMargin: const EdgeInsets.all(5000),
+                              constrained: false,
+                              child: canvasChild!,
+                            );
+                          },
                         ),
                       ),
 
@@ -1165,6 +1295,41 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                             icon: const Icon(Icons.add_rounded, size: 16),
                             color: AppColors.textPrimary,
                             onPressed: _zoomIn,
+                          ),
+                          ValueListenableBuilder<Matrix4>(
+                            valueListenable: _transformationController,
+                            builder: (context, matrix, _) {
+                              final pct = (matrix
+                                          .getMaxScaleOnAxis()
+                                          .clamp(0.1, 2.5) *
+                                      100)
+                                  .round();
+                              return Tooltip(
+                                message: 'Resetar zoom para 100%',
+                                child: InkWell(
+                                  key: const ValueKey(
+                                    'canvas_zoom_percent_button',
+                                  ),
+                                  onTap: _resetZoom,
+                                  borderRadius: BorderRadius.circular(5),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 4,
+                                    ),
+                                    child: Text(
+                                      '$pct%',
+                                      style: const TextStyle(
+                                        fontFamily: 'monospace',
+                                        color: AppColors.textSecondary,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           IconButton(
                             tooltip: 'Diminuir Zoom',

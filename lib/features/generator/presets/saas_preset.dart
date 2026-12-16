@@ -30,6 +30,13 @@ class SaasPreset {
     await _writeScreens(targetPath, config);
     await _writeRouter(targetPath, config);
     await _writeMain(targetPath, config);
+    await _writeSupabaseConfig(targetPath);
+    await PresetFileHelper.writeSmokeTestAndReadme(
+      targetPath: targetPath,
+      config: config,
+      presetName: 'SaaS / Indie Hacker',
+      extraReadmeSection: _supabaseReadmeSection,
+    );
   }
 
   static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
@@ -72,7 +79,7 @@ class AppUser {
 
     await _writeFile(file, '''
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../models/user_model.dart';
 
 class AuthState {
@@ -259,7 +266,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withOpacity(0.12),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.lock_person_rounded, size: 36, color: theme.colorScheme.primary),
@@ -783,15 +790,55 @@ class AppRoot extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: '${config.projectName}',
+      title: '${PresetFileHelper.displayName(config.projectName)}',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ${config.enableDarkTheme ? 'ThemeMode.dark' : 'ThemeMode.system'},
+      themeMode: ${config.enableDarkTheme ? 'ThemeMode.system' : 'ThemeMode.light'},
     );
   }
 }
 ''');
   }
+  static const String _supabaseReadmeSection = '''
+## Supabase
+
+Auth ships as a local mock so the app runs immediately. To connect your
+real Supabase project:
+
+1. Copy `.env.example` values into your run configuration, or pass them with
+   `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`.
+2. Call `Supabase.initialize(url: SupabaseConfig.url, anonKey: SupabaseConfig.anonKey)`
+   in `main()` (see `lib/core/config/supabase_config.dart`).
+3. Replace the mock calls in `lib/features/auth/providers/auth_provider.dart`
+   with `Supabase.instance.client.auth` calls.
+
+Never commit real keys; `.env` files should stay out of git.
+''';
+
+  static Future<void> _writeSupabaseConfig(String targetPath) async {
+    await _writeFile(
+      _resolveFile(targetPath, 'lib/core/config/supabase_config.dart'),
+      '''
+/// Supabase connection settings, supplied at build/run time:
+///
+/// flutter run --dart-define=SUPABASE_URL=https://your-project.supabase.co
+///             --dart-define=SUPABASE_ANON_KEY=your-anon-key
+class SupabaseConfig {
+  SupabaseConfig._();
+
+  static const String url = String.fromEnvironment('SUPABASE_URL');
+  static const String anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
+}
+''',
+    );
+    await _writeFile(
+      _resolveFile(targetPath, '.env.example'),
+      'SUPABASE_URL=https://your-project.supabase.co\nSUPABASE_ANON_KEY=your-anon-key\n',
+    );
+  }
+
 }

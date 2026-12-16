@@ -1,0 +1,790 @@
+rules_version = '2';
+
+// =============================================================================
+// FLRD Preset: Boutique Service OS — Production Multi-Tenant SaaS Security Rules
+// =============================================================================
+//
+// PROTOTYPE SECURITY RULES — REVIEW & TEST BEFORE PRODUCTION LAUNCH:
+//   Multi-tenant isolation and RBAC are enforced strictly via server-signed
+//   Firebase Authentication custom claims:
+//     - `request.auth.token.tenantId == tenantId` (active workspace slug)
+//     - `request.auth.token.role` in `['owner', 'admin', 'staff']`
+//     - `request.auth.token.superAdmin == true` (platform admin console)
+//   Never rely on client-supplied document fields for tenant access, roles,
+//   or billing state.
+//
+//   Provisioned primary tenant slug: '{{TENANT_ID}}'
+//   (To restrict this ruleset to ONLY that single tenant even with Auth claims,
+//    add `&& tenantId == '{{TENANT_ID}}'` inside `isValidTenantId(tenantId)`.)
+//
+//   Key security controls:
+//     - Strict LGPD / PII separation: `/users/{uid}` is self-read only; private
+//       tenant collections (`customers`, `bookings`, `notifications`,
+//       `booking_requests` reads) require `staff+`; `transactions` is strictly
+//       `admin`/`owner`.
+//     - Zero-PII public booking surfaces: `/slugs/{tenantSlug}` (`get` only,
+//       resolves `/#/s/{slug}/agendar`), `public_profile` (`get` only),
+//       `services` (active items only), and `public_slots` (anonymized slots).
+//     - Write-only public intake: `booking_requests` allows public `create`
+//       with anti-spam guards, optional `acceptedPrivacyAt` ISO-8601 LGPD
+//       consent timestamp, and active-service verification.
+//     - Server-authoritative membership & slugs: `/slugs/{tenantSlug}` and
+//       `/users/{uid}.tenantRoles` are mutated only via Cloud Functions / Admin SDK.
+//     - Billing integrity: `billing` is immutable for tenant admins/owners
+//       (only `superAdmin` or Admin SDK may update). Client self-seed is locked
+//       to zero-credit `starter`/`trial` (set `allow create: if false;` if
+//       tenants are provisioned strictly via `createTenant` / Admin SDK).
+//     - Zero-secret policy: non-empty `profile.geminiApiKey` is always rejected.
+//
+//   Recommended hardening: enable Firebase App Check, optionally require
+//   `request.auth.token.email_verified == true` inside `isSignedIn()`, route
+//   public booking intake through a rate-limited Cloud Function against spam,
+//   and verify all queries with the Firebase Local Emulator Suite.
+//
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// /users/{uid} [Self get/create/update; list/delete DENIED]
+//   - uid (req, 1..128, == auth.uid, immutable), email (req, email 3..254),
+//     displayName (req, 0..120), activeTenantId (opt, null/''/valid slug),
+//     tenantRoles (opt map <= 100; absent/`{}` on create, immutable on update),
+//     createdAt (opt timestamp/ISO <= 64, immutable), updatedAt (opt timestamp/ISO <= 64).
+//
+// /slugs/{tenantSlug} [Public get (zero PII); list/create/update/delete DENIED]
+//   - Managed exclusively by `createTenant` Cloud Function / Admin SDK.
+//
+// /tenants/{tenantId} [get: staff+/superAdmin; list: superAdmin; create: owner
+//   zero-credit starter/trial; update: admin/owner (billing immutable) or
+//   superAdmin; delete: DENIED]
+//   - profile (req map): businessName/ownerName/assistantName (1..120),
+//     phone (0..40), workStartHour (int 0..22 < end), workEndHour (int 1..23),
+//     voiceEnabled (bool), geminiApiKey (opt, MUST be '' — zero-secret).
+//   - billing (req map): plan (starter|pro|studio|enterprise), status
+//     (active|trial|past_due|paused|cancelled), monthlyAllowance/
+//     creditsRemaining/extraCredits (int 0..1000000), lastPaymentDate/
+//     nextDueDate (opt string|null <= 40), ledger (req list <= 50; CEL has no loops).
+//   - brandingOverride (opt map|null): businessName (<= 120), primaryHex
+//     (`^#[0-9A-Fa-f]{6}$`), logoUrl ('' or https:// <= 500), slug (1..64 slug).
+//   - seededAt (opt timestamp/ISO <= 64, immutable), updatedAt (opt timestamp/ISO <= 64).
+//
+// /tenants/{tenantId}/members/{memberUid} [get: staff+/self/superAdmin;
+//   list: staff+/superAdmin; create/update: owner (no self-demotion); delete: owner != self]
+//   - uid (req, == memberUid, immutable), email (req, 3..254; teammate PII
+//     scoped to tenant), displayName (req, 0..120), role (owner|admin|staff),
+//     active (bool), commissionPct (opt number 0..100), invitedAt (opt, immutable).
+//
+// /tenants/{tenantId}/services/{serviceId} [public read if active==true; staff+ full read; admin/owner write]
+//   - id (immutable), name, price, durationMinutes, returnCycleDays, description, restrictions, active.
+//
+// /tenants/{tenantId}/public_profile/{docId} [public get (zero PII); list DENIED; admin/owner write]
+//   - req: businessName, assistantName, workStartHour, workEndHour.
+//   - opt: primaryHex (`^#[0-9A-Fa-f]{6}$`), nicheLabel (<= 80), slug (valid slug).
+//
+// /tenants/{tenantId}/public_slots/{slotId} [public read (zero PII); staff+ write]
+//   - id (immutable), dateTime (1..64), durationMinutes (int 5..720).
+//
+// /tenants/{tenantId}/booking_requests/{requestId} [public write-only create; staff+ read/update/delete]
+//   - id (immutable), customerId (opt; empty on create), customerName, customerPhone (opt),
+//     serviceId (active service on create), serviceName, dateTime, durationMinutes, price,
+//     status ('pending' on create), bookedByAi (false, immutable), isOnlineRequest (true, immutable),
+//     notes (0..1000), createdAt (opt, immutable), acceptedPrivacyAt (opt ISO-8601 LGPD, immutable).
+//
+// Private RBAC Subcollections:
+//   - customers, bookings, notifications [read/create/update: staff+; delete: admin/owner]
+//   - transactions                       [read/create/update/delete: admin/owner ONLY]
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Authentication & RBAC Helper Functions (Custom Claims Only)
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+             'superAdmin' in request.auth.token &&
+             request.auth.token.superAdmin is bool &&
+             request.auth.token.superAdmin == true;
+    }
+
+    function isValidTenantId(tenantId) {
+      return tenantId is string &&
+             tenantId.size() >= 1 &&
+             tenantId.size() <= 64 &&
+             tenantId.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // Verifies custom claim presence first so signed-in users without a tenantId
+    // claim cleanly evaluate to `false` instead of erroring inside `||` rules.
+    function isTenantMember(tenantId) {
+      return isSignedIn() &&
+             isValidTenantId(tenantId) &&
+             'tenantId' in request.auth.token &&
+             request.auth.token.tenantId is string &&
+             request.auth.token.tenantId == tenantId;
+    }
+
+    function hasRole(allowed) {
+      return isSignedIn() &&
+             'role' in request.auth.token &&
+             request.auth.token.role is string &&
+             request.auth.token.role in allowed;
+    }
+
+    function isTenantOwner(tenantId) {
+      return isTenantMember(tenantId) && hasRole(['owner']);
+    }
+
+    function isTenantAdminOrOwner(tenantId) {
+      return isTenantMember(tenantId) && hasRole(['owner', 'admin']);
+    }
+
+    function isTenantStaffOrAbove(tenantId) {
+      return isTenantMember(tenantId) && hasRole(['owner', 'admin', 'staff']);
+    }
+
+    // =========================================================================
+    // Type, Format, Bound & Immutability Helper Functions
+    // =========================================================================
+
+    // Validates single-segment document IDs (prevents traversal and oversized IDs).
+    function isValidDocId(docId) {
+      return docId is string &&
+             docId.size() >= 1 &&
+             docId.size() <= 120 &&
+             docId != '.' &&
+             docId != '..' &&
+             docId.matches('^[a-zA-Z0-9_.:+-]+$');
+    }
+
+    // Validates Firebase Auth UIDs (up to 128 chars, single path segment).
+    function isValidUid(uid) {
+      return uid is string &&
+             uid.size() >= 1 &&
+             uid.size() <= 128 &&
+             uid != '.' &&
+             uid != '..' &&
+             uid.matches('^[a-zA-Z0-9_.:@+-]+$');
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data is map && data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data is map && data.keys().hasAll(fields);
+    }
+
+    function hasExactFields(data, fields) {
+      return hasOnlyAllowedFields(data, fields) && hasRequiredFields(data, fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(val) {
+      return val is string &&
+             val.size() >= 3 &&
+             val.size() <= 254 &&
+             val.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isOptionalNullableHexColor(data, field) {
+      return !(field in data) || data[field] == null || isValidHexColor(data[field]);
+    }
+
+    function isOptionalNullableSlug(data, field) {
+      return !(field in data) || data[field] == null || isValidTenantId(data[field]);
+    }
+
+    // Restricts logo URLs to HTTPS only (blocks javascript:/data:/http: schemes).
+    function isValidOptionalHttpsUrl(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() <= maxLen &&
+              (data[field] == '' || data[field].matches('^https://[^\\s]+$')));
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // Explicitly allows int or float; bounded comparisons also reject NaN/Infinity.
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // Note: Firestore Rules v2 CEL does not support loops over list elements.
+    // Migrate large or untrusted arrays to subcollections or validate server-side.
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Validates ISO-8601 format only (not calendar validity such as Feb 31).
+    // Prefer Firestore `timestamp` where logical date accuracy is required.
+    function isValidIsoDateString(val, maxLen) {
+      return val is string &&
+             val.size() <= maxLen &&
+             (val == '' ||
+              val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:?\\d{2})?)?$'));
+    }
+
+    function isOptionalNullableIsoDateString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() >= 10 &&
+              isValidIsoDateString(data[field], maxLen));
+    }
+
+    function isOptionalTimestampOrIsoString(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp ||
+             isValidIsoDateString(data[field], 64);
+    }
+
+    function isOptionalNullableTimestampOrIsoString(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isOptionalTimestampOrIsoString(data, field);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Blocks adding, changing, or removing an optional field on update
+    // (closes absent-to-added privilege escalation and consent forgery vectors).
+    function isOptionalFieldImmutable(field) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([field]);
+    }
+
+    // Confirms the referenced service exists under the tenant and is active
+    // (blocks orphaned subcollection spam and requests for disabled services).
+    function isActiveTenantService(tenantId, serviceId) {
+      return isValidTenantId(tenantId) &&
+             isValidDocId(serviceId) &&
+             exists(/databases/$(database)/documents/tenants/$(tenantId)/services/$(serviceId)) &&
+             get(/databases/$(database)/documents/tenants/$(tenantId)/services/$(serviceId)).data.get('active', false) == true;
+    }
+
+    // =========================================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // =========================================================================
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields(data, [
+               'uid', 'email', 'displayName', 'activeTenantId',
+               'tenantRoles', 'createdAt', 'updatedAt'
+             ]) &&
+             hasRequiredFields(data, ['uid', 'email', 'displayName']) &&
+             isValidUid(data.uid) &&
+             data.uid == uid &&
+             isValidEmail(data.email) &&
+             isBoundedString(data.displayName, 0, 120) &&
+             (!('activeTenantId' in data) ||
+              data.activeTenantId == null ||
+              data.activeTenantId == '' ||
+              isValidTenantId(data.activeTenantId)) &&
+             (!('tenantRoles' in data) ||
+              (data.tenantRoles is map && data.tenantRoles.size() <= 100)) &&
+             isOptionalNullableTimestampOrIsoString(data, 'createdAt') &&
+             isOptionalNullableTimestampOrIsoString(data, 'updatedAt');
+    }
+
+    function isValidTenantProfile(profile) {
+      return hasOnlyAllowedFields(profile, [
+               'businessName', 'ownerName', 'assistantName', 'phone',
+               'workStartHour', 'workEndHour', 'voiceEnabled', 'geminiApiKey'
+             ]) &&
+             hasRequiredFields(profile, [
+               'businessName', 'ownerName', 'assistantName', 'phone',
+               'workStartHour', 'workEndHour', 'voiceEnabled'
+             ]) &&
+             isBoundedString(profile.businessName, 1, 120) &&
+             isBoundedString(profile.ownerName, 1, 120) &&
+             isBoundedString(profile.assistantName, 1, 120) &&
+             isBoundedString(profile.phone, 0, 40) &&
+             isValidIntRange(profile.workStartHour, 0, 22) &&
+             isValidIntRange(profile.workEndHour, 1, 23) &&
+             profile.workEndHour > profile.workStartHour &&
+             profile.voiceEnabled is bool &&
+             // CRITICAL ZERO-SECRET POLICY: reject any non-empty Gemini API key.
+             (!('geminiApiKey' in profile) ||
+              (profile.geminiApiKey is string && profile.geminiApiKey == ''));
+    }
+
+    function isValidTenantBilling(billing) {
+      return hasOnlyAllowedFields(billing, [
+               'plan', 'status', 'monthlyAllowance', 'creditsRemaining',
+               'extraCredits', 'lastPaymentDate', 'nextDueDate', 'ledger'
+             ]) &&
+             hasRequiredFields(billing, [
+               'plan', 'status', 'monthlyAllowance', 'creditsRemaining',
+               'extraCredits', 'ledger'
+             ]) &&
+             billing.plan is string &&
+             billing.plan in ['starter', 'pro', 'studio', 'enterprise'] &&
+             billing.status is string &&
+             billing.status in ['active', 'trial', 'past_due', 'paused', 'cancelled'] &&
+             isValidIntRange(billing.monthlyAllowance, 0, 1000000) &&
+             isValidIntRange(billing.creditsRemaining, 0, 1000000) &&
+             isValidIntRange(billing.extraCredits, 0, 1000000) &&
+             isOptionalNullableString(billing, 'lastPaymentDate', 40) &&
+             isOptionalNullableString(billing, 'nextDueDate', 40) &&
+             isValidList(billing.ledger, 50);
+    }
+
+    // Prevents client-side credit minting or paid-plan spoofing during initial
+    // tenant seed. Trial grants and paid credits must be issued server-side.
+    function isValidInitialTrialBilling(billing) {
+      return billing.plan == 'starter' &&
+             billing.status == 'trial' &&
+             billing.monthlyAllowance == 0 &&
+             billing.creditsRemaining == 0 &&
+             billing.extraCredits == 0 &&
+             billing.ledger.size() == 0;
+    }
+
+    // Display-only overrides; authoritative slug routing lives in `/slugs/{slug}`.
+    function isValidBrandingOverride(branding) {
+      return hasOnlyAllowedFields(branding, ['businessName', 'primaryHex', 'logoUrl', 'slug']) &&
+             isOptionalNullableString(branding, 'businessName', 120) &&
+             isOptionalNullableHexColor(branding, 'primaryHex') &&
+             isValidOptionalHttpsUrl(branding, 'logoUrl', 500) &&
+             isOptionalNullableSlug(branding, 'slug');
+    }
+
+    function isValidTenantRoot(data) {
+      return hasOnlyAllowedFields(data, [
+               'profile', 'billing', 'brandingOverride', 'seededAt', 'updatedAt'
+             ]) &&
+             hasRequiredFields(data, ['profile', 'billing']) &&
+             isValidTenantProfile(data.profile) &&
+             isValidTenantBilling(data.billing) &&
+             (!('brandingOverride' in data) ||
+              data.brandingOverride == null ||
+              isValidBrandingOverride(data.brandingOverride)) &&
+             isOptionalTimestampOrIsoString(data, 'seededAt') &&
+             isOptionalTimestampOrIsoString(data, 'updatedAt');
+    }
+
+    function isValidInitialTenantRoot(data) {
+      return isValidTenantRoot(data) &&
+             isValidInitialTrialBilling(data.billing);
+    }
+
+    function isValidTenantMember(data, memberUid) {
+      return hasOnlyAllowedFields(data, [
+               'uid', 'email', 'displayName', 'role',
+               'active', 'commissionPct', 'invitedAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'uid', 'email', 'displayName', 'role', 'active'
+             ]) &&
+             isValidUid(data.uid) &&
+             data.uid == memberUid &&
+             isValidEmail(data.email) &&
+             isBoundedString(data.displayName, 0, 120) &&
+             data.role is string &&
+             data.role in ['owner', 'admin', 'staff'] &&
+             data.active is bool &&
+             (!('commissionPct' in data) ||
+              data.commissionPct == null ||
+              isValidNumberRange(data.commissionPct, 0, 100)) &&
+             isOptionalNullableTimestampOrIsoString(data, 'invitedAt');
+    }
+
+    function isValidService(data) {
+      return hasExactFields(data, [
+               'id', 'name', 'price', 'durationMinutes',
+               'returnCycleDays', 'description', 'restrictions', 'active'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.name, 1, 120) &&
+             isValidNumberRange(data.price, 0, 1000000) &&
+             isValidIntRange(data.durationMinutes, 5, 720) &&
+             isValidIntRange(data.returnCycleDays, 0, 730) &&
+             isBoundedString(data.description, 0, 600) &&
+             isBoundedString(data.restrictions, 0, 600) &&
+             data.active is bool;
+    }
+
+    function isValidCustomer(data) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'name', 'phone', 'profileTag', 'criticalAlertText',
+               'specialFlag', 'recordNotes', 'lastVisitDate', 'lastServiceName',
+               'history'
+             ]) &&
+             hasRequiredFields(data, [
+               'id', 'name', 'phone', 'profileTag', 'criticalAlertText',
+               'specialFlag', 'recordNotes', 'history'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.name, 1, 120) &&
+             isBoundedString(data.phone, 0, 40) &&
+             isBoundedString(data.profileTag, 0, 120) &&
+             isBoundedString(data.criticalAlertText, 0, 300) &&
+             data.specialFlag is bool &&
+             isBoundedString(data.recordNotes, 0, 2000) &&
+             isOptionalNullableString(data, 'lastVisitDate', 64) &&
+             isOptionalNullableString(data, 'lastServiceName', 120) &&
+             isValidList(data.history, 250);
+    }
+
+    function isValidBooking(data) {
+      return hasExactFields(data, [
+               'id', 'customerId', 'customerName', 'serviceId', 'serviceName',
+               'dateTime', 'durationMinutes', 'price', 'status', 'bookedByAi',
+               'isOnlineRequest', 'notes'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.customerId, 0, 120) &&
+             isBoundedString(data.customerName, 1, 120) &&
+             isBoundedString(data.serviceId, 1, 120) &&
+             isBoundedString(data.serviceName, 1, 120) &&
+             isBoundedString(data.dateTime, 1, 64) &&
+             isValidIntRange(data.durationMinutes, 5, 720) &&
+             isValidNumberRange(data.price, 0, 1000000) &&
+             data.status is string &&
+             data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+             data.bookedByAi is bool &&
+             data.isOnlineRequest is bool &&
+             isBoundedString(data.notes, 0, 1000);
+    }
+
+    function isValidTransaction(data) {
+      return hasExactFields(data, [
+               'id', 'title', 'customerName', 'amount',
+               'date', 'paymentMethod', 'isIncome', 'category'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.title, 1, 160) &&
+             isBoundedString(data.customerName, 0, 120) &&
+             isValidNumberRange(data.amount, 0, 10000000) &&
+             isBoundedString(data.date, 1, 64) &&
+             data.paymentMethod is string &&
+             data.paymentMethod in ['pix', 'credit', 'debit', 'cash', 'transfer', 'other'] &&
+             data.isIncome is bool &&
+             isBoundedString(data.category, 1, 80);
+    }
+
+    function isValidNotification(data) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'title', 'body', 'createdAt',
+               'isRead', 'appointmentId', 'appointmentDate'
+             ]) &&
+             hasRequiredFields(data, [
+               'id', 'title', 'body', 'createdAt', 'isRead'
+             ]) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.title, 1, 160) &&
+             isBoundedString(data.body, 0, 500) &&
+             isBoundedString(data.createdAt, 1, 64) &&
+             data.isRead is bool &&
+             isOptionalNullableString(data, 'appointmentId', 120) &&
+             isOptionalNullableString(data, 'appointmentDate', 64);
+    }
+
+    // Strictly non-sensitive branding only (no ownerName, phone, email, billing, or keys).
+    function isValidPublicProfile(data) {
+      return hasOnlyAllowedFields(data, [
+               'businessName', 'assistantName', 'workStartHour', 'workEndHour',
+               'primaryHex', 'nicheLabel', 'slug'
+             ]) &&
+             hasRequiredFields(data, [
+               'businessName', 'assistantName', 'workStartHour', 'workEndHour'
+             ]) &&
+             isBoundedString(data.businessName, 1, 120) &&
+             isBoundedString(data.assistantName, 1, 120) &&
+             isValidIntRange(data.workStartHour, 0, 22) &&
+             isValidIntRange(data.workEndHour, 1, 23) &&
+             data.workEndHour > data.workStartHour &&
+             isOptionalNullableHexColor(data, 'primaryHex') &&
+             isOptionalNullableString(data, 'nicheLabel', 80) &&
+             isOptionalNullableSlug(data, 'slug');
+    }
+
+    // Strictly anonymized busy slot (zero customer PII).
+    function isValidPublicSlot(data) {
+      return hasExactFields(data, ['id', 'dateTime', 'durationMinutes']) &&
+             isValidDocId(data.id) &&
+             isBoundedString(data.dateTime, 1, 64) &&
+             isValidIntRange(data.durationMinutes, 5, 720);
+    }
+
+    function isValidBookingRequest(data) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'customerId', 'customerName', 'customerPhone',
+               'serviceId', 'serviceName', 'dateTime', 'durationMinutes',
+               'price', 'status', 'bookedByAi', 'isOnlineRequest',
+               'notes', 'createdAt', 'acceptedPrivacyAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'id', 'customerName', 'serviceId', 'serviceName',
+               'dateTime', 'durationMinutes', 'price', 'status',
+               'bookedByAi', 'isOnlineRequest', 'notes'
+             ]) &&
+             isValidDocId(data.id) &&
+             isOptionalNullableString(data, 'customerId', 120) &&
+             isBoundedString(data.customerName, 1, 120) &&
+             isOptionalNullableString(data, 'customerPhone', 40) &&
+             isValidDocId(data.serviceId) &&
+             isBoundedString(data.serviceName, 1, 120) &&
+             isBoundedString(data.dateTime, 1, 64) &&
+             isValidIntRange(data.durationMinutes, 5, 720) &&
+             isValidNumberRange(data.price, 0, 1000000) &&
+             data.status is string &&
+             data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+             data.bookedByAi is bool &&
+             data.isOnlineRequest is bool &&
+             isBoundedString(data.notes, 0, 1000) &&
+             isOptionalTimestampOrIsoString(data, 'createdAt') &&
+             isOptionalNullableIsoDateString(data, 'acceptedPrivacyAt', 64);
+    }
+
+    function isValidPublicBookingRequestCreate(tenantId, requestId, data) {
+      return isValidTenantId(tenantId) &&
+             isValidDocId(requestId) &&
+             isValidBookingRequest(data) &&
+             data.id == requestId &&
+             data.status == 'pending' &&
+             data.isOnlineRequest == true &&
+             data.bookedByAi == false &&
+             (!('customerId' in data) || data.customerId == null || data.customerId == '') &&
+             isActiveTenantService(tenantId, data.serviceId);
+    }
+
+    // =========================================================================
+    // User Identity Documents (`/users/{uid}`) — Strictly Private (Contains PII)
+    // =========================================================================
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, delete: if false;
+
+      // Users cannot self-grant tenant membership: `tenantRoles` must be absent
+      // or empty map `{}` on create.
+      allow create: if isSignedIn() &&
+                       request.auth.uid == uid &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       (!('tenantRoles' in request.resource.data) ||
+                        request.resource.data.tenantRoles.size() == 0);
+
+      // Only Cloud Functions / Firebase Admin SDK may add or mutate `tenantRoles`.
+      allow update: if isSignedIn() &&
+                       request.auth.uid == uid &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       areImmutableFieldsUnchanged(['uid']) &&
+                       isOptionalFieldImmutable('tenantRoles') &&
+                       isOptionalFieldImmutable('createdAt');
+    }
+
+    // =========================================================================
+    // Public Tenant Slug Index (`/slugs/{tenantSlug}`) — Zero PII
+    // =========================================================================
+
+    match /slugs/{tenantSlug} {
+      // Resolves `/#/s/{slug}/agendar` to a `tenantId` without exposing a tenant list.
+      allow get: if isValidTenantId(tenantSlug);
+      // Strictly managed by `createTenant` Cloud Function / Firebase Admin SDK.
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // Multi-Tenant SaaS Match Rules (`/tenants/{tenantId}`)
+    // =========================================================================
+
+    match /tenants/{tenantId} {
+      allow get: if isTenantStaffOrAbove(tenantId) ||
+                    (isValidTenantId(tenantId) && isSuperAdmin());
+      // Restricted exclusively to platform SuperAdmins; all other users denied.
+      allow list: if isSuperAdmin();
+
+      // Initial client seed is constrained to a zero-credit starter/trial record.
+      // Tighten to `allow create: if false;` if tenants are provisioned strictly
+      // via Cloud Functions / Firebase Admin SDK.
+      allow create: if isTenantOwner(tenantId) &&
+                       isValidInitialTenantRoot(request.resource.data);
+
+      // Admins/owners may update `profile`, `brandingOverride`, and `updatedAt`,
+      // while `billing` stays strictly immutable. SuperAdmins may also update
+      // `billing` with full schema and zero-secret validation enforced.
+      allow update: if (isTenantAdminOrOwner(tenantId) &&
+                        isValidTenantRoot(request.resource.data) &&
+                        areImmutableFieldsUnchanged(['billing']) &&
+                        isOptionalFieldImmutable('seededAt')) ||
+                       (isSuperAdmin() &&
+                        isValidTenantId(tenantId) &&
+                        isValidTenantRoot(request.resource.data) &&
+                        isOptionalFieldImmutable('seededAt'));
+
+      // Tenant offboarding must run server-side to avoid orphaned subcollections.
+      allow delete: if false;
+
+      // Tenant team membership directory (RBAC claims must be synced server-side).
+      match /members/{memberUid} {
+        allow get: if isTenantStaffOrAbove(tenantId) ||
+                      (isValidTenantId(tenantId) &&
+                       isSignedIn() &&
+                       request.auth.uid == memberUid) ||
+                      (isValidTenantId(tenantId) && isSuperAdmin());
+        allow list: if isTenantStaffOrAbove(tenantId) ||
+                       (isValidTenantId(tenantId) && isSuperAdmin());
+        allow create: if isTenantOwner(tenantId) &&
+                         isValidUid(memberUid) &&
+                         isValidTenantMember(request.resource.data, memberUid);
+        // Prevent owners from accidentally demoting or deactivating themselves;
+        // ownership transfers must run atomically via Cloud Function / Admin SDK.
+        allow update: if isTenantOwner(tenantId) &&
+                         isValidUid(memberUid) &&
+                         isValidTenantMember(request.resource.data, memberUid) &&
+                         areImmutableFieldsUnchanged(['uid']) &&
+                         isOptionalFieldImmutable('invitedAt') &&
+                         (memberUid != request.auth.uid ||
+                          (request.resource.data.role == 'owner' &&
+                           request.resource.data.active == true));
+        // Owner cannot delete their own membership document.
+        allow delete: if isTenantOwner(tenantId) && memberUid != request.auth.uid;
+      }
+
+      // Public catalog of active services (no PII).
+      // Public client queries MUST include `.where('active', '==', true)`.
+      match /services/{serviceId} {
+        allow get, list: if isTenantStaffOrAbove(tenantId) ||
+                            (isValidTenantId(tenantId) && resource.data.active == true);
+        allow create: if isTenantAdminOrOwner(tenantId) &&
+                         isValidDocId(serviceId) &&
+                         isValidService(request.resource.data) &&
+                         request.resource.data.id == serviceId;
+        allow update: if isTenantAdminOrOwner(tenantId) &&
+                         isValidService(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+        allow delete: if isTenantAdminOrOwner(tenantId);
+      }
+
+      // Public non-sensitive branding document (e.g., `/public_profile/info`).
+      match /public_profile/{docId} {
+        allow get: if isValidTenantId(tenantId) && isValidDocId(docId);
+        allow list: if false;
+        allow create: if isTenantAdminOrOwner(tenantId) &&
+                         isValidDocId(docId) &&
+                         isValidPublicProfile(request.resource.data);
+        allow update: if isTenantAdminOrOwner(tenantId) &&
+                         isValidDocId(docId) &&
+                         isValidPublicProfile(request.resource.data);
+        allow delete: if isTenantAdminOrOwner(tenantId);
+      }
+
+      // Public anonymized busy time slots (zero customer PII).
+      // Pair with Firebase App Check and date-bounded queries + `.limit()`.
+      match /public_slots/{slotId} {
+        allow read: if isValidTenantId(tenantId);
+        allow create: if isTenantStaffOrAbove(tenantId) &&
+                         isValidDocId(slotId) &&
+                         isValidPublicSlot(request.resource.data) &&
+                         request.resource.data.id == slotId;
+        allow update: if isTenantStaffOrAbove(tenantId) &&
+                         isValidPublicSlot(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+        allow delete: if isTenantStaffOrAbove(tenantId);
+      }
+
+      // Write-only public online booking intake; reads/updates/deletes are
+      // restricted to staff+ to protect LGPD customer name and phone PII.
+      // Pair with Firebase App Check (verify price server-side on confirmation).
+      match /booking_requests/{requestId} {
+        allow create: if isValidPublicBookingRequestCreate(
+                           tenantId,
+                           requestId,
+                           request.resource.data
+                         );
+        allow read, delete: if isTenantStaffOrAbove(tenantId);
+        allow update: if isTenantStaffOrAbove(tenantId) &&
+                         isValidBookingRequest(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id', 'isOnlineRequest', 'bookedByAi']) &&
+                         isOptionalFieldImmutable('createdAt') &&
+                         isOptionalFieldImmutable('acceptedPrivacyAt');
+      }
+
+      // Private tenant customer records (LGPD / PII).
+      match /customers/{customerId} {
+        allow read: if isTenantStaffOrAbove(tenantId);
+        allow create: if isTenantStaffOrAbove(tenantId) &&
+                         isValidDocId(customerId) &&
+                         isValidCustomer(request.resource.data) &&
+                         request.resource.data.id == customerId;
+        allow update: if isTenantStaffOrAbove(tenantId) &&
+                         isValidCustomer(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+        allow delete: if isTenantAdminOrOwner(tenantId);
+      }
+
+      // Private tenant bookings (contains customer PII).
+      match /bookings/{bookingId} {
+        allow read: if isTenantStaffOrAbove(tenantId);
+        allow create: if isTenantStaffOrAbove(tenantId) &&
+                         isValidDocId(bookingId) &&
+                         isValidBooking(request.resource.data) &&
+                         request.resource.data.id == bookingId;
+        allow update: if isTenantStaffOrAbove(tenantId) &&
+                         isValidBooking(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+        allow delete: if isTenantAdminOrOwner(tenantId);
+      }
+
+      // Private tenant notifications.
+      match /notifications/{notifId} {
+        allow read: if isTenantStaffOrAbove(tenantId);
+        allow create: if isTenantStaffOrAbove(tenantId) &&
+                         isValidDocId(notifId) &&
+                         isValidNotification(request.resource.data) &&
+                         request.resource.data.id == notifId;
+        allow update: if isTenantStaffOrAbove(tenantId) &&
+                         isValidNotification(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isTenantAdminOrOwner(tenantId);
+      }
+
+      // Private tenant financial transactions (admin/owner ONLY — hidden from staff).
+      match /transactions/{txId} {
+        allow read, delete: if isTenantAdminOrOwner(tenantId);
+        allow create: if isTenantAdminOrOwner(tenantId) &&
+                         isValidDocId(txId) &&
+                         isValidTransaction(request.resource.data) &&
+                         request.resource.data.id == txId;
+        allow update: if isTenantAdminOrOwner(tenantId) &&
+                         isValidTransaction(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id']);
+      }
+    }
+
+    // =========================================================================
+    // Default Deny — block every unspecified collection or nested subcollection
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

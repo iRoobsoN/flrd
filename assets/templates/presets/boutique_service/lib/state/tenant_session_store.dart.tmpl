@@ -1,0 +1,419 @@
+import 'dart:convert';
+
+{{UI_IMPORT}}
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/firebase_tenant_config.dart';
+import '../config/niche_config.dart';
+import '../models/models.dart';
+import '../services/tenant_auth_service.dart';
+import '../theme/app_theme.dart';
+
+/// Holds global session state: theme mode (`Light`/`Dark`/`System`),
+/// live per-tenant brand color override, authenticated user, multi-tenant
+/// workspaces, active RBAC [TenantRole], team members, and SuperAdmin directory.
+class TenantSessionStore extends ChangeNotifier {
+  static const String _prefsKey = 'flrd_tenant_session_{{PROJECT_NAME}}_v1';
+
+  ThemeMode _themeMode =
+      NicheConfig.enableDarkTheme ? ThemeMode.system : ThemeMode.light;
+  AuthUserInfo? _currentUser;
+  List<TenantSummary> _workspaces = [];
+  String? _activeTenantId;
+  TenantRole _roleOverride = TenantRole.owner;
+  List<TeamMember> _members = [];
+  List<TenantSummary> _allDirectoryTenants = [];
+  bool _needsOnboarding = false;
+
+  TenantSessionStore() {
+    _seedDefaultWorkspace();
+  }
+
+  ThemeMode get themeMode =>
+      NicheConfig.enableDarkTheme ? _themeMode : ThemeMode.light;
+  AuthUserInfo? get currentUser => _currentUser;
+  bool get isAuthenticated =>
+      !NicheConfig.isMultiTenantSaas || _currentUser != null;
+  bool get needsOnboarding =>
+      NicheConfig.isMultiTenantSaas && isAuthenticated && _needsOnboarding;
+
+  List<TenantSummary> get workspaces => List.unmodifiable(_workspaces);
+  List<TeamMember> get members => List.unmodifiable(_members);
+  List<TenantSummary> get allDirectoryTenants =>
+      List.unmodifiable(_allDirectoryTenants);
+
+  TenantSummary? get activeTenant {
+    if (_workspaces.isEmpty) return null;
+    for (final w in _workspaces) {
+      if (w.id == _activeTenantId) return w;
+    }
+    return _workspaces.first;
+  }
+
+  String get activeTenantId =>
+      activeTenant?.id ?? FirebaseTenantConfig.tenantId;
+  String get activeTenantSlug =>
+      activeTenant?.slug ?? NicheConfig.defaultTenantSlug;
+
+  TenantRole get activeRole {
+    if (!NicheConfig.isMultiTenantSaas) return TenantRole.owner;
+    if (_currentUser?.isDemoSession == true) return _roleOverride;
+    return activeTenant?.role ?? _currentUser?.claimRole ?? TenantRole.owner;
+  }
+
+  bool get isSuperAdmin =>
+      NicheConfig.includeSuperAdmin && (_currentUser?.isSuperAdmin ?? false);
+
+  Color? get activeBrandPrimaryColor =>
+      AppColors.parseHex(activeTenant?.primaryHex);
+
+  double get totalEstimatedMrr => _allDirectoryTenants
+      .where((t) => t.status == 'active')
+      .fold<double>(0, (sum, t) => sum + t.estimatedMrr);
+
+  void _seedDefaultWorkspace() {
+    final defaultTenant = TenantSummary(
+      id: FirebaseTenantConfig.tenantId,
+      slug: NicheConfig.defaultTenantSlug,
+      businessName: NicheConfig.defaultBusinessName,
+      role: TenantRole.owner,
+      plan: 'studio',
+      status: 'active',
+      creditsRemaining: 116,
+      estimatedMrr: 149.0,
+    );
+    _workspaces = [defaultTenant];
+    _activeTenantId = defaultTenant.id;
+    _members = [
+      TeamMember(
+        uid: 'owner_seed',
+        email: 'dono@${NicheConfig.defaultTenantSlug}.com.br',
+        displayName: NicheConfig.defaultOwnerName,
+        role: TenantRole.owner,
+        active: true,
+        commissionPct: 0,
+        invitedAt: DateTime.now().subtract(const Duration(days: 30)),
+      ),
+      if (NicheConfig.seedMode == 'rich_demo')
+        TeamMember(
+          uid: 'staff_seed_1',
+          email: 'equipe@${NicheConfig.defaultTenantSlug}.com.br',
+          displayName: 'Equipe Atendimento',
+          role: TenantRole.staff,
+          active: true,
+          commissionPct: 35,
+          invitedAt: DateTime.now().subtract(const Duration(days: 12)),
+        ),
+    ];
+    _allDirectoryTenants = [
+      defaultTenant,
+      if (NicheConfig.seedMode == 'rich_demo') ...[
+        const TenantSummary(
+          id: 'unidade_jardins',
+          slug: 'unidade-jardins',
+          businessName: '${NicheConfig.defaultBusinessName} • Jardins',
+          plan: 'pro',
+          status: 'active',
+          creditsRemaining: 84,
+          estimatedMrr: 99.0,
+        ),
+        const TenantSummary(
+          id: 'parceiro_moema',
+          slug: 'parceiro-moema',
+          businessName: 'Studio Parceiro Moema',
+          plan: 'starter',
+          status: 'trial',
+          creditsRemaining: 40,
+          estimatedMrr: 0.0,
+        ),
+      ],
+    ];
+  }
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_prefsKey);
+      if (raw != null && raw.trim().isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          final modeStr = decoded['themeMode']?.toString();
+          if (NicheConfig.enableDarkTheme) {
+            if (modeStr == 'light') _themeMode = ThemeMode.light;
+            if (modeStr == 'dark') _themeMode = ThemeMode.dark;
+            if (modeStr == 'system') _themeMode = ThemeMode.system;
+          }
+          if (decoded['workspaces'] is List) {
+            final loaded = (decoded['workspaces'] as List)
+                .whereType<Map>()
+                .map((m) => TenantSummary.fromJson(Map<String, dynamic>.from(m)))
+                .toList();
+            if (loaded.isNotEmpty) _workspaces = loaded;
+          }
+          if (decoded['activeTenantId'] is String) {
+            _activeTenantId = decoded['activeTenantId'] as String;
+          }
+          if (decoded['members'] is List) {
+            _members = (decoded['members'] as List)
+                .whereType<Map>()
+                .map((m) => TeamMember.fromJson(Map<String, dynamic>.from(m)))
+                .toList();
+          }
+          if (decoded['demoEmail'] is String &&
+              (decoded['demoEmail'] as String).isNotEmpty) {
+            _currentUser = AuthUserInfo(
+              uid: (decoded['demoUid'] ?? 'demo_owner').toString(),
+              email: decoded['demoEmail'] as String,
+              displayName:
+                  (decoded['demoName'] ?? NicheConfig.defaultOwnerName).toString(),
+              claimRole: TenantRole.owner,
+              isSuperAdmin: true,
+              isDemoSession: true,
+            );
+          }
+        }
+      }
+    } catch (_) {}
+
+    final liveUser = await TenantAuthService.restoreSession();
+    if (liveUser != null) {
+      _currentUser = liveUser;
+      _needsOnboarding = liveUser.claimTenantId == null && _workspaces.isEmpty;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _prefsKey,
+        jsonEncode({
+          'themeMode': _themeMode.name,
+          'activeTenantId': _activeTenantId,
+          'workspaces': _workspaces.map((w) => w.toJson()).toList(),
+          'members': _members.map((m) => m.toJson()).toList(),
+          if (_currentUser?.isDemoSession == true) ...{
+            'demoUid': _currentUser!.uid,
+            'demoEmail': _currentUser!.email,
+            'demoName': _currentUser!.displayName,
+          },
+        }),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> toggleThemeMode(BuildContext context) async {
+    if (!NicheConfig.enableDarkTheme) return;
+    final currentlyDark = Theme.of(context).brightness == Brightness.dark;
+    _themeMode = currentlyDark ? ThemeMode.light : ThemeMode.dark;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> updateActiveBrandColor(String hex) async {
+    final current = activeTenant;
+    if (current == null) return;
+    final updated = current.copyWith(primaryHex: hex);
+    _workspaces = _workspaces
+        .map((w) => w.id == current.id ? updated : w)
+        .toList();
+    _allDirectoryTenants = _allDirectoryTenants
+        .map((w) => w.id == current.id ? updated : w)
+        .toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<String?> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final result = await TenantAuthService.signIn(
+      email: email,
+      password: password,
+    );
+    if (result.error != null) return result.error;
+    _currentUser = result.user;
+    _needsOnboarding = _workspaces.isEmpty;
+    notifyListeners();
+    await _persist();
+    return null;
+  }
+
+  Future<String?> signUp({
+    required String displayName,
+    required String email,
+    required String password,
+    bool startOnboarding = true,
+  }) async {
+    final result = await TenantAuthService.signUp(
+      displayName: displayName,
+      email: email,
+      password: password,
+    );
+    if (result.error != null) return result.error;
+    _currentUser = result.user;
+    _needsOnboarding = startOnboarding;
+    notifyListeners();
+    await _persist();
+    return null;
+  }
+
+  Future<void> enterDemoSession() async {
+    _currentUser = AuthUserInfo(
+      uid: 'demo_owner',
+      email: 'demo@${NicheConfig.defaultTenantSlug}.com.br',
+      displayName: NicheConfig.defaultOwnerName,
+      claimTenantId: activeTenantId,
+      claimRole: TenantRole.owner,
+      isSuperAdmin: true,
+      isDemoSession: true,
+    );
+    _needsOnboarding = false;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> signOut() async {
+    await TenantAuthService.signOut();
+    _currentUser = null;
+    _needsOnboarding = false;
+    _roleOverride = TenantRole.owner;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<TenantSummary> createWorkspace({
+    required String businessName,
+    required String slug,
+  }) async {
+    final cleanSlug = sanitizeSlug(slug.isEmpty ? businessName : slug);
+    final id = cleanSlug.replaceAll('-', '_');
+    final created = TenantSummary(
+      id: id,
+      slug: cleanSlug,
+      businessName: businessName.trim(),
+      role: TenantRole.owner,
+      plan: 'starter',
+      status: 'trial',
+      creditsRemaining: 120,
+      estimatedMrr: 0.0,
+    );
+    _workspaces = [
+      ..._workspaces.where((w) => w.id != created.id),
+      created,
+    ];
+    _allDirectoryTenants = [
+      ..._allDirectoryTenants.where((w) => w.id != created.id),
+      created,
+    ];
+    _activeTenantId = created.id;
+    _needsOnboarding = false;
+    _roleOverride = TenantRole.owner;
+    notifyListeners();
+    await _persist();
+    return created;
+  }
+
+  Future<void> switchWorkspace(String tenantId) async {
+    if (_activeTenantId == tenantId) return;
+    _activeTenantId = tenantId;
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Demo-only RBAC simulator so SaaS founders can test `Owner` / `Admin` / `Staff` views instantly.
+  void setDemoRole(TenantRole role) {
+    if (_currentUser?.isDemoSession != true) return;
+    _roleOverride = role;
+    notifyListeners();
+  }
+
+  Future<void> inviteMember({
+    required String displayName,
+    required String email,
+    required TenantRole role,
+    double commissionPct = 0,
+  }) async {
+    final member = TeamMember(
+      uid: 'mbr_${DateTime.now().millisecondsSinceEpoch}',
+      email: email.trim().toLowerCase(),
+      displayName: displayName.trim(),
+      role: role,
+      active: true,
+      commissionPct: commissionPct.clamp(0, 100),
+      invitedAt: DateTime.now(),
+    );
+    _members = [..._members, member];
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> updateMemberRole(String uid, TenantRole role) async {
+    _members = _members
+        .map((m) => m.uid == uid ? m.copyWith(role: role) : m)
+        .toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> removeMember(String uid) async {
+    if (uid == 'owner_seed' || uid == _currentUser?.uid) return;
+    _members = _members.where((m) => m.uid != uid).toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  // ---- SuperAdmin SaaS operations (demo-safe + ready for Cloud Functions) ----
+
+  void grantTenantCredits(String tenantId, int extra) {
+    _allDirectoryTenants = _allDirectoryTenants
+        .map(
+          (t) => t.id == tenantId
+              ? t.copyWith(creditsRemaining: t.creditsRemaining + extra)
+              : t,
+        )
+        .toList();
+    notifyListeners();
+  }
+
+  void toggleTenantPaused(String tenantId) {
+    _allDirectoryTenants = _allDirectoryTenants
+        .map(
+          (t) => t.id == tenantId
+              ? t.copyWith(status: t.status == 'paused' ? 'active' : 'paused')
+              : t,
+        )
+        .toList();
+    notifyListeners();
+  }
+
+  void updateActivePlan(String plan, double mrr) {
+    final current = activeTenant;
+    if (current == null) return;
+    final updated = current.copyWith(
+      plan: plan,
+      status: 'active',
+      estimatedMrr: mrr,
+    );
+    _workspaces = _workspaces
+        .map((w) => w.id == current.id ? updated : w)
+        .toList();
+    _allDirectoryTenants = _allDirectoryTenants
+        .map((w) => w.id == current.id ? updated : w)
+        .toList();
+    notifyListeners();
+    _persist();
+  }
+
+  static String sanitizeSlug(String raw) {
+    final cleaned = raw
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9-]+'), '-')
+        .replaceAll(RegExp(r'-+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return cleaned.isEmpty ? 'minha-empresa' : cleaned;
+  }
+}

@@ -51,26 +51,31 @@ class WizardState {
     this.errorMessage,
   });
 
-  /// Highest sequential step index unlocked after completing previous steps.
-  int get maxUnlockedStepIndex {
-    var unlocked = 0;
-    while (unlocked < WizardStep.values.length - 1 &&
-        completedSteps.contains(WizardStep.values[unlocked]) &&
-        validateStep(WizardStep.values[unlocked]) == null) {
-      unlocked++;
+  /// True once Step 1 (project name, org ID, destination folder) passes validation.
+  bool get isProjectIdentityValid => validateStep(WizardStep.project) == null;
+
+  /// Fast-Track navigation: as soon as Step 1 (name, org, output folder) is valid,
+  /// all remaining steps unlock immediately because every preset/template carries
+  /// production-ready defaults (no forced 6-click lock).
+  int get maxUnlockedStepIndex =>
+      isProjectIdentityValid ? WizardStep.values.length - 1 : 0;
+
+  bool isStepUnlocked(WizardStep step) =>
+      step == WizardStep.project || isProjectIdentityValid;
+
+  bool isStepCompleted(WizardStep step) {
+    if (step == WizardStep.project) {
+      return isProjectIdentityValid &&
+          (completedSteps.contains(step) || currentStep != WizardStep.project);
     }
-    return unlocked;
+    return completedSteps.contains(step) && validateStep(step) == null;
   }
-
-  bool isStepUnlocked(WizardStep step) => step.index <= maxUnlockedStepIndex;
-
-  bool isStepCompleted(WizardStep step) =>
-      completedSteps.contains(step) && validateStep(step) == null;
 
   bool get hasCompletedAllSteps =>
       WizardStep.values.every(completedSteps.contains);
 
   WizardStep get firstIncompleteStep {
+    if (!isProjectIdentityValid) return WizardStep.project;
     for (final step in WizardStep.values) {
       if (!isStepCompleted(step)) return step;
     }
@@ -100,8 +105,8 @@ class WizardState {
     return null;
   }
 
-  bool get canGenerateProject =>
-      hasCompletedAllSteps && validateStep(WizardStep.project) == null;
+  /// Fast-Track creation: enabled as soon as Step 1 identity & output path are valid.
+  bool get canGenerateProject => isProjectIdentityValid;
 
   WizardState copyWith({
     WizardStep? currentStep,

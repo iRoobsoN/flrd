@@ -10,6 +10,7 @@ import 'package:flrd/features/studio/providers/terminal_provider.dart';
 import 'package:flrd/features/studio/services/android_device_runner_service.dart';
 import 'package:flrd/features/studio/services/terminal_shell_service.dart';
 import 'package:flrd/features/wizard/models/project_config.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -510,5 +511,156 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'Terminal resize handle tracks mouse 1:1 with zero dead zone, supports >44% height, maximize button, and double-click',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        final project = RegisteredProject(
+          id: 'proj-term-resize',
+          name: 'resize_app',
+          orgId: 'com.example',
+          path: tempProjectDir.path,
+          preset: PresetType.saas,
+          navigationStyle: NavigationStyle.tabs,
+          permissions: const {},
+          lastModified: DateTime(2026),
+          routeCount: 2,
+        );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(home: AppStudioScreen(project: project)),
+          ),
+        );
+        await tester.pump();
+
+        // Open terminal panel
+        await tester.tap(find.byKey(const ValueKey('android_logs_button')));
+        await tester.pumpAndSettle();
+
+        final panelFinder = find.byKey(const ValueKey('android_debug_console_panel'));
+        final handleFinder = find.byKey(const ValueKey('terminal_resize_handle'));
+        expect(panelFinder, findsOneWidget);
+        expect(handleFinder, findsOneWidget);
+
+        final initialHeight = tester.getSize(panelFinder).height;
+        expect(initialHeight, closeTo(TerminalWorkspaceState.defaultPanelHeight, 0.5));
+
+        // Generous hit target (>= 10px)
+        expect(tester.getSize(handleFinder).height, greaterThanOrEqualTo(10.0));
+
+        // 1. Mouse drag UP by 260px -> expands beyond old 44% (396px) limit, tracking 1:1!
+        final mouse = await tester.startGesture(
+          tester.getCenter(handleFinder),
+          kind: PointerDeviceKind.mouse,
+        );
+        // Simulate rapid back-to-back pointer updates within the same frame
+        // (previously dropped due to stale closure `currentHeight`).
+        await mouse.moveBy(const Offset(0, -100));
+        await mouse.moveBy(const Offset(0, -80));
+        await mouse.moveBy(const Offset(0, -80));
+        await tester.pump();
+
+        final expandedHeight = tester.getSize(panelFinder).height;
+        expect(expandedHeight, closeTo(initialHeight + 260.0, 1.0));
+        expect(expandedHeight, greaterThan(900.0 * 0.44));
+
+        // 2. Push far past max bound, then reverse DOWN by 40px -> MUST shrink
+        // immediately on the very first pixel (0 dead zone!).
+        await mouse.moveBy(const Offset(0, -600));
+        await tester.pump();
+        final cappedHeight = tester.getSize(panelFinder).height;
+
+        await mouse.moveBy(const Offset(0, 40));
+        await tester.pump();
+        expect(tester.getSize(panelFinder).height, closeTo(cappedHeight - 40.0, 1.0));
+
+        // Release commits final height once to terminalProvider
+        await mouse.up();
+        await tester.pump();
+        expect(
+          container.read(terminalProvider).panelHeight,
+          closeTo(cappedHeight - 40.0, 1.0),
+        );
+
+        // 3. Drag down to custom 260px, then toggle Maximize & Restore button
+        final mouse2 = await tester.startGesture(
+          tester.getCenter(handleFinder),
+          kind: PointerDeviceKind.mouse,
+        );
+        final deltaTo260 = (cappedHeight - 40.0) - 260.0;
+        await mouse2.moveBy(Offset(0, deltaTo260));
+        await mouse2.up();
+        await tester.pump();
+        expect(tester.getSize(panelFinder).height, closeTo(260.0, 1.0));
+
+        final maxBtn = find.byKey(const ValueKey('terminal_toggle_maximize_button'));
+        await tester.tap(maxBtn);
+        await tester.pump();
+        final maximizedHeight = tester.getSize(panelFinder).height;
+        expect(maximizedHeight, greaterThan(500.0));
+
+        await tester.tap(maxBtn);
+        await tester.pump();
+        expect(tester.getSize(panelFinder).height, closeTo(260.0, 1.0));
+
+        // 4. Double-click on resize handle also toggles expand/restore
+        await tester.tap(handleFinder);
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(handleFinder);
+        await tester.pump();
+        expect(tester.getSize(panelFinder).height, closeTo(maximizedHeight, 1.0));
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    test('TerminalNotifier micro-batches rapid stdout bursts into one state update', () async {
+      final spawned = <_FakeShellProcess>[];
+      final shellService = TerminalShellService(
+        isWindowsOverride: true,
+        dirExists: (_) => true,
+        processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+          final proc = _FakeShellProcess(pidValue: 7777);
+          spawned.add(proc);
+          return proc;
+        },
+      );
+      final container = ProviderContainer(
+        overrides: [terminalShellServiceProvider.overrideWithValue(shellService)],
+      );
+      addTearDown(container.dispose);
+
+      final tabId = await container
+          .read(terminalProvider.notifier)
+          .createShellTerminal(workingDirectory: r'C:\proj');
+      var notifications = 0;
+      container.listen<TerminalWorkspaceState>(
+        terminalProvider,
+        (_, __) => notifications++,
+      );
+
+      for (var i = 0; i < 40; i++) {
+        spawned.first.emitStdoutLine('log burst line $i');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final lines = container
+          .read(terminalProvider)
+          .tabs
+          .firstWhere((t) => t.id == tabId)
+          .lines;
+      expect(lines.where((l) => l.text.startsWith('log burst line ')).length, 40);
+      expect(notifications, lessThan(10));
+    });
   });
 }

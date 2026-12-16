@@ -1,0 +1,164 @@
+import 'package:flutter/foundation.dart';
+{{UI_IMPORT}}
+{{FIREBASE_MAIN_IMPORTS}}
+import 'config/niche_config.dart';
+import 'screens/home_shell.dart';
+import 'screens/public_booking_screen.dart';
+import 'screens/saas/auth_screen.dart';
+import 'screens/saas/tenant_onboarding_screen.dart';
+import 'state/business_store.dart';
+import 'state/tenant_session_store.dart';
+import 'theme/app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+{{FIREBASE_INIT_BLOCK}}
+  final session = TenantSessionStore();
+  await session.load();
+
+  final store = BusinessStore();
+  await store.load(includeFinancials: session.activeRole.canViewCashflow);
+  runApp(BoutiqueServiceApp(store: store, session: session));
+}
+
+/// Dual/Multi-Tenant entry point serving:
+/// - `/` -> Administrative `HomeShell` (gated by `AuthScreen` + `TenantOnboardingScreen` in Multi-Tenant SaaS)
+/// - `/#{{PUBLIC_ROUTE}}` -> Single-tenant zero-AI `PublicBookingScreen`
+/// - `/#/s/{tenantSlug}{{PUBLIC_ROUTE}}` -> Multi-tenant slug-resolved `PublicBookingScreen`
+class BoutiqueServiceApp extends StatefulWidget {
+  final BusinessStore store;
+  final TenantSessionStore? session;
+  final bool? forcePublicRoute;
+  final String? initialTenantSlug;
+
+  const BoutiqueServiceApp({
+    super.key,
+    required this.store,
+    this.session,
+    this.forcePublicRoute,
+    this.initialTenantSlug,
+  });
+
+  @override
+  State<BoutiqueServiceApp> createState() => _BoutiqueServiceAppState();
+}
+
+class _BoutiqueServiceAppState extends State<BoutiqueServiceApp> {
+  late final TenantSessionStore _session;
+  late final bool _ownsSession;
+  late bool _isPublicBooking;
+  String? _resolvedPublicSlug;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsSession = widget.session == null;
+    _session = widget.session ?? TenantSessionStore();
+    final detected = _detectPublicRoute(
+      kIsWeb ? Uri.base.fragment : '',
+      kIsWeb ? Uri.base.path : '',
+    );
+    _isPublicBooking = widget.forcePublicRoute ?? detected.isPublic;
+    _resolvedPublicSlug = widget.initialTenantSlug ?? detected.slug;
+  }
+
+  @override
+  void dispose() {
+    if (_ownsSession) {
+      _session.dispose();
+    }
+    super.dispose();
+  }
+
+  static ({bool isPublic, String? slug}) _detectPublicRoute(
+    String rawFragment,
+    String rawPath,
+  ) {
+    final target = NicheConfig.publicRoute.toLowerCase();
+    for (final candidate in [rawFragment, rawPath]) {
+      final clean = candidate.trim().toLowerCase().split('?').first;
+      if (clean == target || clean == target.substring(1)) {
+        return (isPublic: true, slug: null);
+      }
+      final slugMatch = RegExp(
+        '^/?s/([a-z0-9_-]+)${RegExp.escape(target)}\$',
+      ).firstMatch(clean);
+      if (slugMatch != null) {
+        return (isPublic: true, slug: slugMatch.group(1));
+      }
+    }
+    return (isPublic: false, slug: null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _session,
+      builder: (context, _) {
+        final brandOverride = _session.activeBrandPrimaryColor;
+        return MaterialApp(
+          title: NicheConfig.defaultBusinessName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.buildLightTheme(primaryOverride: brandOverride),
+          darkTheme: NicheConfig.enableDarkTheme
+              ? AppTheme.buildDarkTheme(primaryOverride: brandOverride)
+              : null,
+          themeMode: _session.themeMode,
+          onGenerateRoute: (settings) {
+            final parsed = _detectPublicRoute(settings.name ?? '/', '');
+            final openPublic = _isPublicBooking || parsed.isPublic;
+            final slug = parsed.slug ?? _resolvedPublicSlug;
+
+            if (openPublic) {
+              return MaterialPageRoute<void>(
+                settings: settings,
+                builder: (_) => PublicBookingScreen(
+                  store: widget.store,
+                  tenantSlug: slug,
+                  onExitPreview: widget.forcePublicRoute == true
+                      ? null
+                      : () => setState(() => _isPublicBooking = false),
+                ),
+              );
+            }
+
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (ctx) {
+                void openPreview() => Navigator.of(ctx).push(
+                      MaterialPageRoute<void>(
+                        builder: (pubCtx) => PublicBookingScreen(
+                          store: widget.store,
+                          tenantSlug: NicheConfig.isMultiTenantSaas
+                              ? _session.activeTenantSlug
+                              : null,
+                          onExitPreview: () => Navigator.of(pubCtx).pop(),
+                        ),
+                      ),
+                    );
+
+                if (NicheConfig.isMultiTenantSaas && !_session.isAuthenticated) {
+                  return AuthScreen(
+                    session: _session,
+                    onOpenPublicBooking: openPreview,
+                  );
+                }
+                if (NicheConfig.isMultiTenantSaas && _session.needsOnboarding) {
+                  return TenantOnboardingScreen(
+                    session: _session,
+                    store: widget.store,
+                  );
+                }
+                return HomeShell(
+                  store: widget.store,
+                  session: _session,
+                  onOpenPublicBooking: openPreview,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}

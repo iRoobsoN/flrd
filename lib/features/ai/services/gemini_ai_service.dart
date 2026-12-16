@@ -40,7 +40,6 @@ class GeminiAiService {
   static const List<String> _generationModelCascade = [
     AiSettingsState.geminiFlashModel,
     AiSettingsState.geminiProModel,
-    'gemini-2.0-flash',
   ];
 
   /// Builds an ordered, deduplicated Gemini model cascade prioritizing [preferredModel].
@@ -2900,7 +2899,6 @@ class _${className}State extends State<$className> {
   static const List<String> _diagnosticModelCascade = [
     AiSettingsState.geminiProModel,
     AiSettingsState.geminiFlashModel,
-    'gemini-2.0-flash',
   ];
 
   // ===========================================================================
@@ -2962,7 +2960,7 @@ class _${className}State extends State<$className> {
         'RULES:\n'
         '1. Use architectureType "statefulWidgetClass" whenever the widget needs Timer/clock ticks, animations, user tap/click interactions, style cycling, counters, or mutable state fields.\n'
         '2. Respect installed packages and Theme.of(context) vs AppColors rules from ProjectContextSnapshot strictly.\n'
-        '3. visualAnchorDescription and insertionAnchorHint MUST accurately reflect the user placement hint and the real widget tree in targetScreenSource.';
+        '3. visualAnchorDescription and insertionAnchorHint MUST accurately reflect the user placement hint and the real widget tree in targetScreenSource. Anchor needle text must be unique in the screen, copied exactly, and must NOT include a trailing comma or semicolon.';
 
     final userPrompt = '''
 $grounding
@@ -3085,8 +3083,7 @@ $trimmedPrompt
         '  "techApproach": "State/architecture summary",\n'
         '  "requiredImports": ["dart:async", "package:flutter/material.dart"],\n'
         '  "extractedWidgetCode": "complete standalone Dart code for the widget class",\n'
-        '  "callSiteSnippet": "$widgetClassName()",\n'
-        '  "dartCode": "complete widget code (same as extractedWidgetCode for statefulWidgetClass)"\n'
+        '  "callSiteSnippet": "$widgetClassName()"\n'
         '}\n'
         'STRICT RULES:\n'
         '1. When architectureType == "statefulWidgetClass", extractedWidgetCode MUST define a complete StatefulWidget named $widgetClassName and its State class, implementing every stateField and interaction, with proper initState/dispose cleanup (e.g. Timer?.cancel()).\n'
@@ -3121,6 +3118,7 @@ $originalPrompt
       'generationConfig': {
         'responseMimeType': 'application/json',
         'temperature': 0.35,
+        'maxOutputTokens': 8192,
       },
     };
 
@@ -3384,7 +3382,7 @@ $trimmedPrompt
     required Map<String, dynamic> requestPayload,
     required T? Function(String rawText) parser,
     http.Client? client,
-    Duration timeout = const Duration(seconds: 25),
+    Duration timeout = const Duration(seconds: 60),
   }) async {
     final activeClient = client ?? http.Client();
     final trimmedKey = apiKey.trim();
@@ -3621,6 +3619,53 @@ $trimmedPrompt
     return plan;
   }
 
+  /// Tolerant extraction of the "extractedWidgetCode" JSON string field.
+  /// Models often emit Dart code with invalid JSON escapes (e.g. R\$ for
+  /// currency), which makes strict jsonDecode fail on an otherwise complete
+  /// response. Scan the string manually, preserving unknown escapes.
+  static String? _salvageExtractedWidgetCode(String rawText) {
+    final marker = rawText.indexOf('"extractedWidgetCode"');
+    if (marker < 0) return null;
+    final colon = rawText.indexOf(':', marker);
+    if (colon < 0) return null;
+    var i = rawText.indexOf('"', colon);
+    if (i < 0) return null;
+    i++;
+    final buf = StringBuffer();
+    while (i < rawText.length) {
+      final ch = rawText[i];
+      if (ch == '\\' && i + 1 < rawText.length) {
+        final next = rawText[i + 1];
+        switch (next) {
+          case 'n':
+            buf.write('\n');
+          case 't':
+            buf.write('\t');
+          case 'r':
+            buf.write('\r');
+          case '"':
+            buf.write('"');
+          case '\\':
+            buf.write('\\');
+          case '/':
+            buf.write('/');
+          default:
+            // Invalid JSON escape such as \$ in Dart string interpolation:
+            // keep both characters so the Dart code stays intact.
+            buf.write('\\');
+            buf.write(next);
+        }
+        i += 2;
+        continue;
+      }
+      if (ch == '"') break;
+      buf.write(ch);
+      i++;
+    }
+    final code = buf.toString().trim();
+    return code.isEmpty ? null : code;
+  }
+
   static WidgetVariation? _parseSingleVariationJson(
     String rawText,
     AiExecutionPlan plan,
@@ -3644,7 +3689,21 @@ $trimmedPrompt
       map = Map<String, dynamic>.from(decoded.first as Map);
     }
 
-    if (map == null) return null;
+    if (map == null) {
+      // Fallback: some models return raw Dart (or JSON with unescaped code)
+      // instead of valid JSON. If the response contains the planned widget
+      // class, salvage it instead of failing the whole generation.
+      final salvaged =
+          _salvageExtractedWidgetCode(rawText) ?? extractDartCode(rawText);
+      if (salvaged.contains('class ${plan.sanitizedWidgetName}')) {
+        return _coerceVariationFromMap(
+          {'extractedWidgetCode': salvaged},
+          0,
+          plan,
+        );
+      }
+      return null;
+    }
     return _coerceVariationFromMap(map, 0, plan);
   }
 
@@ -3991,5 +4050,214 @@ $trimmedPrompt
       text = text.substring(text.length - 5000);
     }
     return text;
+  }
+
+  /// Generates a structured whitelabel [NichePack] JSON for `PresetType.boutiqueService`
+  /// from any free-form niche description in a single Gemini call, with a deterministic
+  /// offline fallback when no API key is configured or when the call fails.
+  static Future<AiGenerationOutcome<NichePack>> generateNichePack({
+    required String nicheDescription,
+    String? businessName,
+    String? ownerName,
+    String? assistantName,
+    String? apiKey,
+    String preferredModel = defaultModel,
+    http.Client? httpClient,
+  }) async {
+    final fallbackPack = NichePack.customFromPrompt(
+      nicheDescription,
+      businessName: businessName,
+      ownerName: ownerName,
+      assistantName: assistantName,
+    );
+
+    if (!_hasValidApiKey(apiKey)) {
+      return AiGenerationOutcome<NichePack>(
+        data: fallbackPack,
+        source: AiResultSource.offlineFallback,
+        errorMessage:
+            'API Key do Gemini não configurada; usando NichePack determinístico offline.',
+      );
+    }
+
+    const systemPrompt =
+        'Você é um arquiteto de produto e designer de sistemas whitelabel. '
+        'Retorne EXCLUSIVAMENTE um objeto JSON válido (sem explicações extras) '
+        'no schema NichePack em português do Brasil (pt-BR). '
+        'Escolha uma paleta editorial boutique harmônica em hex #RRGGBB garantindo '
+        'contraste WCAG >= 4.5:1 entre "ink" e "background"/"surface". '
+        'Use brandIcon apenas entre: spa_outlined, content_cut_rounded, '
+        'medical_services_outlined, pets_rounded, fitness_center_rounded, '
+        'psychology_outlined, brush_rounded, storefront_rounded, auto_awesome_rounded, build_rounded. '
+        'Inclua exatamente 6 itens realistas em seedCatalog (com price numérico, durationMinutes 15..180, '
+        'returnCycleDays 7..180, description e restrictions) e 4 itens em seedCustomers '
+        '(com daysSinceLastVisit que disparem ao menos 2 oportunidades no radar de retorno).';
+
+    final userPrompt = '''
+Gere o JSON NichePack para o nicho: "${nicheDescription.trim()}"
+${businessName != null && businessName.trim().isNotEmpty ? 'Nome do negócio preferido: "${businessName.trim()}"' : ''}
+${ownerName != null && ownerName.trim().isNotEmpty ? 'Nome do profissional/dono(a): "${ownerName.trim()}"' : ''}
+${assistantName != null && assistantName.trim().isNotEmpty ? 'Nome da assistente IA: "${assistantName.trim()}"' : ''}
+
+Schema obrigatório:
+{
+  "nicheId": "slug_snake_case",
+  "nicheLabel": "Nome Curto do Nicho",
+  "locale": "pt-BR",
+  "currencySymbol": "R\$",
+  "branding": {
+    "defaultBusinessName": "...",
+    "defaultOwnerName": "...",
+    "defaultAssistantName": "...",
+    "brandIcon": "storefront_rounded",
+    "displayFont": "Playfair Display",
+    "bodyFont": "Plus Jakarta Sans",
+    "palette": {
+      "background": "#FAF6F2", "surface": "#FFFFFF", "surfaceWarm": "#F3ECE5",
+      "border": "#E9DFD6", "primary": "#9E6B5B", "primaryDark": "#734A3D",
+      "primarySoft": "#F4EAE6", "secondary": "#5B7368", "secondarySoft": "#EBF1EE",
+      "accent": "#C69C6D", "accentSoft": "#F8F0E5", "ink": "#2B211E",
+      "muted": "#7B6D68", "alert": "#B84A4A", "alertSoft": "#FBECEC"
+    }
+  },
+  "vocabulary": {
+    "businessSingular": "...", "professionalTitle": "...",
+    "customerSingular": "...", "customerPlural": "...",
+    "serviceSingular": "...", "servicePlural": "...",
+    "recordSectionTitle": "...", "profileTagLabel": "...",
+    "profileTagDefault": "...", "criticalAlertLabel": "...",
+    "specialFlagLabel": "...", "restrictionsLabel": "...",
+    "publicRoute": "/agendar",
+    "tabLabels": ["Meu Dia", "Agenda", "Clientes", "Serviços & Caixa", "IA & Zap"],
+    "tabIcons": ["wb_sunny", "calendar_month", "people", "storefront", "auto_awesome"]
+  },
+  "publicCopy": {
+    "welcomeGreeting": "... {businessName} ...",
+    "awayWhatsappTemplate": "... {businessName} ... {publicUrl}",
+    "instagramBioTemplate": "... {publicUrl}",
+    "returnMessageTemplate": "... {customerFirstName} ... {ownerName} ... {businessName} ... {daysAgo} ... {lastServiceName} ... {price} ... {slotHint}"
+  },
+  "seedCatalog": [
+    {"id": "srv_1", "name": "...", "price": 150.0, "durationMinutes": 60, "returnCycleDays": 30, "description": "...", "restrictions": "..."}
+  ],
+  "seedCustomers": [
+    {"id": "cli_1", "name": "...", "phone": "11999990001", "profileTag": "...", "criticalAlertText": "...", "specialFlag": false, "recordNotes": "...", "daysSinceLastVisit": 40, "lastServiceId": "srv_1"}
+  ]
+}
+''';
+
+    final requestPayload = {
+      'system_instruction': {
+        'parts': [
+          {'text': systemPrompt},
+        ],
+      },
+      'contents': [
+        {
+          'role': 'user',
+          'parts': [
+            {'text': userPrompt},
+          ],
+        },
+      ],
+      'generationConfig': {
+        'temperature': 0.5,
+        'responseMimeType': 'application/json',
+      },
+    };
+
+    final cascade = await _executeGeminiCascade<NichePack>(
+      apiKey: apiKey!,
+      models: buildModelCascade(preferredModel),
+      requestPayload: requestPayload,
+      client: httpClient,
+      timeout: const Duration(seconds: 25),
+      parser: (rawText) => _parseNichePackJson(
+        rawText,
+        fallback: fallbackPack,
+        businessNameOverride: businessName,
+        ownerNameOverride: ownerName,
+        assistantNameOverride: assistantName,
+      ),
+    );
+
+    if (cascade.value != null) {
+      return AiGenerationOutcome<NichePack>(
+        data: cascade.value,
+        source: AiResultSource.liveAi,
+        modelUsed: cascade.modelUsed,
+      );
+    }
+
+    return AiGenerationOutcome<NichePack>(
+      data: fallbackPack,
+      source: AiResultSource.offlineFallback,
+      modelUsed: cascade.modelUsed,
+      errorMessage: cascade.errorMessage,
+    );
+  }
+
+  static NichePack? _parseNichePackJson(
+    String rawText, {
+    required NichePack fallback,
+    String? businessNameOverride,
+    String? ownerNameOverride,
+    String? assistantNameOverride,
+  }) {
+    try {
+      var cleaned = rawText.trim();
+      final fenceMatch =
+          RegExp(r'```(?:json)?\s*([\s\S]*?)```', caseSensitive: false)
+              .firstMatch(cleaned);
+      if (fenceMatch != null && fenceMatch.group(1) != null) {
+        cleaned = fenceMatch.group(1)!.trim();
+      }
+      final startIdx = cleaned.indexOf('{');
+      final endIdx = cleaned.lastIndexOf('}');
+      if (startIdx == -1 || endIdx <= startIdx) return null;
+
+      final decoded = jsonDecode(cleaned.substring(startIdx, endIdx + 1));
+      if (decoded is! Map) return null;
+
+      var parsed = NichePack.fromJson(
+        Map<String, dynamic>.from(decoded),
+        fallback: fallback,
+      );
+
+      // Guard WCAG readability (ink vs background >= 4.5:1)
+      final ratio = NichePalette.contrastRatio(
+        parsed.branding.palette.inkColor,
+        parsed.branding.palette.backgroundColor,
+      );
+      if (ratio < 4.5) {
+        parsed = NichePack(
+          nicheId: parsed.nicheId,
+          nicheLabel: parsed.nicheLabel,
+          locale: parsed.locale,
+          currencySymbol: parsed.currencySymbol,
+          branding: parsed.branding.copyWith(palette: fallback.branding.palette),
+          vocabulary: parsed.vocabulary,
+          publicCopy: parsed.publicCopy,
+          seedCatalog: parsed.seedCatalog,
+          seedCustomers: parsed.seedCustomers,
+        );
+      }
+
+      return parsed.withBrandingOverrides(
+        businessName:
+            (businessNameOverride != null && businessNameOverride.trim().isNotEmpty)
+                ? businessNameOverride.trim()
+                : null,
+        ownerName: (ownerNameOverride != null && ownerNameOverride.trim().isNotEmpty)
+            ? ownerNameOverride.trim()
+            : null,
+        assistantName: (assistantNameOverride != null &&
+                assistantNameOverride.trim().isNotEmpty)
+            ? assistantNameOverride.trim()
+            : null,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }

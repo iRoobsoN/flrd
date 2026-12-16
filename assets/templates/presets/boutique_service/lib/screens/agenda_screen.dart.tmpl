@@ -1,0 +1,464 @@
+{{UI_IMPORT}}
+
+import '../config/niche_config.dart';
+import '../models/models.dart';
+import '../state/business_store.dart';
+import '../theme/app_theme.dart';
+import '../utils/pt_br_format.dart';
+import '../widgets/boutique_components.dart';
+import '../widgets/dialogs/approval_confirmed_dialog.dart';
+import '../widgets/dialogs/briefing_sheet.dart';
+import '../widgets/dialogs/new_appointment_dialog.dart';
+
+/// "Agenda Inteligente" screen with horizontal day selector, status filters,
+/// customer alert badges, pre-session briefing, online approval, and completion
+/// with automatic cashflow posting.
+class AgendaScreen extends StatefulWidget {
+  final BusinessStore store;
+
+  const AgendaScreen({super.key, required this.store});
+
+  @override
+  State<AgendaScreen> createState() => _AgendaScreenState();
+}
+
+class _AgendaScreenState extends State<AgendaScreen> {
+  BookingStatus? _statusFilter;
+
+  Future<void> _showCompleteModal(BuildContext context, Booking booking) async {
+    var selectedMethod = PaymentMethod.pix;
+    final notesCtrl = TextEditingController();
+    final confirmed = await showAdaptiveLuxuryModal<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => LuxuryModalFrame(
+          title: 'Finalizar Atendimento',
+          subtitle:
+              '${booking.customerName} • ${booking.serviceName} (${PtBrFormat.currency(booking.price)})',
+          icon: Icons.check_circle_outline_rounded,
+          footer: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.secondary),
+              icon: const Icon(Icons.payments_outlined, size: 18),
+              label: const Text('Concluir & Lançar no Caixa'),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Forma de pagamento',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: PaymentMethod.values.take(4).map((m) {
+                  return ChoiceChip(
+                    label: Text(m.label),
+                    selected: selectedMethod == m,
+                    onSelected: (_) => setModalState(() => selectedMethod = m),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Evolução / observação para a ficha (opcional)',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final noteText = notesCtrl.text;
+    notesCtrl.dispose();
+
+    if (confirmed == true) {
+      await widget.store.completeBooking(
+        bookingId: booking.id,
+        paymentMethod: selectedMethod,
+        sessionNotes: noteText,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Concluído! ${PtBrFormat.currency(booking.price)} lançado no caixa (${selectedMethod.label}).',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store;
+    final selectedDay = store.selectedAgendaDate;
+    final today = DateTime.now();
+    final dayStrip = List.generate(
+      14,
+      (i) => DateTime(today.year, today.month, today.day)
+          .add(Duration(days: i - 2)),
+    );
+
+    final dayBookings = store.bookingsForDay(selectedDay).where((b) {
+      if (_statusFilter == null) return true;
+      return b.status == _statusFilter;
+    }).toList();
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        18,
+        12,
+        18,
+        LuxuryLayout.scrollableBottomPadding(context),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1060),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LuxurySectionHeader(
+                title: 'Agenda Inteligente',
+                subtitle: PtBrFormat.editorialDate(selectedDay),
+                trailing: FilledButton.icon(
+                  onPressed: () => NewAppointmentDialog.show(
+                    context,
+                    store: store,
+                    initialDate: selectedDay,
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 17),
+                  label: const Text('Agendar'),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Horizontal Day Strip
+              SizedBox(
+                height: 76,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: dayStrip.length,
+                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+                  itemBuilder: (context, idx) {
+                    final day = dayStrip[idx];
+                    final active = PtBrFormat.sameDay(day, selectedDay);
+                    final count = store
+                        .bookingsForDay(day)
+                        .where((b) => b.status != BookingStatus.cancelled)
+                        .length;
+                    return InkWell(
+                      onTap: () => store.setAgendaDate(day),
+                      borderRadius: BorderRadius.circular(18),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 60,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.espresso : AppColors.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: active ? AppColors.espresso : AppColors.border,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              PtBrFormat.weekdayShort(day),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: active
+                                    ? Colors.white.withValues(alpha: 0.75)
+                                    : AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${day.day}',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: active ? Colors.white : AppColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: count > 0
+                                    ? (active
+                                        ? AppColors.accent
+                                        : AppColors.primary)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Status Filters
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Todos'),
+                      selected: _statusFilter == null,
+                      onSelected: (_) => setState(() => _statusFilter = null),
+                    ),
+                    const SizedBox(width: 6),
+                    ...BookingStatus.values.map(
+                      (st) => Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text(st.label),
+                          selected: _statusFilter == st,
+                          onSelected: (_) => setState(() => _statusFilter = st),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              if (dayBookings.isEmpty)
+                LuxuryEmptyState(
+                  icon: Icons.event_available_outlined,
+                  title: 'Nenhum horário neste filtro',
+                  description:
+                      'Selecione outro dia acima ou clique em "Agendar" para criar um horário.',
+                )
+              else
+                ...dayBookings.map((b) {
+                  final customer = store.findCustomerForBooking(b);
+                  final statusColors = switch (b.status) {
+                    BookingStatus.pending => (
+                        AppColors.accentSoft,
+                        AppColors.ink
+                      ),
+                    BookingStatus.confirmed => (
+                        AppColors.primarySoft,
+                        AppColors.primaryDark
+                      ),
+                    BookingStatus.completed => (
+                        AppColors.successSoft,
+                        AppColors.success
+                      ),
+                    BookingStatus.cancelled => (
+                        AppColors.alertSoft,
+                        AppColors.alert
+                      ),
+                  };
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: LuxuryCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.espresso,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '${PtBrFormat.time(b.dateTime)} • ${b.durationMinutes}m',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    LuxuryBadge(
+                                      label: b.isOnlineRequest &&
+                                              b.status == BookingStatus.pending
+                                          ? 'Online • Aprovar'
+                                          : b.status.label,
+                                      background: statusColors.$1,
+                                      foreground: statusColors.$2,
+                                    ),
+                                    if (b.bookedByAi)
+                                      const LuxuryBadge(
+                                        label: 'IA',
+                                        background: AppColors.surfaceWarm,
+                                        foreground: AppColors.primaryDark,
+                                        icon: Icons.auto_awesome_rounded,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  PtBrFormat.currency(b.price),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            b.customerName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15.5,
+                            ),
+                          ),
+                          Text(
+                            b.serviceName,
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 13,
+                            ),
+                          ),
+                          if (customer != null &&
+                              (customer.hasCriticalAlert ||
+                                  customer.specialFlag)) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (customer.hasCriticalAlert)
+                                  LuxuryBadge(
+                                    label: customer.criticalAlertText,
+                                    background: AppColors.alertSoft,
+                                    foreground: AppColors.alert,
+                                    icon: Icons.warning_amber_rounded,
+                                  ),
+                                if (customer.specialFlag)
+                                  const LuxuryBadge(
+                                    label: NicheConfig.specialFlagLabel,
+                                    background: AppColors.accentSoft,
+                                    foreground: AppColors.ink,
+                                    icon: Icons.star_outline_rounded,
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (b.notes.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              b.notes,
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => BriefingSheet.show(
+                                  context,
+                                  store: store,
+                                  booking: b,
+                                ),
+                                icon: const Icon(Icons.assignment_outlined, size: 16),
+                                label: const Text('Briefing'),
+                              ),
+                              if (b.status == BookingStatus.pending) ...[
+                                FilledButton.icon(
+                                  onPressed: () async {
+                                    final outcome =
+                                        await store.approveOnlineRequest(b.id);
+                                    if (!context.mounted) return;
+                                    if (outcome.error != null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text(outcome.error!)),
+                                      );
+                                      return;
+                                    }
+                                    if (outcome.approved != null) {
+                                      ApprovalConfirmedDialog.show(
+                                        context,
+                                        store: store,
+                                        booking: outcome.approved!,
+                                      );
+                                    }
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.secondary,
+                                  ),
+                                  icon: const Icon(Icons.check_rounded, size: 16),
+                                  label: const Text('Aprovar'),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      store.declineOnlineRequest(b.id),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.alert,
+                                  ),
+                                  child: const Text('Recusar'),
+                                ),
+                              ],
+                              if (b.status == BookingStatus.confirmed) ...[
+                                FilledButton.icon(
+                                  onPressed: () => _showCompleteModal(context, b),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.secondary,
+                                  ),
+                                  icon: const Icon(Icons.payments_outlined, size: 16),
+                                  label: const Text('Finalizar'),
+                                ),
+                                TextButton(
+                                  onPressed: () => store.cancelBooking(b.id),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.alert,
+                                  ),
+                                  child: const Text('Cancelar'),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

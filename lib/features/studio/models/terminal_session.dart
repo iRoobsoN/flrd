@@ -118,7 +118,7 @@ class TerminalTabSession {
 class TerminalWorkspaceState {
   static const String debugTabId = 'android-debug';
   static const double minPanelHeight = 140.0;
-  static const double maxPanelHeight = 480.0;
+  static const double maxPanelHeight = 900.0;
   static const double defaultPanelHeight = 224.0;
 
   final List<TerminalTabSession> tabs;

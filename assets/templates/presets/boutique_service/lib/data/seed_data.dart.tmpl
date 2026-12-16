@@ -1,0 +1,259 @@
+import '../config/niche_config.dart';
+import '../models/models.dart';
+
+class InitialSeedBundle {
+  final BusinessProfile profile;
+  final BillingState billing;
+  final List<ServiceItem> services;
+  final List<CustomerRecord> customers;
+  final List<Booking> bookings;
+  final List<FinancialTransaction> transactions;
+  final List<BusinessNotification> notifications;
+
+  const InitialSeedBundle({
+    required this.profile,
+    required this.billing,
+    required this.services,
+    required this.customers,
+    required this.bookings,
+    required this.transactions,
+    required this.notifications,
+  });
+}
+
+/// Realistic offline-first demo data synthesized from `NichePack`.
+class SeedData {
+  SeedData._();
+
+  static InitialSeedBundle build({DateTime? now, String? overrideSeedMode}) {
+    final ref = now ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final mode = overrideSeedMode ?? NicheConfig.seedMode;
+
+    const profile = BusinessProfile(
+      businessName: NicheConfig.defaultBusinessName,
+      ownerName: NicheConfig.defaultOwnerName,
+      assistantName: NicheConfig.defaultAssistantName,
+      phone: '11999990000',
+      workStartHour: 9,
+      workEndHour: 19,
+      voiceEnabled: NicheConfig.offlineVoiceEnabledByDefault,
+    );
+
+    const services = <ServiceItem>[
+{{SEED_SERVICES_DART}}
+    ];
+
+    if (mode == 'empty_workspace' || mode == 'catalog_only') {
+      final cleanBilling = BillingState(
+        plan: NicheConfig.isMultiTenantSaas ? 'starter' : 'studio',
+        status: NicheConfig.isMultiTenantSaas ? 'trial' : 'active',
+        monthlyAllowance: 120,
+        creditsRemaining: 120,
+        extraCredits: 0,
+        lastPaymentDate: today,
+        nextDueDate: today.add(Duration(days: NicheConfig.isMultiTenantSaas ? 14 : 30)),
+        ledger: const [],
+      );
+      return InitialSeedBundle(
+        profile: profile,
+        billing: cleanBilling,
+        services: mode == 'catalog_only' ? services : const [],
+        customers: const [],
+        bookings: const [],
+        transactions: const [],
+        notifications: const [],
+      );
+    }
+
+    final billing = BillingState(
+      plan: 'studio',
+      status: 'active',
+      monthlyAllowance: 120,
+      creditsRemaining: 116,
+      extraCredits: 20,
+      lastPaymentDate: today.subtract(const Duration(days: 5)),
+      nextDueDate: today.add(const Duration(days: 25)),
+      ledger: [
+        BillingLedgerEntry(
+          id: 'evt_seed_1',
+          timestamp: ref.subtract(const Duration(hours: 6)),
+          action: 'Assistente Gestora',
+          delta: -1,
+          note: 'Resumo estratégico da semana',
+        ),
+        BillingLedgerEntry(
+          id: 'evt_seed_2',
+          timestamp: ref.subtract(const Duration(days: 1)),
+          action: 'Nota por Voz',
+          delta: -2,
+          note: 'Registro automático pós-atendimento',
+        ),
+        BillingLedgerEntry(
+          id: 'evt_seed_3',
+          timestamp: ref.subtract(const Duration(days: 2)),
+          action: 'Simulador WhatsApp',
+          delta: -1,
+          note: 'Atendimento e confirmação de dúvida',
+        ),
+        BillingLedgerEntry(
+          id: 'evt_seed_4',
+          timestamp: today.subtract(const Duration(days: 5)),
+          action: 'Renovação Mensal',
+          delta: 120,
+          note: 'Franquia do plano Studio Boutique',
+        ),
+      ],
+    );
+
+    final serviceById = {for (final s in services) s.id: s};
+    ServiceItem serviceAt(String id, int fallbackIndex) =>
+        serviceById[id] ?? services[fallbackIndex % services.length];
+
+    final customers = <CustomerRecord>[
+{{SEED_CUSTOMERS_DART}}
+    ];
+
+    final primarySrv = services[0];
+    final secondSrv = services.length > 1 ? services[1] : services[0];
+    final thirdSrv = services.length > 2 ? services[2] : services[0];
+
+    final c0 = customers[0];
+    final c1 = customers.length > 1 ? customers[1] : customers[0];
+    final c2 = customers.length > 2 ? customers[2] : customers[0];
+    final c3 = customers.length > 3 ? customers[3] : customers[0];
+
+    final bookings = <Booking>[
+      Booking(
+        id: 'bkg_today_1',
+        customerId: c0.id,
+        customerName: c0.name,
+        serviceId: primarySrv.id,
+        serviceName: primarySrv.name,
+        dateTime: DateTime(today.year, today.month, today.day, 10, 0),
+        durationMinutes: primarySrv.durationMinutes,
+        price: primarySrv.price,
+        status: BookingStatus.confirmed,
+        notes: 'Confirmado via WhatsApp.',
+      ),
+      Booking(
+        id: 'bkg_today_2',
+        customerId: c1.id,
+        customerName: c1.name,
+        serviceId: secondSrv.id,
+        serviceName: secondSrv.name,
+        dateTime: DateTime(today.year, today.month, today.day, 14, 0),
+        durationMinutes: secondSrv.durationMinutes,
+        price: secondSrv.price,
+        status: BookingStatus.confirmed,
+        bookedByAi: true,
+        notes: 'Revisar alertas da ficha antes de iniciar.',
+      ),
+      Booking(
+        id: 'bkg_online_req_1',
+        customerId: '',
+        customerName: 'Carolina Duarte',
+        serviceId: thirdSrv.id,
+        serviceName: thirdSrv.name,
+        dateTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 11, 0),
+        durationMinutes: thirdSrv.durationMinutes,
+        price: thirdSrv.price,
+        status: BookingStatus.pending,
+        isOnlineRequest: true,
+        notes: 'Tel: (11) 99444-1234 • Pedido via link ${NicheConfig.publicRoute}.',
+      ),
+      Booking(
+        id: 'bkg_tomorrow_1',
+        customerId: c2.id,
+        customerName: c2.name,
+        serviceId: primarySrv.id,
+        serviceName: primarySrv.name,
+        dateTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 15, 30),
+        durationMinutes: primarySrv.durationMinutes,
+        price: primarySrv.price,
+        status: BookingStatus.confirmed,
+        notes: 'Retorno programado.',
+      ),
+      Booking(
+        id: 'bkg_past_1',
+        customerId: c3.id,
+        customerName: c3.name,
+        serviceId: secondSrv.id,
+        serviceName: secondSrv.name,
+        dateTime: DateTime(today.year, today.month, today.day, 9, 0)
+            .subtract(const Duration(days: 2)),
+        durationMinutes: secondSrv.durationMinutes,
+        price: secondSrv.price,
+        status: BookingStatus.completed,
+        notes: 'Excelente feedback após atendimento.',
+      ),
+    ];
+
+    final transactions = <FinancialTransaction>[
+      FinancialTransaction(
+        id: 'tx_seed_1',
+        title: primarySrv.name,
+        customerName: c0.name,
+        amount: primarySrv.price,
+        date: today.subtract(const Duration(days: 1)),
+        paymentMethod: PaymentMethod.pix,
+        isIncome: true,
+        category: 'Atendimento',
+      ),
+      FinancialTransaction(
+        id: 'tx_seed_2',
+        title: secondSrv.name,
+        customerName: c3.name,
+        amount: secondSrv.price,
+        date: today.subtract(const Duration(days: 2)),
+        paymentMethod: PaymentMethod.credit,
+        isIncome: true,
+        category: 'Atendimento',
+      ),
+      FinancialTransaction(
+        id: 'tx_seed_3',
+        title: thirdSrv.name,
+        customerName: c2.name,
+        amount: thirdSrv.price,
+        date: today.subtract(const Duration(days: 4)),
+        paymentMethod: PaymentMethod.debit,
+        isIncome: true,
+        category: 'Atendimento',
+      ),
+      FinancialTransaction(
+        id: 'tx_seed_4',
+        title: 'Insumos & Materiais',
+        customerName: 'Fornecedor Local',
+        amount: (primarySrv.price * 0.45).roundToDouble(),
+        date: today.subtract(const Duration(days: 3)),
+        paymentMethod: PaymentMethod.pix,
+        isIncome: false,
+        category: 'Insumos',
+      ),
+    ];
+
+    final notifications = <BusinessNotification>[
+      BusinessNotification(
+        id: 'ntf_seed_online_1',
+        title: 'Novo pedido online aguardando aprovação',
+        body:
+            'Carolina Duarte solicitou ${thirdSrv.name} para amanhã às 11:00. A vaga permanece livre até sua aprovação.',
+        createdAt: ref.subtract(const Duration(minutes: 18)),
+        isRead: false,
+        appointmentId: 'bkg_online_req_1',
+        appointmentDate: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 11, 0),
+      ),
+    ];
+
+    return InitialSeedBundle(
+      profile: profile,
+      billing: billing,
+      services: services,
+      customers: customers,
+      bookings: bookings,
+      transactions: transactions,
+      notifications: notifications,
+    );
+  }
+}

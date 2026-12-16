@@ -1,0 +1,365 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../config/niche_config.dart';
+import '../models/models.dart';
+import '../utils/pt_br_format.dart';
+
+class AiReplyResult {
+  final String text;
+  final bool usedLiveGemini;
+  final Booking? suggestedBooking;
+
+  const AiReplyResult({
+    required this.text,
+    this.usedLiveGemini = false,
+    this.suggestedBooking,
+  });
+}
+
+/// Dual-mode AI service:
+/// - **Offline Demo Mode**: deterministic, reads real store cashflow, free slots,
+///   return radar, and catalog prices with zero external latency.
+/// - **Gemini Live Mode**: calls Gemini REST API using the local-only
+///   `BusinessProfile.geminiApiKey` (never synced to Firestore).
+class AiAssistantService {
+  AiAssistantService._();
+
+  static const int managerChatCreditCost = 1;
+  static const int whatsappSimCreditCost = 1;
+  static const int voiceNoteCreditCost = 2;
+
+  static const String _model = 'gemini-2.5-flash';
+
+  static Future<AiReplyResult> answerManagerPrompt({
+    required String prompt,
+    required BusinessProfile profile,
+    required List<ServiceItem> services,
+    required List<Booking> todayBookings,
+    required List<Booking> pendingOnlineRequests,
+    required List<ReturnOpportunity> returnOpportunities,
+    required double realizedMonthIncome,
+    required double expectedMonthIncome,
+    required double monthExpenses,
+    required List<DateTime> nextFreeSlots,
+    http.Client? httpClient,
+  }) async {
+    final trimmedKey = profile.geminiApiKey.trim();
+    if (trimmedKey.isNotEmpty) {
+      final contextSummary = _buildBusinessSnapshot(
+        profile: profile,
+        services: services,
+        todayBookings: todayBookings,
+        pendingOnlineRequests: pendingOnlineRequests,
+        returnOpportunities: returnOpportunities,
+        realizedMonthIncome: realizedMonthIncome,
+        expectedMonthIncome: expectedMonthIncome,
+        monthExpenses: monthExpenses,
+        nextFreeSlots: nextFreeSlots,
+      );
+      final live = await _callGemini(
+        apiKey: trimmedKey,
+        systemInstruction:
+            'Você é ${profile.assistantName}, assistente gestora boutique da ${profile.businessName} (${NicheConfig.nicheLabel}). '
+            'Responda em português do Brasil de forma objetiva, calorosa e acionável usando apenas os dados fornecidos.',
+        userPrompt: '$contextSummary\n\nPergunta da gestão:\n$prompt',
+        httpClient: httpClient,
+      );
+      if (live != null) {
+        return AiReplyResult(text: live, usedLiveGemini: true);
+      }
+    }
+
+    return AiReplyResult(
+      text: _deterministicManagerReply(
+        prompt: prompt,
+        profile: profile,
+        services: services,
+        todayBookings: todayBookings,
+        pendingOnlineRequests: pendingOnlineRequests,
+        returnOpportunities: returnOpportunities,
+        realizedMonthIncome: realizedMonthIncome,
+        expectedMonthIncome: expectedMonthIncome,
+        monthExpenses: monthExpenses,
+        nextFreeSlots: nextFreeSlots,
+      ),
+    );
+  }
+
+  static Future<AiReplyResult> simulateWhatsappReply({
+    required String customerMessage,
+    required BusinessProfile profile,
+    required List<ServiceItem> activeServices,
+    required List<DateTime> nextFreeSlots,
+    http.Client? httpClient,
+  }) async {
+    final lower = customerMessage.toLowerCase();
+    final matchedService = _matchService(lower, activeServices);
+    final suggestedSlot = nextFreeSlots.isNotEmpty ? nextFreeSlots.first : null;
+
+    Booking? draftBooking;
+    if ((lower.contains('agend') ||
+            lower.contains('marc') ||
+            lower.contains('quer') ||
+            lower.contains('reserv') ||
+            lower.contains('fech')) &&
+        matchedService != null &&
+        suggestedSlot != null) {
+      draftBooking = Booking(
+        id: 'bkg_ai_${DateTime.now().millisecondsSinceEpoch}',
+        customerId: '',
+        customerName: 'Lead WhatsApp (Simulação)',
+        serviceId: matchedService.id,
+        serviceName: matchedService.name,
+        dateTime: suggestedSlot,
+        durationMinutes: matchedService.durationMinutes,
+        price: matchedService.price,
+        status: BookingStatus.confirmed,
+        bookedByAi: true,
+        notes: 'Agendado via Simulador WhatsApp (${profile.assistantName}).',
+      );
+    }
+
+    final trimmedKey = profile.geminiApiKey.trim();
+    if (trimmedKey.isNotEmpty) {
+      final catalogLines = activeServices
+          .map(
+            (s) =>
+                '- ${s.name}: ${PtBrFormat.currency(s.price)} (${s.durationMinutes} min) • ${s.description}',
+          )
+          .join('\n');
+      final slotLines = nextFreeSlots
+          .take(4)
+          .map((dt) => '${PtBrFormat.relativeDayLabel(dt)} às ${PtBrFormat.time(dt)}')
+          .join(', ');
+      final live = await _callGemini(
+        apiKey: trimmedKey,
+        systemInstruction:
+            'Você é ${profile.assistantName}, recepcionista da ${profile.businessName}. '
+            'Responda mensagens de WhatsApp em pt-BR de forma educada, curta (máx. 5 linhas), usando APENAS os preços e horários livres abaixo.',
+        userPrompt:
+            'Catálogo:\n$catalogLines\n\nHorários livres: $slotLines\n\nMensagem do cliente:\n"$customerMessage"',
+        httpClient: httpClient,
+      );
+      if (live != null) {
+        return AiReplyResult(
+          text: live,
+          usedLiveGemini: true,
+          suggestedBooking: draftBooking,
+        );
+      }
+    }
+
+    if (lower.contains('preç') ||
+        lower.contains('valor') ||
+        lower.contains('quanto') ||
+        lower.contains('tabela')) {
+      if (matchedService != null) {
+        final slotHint = suggestedSlot != null
+            ? '\nTenho vaga ${PtBrFormat.relativeDayLabel(suggestedSlot).toLowerCase()} às ${PtBrFormat.time(suggestedSlot)}. Quer que eu reserve?'
+            : '';
+        return AiReplyResult(
+          text:
+              'Olá! ✨ O ${matchedService.name} está ${PtBrFormat.currency(matchedService.price)} (${matchedService.durationMinutes} min).\n${matchedService.description}$slotHint',
+          suggestedBooking: draftBooking,
+        );
+      }
+      final list = activeServices
+          .take(5)
+          .map((s) => '• ${s.name}: ${PtBrFormat.currency(s.price)}')
+          .join('\n');
+      return AiReplyResult(
+        text:
+            'Oi! Aqui é ${profile.assistantName}, da ${profile.businessName} ✨\nConfira nossos principais ${NicheConfig.servicePlural}:\n$list\n\nQual você gostaria de agendar?',
+      );
+    }
+
+    if (draftBooking != null) {
+      return AiReplyResult(
+        text:
+            'Perfeito! Separei uma opção para *${draftBooking.serviceName}* (${PtBrFormat.currency(draftBooking.price)}) em *${PtBrFormat.relativeDayLabel(draftBooking.dateTime)} às ${PtBrFormat.time(draftBooking.dateTime)}*.\nToque no botão abaixo para confirmar direto na agenda!',
+        suggestedBooking: draftBooking,
+      );
+    }
+
+    final slotSummary = nextFreeSlots.isEmpty
+        ? 'Me diga o melhor dia da semana para eu verificar um encaixe.'
+        : 'Próximos horários livres: ${nextFreeSlots.take(3).map((d) => '${PtBrFormat.relativeDayLabel(d)} ${PtBrFormat.time(d)}').join(' • ')}.';
+    return AiReplyResult(
+      text:
+          'Oi! Aqui é ${profile.assistantName}, da ${profile.businessName} 😊\n$slotSummary\nSe preferir, peça a tabela de valores ou clique no nosso link ${NicheConfig.publicRoute}!',
+    );
+  }
+
+  static ServiceItem? _matchService(String lower, List<ServiceItem> services) {
+    for (final s in services) {
+      final words = s.name
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .where((w) => w.length >= 4);
+      for (final w in words) {
+        if (lower.contains(w)) return s;
+      }
+    }
+    return services.isNotEmpty ? services.first : null;
+  }
+
+  static String _buildBusinessSnapshot({
+    required BusinessProfile profile,
+    required List<ServiceItem> services,
+    required List<Booking> todayBookings,
+    required List<Booking> pendingOnlineRequests,
+    required List<ReturnOpportunity> returnOpportunities,
+    required double realizedMonthIncome,
+    required double expectedMonthIncome,
+    required double monthExpenses,
+    required List<DateTime> nextFreeSlots,
+  }) {
+    final recoverable = returnOpportunities.fold<double>(
+      0,
+      (sum, item) => sum + item.estimatedRevenue,
+    );
+    return '''
+Negócio: ${profile.businessName} (Responsável: ${profile.ownerName})
+Atendimentos hoje: ${todayBookings.length}
+Pedidos online pendentes: ${pendingOnlineRequests.length}
+Receita realizada no mês: ${PtBrFormat.currency(realizedMonthIncome)}
+Receita prevista (confirmados): ${PtBrFormat.currency(expectedMonthIncome)}
+Despesas do mês: ${PtBrFormat.currency(monthExpenses)}
+Saldo líquido: ${PtBrFormat.currency(realizedMonthIncome - monthExpenses)}
+Radar de retorno: ${returnOpportunities.length} ${NicheConfig.customerPlural} (${PtBrFormat.currency(recoverable)} recuperáveis)
+Próximas vagas: ${nextFreeSlots.take(4).map(PtBrFormat.dateTime).join(', ')}
+Serviços ativos: ${services.where((s) => s.active).map((s) => '${s.name} (${PtBrFormat.currency(s.price)})').join('; ')}
+''';
+  }
+
+  static String _deterministicManagerReply({
+    required String prompt,
+    required BusinessProfile profile,
+    required List<ServiceItem> services,
+    required List<Booking> todayBookings,
+    required List<Booking> pendingOnlineRequests,
+    required List<ReturnOpportunity> returnOpportunities,
+    required double realizedMonthIncome,
+    required double expectedMonthIncome,
+    required double monthExpenses,
+    required List<DateTime> nextFreeSlots,
+  }) {
+    final lower = prompt.toLowerCase();
+    final recoverable = returnOpportunities.fold<double>(
+      0,
+      (sum, item) => sum + item.estimatedRevenue,
+    );
+
+    if (lower.contains('caixa') ||
+        lower.contains('fatur') ||
+        lower.contains('receit') ||
+        lower.contains('dinheiro')) {
+      final net = realizedMonthIncome - monthExpenses;
+      return '📊 *Panorama Financeiro — ${profile.businessName}*\n\n'
+          '• Realizado no mês: *${PtBrFormat.currency(realizedMonthIncome)}*\n'
+          '• Previsto (confirmados): *${PtBrFormat.currency(expectedMonthIncome)}*\n'
+          '• Despesas: *${PtBrFormat.currency(monthExpenses)}*\n'
+          '• Saldo líquido: *${PtBrFormat.currency(net)}*\n\n'
+          '💡 Você ainda tem *${PtBrFormat.currency(recoverable)}* no Radar de Retorno (${returnOpportunities.length} ${NicheConfig.customerPlural}).';
+    }
+
+    if (lower.contains('retorn') || lower.contains('radar') || lower.contains('inativ')) {
+      if (returnOpportunities.isEmpty) {
+        return '✨ Todos os ${NicheConfig.customerPlural} estão em dia com o ciclo de retorno!';
+      }
+      final top = returnOpportunities.take(3).map((op) {
+        return '• *${op.customer.name}* — ${op.lastServiceName} (há ${op.daysSinceLastVisit} dias • ${PtBrFormat.currency(op.estimatedRevenue)})';
+      }).join('\n');
+      return '🎯 *Dinheiro na Mesa (${PtBrFormat.currency(recoverable)})*\n\n$top\n\n'
+          'Dispare as mensagens 1-clique pela aba *Meu Dia* ou *Clientes* (custo: 0 créditos de IA!).';
+    }
+
+    if (lower.contains('post') ||
+        lower.contains('instagram') ||
+        lower.contains('legenda') ||
+        lower.contains('story')) {
+      final featured = services.where((s) => s.active).firstOrNull;
+      final srvName = featured?.name ?? 'nosso atendimento assinatura';
+      final slotHint = nextFreeSlots.isNotEmpty
+          ? 'Últimas vagas abertas a partir de ${PtBrFormat.relativeDayLabel(nextFreeSlots.first)} às ${PtBrFormat.time(nextFreeSlots.first)}.'
+          : 'Agenda da semana quase completa!';
+      return '📸 *Sugestão de Legenda para Instagram*\n\n'
+          '"Cuidar de você não precisa ficar para depois ✨\n'
+          'No ${profile.businessName}, o protocolo $srvName une técnica, calma e atenção aos detalhes.\n\n'
+          '$slotHint\n'
+          'Reserve online em segundos pelo link da bio 👇"';
+    }
+
+    if (lower.contains('vaga') || lower.contains('horár') || lower.contains('agenda')) {
+      final slots = nextFreeSlots.take(5).map((d) {
+        return '• ${PtBrFormat.relativeDayLabel(d)} às ${PtBrFormat.time(d)}';
+      }).join('\n');
+      return '🗓️ *Resumo da Agenda*\n\n'
+          'Hoje: *${todayBookings.length}* atendimento(s) • *${pendingOnlineRequests.length}* pedido(s) online pendente(s).\n\n'
+          'Próximos horários livres:\n${slots.isEmpty ? 'Sem vagas nos próximos dias.' : slots}';
+    }
+
+    return 'Olá, ${profile.ownerName}! Aqui é ${profile.assistantName} ✨\n\n'
+        '• Hoje: *${todayBookings.length}* atendimento(s) | *${pendingOnlineRequests.length}* pedido(s) online para aprovar\n'
+        '• Caixa realizado no mês: *${PtBrFormat.currency(realizedMonthIncome)}*\n'
+        '• Radar de Retorno: *${returnOpportunities.length}* ${NicheConfig.customerPlural} (*${PtBrFormat.currency(recoverable)}* recuperáveis)\n\n'
+        'Pergunte sobre *caixa*, *vagas*, *retorno* ou peça uma *legenda de Instagram*.';
+  }
+
+  static Future<String?> _callGemini({
+    required String apiKey,
+    required String systemInstruction,
+    required String userPrompt,
+    http.Client? httpClient,
+  }) async {
+    final client = httpClient ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$apiKey',
+      );
+      final response = await client
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'system_instruction': {
+                'parts': [
+                  {'text': systemInstruction},
+                ],
+              },
+              'contents': [
+                {
+                  'role': 'user',
+                  'parts': [
+                    {'text': userPrompt},
+                  ],
+                },
+              ],
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return null;
+      }
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map) return null;
+      final candidates = decoded['candidates'];
+      if (candidates is! List || candidates.isEmpty) return null;
+      final content = candidates.first['content'];
+      if (content is! Map) return null;
+      final parts = content['parts'];
+      if (parts is! List || parts.isEmpty) return null;
+      final text = parts.first['text']?.toString().trim();
+      return (text != null && text.isNotEmpty) ? text : null;
+    } catch (_) {
+      return null;
+    } finally {
+      if (httpClient == null) {
+        client.close();
+      }
+    }
+  }
+}

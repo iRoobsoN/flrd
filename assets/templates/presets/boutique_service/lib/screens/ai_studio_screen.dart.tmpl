@@ -1,0 +1,279 @@
+{{UI_IMPORT}}
+
+import '../state/business_store.dart';
+import '../theme/app_theme.dart';
+import '../utils/pt_br_format.dart';
+import '../widgets/boutique_components.dart';
+import '../widgets/dialogs/billing_dialog.dart';
+
+/// "IA & WhatsApp" dual studio using `LuxuryPillSwitch`:
+/// - **Assistente Gestora** (1 credit) — reads live cashflow, slots, return radar, IG captions.
+/// - **Simulador WhatsApp** (1 credit) — tests client responses using real catalog prices
+///   and creates bookings directly in the agenda.
+class AiStudioScreen extends StatefulWidget {
+  final BusinessStore store;
+
+  const AiStudioScreen({super.key, required this.store});
+
+  @override
+  State<AiStudioScreen> createState() => _AiStudioScreenState();
+}
+
+class _AiStudioScreenState extends State<AiStudioScreen> {
+  int _tab = 0;
+  final TextEditingController _inputCtrl = TextEditingController();
+
+  static const List<String> _managerQuickPrompts = [
+    'Como está meu caixa?',
+    'Quem está no radar de retorno?',
+    'Próximas vagas livres',
+    'Crie uma legenda para Instagram',
+  ];
+
+  static const List<String> _whatsappQuickPrompts = [
+    'Olá, qual o valor dos serviços?',
+    'Quero agendar o próximo horário livre',
+    'Vocês têm vaga amanhã?',
+  ];
+
+  @override
+  void dispose() {
+    _inputCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send([String? preset]) async {
+    final text = (preset ?? _inputCtrl.text).trim();
+    if (text.isEmpty || widget.store.isBusyAi) return;
+    _inputCtrl.clear();
+
+    final err = _tab == 0
+        ? await widget.store.sendManagerPrompt(text)
+        : await widget.store.sendWhatsappSimulation(text);
+
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          action: SnackBarAction(
+            label: 'Créditos',
+            textColor: AppColors.accent,
+            onPressed: () => BillingDialog.show(context, widget.store),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store;
+    final messages = _tab == 0 ? store.managerMessages : store.whatsappMessages;
+    final quickPrompts =
+        _tab == 0 ? _managerQuickPrompts : _whatsappQuickPrompts;
+    final suggestedBooking = _tab == 1 ? store.pendingWhatsappBooking : null;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        18,
+        12,
+        18,
+        LuxuryLayout.fixedViewportBottomPadding(context),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: LuxuryPillSwitch(
+                      options: const ['Assistente Gestora', 'Simulador WhatsApp'],
+                      selectedIndex: _tab,
+                      onChanged: (idx) => setState(() => _tab = idx),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: LuxuryBadge(
+                        label: store.profile.hasLiveAiKey
+                            ? 'Gemini Live ativo • 1 cr/msg'
+                            : 'Modo Demo local • 1 cr/msg',
+                        background: store.profile.hasLiveAiKey
+                            ? AppColors.successSoft
+                            : AppColors.primarySoft,
+                        foreground: store.profile.hasLiveAiKey
+                            ? AppColors.success
+                            : AppColors.primaryDark,
+                        icon: Icons.auto_awesome_rounded,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TextButton(
+                    onPressed: () => BillingDialog.show(context, store),
+                    child: Text(
+                      '${store.billing.totalAvailableCredits} créditos',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: messages.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 10),
+                  itemBuilder: (context, idx) {
+                    final msg = messages[idx];
+                    return Align(
+                      alignment: msg.isUser
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 580),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: msg.isUser
+                                ? AppColors.espresso
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: msg.isUser
+                                ? null
+                                : Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                msg.text,
+                                style: TextStyle(
+                                  color:
+                                      msg.isUser ? Colors.white : AppColors.ink,
+                                  fontSize: 13.5,
+                                  height: 1.45,
+                                ),
+                              ),
+                              if (msg.badge != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  msg.badge!,
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (suggestedBooking != null) ...[
+                const SizedBox(height: 8),
+                LuxuryCard(
+                  color: AppColors.successSoft,
+                  borderColor: AppColors.success.withValues(alpha: 0.4),
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${suggestedBooking.serviceName} • ${PtBrFormat.dateTime(suggestedBooking.dateTime)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: () async {
+                          final err =
+                              await store.confirmWhatsappSuggestedBooking();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                err ?? 'Agendamento adicionado à agenda!',
+                              ),
+                            ),
+                          );
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                        ),
+                        child: const Text('Agendar'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: quickPrompts
+                      .map(
+                        (q) => Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ActionChip(
+                            label: Text(q, style: const TextStyle(fontSize: 11.5)),
+                            onPressed: () => _send(q),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _inputCtrl,
+                      onSubmitted: (_) => _send(),
+                      decoration: InputDecoration(
+                        hintText: _tab == 0
+                            ? 'Pergunte para ${store.profile.assistantName}...'
+                            : 'Simule uma mensagem de WhatsApp...',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: store.isBusyAi ? null : () => _send(),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.all(14),
+                    ),
+                    child: store.isBusyAi
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.send_rounded, size: 19),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

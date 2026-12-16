@@ -1,0 +1,186 @@
+{{UI_IMPORT}}
+
+import '../../state/tenant_session_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../../widgets/boutique_components.dart';
+
+/// Optional SaaS founder console (requires custom claim `superAdmin: true` in prod).
+class SuperAdminScreen extends StatefulWidget {
+  final TenantSessionStore session;
+
+  const SuperAdminScreen({super.key, required this.session});
+
+  @override
+  State<SuperAdminScreen> createState() => _SuperAdminScreenState();
+}
+
+class _SuperAdminScreenState extends State<SuperAdminScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.session,
+      builder: (context, _) {
+        final tenants = widget.session.allDirectoryTenants.where((t) {
+          if (_query.trim().isEmpty) return true;
+          final q = _query.toLowerCase();
+          return t.businessName.toLowerCase().contains(q) ||
+              t.slug.toLowerCase().contains(q);
+        }).toList();
+        final activeCount = widget.session.allDirectoryTenants
+            .where((t) => t.status == 'active')
+            .length;
+
+        return Scaffold(
+          backgroundColor: AppColors.bgOf(context),
+          appBar: AppBar(title: const Text('SuperAdmin • Console SaaS')),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LayoutBuilder(
+                      builder: (ctx, c) {
+                        final cols = c.maxWidth >= 600 ? 3 : 2;
+                        return GridView(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: cols,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            mainAxisExtent: 120,
+                          ),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            LuxuryKpiTile(
+                              label: 'MRR Estimado',
+                              value: PtBrFormat.currency(
+                                widget.session.totalEstimatedMrr,
+                              ),
+                              icon: Icons.trending_up_rounded,
+                              accentColor: AppColors.success,
+                              softColor: AppColors.successSoft,
+                            ),
+                            LuxuryKpiTile(
+                              label: 'Tenants Ativos',
+                              value: '$activeCount',
+                              hint:
+                                  '${widget.session.allDirectoryTenants.length} total',
+                              icon: Icons.hub_outlined,
+                            ),
+                            LuxuryKpiTile(
+                              label: 'Regras Firestore',
+                              value: 'Claim RBAC',
+                              hint: 'superAdmin: true',
+                              icon: Icons.verified_user_outlined,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.search_rounded),
+                        hintText: 'Filtrar empresa ou slug...',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...tenants.map(
+                      (t) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LuxuryCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          t.businessName,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14.5,
+                                          ),
+                                        ),
+                                        Text(
+                                          'slug: ${t.slug} • ${t.plan.toUpperCase()} • ${t.creditsRemaining} cr • ${PtBrFormat.currency(t.estimatedMrr)}/mês',
+                                          style: TextStyle(
+                                            color: AppColors.mutedOf(context),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  LuxuryBadge(
+                                    label: t.status.toUpperCase(),
+                                    background: t.status == 'active'
+                                        ? AppColors.successSoft
+                                        : (t.status == 'paused'
+                                            ? AppColors.alertSoft
+                                            : AppColors.accentSoft),
+                                    foreground: t.status == 'active'
+                                        ? AppColors.success
+                                        : (t.status == 'paused'
+                                            ? AppColors.alert
+                                            : AppColors.ink),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  OutlinedButton.icon(
+                                    onPressed: () =>
+                                        widget.session.grantTenantCredits(t.id, 100),
+                                    icon: const Icon(
+                                      Icons.auto_awesome_rounded,
+                                      size: 15,
+                                    ),
+                                    label: const Text('+100 Créditos'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        widget.session.toggleTenantPaused(t.id),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: t.status == 'paused'
+                                          ? AppColors.success
+                                          : AppColors.alert,
+                                    ),
+                                    child: Text(
+                                      t.status == 'paused'
+                                          ? 'Reativar'
+                                          : 'Pausar Tenant',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

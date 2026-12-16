@@ -1,0 +1,218 @@
+{{UI_IMPORT}}
+
+import '../../state/business_store.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/pt_br_format.dart';
+import '../boutique_components.dart';
+
+class BillingDialog extends StatelessWidget {
+  final BusinessStore store;
+
+  const BillingDialog({super.key, required this.store});
+
+  static Future<void> show(BuildContext context, BusinessStore store) {
+    return showAdaptiveLuxuryModal<void>(
+      context: context,
+      builder: (_) => ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => BillingDialog(store: store),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = store.billing;
+    final ratio = b.monthlyAllowance > 0
+        ? (b.creditsRemaining / b.monthlyAllowance).clamp(0.0, 1.0)
+        : 0.0;
+
+    return LuxuryModalFrame(
+      title: 'Créditos de IA & Plano',
+      subtitle: 'Governança transparente • Fluxos determinísticos custam 0 créditos',
+      icon: Icons.auto_awesome_rounded,
+      footer: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => store.addExtraCredits(50),
+              child: const Text('+50 Extras (Demo)'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton(
+              onPressed: () => store.simulateMonthlyCreditReset(),
+              child: const Text('Simular Renovação'),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.espresso, AppColors.primaryDark],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    LuxuryBadge(
+                      label: '${b.planLabel} • ${b.statusLabel}',
+                      background: Colors.white.withValues(alpha: 0.16),
+                      foreground: Colors.white,
+                    ),
+                    if (b.nextDueDate != null)
+                      Text(
+                        'Próx. reset: ${PtBrFormat.shortDate(b.nextDueDate!)}',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.78),
+                          fontSize: 11.5,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  '${b.totalAvailableCredits} créditos disponíveis',
+                  style: AppTheme.displayStyle(
+                    fontSize: 24,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${b.creditsRemaining}/${b.monthlyAllowance} da franquia mensal + ${b.extraCredits} extras',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 7,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Tabela de Consumo Transparente',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          const _CostRow(label: 'Link público /#/agendar', cost: '0 créditos', free: true),
+          const _CostRow(label: 'Radar de Retorno + WhatsApp', cost: '0 créditos', free: true),
+          const _CostRow(label: 'Briefing, alertas & voz offline', cost: '0 créditos', free: true),
+          const _CostRow(label: 'Assistente Gestora (chat)', cost: '1 crédito'),
+          const _CostRow(label: 'Simulador WhatsApp IA', cost: '1 crédito'),
+          const _CostRow(label: 'Nota Pós-Atendimento por Voz', cost: '2 créditos'),
+          const SizedBox(height: 16),
+          Text(
+            'Extrato recente (${b.ledger.length}/50)',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          if (b.ledger.isEmpty)
+            const Text(
+              'Nenhuma movimentação registrada ainda.',
+              style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+            )
+          else
+            ...b.ledger.take(12).map(
+                  (entry) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                entry.action,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                              Text(
+                                '${PtBrFormat.dateTime(entry.timestamp)} • ${entry.note}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          entry.delta >= 0 ? '+${entry.delta}' : '${entry.delta}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: entry.delta >= 0
+                                ? AppColors.success
+                                : AppColors.primaryDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CostRow extends StatelessWidget {
+  final String label;
+  final String cost;
+  final bool free;
+
+  const _CostRow({
+    required this.label,
+    required this.cost,
+    this.free = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: const TextStyle(fontSize: 12.5)),
+          ),
+          LuxuryBadge(
+            label: cost,
+            background: free ? AppColors.successSoft : AppColors.primarySoft,
+            foreground: free ? AppColors.success : AppColors.primaryDark,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -64,6 +64,58 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
       : super(
           MarketplaceState(
             templates: [
+              MarketplaceTemplate(
+                id: 'boutique-service-os',
+                title: 'Boutique Service OS — Whitelabel Multi-Nicho',
+                author: 'Robson David (@iRoobsoN)',
+                category: 'Whitelabel',
+                description:
+                    'Motor whitelabel oficial e auditado para negócios de serviço recorrente (Estética, Barbearia, Odontologia, Pet Shop, Pilates, Psicologia ou qualquer nicho via Gemini JSON). Inclui 6 telas, 9 modais adaptativos, link público /#/agendar (0 créditos IA), Radar de Retorno no WhatsApp, voz offline e sync Firestore com política zero-segredos.',
+                priceUsd: 0.0,
+                rating: 5.0,
+                reviewsCount: 142,
+                downloadsCount: 1980,
+                screensCount: 6,
+                preset: PresetType.boutiqueService,
+                navigationStyle: NavigationStyle.adaptiveRail,
+                tags: const [
+                  'Whitelabel',
+                  'Multi-Nicho',
+                  'Firestore',
+                  'Agendamento',
+                  'WhatsApp',
+                  'Official',
+                ],
+                features: const [
+                  '6 telas completas + 9 modais adaptativos (BottomSheet mobile / Dialog desktop)',
+                  '6 NichePacks prontos + gerador Gemini JSON para qualquer nicho',
+                  'Link público determinístico /#/agendar (0 créditos IA) com aprovação anti-spam',
+                  'Radar de Retorno ("Dinheiro na Mesa") com mensagens WhatsApp 1-clique',
+                  'Voz neural offline nativa (Android MediaPlayer / Web Audio) sem plugins pesados',
+                  'firestore.rules endurecidas (Demo Single-Tenant ou Produção Auth LGPD)',
+                ],
+                accentColor: const Color(0xFF9E6B5B),
+                icon: Icons.storefront_rounded,
+                initialNichePack: NichePack.defaultPack,
+                manifest: const TemplateManifestContext(
+                  designSystem:
+                      'Boutique Editorial • Playfair Display + Plus Jakarta Sans • Warm Surface Cards (radius 22)',
+                  stateManagement:
+                      'BusinessStore (ChangeNotifier) + SharedPreferences + Cloud Firestore Realtime',
+                  routingPattern:
+                      'Dual Route (Admin HomeShell \'/\' + Public Zero-AI Booking \'/#/agendar\')',
+                  screenNames: [
+                    'DashboardScreen',
+                    'AgendaScreen',
+                    'CustomersScreen',
+                    'ServicesFinanceScreen',
+                    'AiStudioScreen',
+                    'PublicBookingScreen',
+                  ],
+                  aiPromptRules:
+                      'Consumir sempre AppColors, AppTheme.displayStyle() e AppShadows. Usar LuxuryLayout.scrollableBottomPadding/fixedViewportBottomPadding e showAdaptiveLuxuryModal. NUNCA persistir geminiApiKey no Firestore. Manter fluxos determinísticos com 0 créditos IA.',
+                ),
+              ),
               const MarketplaceTemplate(
                 id: 'novabank-fintech',
                 title: 'NovaBank - Fintech & Crypto MVP',
@@ -293,6 +345,34 @@ final marketplaceProvider =
 final marketplaceKnownFingerprintsProvider =
     Provider<List<TemplateFingerprint>>((ref) {
   return [
+    const TemplateFingerprint(
+      templateId: 'Boutique Service OS — Whitelabel Multi-Nicho',
+      classDeclarations: {
+        'BoutiqueServiceApp',
+        'HomeShell',
+        'DashboardScreen',
+        'AgendaScreen',
+        'CustomersScreen',
+        'ServicesFinanceScreen',
+        'AiStudioScreen',
+        'PublicBookingScreen',
+        'BusinessStore',
+      },
+      widgetDeclarations: {
+        'LuxuryCard',
+        'LuxuryModalFrame',
+        'LuxuryPillSwitch',
+        'LuxuryKpiTile',
+      },
+      routePaths: {'/', '/agendar'},
+      relativeFilePaths: {
+        'lib/main.dart',
+        'lib/screens/home_shell.dart',
+        'lib/screens/dashboard_screen.dart',
+        'lib/screens/public_booking_screen.dart',
+        'lib/state/business_store.dart',
+      },
+    ),
     const TemplateFingerprint(
       templateId: 'NovaBank - Fintech & Crypto MVP',
       classDeclarations: {

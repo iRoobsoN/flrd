@@ -1,0 +1,304 @@
+{{UI_IMPORT}}
+{{GOOGLE_FONTS_IMPORT}}
+
+/// Semantic Boutique Editorial palette generated from the active `NichePack`
+/// (or derived dynamically from the custom seed color chosen in FLRD Step 4).
+class AppColors {
+  AppColors._();
+
+  static const Color background = Color(0x{{PALETTE_BACKGROUND}});
+  static const Color surface = Color(0x{{PALETTE_SURFACE}});
+  static const Color surfaceWarm = Color(0x{{PALETTE_SURFACE_WARM}});
+  static const Color border = Color(0x{{PALETTE_BORDER}});
+
+  static const Color darkBackground = Color(0xFF151311);
+  static const Color darkSurface = Color(0xFF1F1C19);
+  static const Color darkSurfaceWarm = Color(0xFF2A2521);
+  static const Color darkBorder = Color(0xFF3A342E);
+  static const Color darkInk = Color(0xFFF6F2EC);
+  static const Color darkMuted = Color(0xFFA9A098);
+
+  static const Color primary = Color(0x{{PALETTE_PRIMARY}});
+  static const Color primaryDark = Color(0x{{PALETTE_PRIMARY_DARK}});
+  static const Color primarySoft = Color(0x{{PALETTE_PRIMARY_SOFT}});
+
+  static const Color secondary = Color(0x{{PALETTE_SECONDARY}});
+  static const Color secondarySoft = Color(0x{{PALETTE_SECONDARY_SOFT}});
+
+  static const Color accent = Color(0x{{PALETTE_ACCENT}});
+  static const Color accentSoft = Color(0x{{PALETTE_ACCENT_SOFT}});
+
+  static const Color ink = Color(0x{{PALETTE_INK}});
+  static const Color espresso = Color(0x{{PALETTE_INK}});
+  static const Color muted = Color(0x{{PALETTE_MUTED}});
+
+  static const Color alert = Color(0x{{PALETTE_ALERT}});
+  static const Color alertSoft = Color(0x{{PALETTE_ALERT_SOFT}});
+
+  static const Color success = secondary;
+  static const Color successSoft = secondarySoft;
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bgOf(BuildContext context) =>
+      isDark(context) ? darkBackground : background;
+
+  static Color surfaceOf(BuildContext context) =>
+      isDark(context) ? darkSurface : surface;
+
+  static Color surfaceWarmOf(BuildContext context) =>
+      isDark(context) ? darkSurfaceWarm : surfaceWarm;
+
+  static Color borderOf(BuildContext context) =>
+      isDark(context) ? darkBorder : border;
+
+  static Color inkOf(BuildContext context) =>
+      isDark(context) ? darkInk : ink;
+
+  static Color mutedOf(BuildContext context) =>
+      isDark(context) ? darkMuted : muted;
+
+  static Color primaryOf(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+
+  static Color? parseHex(String? raw) {
+    final cleaned = (raw ?? '')
+        .trim()
+        .toUpperCase()
+        .replaceAll('#', '')
+        .replaceAll('0X', '');
+    if (cleaned.length != 6) return null;
+    final parsed = int.tryParse('FF$cleaned', radix: 16);
+    return parsed != null ? Color(parsed) : null;
+  }
+
+  static String toHex(Color color) {
+    final argb = color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
+    return '#${argb.substring(2)}';
+  }
+}
+
+class AppShadows {
+  AppShadows._();
+
+  static List<BoxShadow> get soft => [
+        BoxShadow(
+          color: AppColors.ink.withValues(alpha: 0.05),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
+        ),
+      ];
+
+  static List<BoxShadow> get floatingDock => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.28),
+          blurRadius: 28,
+          offset: const Offset(0, 12),
+        ),
+      ];
+
+  static List<BoxShadow> get hero => [
+        BoxShadow(
+          color: AppColors.primaryDark.withValues(alpha: 0.24),
+          blurRadius: 24,
+          offset: const Offset(0, 10),
+        ),
+      ];
+}
+
+class AppTheme {
+  AppTheme._();
+
+  static TextStyle displayStyle({
+    double fontSize = 24,
+    FontWeight fontWeight = FontWeight.w600,
+    Color? color,
+    double? height,
+    double letterSpacing = -0.3,
+  }) {
+{{DISPLAY_STYLE_BODY}}
+  }
+
+  static TextStyle bodyStyle({
+    double fontSize = 14,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? color,
+    double? height,
+  }) {
+    return TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+    );
+  }
+
+  static ThemeData get lightTheme => buildLightTheme();
+
+  static ThemeData get darkTheme => buildDarkTheme();
+
+  /// Builds the editorial light theme with optional live per-tenant [primaryOverride].
+  static ThemeData buildLightTheme({Color? primaryOverride}) {
+    final activePrimary = primaryOverride ?? AppColors.primary;
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: activePrimary,
+      brightness: Brightness.light,
+      primary: activePrimary,
+      secondary: AppColors.secondary,
+      tertiary: AppColors.accent,
+      surface: AppColors.surface,
+      error: AppColors.alert,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: AppColors.background,
+{{BODY_FONT_FAMILY_LINE}}      dividerColor: AppColors.border,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.ink,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        elevation: 0,
+        centerTitle: false,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surfaceWarm.withValues(alpha: 0.65),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: activePrimary, width: 1.5),
+        ),
+        labelStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
+        hintStyle: TextStyle(
+          color: AppColors.muted.withValues(alpha: 0.8),
+          fontSize: 13,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: activePrimary,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          side: const BorderSide(color: AppColors.border),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.espresso,
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+  }
+
+  /// Builds the warm Obsidian dark theme when `enableDarkTheme` is enabled in FLRD.
+  static ThemeData buildDarkTheme({Color? primaryOverride}) {
+    final activePrimary = primaryOverride ?? AppColors.primary;
+    final liftedPrimary = HSLColor.fromColor(activePrimary)
+        .withLightness(
+          HSLColor.fromColor(activePrimary).lightness.clamp(0.54, 0.72),
+        )
+        .toColor();
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: activePrimary,
+      brightness: Brightness.dark,
+      primary: liftedPrimary,
+      secondary: AppColors.accent,
+      surface: AppColors.darkSurface,
+      error: const Color(0xFFEF6B6B),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: AppColors.darkBackground,
+{{BODY_FONT_FAMILY_LINE}}      dividerColor: AppColors.darkBorder,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.darkBackground,
+        foregroundColor: AppColors.darkInk,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        elevation: 0,
+        centerTitle: false,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.darkSurfaceWarm,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: liftedPrimary, width: 1.5),
+        ),
+        labelStyle: const TextStyle(color: AppColors.darkMuted, fontSize: 13),
+        hintStyle: TextStyle(
+          color: AppColors.darkMuted.withValues(alpha: 0.75),
+          fontSize: 13,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: liftedPrimary,
+          foregroundColor: AppColors.darkBackground,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.darkInk,
+          side: const BorderSide(color: AppColors.darkBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.darkSurfaceWarm,
+        contentTextStyle: const TextStyle(color: AppColors.darkInk, fontSize: 13),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+  }
+}
