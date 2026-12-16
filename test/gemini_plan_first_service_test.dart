@@ -88,19 +88,19 @@ class HomeScreen extends StatelessWidget {
     test('prioritizes preferred Gemini 2.5 model and cascades cleanly', () {
       expect(
         GeminiAiService.buildModelCascade('gemini-2.5-flash'),
-        equals(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']),
+        equals(['gemini-2.5-flash', 'gemini-2.5-pro']),
       );
       expect(
         GeminiAiService.buildModelCascade('gemini-2.5-pro'),
-        equals(['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash']),
+        equals(['gemini-2.5-pro', 'gemini-2.5-flash']),
       );
       expect(
         GeminiAiService.buildModelCascade('gemini-1.5-flash'),
-        equals(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']),
+        equals(['gemini-2.5-flash', 'gemini-2.5-pro']),
       );
       expect(
         GeminiAiService.buildModelCascade(null),
-        equals(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']),
+        equals(['gemini-2.5-flash', 'gemini-2.5-pro']),
       );
     });
   });
@@ -171,7 +171,7 @@ class HomeScreen extends StatelessWidget {
 
   group('HTTP error diagnostics and Gemini 2.5 cascade', () {
     test(
-      'HTTP 401 returns AiResultSource.error with clear auth diagnostic and cascades through all 3 models',
+      'HTTP 401 returns AiResultSource.error with clear auth diagnostic and cascades through both models',
       () async {
         final requestedModels = <String>[];
         final mock401Client = _MockHttpClient((request) async {
@@ -194,15 +194,14 @@ class HomeScreen extends StatelessWidget {
           client: mock401Client,
         );
 
-        expect(requestedModels.length, 3);
+        expect(requestedModels.length, 2);
         expect(requestedModels[0], contains('gemini-2.5-flash:generateContent'));
         expect(requestedModels[1], contains('gemini-2.5-pro:generateContent'));
-        expect(requestedModels[2], contains('gemini-2.0-flash:generateContent'));
 
         expect(outcome.source, AiResultSource.error);
         expect(outcome.isSuccess, isFalse);
         expect(outcome.data, isNull);
-        expect(outcome.modelUsed, 'gemini-2.0-flash');
+        expect(outcome.modelUsed, 'gemini-2.5-pro');
         expect(outcome.errorMessage, contains('HTTP 401'));
         expect(outcome.errorMessage, contains('API key not valid'));
       },
@@ -226,10 +225,9 @@ class HomeScreen extends StatelessWidget {
           client: mock500Client,
         );
 
-        expect(requestedModels.length, 3);
+        expect(requestedModels.length, 2);
         expect(requestedModels[0], contains('gemini-2.5-flash'));
         expect(requestedModels[1], contains('gemini-2.5-pro'));
-        expect(requestedModels[2], contains('gemini-2.0-flash'));
 
         expect(outcome.source, AiResultSource.error);
         expect(outcome.data, isNull);
