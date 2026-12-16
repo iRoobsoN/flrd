@@ -36,6 +36,15 @@ jobs:
       - name: Build Windows Release Binary
         run: flutter build windows --release
 
+      - name: Bundle Visual C++ Runtime DLLs
+        shell: pwsh
+        run: |
+          $dlls = @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')
+          foreach ($dll in $dlls) {
+            Copy-Item "C:\Windows\System32\$dll" "build\windows\x64\runner\Release\$dll" -Force
+          }
+          Get-ChildItem "build\windows\x64\runner\Release" | Select-Object Name, Length
+
       - name: Compress Release Bundle to ZIP
         shell: pwsh
         run: |
