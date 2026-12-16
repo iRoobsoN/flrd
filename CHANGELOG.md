@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.1] - 2026-12-16
+
+### 🩹 Windows download fix
+
+* **Visual C++ runtime bundled**: the Windows zip now ships `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll` next to `flrd.exe`, so FLRD opens on machines without the Visual C++ Redistributable installed. The v0.3.0 zip failed to start on clean Windows installs with "VCRUNTIME140.dll was not found".
+
+---
+
 ## [0.3.0] - 2026-12-15
 
 ### ✨ Verified AI Generation & Build Diagnostics
