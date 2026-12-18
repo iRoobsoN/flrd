@@ -284,7 +284,7 @@ void main() {
           '[{"event":"app.started","params":{"appId":"app-linux-1"}}]',
         );
         await tester.pumpAndSettle();
-        expect(find.textContaining('Ao Vivo • Pixel 8'), findsOneWidget);
+        expect(find.textContaining('Live • Pixel 8'), findsOneWidget);
 
         await tester
             .tap(find.byKey(const ValueKey('android_hot_reload_button')));

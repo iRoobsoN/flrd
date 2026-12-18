@@ -206,21 +206,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify open source support section
-      expect(find.text('Apoie o Desenvolvimento Independente'), findsOneWidget);
-      expect(find.text('PIX (Brasil)'), findsOneWidget);
+      expect(find.text('Support Independent Development'), findsOneWidget);
+      expect(find.text('PIX (Brazil)'), findsOneWidget);
       expect(find.text('robson.dv14@gmail.com'), findsOneWidget);
-      expect(find.text('Copiar Chave'), findsOneWidget);
+      expect(find.text('Copy Key'), findsOneWidget);
 
       // Verify PayPal and GitHub cards
       expect(find.text('PayPal (Global)'), findsOneWidget);
       expect(find.text('GitHub Sponsors (@iRoobsoN)'), findsOneWidget);
 
       // Tap Copiar Chave
-      await tester.tap(find.text('Copiar Chave'));
+      await tester.tap(find.text('Copy Key'));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Chave Pix copiada com sucesso: robson.dv14@gmail.com'),
+        find.text('Pix key copied successfully: robson.dv14@gmail.com'),
         findsOneWidget,
       );
     });

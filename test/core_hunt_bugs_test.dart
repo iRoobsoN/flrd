@@ -158,9 +158,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Copiar Chave'), findsOneWidget);
+      expect(find.text('Copy Key'), findsOneWidget);
 
-      await tester.tap(find.text('Copiar Chave'));
+      await tester.tap(find.text('Copy Key'));
       await tester.pumpAndSettle();
       final exc3 = tester.takeException();
       if (exc3 != null) {

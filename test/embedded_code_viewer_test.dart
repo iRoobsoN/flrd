@@ -232,7 +232,7 @@ void main() {
 
       expect(savedCode, isNotNull);
       expect(savedCode, contains('class SettingsScreen extends StatelessWidget'));
-      expect(find.textContaining('Arquivo salvo com sucesso'), findsOneWidget);
+      expect(find.textContaining('File saved successfully'), findsOneWidget);
     });
 
     testWidgets('Copiar Código copies code to Clipboard and shows SnackBar', (tester) async {

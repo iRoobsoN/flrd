@@ -478,7 +478,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -494,8 +495,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                             ),
                           ),
                         ],
+                        ),
                       ),
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -511,8 +514,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                             ),
                           ),
                         ],
+                        ),
                       ),
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -528,6 +533,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                             ),
                           ),
                         ],
+                        ),
                       ),
                     ],
                   ),

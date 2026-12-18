@@ -268,11 +268,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Publicar Template no Marketplace FLRD'), findsOneWidget);
-      expect(find.text('Categoria & Regra de Piso de Preço'), findsOneWidget);
-      expect(find.text('Seu Repasse (75%)'), findsOneWidget);
-      expect(find.text('Piso Exigido'), findsOneWidget);
-      expect(find.text('Executar Auditoria'), findsOneWidget);
+      expect(find.text('Publish Template on the FLRD Marketplace'), findsOneWidget);
+      expect(find.text('Category & Price Floor Rule'), findsOneWidget);
+      expect(find.text('Your Payout (75%)'), findsOneWidget);
+      expect(find.text('Required Floor'), findsOneWidget);
+      expect(find.text('Run Audit'), findsOneWidget);
     });
 
     testWidgets('Triggers audit and shows results checklist on click', (tester) async {
@@ -289,7 +289,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final auditButton = find.text('Executar Auditoria');
+      final auditButton = find.text('Run Audit');
       expect(auditButton, findsOneWidget);
 
       await tester.runAsync(() async {
@@ -298,9 +298,9 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.text('Piso de Preço Respeitado'), findsOneWidget);
-      expect(find.text('Segurança & Ausência de Chaves Privadas'), findsOneWidget);
-      expect(find.textContaining('Originalidade & Anti-Plágio'), findsOneWidget);
+      expect(find.text('Price Floor Respected'), findsOneWidget);
+      expect(find.text('Security & No Private Keys'), findsOneWidget);
+      expect(find.textContaining('Originality & Anti-Plagiarism'), findsOneWidget);
     });
 
     testWidgets('Shows warning when currency input is below floor or zero', (tester) async {
@@ -317,20 +317,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final priceField = find.widgetWithText(TextField, 'Preço Pretendido (\$ USD)');
+      final priceField = find.widgetWithText(TextField, 'Asking Price (\$ USD)');
       expect(priceField, findsOneWidget);
 
       // Enter price below floor
       await tester.enterText(priceField, '10');
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Preço abaixo do piso'), findsOneWidget);
+      expect(find.textContaining('Price below the floor'), findsOneWidget);
 
       // Enter 0
       await tester.enterText(priceField, '0');
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Preço abaixo do piso'), findsOneWidget);
+      expect(find.textContaining('Price below the floor'), findsOneWidget);
     });
   });
 }

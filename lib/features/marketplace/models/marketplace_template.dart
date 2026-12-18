@@ -63,6 +63,30 @@ class MarketplaceTemplate {
     this.isLocked = true,
   });
 
+  MarketplaceTemplate copyWith({bool? isLocked, double? priceUsd}) {
+    return MarketplaceTemplate(
+      id: id,
+      title: title,
+      author: author,
+      category: category,
+      description: description,
+      priceUsd: priceUsd ?? this.priceUsd,
+      rating: rating,
+      reviewsCount: reviewsCount,
+      downloadsCount: downloadsCount,
+      screensCount: screensCount,
+      preset: preset,
+      navigationStyle: navigationStyle,
+      tags: tags,
+      features: features,
+      accentColor: accentColor,
+      icon: icon,
+      manifest: manifest,
+      initialNichePack: initialNichePack,
+      isLocked: isLocked ?? this.isLocked,
+    );
+  }
+
   bool get isFree => !isLocked && priceUsd == 0.0;
   String get formattedPrice => isLocked
       ? tr('EM BREVE', 'COMING SOON')

@@ -319,7 +319,7 @@ void main() {
       );
     });
 
-    test('connects via VM Service RPC, disposes inspector group, and updates on Flutter.Navigation', () async {
+    test('connects via VM Service RPC, polls with objectGroup, disposes group only on stop, and updates on Flutter.Navigation', () async {
       final channel = _FakeVmChannel();
       var onSettings = false;
       channel.rpcHandler = (method, params) {
@@ -358,10 +358,24 @@ void main() {
 
       expect(received, isNotEmpty);
       expect(received.last.widgetName, 'HomePage');
+      // The inspector group parameter is 'objectGroup', not 'groupName':
+      // the wrong name throws a null-check error inside the debugged app
+      // on every poll. The stable group is disposed only on stop().
+      final treeCalls = channel.sentMessages.where(
+        (m) => m['method'] == 'ext.flutter.inspector.getRootWidgetSummaryTree',
+      );
+      expect(treeCalls, isNotEmpty);
+      expect(
+        treeCalls.every(
+          (m) => (m['params'] as Map?)?['objectGroup'] != null &&
+              (m['params'] as Map?)?['groupName'] == null,
+        ),
+        isTrue,
+      );
       expect(
         channel.sentMessages
             .any((m) => m['method'] == 'ext.flutter.inspector.disposeGroup'),
-        isTrue,
+        isFalse,
       );
 
       // Simulate user navigating to /settings on the connected phone
@@ -374,6 +388,13 @@ void main() {
       expect(
         received.last.filePath,
         'lib/features/settings/presentation/settings_page.dart',
+      );
+
+      await tracker.stop();
+      expect(
+        channel.sentMessages
+            .any((m) => m['method'] == 'ext.flutter.inspector.disposeGroup'),
+        isTrue,
       );
     });
 

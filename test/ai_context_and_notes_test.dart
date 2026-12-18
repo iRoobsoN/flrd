@@ -386,10 +386,10 @@ class CheckoutScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
-      expect(find.text('Cota Ilimitada / BYOK Livre'), findsOneWidget);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('Unlimited Quota / Free BYOK'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
-      expect(find.text('⚡ Gerenciar Plano / Inscrição'), findsOneWidget);
+      expect(find.text('⚡ Manage Plan / Subscription'), findsOneWidget);
     });
 
     testWidgets('Shows "Gerenciar Plano / Inscrição" button opening settings', (tester) async {
@@ -407,7 +407,7 @@ class CheckoutScreen extends StatelessWidget {
       await tester.tap(find.text('Open Generator'));
       await tester.pumpAndSettle();
 
-      final manageBtn = find.text('⚡ Gerenciar Plano / Inscrição');
+      final manageBtn = find.text('⚡ Manage Plan / Subscription');
       expect(manageBtn, findsOneWidget);
       await tester.tap(manageBtn);
       await tester.pumpAndSettle();
@@ -469,7 +469,7 @@ class CheckoutScreen extends StatelessWidget {
       expect(authNotifier.state.creditsRemaining, equals(185));
       expect(find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
       expect(
-        find.textContaining('Chave Gemini (BYOK) necessária'),
+        find.textContaining('Gemini (BYOK) key required'),
         findsAtLeastNWidgets(2),
       );
     });
@@ -601,7 +601,7 @@ class PaymentScreen extends StatelessWidget {
 
       // RouteNode must NOT be added when analyzer fails
       expect(container.read(studioProvider).nodes.length, equals(initialNodes));
-      expect(find.text('⚠️ Analyzer encontrou 1 erro(s)'), findsOneWidget);
+      expect(find.text('⚠️ Analyzer found 1 error(s)'), findsOneWidget);
 
       final rollbackBtn = find.byKey(const ValueKey('dialog_rollback_button'));
       expect(rollbackBtn, findsOneWidget);
@@ -609,7 +609,7 @@ class PaymentScreen extends StatelessWidget {
       await tester.tap(rollbackBtn);
       await _pumpContextAsync(tester);
 
-      expect(find.text('↩️ Alterações revertidas via backup'), findsOneWidget);
+      expect(find.text('↩️ Changes reverted from backup'), findsOneWidget);
       expect(
         File(p.join(tempDir.path, 'lib/features/payment/presentation/paymentscreen.dart'))
             .existsSync(),
@@ -644,10 +644,10 @@ class PaymentScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify title switches to target material name
-      expect(find.text('Refinar Widget com IA: Notificações Push'), findsOneWidget);
+      expect(find.text('Refine Widget with AI: Notificações Push'), findsOneWidget);
 
       // Verify action button changes to widget refinement
-      expect(find.text('✨ Refinar e Injetar Widget'), findsOneWidget);
+      expect(find.text('✨ Refine and Inject Widget'), findsOneWidget);
 
       // Verify prompt contains note and target material
       final textField = tester.widget<TextField>(
@@ -697,7 +697,7 @@ class PaymentScreen extends StatelessWidget {
       await tester.tap(noteButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Anotação / Prompt do Widget'), findsOneWidget);
+      expect(find.text('Widget Note / Prompt'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('material_note_text_field')),
         'Campo com máscara de cupom e validação assíncrona',
@@ -782,8 +782,8 @@ class PaymentScreen extends StatelessWidget {
 
       // Verify that AiScreenGeneratorDialog opens in widget mode
       expect(find.byType(AiScreenGeneratorDialog), findsOneWidget);
-      expect(find.textContaining('Refinar Widget com IA:'), findsOneWidget);
-      expect(find.text('✨ Refinar e Injetar Widget'), findsOneWidget);
+      expect(find.textContaining('Refine Widget with AI:'), findsOneWidget);
+      expect(find.text('✨ Refine and Inject Widget'), findsOneWidget);
     });
   });
 

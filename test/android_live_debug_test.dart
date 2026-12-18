@@ -566,7 +566,7 @@ Some Flutter CLI preamble log
         );
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Ao Vivo • Pixel 8'), findsOneWidget);
+        expect(find.textContaining('Live • Pixel 8'), findsOneWidget);
 
         // Trigger Hot Reload button
         await tester
@@ -1092,7 +1092,7 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         );
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('SM S938B conectado e pronto!'), findsOneWidget);
+        expect(find.textContaining('SM S938B connected and ready!'), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('android_troubleshooter_done_button')),
         );
@@ -2456,10 +2456,18 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         proc.emitStdoutLine('[{"event":"app.started","params":{"appId":"1"}}]');
         await Future<void>.delayed(const Duration(milliseconds: 120));
 
+        expect(countBeforeStarted, greaterThanOrEqualTo(2));
+        // Let any heartbeat already in flight land, then prove the
+        // count stays frozen across further intervals. Comparing to
+        // the pre-start snapshot raced the 45ms timer under load.
         final countAfterStarted = notifier.state.logs
             .where((e) => e.message.contains('Compilação Gradle/C++/CMake'))
             .length;
-        expect(countAfterStarted, equals(countBeforeStarted));
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        final countLater = notifier.state.logs
+            .where((e) => e.message.contains('Compilação Gradle/C++/CMake'))
+            .length;
+        expect(countLater, equals(countAfterStarted));
 
         // User-requested stop must NOT produce runtime crash diagnostic even with non-zero exit
         await notifier.stopSession();

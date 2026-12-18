@@ -593,7 +593,8 @@ dependencies:
       final boutique = templates.firstWhere((t) => t.id == 'boutique-service-os');
       expect(boutique.preset, PresetType.boutiqueService);
       expect(boutique.navigationStyle, NavigationStyle.adaptiveRail);
-      expect(boutique.isFree, isTrue);
+      expect(boutique.isLocked, isTrue);
+      expect(boutique.isFree, isFalse);
       expect(boutique.initialNichePack, isNotNull);
       expect(boutique.manifest.screenNames.length, 6);
     });
@@ -614,10 +615,13 @@ dependencies:
               excludedPackages: const {'google_fonts', 'http'},
             ),
           );
+      // Official templates ship locked; use an unlocked copy to keep
+      // covering the install flow that unlocks with direct sales.
       final boutique = container
           .read(marketplaceProvider)
           .templates
-          .firstWhere((t) => t.id == 'boutique-service-os');
+          .firstWhere((t) => t.id == 'boutique-service-os')
+          .copyWith(isLocked: false);
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -640,7 +644,7 @@ dependencies:
       await tester.tap(find.text('OpenModal'));
       await tester.pumpAndSettle();
 
-      final installBtn = find.textContaining('Instalar Template');
+      final installBtn = find.textContaining('Use this starting point');
       expect(installBtn, findsOneWidget);
       await tester.tap(installBtn);
       await tester.pumpAndSettle();

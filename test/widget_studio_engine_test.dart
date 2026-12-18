@@ -400,11 +400,11 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Check Criador Header & Plan-First controls
-      expect(find.text('Criador de Widgets com IA'), findsOneWidget);
+      expect(find.text('AI Widget Creator'), findsOneWidget);
       expect(find.text('Gemini 2.5 · Plan-First'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_model_flash')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_model_pro')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
@@ -412,20 +412,20 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('🟢 Gemini 1.5 Flash Ativo'), findsNothing);
 
       // Check Inspiration Chips
-      expect(find.text('👤 Foto de Perfil & Boas-Vindas'), findsOneWidget);
-      expect(find.text('📊 Faturamento & Lucro'), findsOneWidget);
-      expect(find.text('⚽ Bola Pingando (Física/Animação)'), findsOneWidget);
-      expect(find.text('💳 Seletor Pix/Cartão'), findsOneWidget);
-      expect(find.text('🔍 Busca com Filtro'), findsOneWidget);
+      expect(find.text('👤 Profile Photo & Welcome'), findsOneWidget);
+      expect(find.text('📊 Revenue & Profit'), findsOneWidget);
+      expect(find.text('⚽ Bouncing Ball (Physics/Animation)'), findsOneWidget);
+      expect(find.text('💳 Pix/Card Selector'), findsOneWidget);
+      expect(find.text('🔍 Search with Filter'), findsOneWidget);
 
       // Check Plan Button
       expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
-      expect(find.text('Planejar Widget (Gemini 2.5)'), findsOneWidget);
+      expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Screen Materials Stack still rendered below
-      expect(find.textContaining('Widgets nesta Tela'), findsOneWidget);
+      expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
       expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
-      expect(find.text('✨ Refinar Tela Inteira com IA'), findsOneWidget);
+      expect(find.text('✨ Refine Entire Screen with AI'), findsOneWidget);
     });
 
     testWidgets('clicking inspiration chip fills the prompt input field', (tester) async {
@@ -453,7 +453,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Click on Profile Chip
-      await tester.tap(find.text('👤 Foto de Perfil & Boas-Vindas'));
+      await tester.tap(find.text('👤 Profile Photo & Welcome'));
       await tester.pumpAndSettle();
 
       final input = tester.widget<TextField>(find.byKey(const ValueKey('widget_creator_prompt_input')));
@@ -679,15 +679,15 @@ class _DigitalClockState extends State<DigitalClock> {
       await tester.tap(find.byKey(const ValueKey('generate_from_plan_button')));
       await _pumpThroughRealAsync(tester);
 
-      expect(find.text('✅ Plano Aprovado'), findsOneWidget);
+      expect(find.text('✅ Plan Approved'), findsOneWidget);
 
       // Verify code viewer toggle
-      final verCodigoBtns = find.text('👁️ Ver Código');
+      final verCodigoBtns = find.text('👁️ View Code');
       expect(verCodigoBtns, findsWidgets);
       await tester.ensureVisible(verCodigoBtns.first);
       await tester.tap(verCodigoBtns.first);
       await tester.pumpAndSettle();
-      expect(find.text('👁️ Ocultar Código'), findsOneWidget);
+      expect(find.text('👁️ Hide Code'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(SelectableText),
@@ -787,7 +787,7 @@ class _DigitalClockState extends State<DigitalClock> {
       // Unconfigured BYOK state
       expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
       expect(find.byKey(const ValueKey('widget_creator_provider_byok')), findsNothing);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
 
       // Plan without key blocks and shows error banner
@@ -809,19 +809,19 @@ class _DigitalClockState extends State<DigitalClock> {
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaEngineTestKey888');
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       // Switch to Pro
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_pro')));
       await tester.pumpAndSettle();
       expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Pro'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Clear key
       await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_clear_button')));
       await tester.pumpAndSettle();
       expect(container.read(aiSettingsProvider).apiKey, isNull);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
     });
 
     testWidgets('does not overwrite live code or show false success toast when injection fails on invalid screen', (tester) async {

@@ -1298,7 +1298,11 @@ class _AndroidDebugConsolePanelState
                   .toList(growable: false),
             ),
           // Captura ao vivo: resumão de warnings/erros enquanto o app roda.
-          if (activeTab.isPinned)
+          // Com diagnóstico/banner visível ele duplicaria a informação e
+          // estouraria a altura fixa do painel.
+          if (activeTab.isPinned &&
+              debugState.buildDiagnostic == null &&
+              debugState.errorMessage == null)
             Builder(builder: (context) {
               final capture = LiveLogCaptureService();
               for (final entry in debugState.logs) {

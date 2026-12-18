@@ -283,7 +283,7 @@ void main() {
       expect(find.text('Flutter SDK not found on system'), findsOneWidget);
 
       // Tap dismiss icon
-      await tester.tap(find.byTooltip('Dismiss / Fechar'));
+      await tester.tap(find.byTooltip('Dismiss'));
       await tester.pumpAndSettle();
 
       expect(find.text('Flutter SDK not found on system'), findsNothing);

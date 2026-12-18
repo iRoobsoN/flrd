@@ -439,8 +439,8 @@ void main() {
         find.byKey(const ValueKey('packages_permissions_unified_hub')),
         findsOneWidget,
       );
-      expect(find.text('Dependências (pub.dev & pubspec.yaml)'), findsOneWidget);
-      expect(find.text('Permissões Nativas (Android & iOS)'), findsOneWidget);
+      expect(find.text('Dependencies (pub.dev & pubspec.yaml)'), findsOneWidget);
+      expect(find.text('Native Permissions (Android & iOS)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -501,7 +501,7 @@ void main() {
       final exploreBtnFinder = find.byKey(const ValueKey('pubdev_explore_button'));
       expect(exploreBtnFinder, findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Dependências Atuais no pubspec.yaml')).dy,
+        tester.getTopLeft(find.text('Current Dependencies in pubspec.yaml')).dy,
         lessThan(
           tester.getTopLeft(find.byKey(const ValueKey('pubdev_search_input'))).dy,
         ),
@@ -576,7 +576,7 @@ void main() {
         matching: find.byType(TextField),
       );
       await tester.enterText(dialogTextField, '^2.0.8');
-      await tester.tap(find.text('Salvar'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       deps = PubspecDependenciesService.readDependencies(projDir.path);

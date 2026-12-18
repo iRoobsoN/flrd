@@ -161,11 +161,11 @@ dependencies:
 
       // Plan Badge & Manage Plan action remain intact
       expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
-      expect(find.text('⚡ Gerenciar Plano / Inscrição'), findsOneWidget);
+      expect(find.text('⚡ Manage Plan / Subscription'), findsOneWidget);
 
       // Honest BYOK status without fake FLRD Pro Cloud mode
-      expect(find.text('Cota Ilimitada / BYOK Livre'), findsOneWidget);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('Unlimited Quota / Free BYOK'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
       expect(find.text('Gemini 2.5 Flash'), findsOneWidget);
       expect(find.text('Gemini 2.5 Pro'), findsOneWidget);
@@ -189,7 +189,7 @@ dependencies:
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      final manageBtn = find.text('⚡ Gerenciar Plano / Inscrição');
+      final manageBtn = find.text('⚡ Manage Plan / Subscription');
       expect(manageBtn, findsOneWidget);
       await tester.tap(manageBtn);
       await tester.pumpAndSettle();
@@ -243,7 +243,7 @@ dependencies:
       await tester.pumpAndSettle();
 
       expect(find.text('⚡ FLRD Starter'), findsOneWidget);
-      expect(find.text('Cota Ilimitada / BYOK Livre'), findsOneWidget);
+      expect(find.text('Unlimited Quota / Free BYOK'), findsOneWidget);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
     });
 
@@ -273,8 +273,8 @@ dependencies:
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cota Ilimitada / BYOK Livre'), findsOneWidget);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('Unlimited Quota / Free BYOK'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const ValueKey('dialog_api_key_input')),
@@ -287,7 +287,7 @@ dependencies:
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaBillingTestKey777');
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dialog_model_pro')));
       await tester.pumpAndSettle();
@@ -296,7 +296,7 @@ dependencies:
         container.read(aiSettingsProvider).selectedModel,
         AiSettingsState.geminiProModel,
       );
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Pro'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
     });
   });
 
@@ -332,10 +332,10 @@ dependencies:
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Refinar Widget com IA: E-mail Corporativo'),
+        find.text('Refine Widget with AI: E-mail Corporativo'),
         findsOneWidget,
       );
-      expect(find.text('✨ Refinar e Injetar Widget'), findsOneWidget);
+      expect(find.text('✨ Refine and Inject Widget'), findsOneWidget);
 
       final textField = tester.widget<TextField>(
         find.byWidgetPredicate(
@@ -611,7 +611,7 @@ class _CorporateEmailInputState extends State<CorporateEmailInput> {
       expect(authNotifier.state.creditsRemaining, equals(185));
       expect(find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
       expect(
-        find.textContaining('Chave Gemini (BYOK) necessária'),
+        find.textContaining('Gemini (BYOK) key required'),
         findsAtLeastNWidgets(2),
       );
       expect(container.read(studioProvider).nodes.length, equals(initialNodes));

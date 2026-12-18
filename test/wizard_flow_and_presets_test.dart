@@ -116,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Step 1: Creation button starts locked & clicking it does not open generation dialog
-      expect(find.text('Defina nome e pasta'), findsOneWidget);
+      expect(find.text('Set name and folder'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('wizard_generate_button')));
       await tester.pumpAndSettle();
       expect(find.text('Generating Flutter Project...'), findsNothing);
@@ -146,7 +146,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(wizardProvider).canGenerateProject, isTrue);
-      expect(find.text('Criar Projeto Flutter'), findsOneWidget);
+      expect(find.text('Create Flutter Project'), findsOneWidget);
 
       // Step 1 -> Step 2 (Presets)
       await tester.tap(find.byKey(const ValueKey('wizard_next_button')));
@@ -155,12 +155,12 @@ void main() {
 
       // Verify clear decision guide + concrete app examples are visible
       expect(
-        find.text('Não sabe qual escolher? Guia rápido de 5 segundos:'),
+        find.text('Not sure which to pick? 5-second quick guide:'),
         findsOneWidget,
       );
-      expect(find.text('Delivery, loja ou marketplace local'), findsOneWidget);
-      expect(find.text('Banco digital, fintech ou carteira Pix'), findsOneWidget);
-      expect(find.text('Controle de gastos ou finanças pessoais'), findsOneWidget);
+      expect(find.text('Delivery, store or local marketplace'), findsOneWidget);
+      expect(find.text('Digital bank, fintech or Pix wallet'), findsOneWidget);
+      expect(find.text('Expense tracking or personal finance'), findsOneWidget);
 
       // Select Clean-Lite preset
       await tester.ensureVisible(find.byKey(const ValueKey('preset_card_clean_lite')));
@@ -173,7 +173,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).currentStep, WizardStep.native);
       expect(container.read(wizardProvider).canGenerateProject, isTrue);
-      expect(find.text('Criar Projeto Flutter'), findsOneWidget);
+      expect(find.text('Create Flutter Project'), findsOneWidget);
 
       // Can navigate back to Theme step via sidebar
       await tester.tap(find.byKey(const ValueKey('wizard_sidebar_step_theme')));

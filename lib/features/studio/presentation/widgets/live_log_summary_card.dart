@@ -55,7 +55,20 @@ class LiveLogSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            for (final issue in issues) _issueTile(context, issue),
+            // Bounded height: the terminal panel is fixed-height, an
+            // unbounded issue list overflowed it when a diagnostic
+            // card was also visible.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 132),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final issue in issues) _issueTile(context, issue),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

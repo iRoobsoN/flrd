@@ -534,7 +534,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Click Zoom In button twice (each scales by 1.2 => 1.44x)
-      final zoomInButton = find.byTooltip('Aumentar Zoom');
+      final zoomInButton = find.byTooltip('Zoom In');
       expect(zoomInButton, findsOneWidget);
       await tester.tap(zoomInButton);
       await tester.pump();
@@ -648,7 +648,7 @@ void main() {
       expect(pill, findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Aumentar Zoom'));
+      await tester.tap(find.byTooltip('Zoom In'));
       await tester.pump();
       expect(find.text('120%'), findsOneWidget);
 

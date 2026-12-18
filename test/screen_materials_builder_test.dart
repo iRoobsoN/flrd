@@ -373,14 +373,14 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify Criador Header & Plan-First Inputs
-      expect(find.text('Criador de Widgets com IA'), findsOneWidget);
+      expect(find.text('AI Widget Creator'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
-      expect(find.text('Onde deseja posicionar na tela? (com suas palavras)'), findsOneWidget);
+      expect(find.text('Where do you want to place it on the screen? (in your own words)'), findsOneWidget);
 
       // Verify Honest BYOK Controls (NO fake Pro Cloud or Gemini 1.5 badges)
       expect(find.byKey(const ValueKey('widget_creator_status_indicator')), findsOneWidget);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_model_flash')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_model_pro')), findsOneWidget);
       expect(find.text('Gemini 2.5 Flash'), findsOneWidget);
@@ -392,20 +392,20 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('🟢 Gemini 1.5 Flash Ativo'), findsNothing);
 
       // Verify Inspiration Chips
-      expect(find.text('👤 Foto de Perfil & Boas-Vindas'), findsOneWidget);
-      expect(find.text('📊 Faturamento & Lucro'), findsOneWidget);
-      expect(find.text('⚽ Bola Pingando (Física/Animação)'), findsOneWidget);
-      expect(find.text('💳 Seletor Pix/Cartão'), findsOneWidget);
-      expect(find.text('🔍 Busca com Filtro'), findsOneWidget);
+      expect(find.text('👤 Profile Photo & Welcome'), findsOneWidget);
+      expect(find.text('📊 Revenue & Profit'), findsOneWidget);
+      expect(find.text('⚽ Bouncing Ball (Physics/Animation)'), findsOneWidget);
+      expect(find.text('💳 Pix/Card Selector'), findsOneWidget);
+      expect(find.text('🔍 Search with Filter'), findsOneWidget);
 
       // Verify Plan Button
       expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
-      expect(find.text('Planejar Widget (Gemini 2.5)'), findsOneWidget);
+      expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Bottom Section Header & Refine Button
-      expect(find.textContaining('Widgets nesta Tela'), findsOneWidget);
+      expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
       expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
-      expect(find.text('✨ Refinar Tela Inteira com IA'), findsOneWidget);
+      expect(find.text('✨ Refine Entire Screen with AI'), findsOneWidget);
 
       // Verify Materials Stack items
       expect(find.byKey(const ValueKey('screen_materials_list')), findsOneWidget);
@@ -482,7 +482,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Unconfigured initial state
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
 
       // Clicking Plan without API key blocks and shows error banner, NEVER fake boxes
@@ -507,7 +507,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, equals('AIzaTestGeminiKey777'));
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsNothing);
 
       // Switch model to Gemini 2.5 Pro
@@ -518,7 +518,7 @@ class DashboardScreen extends StatelessWidget {
         container.read(aiSettingsProvider).selectedModel,
         equals(AiSettingsState.geminiProModel),
       );
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Pro'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Switch back to Gemini 2.5 Flash
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_flash')));
@@ -528,7 +528,7 @@ class DashboardScreen extends StatelessWidget {
         container.read(aiSettingsProvider).selectedModel,
         equals(AiSettingsState.geminiFlashModel),
       );
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       // Edit & replace key inline
       await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_edit_button')));
@@ -547,7 +547,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, isNull);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
     });
 
     testWidgets('Delete button removes material item', (tester) async {
@@ -756,7 +756,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify dialog is shown
-      expect(find.text('Anotação / Prompt do Widget'), findsOneWidget);
+      expect(find.text('Widget Note / Prompt'), findsOneWidget);
       expect(find.byKey(const ValueKey('material_note_text_field')), findsOneWidget);
 
       // Enter behavioral prompt
@@ -779,7 +779,7 @@ class DashboardScreen extends StatelessWidget {
 
       // Single-widget AI Refine button should also be visible on annotated card
       expect(find.byKey(const ValueKey('material_ai_refine_0')), findsOneWidget);
-      expect(find.text('✨ Refinar este Widget com IA'), findsOneWidget);
+      expect(find.text('✨ Refine this Widget with AI'), findsOneWidget);
 
       // Code should now contain the note comment
       expect(currentCode, contains('Botão azul com feedback tátil'));
@@ -788,7 +788,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.tap(find.byKey(const ValueKey('material_note_edit_0')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Anotação / Prompt do Widget'), findsOneWidget);
+      expect(find.text('Widget Note / Prompt'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('material_note_text_field')),
         'Nota atualizada com animação suave',
@@ -855,8 +855,8 @@ class DashboardScreen extends StatelessWidget {
 
       // AiScreenGeneratorDialog should open in widget-focused mode
       expect(find.byType(AiScreenGeneratorDialog), findsOneWidget);
-      expect(find.textContaining('Refinar Widget com IA:'), findsOneWidget);
-      expect(find.text('✨ Refinar e Injetar Widget'), findsOneWidget);
+      expect(find.textContaining('Refine Widget with AI:'), findsOneWidget);
+      expect(find.text('✨ Refine and Inject Widget'), findsOneWidget);
     });
   });
 
@@ -885,7 +885,7 @@ class DashboardScreen extends StatelessWidget {
 
       // Inspector details tab should contain ScreenMaterialsBuilder
       expect(find.byType(ScreenMaterialsBuilder), findsOneWidget);
-      expect(find.textContaining('Widgets nesta Tela'), findsOneWidget);
+      expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
       expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
 
       expect(tester.takeException(), isNull);
@@ -919,19 +919,19 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify header and creator components
-      expect(find.text('Criador de Widgets com IA'), findsOneWidget);
+      expect(find.text('AI Widget Creator'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
-      expect(find.text('👤 Foto de Perfil & Boas-Vindas'), findsOneWidget);
-      expect(find.text('📊 Faturamento & Lucro'), findsOneWidget);
-      expect(find.text('⚽ Bola Pingando (Física/Animação)'), findsOneWidget);
-      expect(find.text('💳 Seletor Pix/Cartão'), findsOneWidget);
-      expect(find.text('🔍 Busca com Filtro'), findsOneWidget);
+      expect(find.text('👤 Profile Photo & Welcome'), findsOneWidget);
+      expect(find.text('📊 Revenue & Profit'), findsOneWidget);
+      expect(find.text('⚽ Bouncing Ball (Physics/Animation)'), findsOneWidget);
+      expect(find.text('💳 Pix/Card Selector'), findsOneWidget);
+      expect(find.text('🔍 Search with Filter'), findsOneWidget);
       expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
-      expect(find.text('Planejar Widget (Gemini 2.5)'), findsOneWidget);
+      expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Screen Materials Stack below remains intact
-      expect(find.textContaining('Widgets nesta Tela'), findsOneWidget);
+      expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
     });
 
     testWidgets('clicking an inspiration chip fills the prompt input field', (tester) async {
@@ -959,7 +959,7 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Click on '👤 Foto de Perfil & Boas-Vindas'
-      await tester.tap(find.text('👤 Foto de Perfil & Boas-Vindas'));
+      await tester.tap(find.text('👤 Profile Photo & Welcome'));
       await tester.pumpAndSettle();
 
       final input = tester.widget<TextField>(
@@ -1185,7 +1185,7 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const ValueKey('widget_creator_prompt_input')),
@@ -1211,7 +1211,7 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsOneWidget);
       expect(find.text('DigitalClock'), findsOneWidget);
       expect(find.text('StatefulWidget'), findsOneWidget);
-      expect(find.text('Onde será inserido:'), findsOneWidget);
+      expect(find.text('Where it will be inserted:'), findsOneWidget);
       expect(
         find.text('Logo abaixo do card Welcome na Column principal'),
         findsOneWidget,
@@ -1229,7 +1229,7 @@ class _DigitalClockState extends State<DigitalClock> {
       await _pumpThroughRealAsync(tester);
 
       expect(requestCount, equals(2));
-      expect(find.text('✅ Plano Aprovado'), findsOneWidget);
+      expect(find.text('✅ Plan Approved'), findsOneWidget);
       expect(find.text('Digital Clock Interativo'), findsOneWidget);
 
       // Toggle code preview and verify imports + StatefulWidget + callSite
@@ -1240,7 +1240,7 @@ class _DigitalClockState extends State<DigitalClock> {
         find.byKey(const ValueKey('toggle_variation_code_button_0')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('👁️ Ocultar Código'), findsOneWidget);
+      expect(find.text('👁️ Hide Code'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(SelectableText),
@@ -1826,7 +1826,7 @@ dependencies:
       expect(verifyCalls.single, contains('analyze'));
       expect(verifyCalls.single, contains('lib/features/home/home_screen.dart'));
       expect(debugNotifier.onCodeSavedPaths, equals([tempDir.path]));
-      expect(find.text('✅ Verificado (flutter analyze)'), findsOneWidget);
+      expect(find.text('✅ Verified (flutter analyze)'), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -2053,7 +2053,7 @@ dependencies:
       expect(liveCode, isNot(contains('AppColors.primary')));
       expect(screenFile.readAsStringSync(), equals(liveCode));
       expect(debugNotifier.onCodeSavedPaths, equals([tempDir.path]));
-      expect(find.text('✅ Verificado (flutter analyze)'), findsOneWidget);
+      expect(find.text('✅ Verified (flutter analyze)'), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -2264,8 +2264,8 @@ class BrokenClockWidget extends StatelessWidget {
       // Hot Reload MUST NOT fire and green toast MUST NOT appear when analyzer fails
       expect(debugNotifier.onCodeSavedPaths, isEmpty);
       expect(find.textContaining('inserido em'), findsNothing);
-      expect(find.text('✅ Verificado (flutter analyze)'), findsNothing);
-      expect(find.text('⚠️ Analyzer encontrou 1 erro(s)'), findsOneWidget);
+      expect(find.text('✅ Verified (flutter analyze)'), findsNothing);
+      expect(find.text('⚠️ Analyzer found 1 error(s)'), findsOneWidget);
 
       final createdWidgetFile = File(
         p.join(tempDir.path, 'lib/features/home/widgets/broken_clock_widget.dart'),
@@ -2284,7 +2284,7 @@ class BrokenClockWidget extends StatelessWidget {
       expect(screenFile.readAsStringSync(), equals(initialHomeCode));
       expect(liveCode, equals(initialHomeCode));
       expect(createdWidgetFile.existsSync(), isFalse);
-      expect(find.text('↩️ Alterações revertidas via backup'), findsOneWidget);
+      expect(find.text('↩️ Changes reverted from backup'), findsOneWidget);
       expect(debugNotifier.onCodeSavedPaths, isEmpty);
       expect(tester.takeException(), isNull);
     });

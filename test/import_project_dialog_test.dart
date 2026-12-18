@@ -20,9 +20,9 @@ void main() {
       );
 
       // Verify header and description
-      expect(find.text('Importar Projeto Existente'), findsOneWidget);
-      expect(find.text('Caminho do Projeto'), findsOneWidget);
-      expect(find.text('Atalhos rápidos:'), findsOneWidget);
+      expect(find.text('Import Existing Project'), findsOneWidget);
+      expect(find.text('Project Path'), findsOneWidget);
+      expect(find.text('Quick shortcuts:'), findsOneWidget);
 
       // Verify shortcut chips exist
       expect(find.text('C:/Projects'), findsWidgets);
@@ -30,8 +30,8 @@ void main() {
       expect(find.text('FLRD Workspace'), findsOneWidget);
 
       // Verify action buttons
-      expect(find.text('Cancelar'), findsOneWidget);
-      expect(find.text('Analisar e Importar'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Analyze and Import'), findsOneWidget);
 
       // Tap on Desktop shortcut chip
       await tester.tap(find.text('Desktop'));
@@ -57,13 +57,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Find and scroll to the import button
-      final importButton = find.text('Import Project');
+      final importButton = find.text('Import Project').first;
       await tester.scrollUntilVisible(
         importButton,
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(importButton, findsOneWidget);
+      expect(importButton, findsOneWidget); // first of the hub import actions
 
       // Tap the import button
       await tester.tap(importButton);
@@ -71,7 +71,7 @@ void main() {
 
       // Verify that dialog appeared
       expect(find.byType(ImportProjectDialog), findsOneWidget);
-      expect(find.text('Importar Projeto Existente'), findsOneWidget);
+      expect(find.text('Import Existing Project'), findsOneWidget);
     });
   });
 }

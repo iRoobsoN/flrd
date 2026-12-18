@@ -578,7 +578,7 @@ class SimpleScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Initially unconfigured BYOK mode
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_creator_api_key_save_button')), findsOneWidget);
       expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
@@ -604,14 +604,14 @@ class SimpleScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaCustomKey999');
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       // Switch model to Gemini 2.5 Pro
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_pro')));
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Pro'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
     });
 
     testWidgets('Plan -> Preview -> Execute creates DigitalClock StatefulWidget and inserts at natural-language anchor', (tester) async {
@@ -833,7 +833,7 @@ class _DigitalClockState extends State<DigitalClock> {
       await tester.tap(find.byKey(const ValueKey('generate_from_plan_button')));
       await _pumpThroughRealAsync(tester);
 
-      expect(find.text('✅ Plano Aprovado'), findsOneWidget);
+      expect(find.text('✅ Plan Approved'), findsOneWidget);
 
       final chooseBtn = find.byKey(const ValueKey('choose_variation_button_0'));
       expect(chooseBtn, findsOneWidget);

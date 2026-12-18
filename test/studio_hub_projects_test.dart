@@ -204,13 +204,13 @@ dependencies:
       await tester.pump();
 
       // Click Analisar e Importar
-      final importButton = find.text('Analisar e Importar');
+      final importButton = find.text('Analyze and Import');
       await tester.tap(importButton);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       // Error message should appear
-      expect(find.textContaining('O diretório informado não foi encontrado'), findsOneWidget);
+      expect(find.textContaining('The specified directory was not found'), findsOneWidget);
     });
 
     testWidgets('ImportProjectDialog shows validation error when pubspec.yaml is missing',
@@ -233,12 +233,12 @@ dependencies:
       await tester.enterText(textField, emptyDir.path);
       await tester.pump();
 
-      final importButton = find.text('Analisar e Importar');
+      final importButton = find.text('Analyze and Import');
       await tester.tap(importButton);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.textContaining('Nenhum pubspec.yaml encontrado'), findsOneWidget);
+      expect(find.textContaining('No pubspec.yaml found'), findsOneWidget);
     });
   });
 

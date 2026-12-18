@@ -221,38 +221,47 @@ void main() {
   });
 
   group('Marketplace Provider Tests', () {
-    test('MarketplaceNotifier initializes with curated community templates', () {
+    test('MarketplaceNotifier initializes with official FLRD templates', () {
       final notifier = MarketplaceNotifier();
-      expect(notifier.state.templates.isNotEmpty, isTrue);
-      expect(notifier.state.templates.length, greaterThanOrEqualTo(5));
+      expect(notifier.state.templates.length, 6);
+      expect(
+        notifier.state.templates.every((t) => t.author == 'FLRD Team'),
+        isTrue,
+      );
+      // Visible but locked until direct Stripe sales are ready:
+      // no invented price and nothing presented as free.
+      expect(notifier.state.templates.every((t) => t.isLocked), isTrue);
+      expect(notifier.state.templates.every((t) => !t.isFree), isTrue);
     });
 
     test('Templates carry consistency blueprint and manifest', () {
       final notifier = MarketplaceNotifier();
-      final fintech = notifier.state.templates.firstWhere((t) => t.id == 'novabank-fintech');
-      expect(fintech.manifest.designSystem.isNotEmpty, isTrue);
-      expect(fintech.manifest.aiPromptRules.isNotEmpty, isTrue);
-      expect(fintech.manifest.screenNames.length, greaterThanOrEqualTo(5));
-      expect(fintech.isFree, isFalse);
-      expect(fintech.priceUsd, 49.0);
+      final saas = notifier.state.templates.firstWhere((t) => t.id == 'saas-starter');
+      expect(saas.manifest.designSystem.isNotEmpty, isTrue);
+      expect(saas.manifest.aiPromptRules.isNotEmpty, isTrue);
+      expect(saas.manifest.screenNames.length, greaterThanOrEqualTo(5));
+      expect(saas.isLocked, isTrue);
+      expect(saas.isFree, isFalse);
     });
 
     test('Category filtering filters templates accurately', () {
       final notifier = MarketplaceNotifier();
-      notifier.setCategory('Fintech');
-      expect(notifier.state.filteredTemplates.every((t) => t.category == 'Fintech'), isTrue);
+      notifier.setCategory('SaaS');
+      expect(notifier.state.filteredTemplates, isNotEmpty);
+      expect(notifier.state.filteredTemplates.every((t) => t.category == 'SaaS'), isTrue);
 
-      notifier.setCategory('Gratuitos');
-      expect(notifier.state.filteredTemplates.every((t) => t.isFree), isTrue);
+      notifier.setCategory('Offline');
+      expect(notifier.state.filteredTemplates, isNotEmpty);
+      expect(notifier.state.filteredTemplates.every((t) => t.category == 'Offline'), isTrue);
     });
 
     test('Search query filters templates by title or tags', () {
       final notifier = MarketplaceNotifier();
-      notifier.setSearchQuery('Pix');
+      notifier.setSearchQuery('Supabase');
       expect(notifier.state.filteredTemplates.isNotEmpty, isTrue);
       expect(
         notifier.state.filteredTemplates.any(
-          (t) => t.tags.contains('Pix') || t.title.contains('Pix'),
+          (t) => t.tags.contains('Supabase') || t.title.contains('Supabase'),
         ),
         isTrue,
       );

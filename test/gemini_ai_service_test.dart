@@ -563,9 +563,9 @@ class ContadorAnimadoWidget extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify Dialog header, honest BYOK state (NO FLRD Pro Cloud), and inputs
-      expect(find.text('Gerador de Telas com IA'), findsOneWidget);
+      expect(find.text('AI Screen Generator'), findsOneWidget);
       expect(find.textContaining('FLRD Pro Cloud', skipOffstage: false), findsNothing);
-      expect(find.text('🔑 Chave Gemini (BYOK) necessária'), findsOneWidget);
+      expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.text('Gemini 2.5 Flash'), findsOneWidget);
       expect(find.text('Gemini 2.5 Pro'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(4)); // path, title, prompt, BYOK key
@@ -592,16 +592,16 @@ class ContadorAnimadoWidget extends StatelessWidget {
 
       // Verify aiSettingsProvider updated and model toggle works
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaSyTestUserCustomKey');
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dialog_model_pro')));
       await tester.pumpAndSettle();
       expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Pro'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Verify action buttons
-      expect(find.text('Cancelar'), findsOneWidget);
-      expect(find.text('Gerar e Injetar Tela'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Generate and Inject Screen'), findsOneWidget);
     });
 
     testWidgets('AiScreenGeneratorDialog accepts initialMaterials and preserves stored BYOK apiKey', (tester) async {
@@ -645,8 +645,8 @@ class ContadorAnimadoWidget extends StatelessWidget {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Gerador de Telas com IA'), findsOneWidget);
-      expect(find.text('⚡ BYOK Ativo · Gemini 2.5 Flash'), findsOneWidget);
+      expect(find.text('AI Screen Generator'), findsOneWidget);
+      expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
       final dialogFinder = find.byType(AiScreenGeneratorDialog);
       expect(dialogFinder, findsOneWidget);
       final dialogWidget = tester.widget<AiScreenGeneratorDialog>(dialogFinder);

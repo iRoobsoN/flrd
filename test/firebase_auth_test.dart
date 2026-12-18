@@ -292,11 +292,11 @@ void main() {
       final user = await service.signUpWithEmailAndPassword(
         'new_pro_dev@flrd.dev',
         'password123',
-        'Novo Robson',
+        'New Robson',
       );
       expect(user.email, equals('new_pro_dev@flrd.dev'));
-      expect(user.displayName, equals('Novo Robson'));
-      expect(user.effectiveName, equals('Novo Robson'));
+      expect(user.displayName, equals('New Robson'));
+      expect(user.effectiveName, equals('New Robson'));
       expect(user.subscriptionTier, equals(SubscriptionTier.studioPro));
     });
 
@@ -574,33 +574,33 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check Header in unauthenticated state
-      expect(find.text('Autenticação FLRD'), findsOneWidget);
+      expect(find.text('FLRD Authentication'), findsOneWidget);
       expect(
-        find.text('Acesse seus projetos e planos em qualquer dispositivo'),
+        find.text('Access your projects and plans on any device'),
         findsOneWidget,
       );
 
       // Check Tabs
-      expect(find.text('🔑 Entrar / Sign In'), findsOneWidget);
-      expect(find.text('✨ Criar Conta / Sign Up'), findsOneWidget);
+      expect(find.text('🔑 Sign In'), findsOneWidget);
+      expect(find.text('✨ Sign Up'), findsOneWidget);
 
       // Check Sign-in form inputs
-      expect(find.text('E-mail'), findsOneWidget);
-      expect(find.text('Senha'), findsOneWidget);
-      expect(find.text('Entrar'), findsOneWidget);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
 
       // Check Social login buttons
-      expect(find.text('🌐 Continuar com Google'), findsOneWidget);
-      expect(find.text('🐱 Continuar com GitHub'), findsOneWidget);
+      expect(find.text('🌐 Continue with Google'), findsOneWidget);
+      expect(find.text('🐱 Continue with GitHub'), findsOneWidget);
 
       // Switch to Sign-Up tab
-      await tester.tap(find.text('✨ Criar Conta / Sign Up'));
+      await tester.tap(find.text('✨ Sign Up'));
       await tester.pumpAndSettle();
 
       // Check registration fields
-      expect(find.text('Nome de Exibição (Opcional)'), findsOneWidget);
-      expect(find.text('Senha (mínimo 6 caracteres)'), findsOneWidget);
-      expect(find.text('Criar Conta'), findsOneWidget);
+      expect(find.text('Display Name (Optional)'), findsOneWidget);
+      expect(find.text('Password (minimum 6 characters)'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
     });
 
     testWidgets(
@@ -635,7 +635,7 @@ void main() {
 
       // Tap Entrar button inside runAsync to handle disk I/O and wait for completion
       await tester.runAsync(() async {
-        await tester.tap(find.text('Entrar'));
+        await tester.tap(find.text('Sign In'));
         for (int i = 0; i < 30; i++) {
           if (container.read(authProvider).isAuthenticated) break;
           await Future.delayed(const Duration(milliseconds: 50));
@@ -644,9 +644,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert transition to Authenticated View
-      expect(find.text('Perfil da Conta FLRD'), findsOneWidget);
+      expect(find.text('FLRD Account Profile'), findsOneWidget);
       expect(
-        find.text('Sincronização em nuvem & Gerenciamento de Assinatura'),
+        find.text('Cloud Sync & Subscription Management'),
         findsOneWidget,
       );
 
@@ -658,24 +658,24 @@ void main() {
       // Subscription badge
       expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
       expect(
-        find.text('Sincronização em nuvem ativa em todos os seus computadores.'),
+        find.text('Cloud sync active on all your computers.'),
         findsOneWidget,
       );
 
       // AI credits counter
-      expect(find.text('Cota de IA'), findsOneWidget);
+      expect(find.text('AI Quota'), findsOneWidget);
       expect(
-        find.text('⚡ 185 / 200 Gerações de IA restantes neste mês'),
+        find.text('⚡ 185 / 200 AI generations remaining this month'),
         findsOneWidget,
       );
 
       // Actions
-      expect(find.text('Gerenciar Assinatura (Stripe)'), findsOneWidget);
-      expect(find.text('Desconectar / Sign Out'), findsOneWidget);
+      expect(find.text('Manage Subscription (Stripe)'), findsOneWidget);
+      expect(find.text('Sign Out'), findsOneWidget);
 
       // Test Sign Out inside runAsync
       await tester.runAsync(() async {
-        await tester.tap(find.text('Desconectar / Sign Out'));
+        await tester.tap(find.text('Sign Out'));
         for (int i = 0; i < 30; i++) {
           if (!container.read(authProvider).isAuthenticated) break;
           await Future.delayed(const Duration(milliseconds: 50));
@@ -684,8 +684,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify returned to unauthenticated view
-      expect(find.text('Autenticação FLRD'), findsOneWidget);
-      expect(find.text('🔑 Entrar / Sign In'), findsOneWidget);
+      expect(find.text('FLRD Authentication'), findsOneWidget);
+      expect(find.text('🔑 Sign In'), findsOneWidget);
     });
 
     testWidgets('Titlebar user button renders in CustomTitleBar and opens UserAccountDialog',
@@ -714,7 +714,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify unauthenticated pill [👤 Entrar] exists in titlebar
-      final unauthPill = find.text('Entrar');
+      final unauthPill = find.text('Sign In');
       expect(unauthPill, findsOneWidget);
       expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
 
@@ -724,10 +724,10 @@ void main() {
 
       // Verify UserAccountDialog opened
       expect(find.byType(UserAccountDialog), findsOneWidget);
-      expect(find.text('Autenticação FLRD'), findsOneWidget);
+      expect(find.text('FLRD Authentication'), findsOneWidget);
 
       // Dismiss dialog
-      await tester.tap(find.byTooltip('Fechar'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(UserAccountDialog), findsNothing);
 
@@ -748,7 +748,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(UserAccountDialog), findsOneWidget);
-      expect(find.text('Perfil da Conta FLRD'), findsOneWidget);
+      expect(find.text('FLRD Account Profile'), findsOneWidget);
       expect(find.text('pro_titlebar@flrd.dev'), findsOneWidget);
     });
 
@@ -785,18 +785,18 @@ void main() {
       expect(find.text('pro_cloud_sync@flrd.dev'), findsOneWidget);
       expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
       expect(
-        find.textContaining('Sincronização em Nuvem Multi-Dispositivo Ativa'),
+        find.textContaining('Multi-Device Cloud Sync Active'),
         findsOneWidget,
       );
-      expect(find.text('Gerenciar Conta'), findsOneWidget);
+      expect(find.text('Manage Account'), findsOneWidget);
 
       // Tap Gerenciar Conta
-      await tester.tap(find.text('Gerenciar Conta'));
+      await tester.tap(find.text('Manage Account'));
       await tester.pumpAndSettle();
 
       // Verify UserAccountDialog opened
       expect(find.byType(UserAccountDialog), findsOneWidget);
-      expect(find.text('Perfil da Conta FLRD'), findsOneWidget);
+      expect(find.text('FLRD Account Profile'), findsOneWidget);
     });
   });
 }
