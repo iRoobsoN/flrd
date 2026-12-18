@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -17,8 +18,8 @@ class PermissionsTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Etapa 5 • Permissões Nativas do Dispositivo',
+          Text(
+            tr('Etapa 5 • Permissões Nativas do Dispositivo', 'Step 5 • Native Device Permissions'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -26,8 +27,8 @@ class PermissionsTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.',
+          Text(
+            tr('Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.', 'Enable only what your app needs to use. FLRD injects the tags into AndroidManifest.xml, keys into the iOS Info.plist and a ready-made PermissionService.'),
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -79,7 +80,7 @@ class _PermissionTile extends StatelessWidget {
         color: isEnabled ? AppColors.surfaceSelected : AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isEnabled ? AppColors.primary.withOpacity(0.5) : AppColors.border,
+          color: isEnabled ? AppColors.primary.withValues(alpha: 0.5) : AppColors.border,
         ),
       ),
       child: Column(
@@ -91,7 +92,7 @@ class _PermissionTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: isEnabled ? AppColors.primary.withOpacity(0.2) : AppColors.surface,
+                  color: isEnabled ? AppColors.primary.withValues(alpha: 0.2) : AppColors.surface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -106,7 +107,7 @@ class _PermissionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      permission.name,
+                      permission.localizedName,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
@@ -115,7 +116,7 @@ class _PermissionTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      permission.description,
+                      permission.localizedDescription,
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                     ),
                   ],

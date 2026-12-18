@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../controllers/wizard_controller.dart';
@@ -37,7 +38,7 @@ class BottomActionBar extends ConsumerWidget {
               child: Row(
                 children: [
                   _Badge(
-                    label: 'Etapa',
+                    label: tr('Etapa', 'Step'),
                     value:
                         '${state.currentStep.index + 1}/${WizardStep.values.length}',
                     icon: canGenerate
@@ -46,9 +47,9 @@ class BottomActionBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   _Badge(
-                    label: 'Projeto',
+                    label: tr('Projeto', 'Project'),
                     value: state.config.projectName.isEmpty
-                        ? 'sem_nome'
+                        ? tr('sem_nome', 'unnamed')
                         : state.config.projectName,
                     icon: Icons.folder_zip_rounded,
                   ),
@@ -61,7 +62,7 @@ class BottomActionBar extends ConsumerWidget {
                   const SizedBox(width: 8),
                   _Badge(
                     label: 'Nav',
-                    value: state.config.navigationStyle.ptLabel,
+                    value: state.config.navigationStyle.localizedLabel,
                     icon: state.config.navigationStyle.icon,
                   ),
                 ],
@@ -74,7 +75,7 @@ class BottomActionBar extends ConsumerWidget {
           if (state.config.shouldSynthesizeMinimalApp) ...[
             Tooltip(
               message:
-                  'ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.',
+                  tr('ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.', 'WARNING: Minimal Skeleton active — the preset screens will NOT be generated. Click to review.'),
               child: InkWell(
                 key: const ValueKey('bottom_bar_minimal_warning_badge'),
                 borderRadius: BorderRadius.circular(6),
@@ -88,7 +89,7 @@ class BottomActionBar extends ConsumerWidget {
                       color: AppColors.danger.withValues(alpha: 0.6),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -98,7 +99,7 @@ class BottomActionBar extends ConsumerWidget {
                       ),
                       SizedBox(width: 5),
                       Text(
-                        'ESQUELETO MÍNIMO',
+                        tr('ESQUELETO MÍNIMO', 'MINIMAL SKELETON'),
                         style: TextStyle(
                           color: AppColors.danger,
                           fontSize: 10.5,
@@ -114,13 +115,13 @@ class BottomActionBar extends ConsumerWidget {
           ],
           Tooltip(
             message:
-                'Opções Avançadas (Opcional): revisar dependências antes de criar',
+                tr('Opções Avançadas (Opcional): revisar dependências antes de criar', 'Advanced Options (Optional): review dependencies before creating'),
             child: InkWell(
               key: const ValueKey('bottom_bar_deps_review_badge'),
               borderRadius: BorderRadius.circular(6),
               onTap: () => DependenciesReviewDialog.show(context),
               child: _Badge(
-                label: 'Deps',
+                label: tr('Dependências', 'Dependencies'),
                 value:
                     '${state.config.resolvedPackagesForGenerator.length}${state.config.hasCustomDependencies ? "*" : ""}',
                 icon: Icons.tune_rounded,
@@ -135,7 +136,7 @@ class BottomActionBar extends ConsumerWidget {
               key: const ValueKey('wizard_back_button'),
               onPressed: () => notifier.previousStep(),
               icon: const Icon(Icons.arrow_back_rounded, size: 15),
-              label: const Text('Voltar'),
+              label: Text(tr('Voltar', 'Back')),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -155,7 +156,7 @@ class BottomActionBar extends ConsumerWidget {
                 }
               },
               icon: const Icon(Icons.arrow_forward_rounded, size: 15),
-              label: const Text('Continuar'),
+              label: Text(tr('Continuar', 'Continue')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.surfaceHover,
                 foregroundColor: AppColors.textPrimary,
@@ -177,7 +178,7 @@ class BottomActionBar extends ConsumerWidget {
             onPressed: () {
               if (!canGenerate) {
                 final err = state.validateStep(WizardStep.project) ??
-                    'Defina nome, org e pasta de destino na Etapa 1 antes de criar.';
+                    tr('Defina nome, org e pasta de destino na Etapa 1 antes de criar.', 'Set the name, org and destination folder in Step 1 before creating.');
                 AppToast.info(context, err);
                 return;
               }
@@ -256,13 +257,13 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
   @override
   Widget build(BuildContext context) {
     final label = widget.enabled
-        ? 'Criar Projeto Flutter'
-        : 'Defina nome e pasta';
+        ? tr('Criar Projeto Flutter', 'Create Flutter Project')
+        : tr('Defina nome e pasta', 'Set name and folder');
 
     return Tooltip(
       message: widget.enabled
-          ? 'Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.'
-          : 'Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.',
+          ? tr('Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.', 'Fast-Track ready! Click to generate now or customize the other steps.')
+          : tr('Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.', 'Fill in the name, org ID and destination folder in Step 1 to unlock.'),
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
@@ -287,7 +288,7 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
                       BoxShadow(
                         color: _isHovered
                             ? AppColors.primaryGlow
-                            : AppColors.primary.withOpacity(0.2),
+                            : AppColors.primary.withValues(alpha: 0.2),
                         blurRadius: _isHovered ? 16 : 8,
                         offset: const Offset(0, 2),
                       ),

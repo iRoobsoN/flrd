@@ -2,22 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../providers/marketplace_provider.dart';
-import 'widgets/publish_template_dialog.dart';
 import 'widgets/template_card.dart';
+import '../../../core/localization/app_strings.dart';
 
 class MarketplaceView extends ConsumerWidget {
   const MarketplaceView({super.key});
 
   static const List<String> _categories = [
     'All',
-    'Whitelabel',
-    'Fintech',
     'SaaS',
-    'E-Commerce',
+    'Clean-Lite',
     'Offline',
-    'Health & AI',
-    'Free',
-    'Premium',
+    'Whitelabel',
   ];
 
   @override
@@ -37,7 +33,7 @@ class MarketplaceView extends ConsumerWidget {
             gradient: LinearGradient(
               colors: [
                 AppColors.surfaceCard,
-                AppColors.primary.withOpacity(0.08),
+                AppColors.primary.withValues(alpha: 0.08),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -50,7 +46,7 @@ class MarketplaceView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
+                  color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -60,12 +56,12 @@ class MarketplaceView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'FLRD Community Template Marketplace',
+                      tr('Modelos Oficiais do FLRD', 'Official FLRD Templates'),
                       style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
@@ -74,28 +70,13 @@ class MarketplaceView extends ConsumerWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Production-ready starter kits. Any creator can publish, sell in USD, and earn 75% via Stripe Connect!',
+                      tr('Pontos de partida oficiais e simples, um para cada situação. Em breve à venda.', 'Simple official starting points, one for each situation. Coming soon for purchase.') ,
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton.icon(
-                onPressed: () => PublishTemplateDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
-                label: const Text(
-                  'Publish Template',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -116,7 +97,7 @@ class MarketplaceView extends ConsumerWidget {
                     color: AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search by name, tag, or tech (e.g. Stripe, Crypto, BLoC)...',
+                    hintText: tr('Buscar por nome, tag ou tech (ex.: SaaS, BLoC, Offline)...', 'Search by name, tag, or tech (e.g. SaaS, BLoC, Offline)...'),
                     hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
                     filled: true,
@@ -143,10 +124,14 @@ class MarketplaceView extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  label: Text(category),
+                  label: Text(switch (category) {
+                    'All' => tr('Todos', 'All'),
+                    'Whitelabel' => tr('Negócio de Serviço', 'Service Business'),
+                    _ => category,
+                  }),
                   selected: isSelected,
                   onSelected: (_) => notifier.setCategory(category),
-                  selectedColor: AppColors.primary.withOpacity(0.2),
+                  selectedColor: AppColors.primary.withValues(alpha: 0.2),
                   backgroundColor: AppColors.surface,
                   labelStyle: TextStyle(
                     color: isSelected ? AppColors.primary : AppColors.textSecondary,
@@ -176,9 +161,9 @@ class MarketplaceView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.borderSubtle),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
-                'Nenhum template encontrado para os filtros selecionados.',
+                tr('Nenhum template encontrado para os filtros selecionados.', 'No templates found for the selected filters.'),
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ),

@@ -7,11 +7,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.4.0] - 2026-12-18
+
+### 🩺 Understandable Errors, Global Language & Official Templates
+
+FLRD learned to explain what went wrong while you build: errors and warnings
+are translated into plain language with a real fix, live log noise becomes a
+readable summary, the language selector finally covers the whole interface,
+and the marketplace became official starter kits with direct purchase.
+
+#### Added
+* **Error explainer**: a local classifier with 10 patterns turns build/runtime
+  failures into a card with error type, where it happened, likely cause, how
+  to fix it, and the suggested command. Gemini BYOK is only a fallback for
+  unknown errors.
+* **Warning hunter**: detects analyzer/log warnings, explains them, and
+  generates real, reviewable fixes (diff before applying) — never `// ignore:`
+  suppression. Unsafe fixes are explain-only.
+* **Live log capture & summary**: groups warnings/errors by signature while
+  the app runs, counts repetitions, filters non-actionable Android noise, and
+  links each item to the explainer and the hunter.
+* **Terminal usability**: log search (Ctrl+F), Ctrl+L to clear, Hunt warnings
+  and Explain error buttons, smart scroll with a new-lines indicator, and
+  severity colors.
+* **Official templates**: 6 simple starting points by situation (SaaS Starter,
+  Own-API Clean-Lite, Simple Offline, Service Business Boutique, Store &
+  Delivery, Habits & Personal Utility), all FLRD Team, visible but locked
+  (Coming soon, no price shown) until direct Stripe sales are ready.
+
+#### Changed
+* **Global language**: the selector now covers the entire interface —
+  terminal, error explainer, warning hunter, live summary, wizard, and
+  dialogs (936 translations across 39 files). English is fully English.
+* **Hub redesign**: one primary action (Create New Project), projects right
+  below, marketplace discreet. No competing cards.
+* **Marketplace model**: official templates with direct purchase. The
+  third-party revenue-split idea is parked; mocked templates, invented
+  authors/prices/ratings, and the simulated split checkout were removed.
+* **Wizard**: yellow warning on `com.example`, validation errors only after
+  touching the field, and "Deps" renamed to Dependencies.
+
+#### Fixed
+* **Live screen tracker**: the inspector query used the wrong parameter name
+  (`groupName` instead of `objectGroup`), throwing a null-check error inside
+  the debugged app every 1.5s. Fixed — the loop is gone and screen tracking
+  actually works now.
+* **UI version badge**: was hardcoded `v0.2.1` in three places; now reads the
+  real version from the package info, always in sync with pubspec.
+* **Deprecated API cleanup**: 337 `withOpacity` uses replaced with
+  `withValues` at the source, including generator templates.
+
+---
+
 ## [0.3.1] - 2026-12-16
 
-### 🩹 Windows download fix
+### 🪟 Windows Download Fix
 
-* **Visual C++ runtime bundled**: the Windows zip now ships `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll` next to `flrd.exe`, so FLRD opens on machines without the Visual C++ Redistributable installed. The v0.3.0 zip failed to start on clean Windows installs with "VCRUNTIME140.dll was not found".
+#### Fixed
+* The Windows release zip now bundles the Visual C++ runtime DLLs
+  (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), so `flrd.exe`
+  opens on machines without Visual Studio installed.
 
 ---
 

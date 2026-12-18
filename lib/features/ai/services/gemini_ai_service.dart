@@ -378,12 +378,12 @@ class GeminiAiService {
       height: 190,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141B2D).withOpacity(0.9),
+        color: const Color(0xFF141B2D).withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.35), width: 1.5),
+        border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.2),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.2),
             blurRadius: 18,
             offset: const Offset(0, 4),
           ),
@@ -401,11 +401,11 @@ class GeminiAiService {
                     width: 56 * shadowScale,
                     height: 12 * shadowScale,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(shadowOpacity),
+                      color: Colors.black.withValues(alpha: shadowOpacity),
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF6366F1).withOpacity(shadowOpacity * 0.4),
+                          color: const Color(0xFF6366F1).withValues(alpha: shadowOpacity * 0.4),
                           blurRadius: 10,
                           spreadRadius: 2,
                         ),
@@ -426,7 +426,7 @@ class GeminiAiService {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF6366F1).withOpacity(0.55),
+                          color: const Color(0xFF6366F1).withValues(alpha: 0.55),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),
@@ -469,10 +469,10 @@ class GeminiAiService {
       decoration: BoxDecoration(
         color: const Color(0xFF111726),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.35)),
+        border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF38BDF8).withOpacity(0.15),
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -493,7 +493,7 @@ class GeminiAiService {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF38BDF8).withOpacity(0.65),
+                    color: const Color(0xFF38BDF8).withValues(alpha: 0.65),
                     blurRadius: 26 * scale,
                     spreadRadius: 4 * scale,
                   ),
@@ -549,10 +549,10 @@ class GeminiAiService {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF818CF8).withOpacity(0.4)),
+              border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.4)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6366F1).withOpacity(0.35),
+                  color: const Color(0xFF6366F1).withValues(alpha: 0.35),
                   blurRadius: 18,
                   offset: const Offset(0, 4),
                 ),
@@ -572,7 +572,7 @@ class GeminiAiService {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF43F5E).withOpacity(0.5),
+                          color: const Color(0xFFF43F5E).withValues(alpha: 0.5),
                           blurRadius: 14,
                           offset: const Offset(0, 3),
                         ),
@@ -604,7 +604,7 @@ class GeminiAiService {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
+                    color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -637,12 +637,12 @@ class GeminiAiService {
           dartCode: '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.85),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.85),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.35), width: 1.5),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35), width: 1.5),
     boxShadow: [
       BoxShadow(
-        color: const Color(0xFF6366F1).withOpacity(0.2),
+        color: const Color(0xFF6366F1).withValues(alpha: 0.2),
         blurRadius: 18,
         offset: const Offset(0, 4),
       ),
@@ -659,7 +659,7 @@ class GeminiAiService {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.45),
+              color: const Color(0xFF6366F1).withValues(alpha: 0.45),
               blurRadius: 10,
               spreadRadius: 1,
             ),
@@ -691,9 +691,9 @@ class GeminiAiService {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withOpacity(0.2),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
                   child: const Text(
                     'PRO',
@@ -805,9 +805,9 @@ class GeminiAiService {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF38BDF8).withOpacity(0.12),
+              color: const Color(0xFF38BDF8).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.3)),
+              border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -866,7 +866,7 @@ class GeminiAiService {
     borderRadius: BorderRadius.circular(20),
     boxShadow: [
       BoxShadow(
-        color: const Color(0xFF4F46E5).withOpacity(0.35),
+        color: const Color(0xFF4F46E5).withValues(alpha: 0.35),
         blurRadius: 18,
         offset: const Offset(0, 5),
       ),
@@ -878,7 +878,7 @@ class GeminiAiService {
         padding: const EdgeInsets.all(2.5),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha: 0.3),
         ),
         child: const CircleAvatar(
           radius: 26,
@@ -941,16 +941,16 @@ class GeminiAiService {
           dartCode: '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.9),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.9),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.35)),
+    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
   ),
   child: Row(
     children: [
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.15),
+          color: const Color(0xFF10B981).withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(14),
         ),
         child: const Icon(Icons.pix_rounded, color: Color(0xFF10B981), size: 28),
@@ -985,12 +985,12 @@ class GeminiAiService {
           dartCode: '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.9),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.9),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.4)),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
     boxShadow: [
       BoxShadow(
-        color: const Color(0xFF6366F1).withOpacity(0.15),
+        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
         blurRadius: 14,
         offset: const Offset(0, 3),
       ),
@@ -1062,9 +1062,9 @@ class GeminiAiService {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.12),
+                color: const Color(0xFF10B981).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
               ),
               child: Column(
                 children: const [
@@ -1082,7 +1082,7 @@ class GeminiAiService {
               decoration: BoxDecoration(
                 color: const Color(0xFF141B2D),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+                border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
               ),
               child: Column(
                 children: const [
@@ -1100,7 +1100,7 @@ class GeminiAiService {
               decoration: BoxDecoration(
                 color: const Color(0xFF141B2D),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF64748B).withOpacity(0.3)),
+                border: Border.all(color: const Color(0xFF64748B).withValues(alpha: 0.3)),
               ),
               child: Column(
                 children: const [
@@ -1146,16 +1146,16 @@ class GeminiAiService {
           dartCode: '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.9),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.9),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
   ),
   child: Row(
     children: [
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1).withOpacity(0.15),
+          color: const Color(0xFF6366F1).withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Icon(Icons.insights_rounded, color: Color(0xFF38BDF8), size: 26),
@@ -1174,7 +1174,7 @@ class GeminiAiService {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.18),
+          color: const Color(0xFF10B981).withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -1285,7 +1285,7 @@ class GeminiAiService {
       end: Alignment.bottomRight,
     ),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
   ),
   child: Row(
     children: [
@@ -1331,9 +1331,9 @@ class GeminiAiService {
           dartCode: '''Container(
   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.85),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.85),
     borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
   ),
   child: Row(
     children: const [
@@ -1424,7 +1424,7 @@ class GeminiAiService {
       colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
     ),
     borderRadius: BorderRadius.circular(18),
-    border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.35)),
+    border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.35)),
   ),
   child: Row(
     children: [
@@ -1471,12 +1471,12 @@ class GeminiAiService {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF141B2D).withOpacity(0.9),
+        color: const Color(0xFF141B2D).withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.35)),
+        border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.18),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.18),
             blurRadius: 14,
             offset: const Offset(0, 3),
           ),
@@ -1504,9 +1504,9 @@ class GeminiAiService {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withOpacity(0.2),
+                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   '\$counter',
@@ -1615,7 +1615,7 @@ class GeminiAiService {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withOpacity(0.35),
+            color: const Color(0xFF4F46E5).withValues(alpha: 0.35),
             blurRadius: 18,
             offset: const Offset(0, 4),
           ),
@@ -1626,7 +1626,7 @@ class GeminiAiService {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
+              color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
@@ -1698,16 +1698,16 @@ class GeminiAiService {
         dartCode: '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
-    color: const Color(0xFF141B2D).withOpacity(0.85),
+    color: const Color(0xFF141B2D).withValues(alpha: 0.85),
     borderRadius: BorderRadius.circular(18),
-    border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
   ),
   child: Row(
     children: [
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1).withOpacity(0.15),
+          color: const Color(0xFF6366F1).withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF38BDF8), size: 22),
@@ -1965,7 +1965,7 @@ class GeminiAiService {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.15),
+                              color: AppColors.primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(
@@ -2038,7 +2038,7 @@ class GeminiAiService {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.15),
+                            color: AppColors.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -2870,7 +2870,7 @@ class _${className}State extends State<$className> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withOpacity(0.2),
+                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(

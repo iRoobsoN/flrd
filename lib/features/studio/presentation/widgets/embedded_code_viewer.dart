@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../models/route_node.dart';
@@ -150,7 +151,7 @@ class EmbeddedCodeViewer extends ConsumerStatefulWidget {
   }) {
     return showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (context) {
         return Dialog(
           backgroundColor: AppColors.surface,
@@ -405,7 +406,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
 
         AppToast.success(
           context,
-          'Arquivo salvo com sucesso em ${widget.node.filePath}',
+          tr('Arquivo salvo com sucesso em ${widget.node.filePath}', 'File saved successfully to ${widget.node.filePath}'),
           duration: const Duration(seconds: 3),
         );
       }
@@ -413,7 +414,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
       if (mounted) {
         AppToast.error(
           context,
-          'Error saving file to disk: $e',
+          tr('Erro ao salvar arquivo no disco: $e', 'Error saving file to disk: $e'),
           duration: const Duration(seconds: 4),
         );
       }
@@ -429,7 +430,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
     if (mounted) {
       AppToast.info(
         context,
-        'Code copied to clipboard!',
+        tr('Código copiado para a área de transferência!', 'Code copied to clipboard!'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -517,7 +518,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
               if (_isDirty) ...[
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: 'Alterações não salvas no disco',
+                  message: tr('Alterações não salvas no disco', 'Unsaved changes on disk'),
                   child: Container(
                     width: 7,
                     height: 7,
@@ -536,14 +537,14 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
                     vertical: 1,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.secondary.withOpacity(0.15),
+                    color: AppColors.secondary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                      color: AppColors.secondary.withOpacity(0.3),
+                      color: AppColors.secondary.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: const Text(
-                    'Template',
+                  child: Text(
+                    tr('Modelo', 'Template'),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontSize: 9,
@@ -562,7 +563,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
             // "Save to Disk" Button
             _buildTopBarButton(
               icon: Icons.save_rounded,
-              label: 'Save to Disk',
+              label: tr('Salvar no Disco', 'Save to Disk'),
               color: AppColors.primary,
               isLoading: _isSaving,
               onPressed: _saveToDisk,
@@ -572,7 +573,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
             // "Copy Code" Button
             _buildTopBarButton(
               icon: Icons.copy_rounded,
-              label: 'Copy Code',
+              label: tr('Copiar Código', 'Copy Code'),
               color: AppColors.textSecondary,
               onPressed: _copyCodeToClipboard,
             ),
@@ -584,7 +585,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
                 icon: widget.isExpanded
                     ? Icons.fullscreen_exit_rounded
                     : Icons.fullscreen_rounded,
-                label: widget.isExpanded ? 'Collapse' : 'Expand',
+                label: widget.isExpanded ? tr('Recolher', 'Collapse') : tr('Expandir', 'Expand'),
                 color: AppColors.secondary,
                 onPressed: widget.onToggleExpand!,
               ),
@@ -643,9 +644,9 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: color.withOpacity(0.35)),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

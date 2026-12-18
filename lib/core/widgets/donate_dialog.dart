@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/monetization_config.dart';
 import '../theme/app_colors.dart';
 import 'app_toast.dart';
+import '../localization/app_strings.dart';
 
 class DonateDialog extends StatelessWidget {
   const DonateDialog({super.key});
@@ -35,7 +36,7 @@ class DonateDialog extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.15),
+              color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
@@ -45,8 +46,8 @@ class DonateDialog extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Text(
-            'Apoiar o Projeto FLRD',
+          Text(
+            tr('Apoiar o Projeto FLRD', 'Support the FLRD Project'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 16,
@@ -60,9 +61,8 @@ class DonateDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'FLRD é um projeto open-source mantido por Robson David (@iRoobsoN). '
-              'Se esta ferramenta está ajudando sua produtividade, deixe uma estrela no repositório ou envie um apoio!',
+            Text(
+              tr('FLRD é um projeto open-source mantido por Robson David (@iRoobsoN). Se esta ferramenta está ajudando sua produtividade, deixe uma estrela no repositório ou envie um apoio!', 'FLRD is an open-source project maintained by Robson David (@iRoobsoN). If this tool is helping your productivity, leave a star on the repository or send some support!'),
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
@@ -89,11 +89,11 @@ class DonateDialog extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withOpacity(0.2),
+                          color: AppColors.success.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
-                          'PIX (Brasil)',
+                        child: Text(
+                          tr('PIX (Brasil)', 'PIX (Brazil)'),
                           style: TextStyle(
                             color: AppColors.success,
                             fontSize: 10,
@@ -120,7 +120,7 @@ class DonateDialog extends StatelessWidget {
                           if (!context.mounted) return;
                           AppToast.success(
                             context,
-                            'Chave Pix copiada: ${MonetizationConfig.pixKey}',
+                            tr('Chave Pix copiada: ${MonetizationConfig.pixKey}', 'Pix key copied: ${MonetizationConfig.pixKey}'),
                             duration: const Duration(seconds: 2),
                           );
                         },
@@ -129,8 +129,8 @@ class DonateDialog extends StatelessWidget {
                           size: 14,
                           color: AppColors.primary,
                         ),
-                        label: const Text(
-                          'Copiar Chave',
+                        label: Text(
+                          tr('Copiar Chave', 'Copy Key'),
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 12,
@@ -170,7 +170,7 @@ class DonateDialog extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.payment_rounded,
@@ -191,7 +191,7 @@ class DonateDialog extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Doação segura via cartão de crédito',
+                            tr('Doação segura via cartão de crédito', 'Secure donation via credit card'),
                             style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,
@@ -215,8 +215,8 @@ class DonateDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
-            'Fechar',
+          child: Text(
+            tr('Fechar', 'Close'),
             style: TextStyle(color: AppColors.textMuted),
           ),
         ),
@@ -237,7 +237,7 @@ class DonateDialog extends StatelessWidget {
             size: 16,
             color: Colors.amber,
           ),
-          label: const Text('Deixar Estrela ⭐'),
+          label: Text(tr('Deixar Estrela ⭐', 'Leave a Star ⭐')),
         ),
       ],
     );

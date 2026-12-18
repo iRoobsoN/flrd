@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -20,7 +21,7 @@ class ProjectsGridView extends ConsumerWidget {
 
   Future<void> _openVsCode(BuildContext context, String path) async {
     if (kIsWeb) {
-      AppToast.info(context, 'Abra no terminal local: code "$path"');
+      AppToast.info(context, tr('Abra no terminal local: code "$path"', 'Open in your local terminal: code "$path"'));
       return;
     }
     try {
@@ -60,9 +61,9 @@ class ProjectsGridView extends ConsumerWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
               ),
               child: const Icon(
                 Icons.folder_open_rounded,
@@ -143,9 +144,7 @@ class ProjectsGridView extends ConsumerWidget {
                     color: AppColors.secondary,
                   ),
                   label: Text(
-                    strings.language.code == 'pt'
-                        ? 'Abrir Pasta do PC'
-                        : 'Open Local Folder',
+                    tr('Abrir Pasta do PC', 'Open Local Folder'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -176,9 +175,7 @@ class ProjectsGridView extends ConsumerWidget {
                     color: AppColors.primary,
                   ),
                   label: Text(
-                    strings.language.code == 'pt'
-                        ? 'Buscar no Computador'
-                        : 'Scan Machine',
+                    tr('Buscar no Computador', 'Scan Machine'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -221,7 +218,7 @@ class ProjectsGridView extends ConsumerWidget {
                   if (!context.mounted) return;
                   AppToast.error(
                     context,
-                    'Projeto real não encontrado em "${project.path}". Removido da lista.',
+                    tr('Projeto real não encontrado em "${project.path}". Removido da lista.', 'Real project not found at "${project.path}". Removed from the list.'),
                   );
                   return;
                 }
@@ -254,7 +251,7 @@ class ProjectsGridView extends ConsumerWidget {
                 ref.read(projectsProvider.notifier).removeProject(project.id);
                 AppToast.info(
                   context,
-                  'Projeto "${project.name}" removido da lista do FLRD.',
+                  tr('Projeto "${project.name}" removido da lista do FLRD.', 'Project "${project.name}" removed from the FLRD list.'),
                 );
               },
             );
@@ -304,14 +301,14 @@ class _ProjectCardState extends State<_ProjectCard> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _isHovered
-                  ? AppColors.primary.withOpacity(0.7)
+                  ? AppColors.primary.withValues(alpha: 0.7)
                   : AppColors.border,
               width: _isHovered ? 1.5 : 1.0,
             ),
             boxShadow: _isHovered
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.15),
+                      color: AppColors.primary.withValues(alpha: 0.15),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -372,7 +369,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.12),
+                      color: AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -386,7 +383,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                   ),
                   const SizedBox(width: 4),
                   Tooltip(
-                    message: 'Remover da lista',
+                    message: tr('Remover da lista', 'Remove from list'),
                     child: Material(
                       type: MaterialType.transparency,
                       child: InkWell(
@@ -415,7 +412,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'monospace',
-                  color: AppColors.textMuted.withOpacity(0.7),
+                  color: AppColors.textMuted.withValues(alpha: 0.7),
                   fontSize: 10,
                 ),
               ),
@@ -430,7 +427,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.secondary.withOpacity(0.1),
+                      color: AppColors.secondary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
@@ -443,7 +440,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${p.routeCount} Rotas',
+                          tr('${p.routeCount} Rotas', '${p.routeCount} Routes'),
                           style: const TextStyle(
                             color: AppColors.secondary,
                             fontSize: 10,
@@ -466,7 +463,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Text(
-                        '${p.permissions.length} Permissões',
+                        tr('${p.permissions.length} Permissões', '${p.permissions.length} Permissions'),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10,
@@ -498,8 +495,8 @@ class _ProjectCardState extends State<_ProjectCard> {
                       ),
                       onPressed: widget.onOpenStudio,
                       icon: const Icon(Icons.alt_route_rounded, size: 13),
-                      label: const Text(
-                        'Fluxograma',
+                      label: Text(
+                        tr('Fluxograma', 'Flowchart'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -509,13 +506,13 @@ class _ProjectCardState extends State<_ProjectCard> {
                   ),
                   const SizedBox(width: 6),
                   IconButton(
-                    tooltip: 'Abrir no VS Code',
+                    tooltip: tr('Abrir no VS Code', 'Open in VS Code'),
                     icon: const Icon(Icons.code_rounded, size: 15),
                     color: AppColors.textSecondary,
                     onPressed: widget.onOpenVsCode,
                   ),
                   IconButton(
-                    tooltip: 'Abrir Pasta',
+                    tooltip: tr('Abrir Pasta', 'Open Folder'),
                     icon: const Icon(Icons.folder_open_rounded, size: 15),
                     color: AppColors.textSecondary,
                     onPressed: widget.onOpenDirectory,

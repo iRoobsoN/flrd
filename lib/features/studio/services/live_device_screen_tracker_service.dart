@@ -264,26 +264,19 @@ class LiveDeviceScreenTrackerService {
       return;
     }
     _isRefreshing = true;
+    // O parâmetro do grupo no service extension do inspector é
+    // 'objectGroup', NÃO 'groupName': o framework faz
+    // parameters['objectGroup']! e lança 'Null check operator used on a
+    // null value' (widget_inspector.dart) no app depurado a cada poll
+    // quando o nome vem errado. Grupo estável, descartado só no stop().
+    const groupName = _inspectorGroup;
     try {
       final treeResp = await _callRpc(
         'ext.flutter.inspector.getRootWidgetSummaryTree',
         {
           'isolateId': _isolateId,
-          'groupName': _inspectorGroup,
-          'includeProperties': 'false',
+          'objectGroup': groupName,
         },
-      );
-
-      // Always dispose inspector object group immediately so the device VM
-      // never accumulates widget references across periodic polls.
-      unawaited(
-        _callRpc(
-          'ext.flutter.inspector.disposeGroup',
-          {
-            'isolateId': _isolateId,
-            'groupName': _inspectorGroup,
-          },
-        ).catchError((_) => <String, dynamic>{}),
       );
 
       final root = treeResp['result'];
@@ -308,6 +301,14 @@ class LiveDeviceScreenTrackerService {
   /// Stops polling and closes the VM Service WebSocket connection.
   Future<void> stop() async {
     _pollTimer?.cancel();
+    if (_channel != null && _isolateId != null) {
+      try {
+        await _callRpc('ext.flutter.inspector.disposeGroup', {
+          'isolateId': _isolateId,
+          'objectGroup': _inspectorGroup,
+        }).timeout(const Duration(seconds: 2));
+      } catch (_) {}
+    }
     _pollTimer = null;
     await _socketSub?.cancel();
     _socketSub = null;

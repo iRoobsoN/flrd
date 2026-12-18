@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
+import 'core/app_version.dart';
+import 'core/localization/language_provider.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/window/custom_titlebar.dart';
@@ -15,6 +17,9 @@ import 'features/wizard/presentation/wizard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Versão da UI vem do pubspec via package info.
+  await AppVersion.load();
 
   // Performance & Memory Cache Limits (40MB / 80 items max)
   PaintingBinding.instance.imageCache.maximumSizeBytes = 40 * 1024 * 1024;
@@ -73,6 +78,9 @@ class FLRDApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Idioma global: trocar no seletor reconstrói a árvore inteira,
+    // então todo texto via tr()/AppStrings acompanha a seleção.
+    ref.watch(appLanguageProvider);
     Widget getHomeScreen() {
       if (kIsWeb) {
         final screenParam = Uri.base.queryParameters['screen'] ?? '';

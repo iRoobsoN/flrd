@@ -8,6 +8,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../ai/providers/ai_settings_provider.dart';
 import '../../auth/presentation/user_account_dialog.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../../core/localization/app_strings.dart';
 
 /// Modal dialog providing centralized settings for Gemini AI API keys,
 /// FLRD subscription & billing via Stripe, and open-source donation options.
@@ -70,11 +71,11 @@ class _SettingsAndBillingDialogState
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (!mounted) return;
-        AppToast.error(context, 'Não foi possível abrir o link: $url');
+        AppToast.error(context, tr('Não foi possível abrir o link: $url', 'Could not open the link: $url'));
       }
     } catch (e) {
       if (!mounted) return;
-      AppToast.error(context, 'Erro ao abrir link: $e');
+      AppToast.error(context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
     }
   }
 
@@ -82,7 +83,7 @@ class _SettingsAndBillingDialogState
     Clipboard.setData(const ClipboardData(text: MonetizationConfig.pixKey));
     AppToast.success(
       context,
-      'Chave Pix copiada com sucesso: ${MonetizationConfig.pixKey}',
+      tr('Chave Pix copiada com sucesso: ${MonetizationConfig.pixKey}', 'Pix key copied successfully: ${MonetizationConfig.pixKey}'),
       duration: const Duration(seconds: 3),
     );
   }
@@ -93,8 +94,8 @@ class _SettingsAndBillingDialogState
     AppToast.success(
       context,
       key.isEmpty
-          ? 'API key removed. Using standard synthetic generator.'
-          : 'Gemini API Key saved successfully!',
+          ? tr('Chave de API removida. Usando o gerador sintético padrão.', 'API key removed. Using standard synthetic generator.')
+          : tr('Chave de API do Gemini salva com sucesso!', 'Gemini API Key saved successfully!'),
       duration: const Duration(seconds: 2),
     );
   }
@@ -168,12 +169,12 @@ class _SettingsAndBillingDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Settings & Billing',
+                  tr('Configurações & Assinatura', 'Settings & Billing'),
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -182,7 +183,7 @@ class _SettingsAndBillingDialogState
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Manage AI keys, FLRD subscriptions, and project sponsorships',
+                  tr('Gerencie chaves de IA, assinaturas FLRD e apoios ao projeto', 'Manage AI keys, FLRD subscriptions, and project sponsorships'),
                   style: TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -192,7 +193,7 @@ class _SettingsAndBillingDialogState
             ),
           ),
           IconButton(
-            tooltip: 'Close',
+            tooltip: tr('Fechar', 'Close'),
             icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
             splashRadius: 18,
             onPressed: () => Navigator.of(context).pop(),
@@ -213,18 +214,18 @@ class _SettingsAndBillingDialogState
         indicatorWeight: 2,
         labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
-        tabs: const [
+        tabs: [
           Tab(
             icon: Icon(Icons.psychology_rounded, size: 16),
-            text: 'Artificial Intelligence (AI)',
+            text: tr('Inteligência Artificial (IA)', 'Artificial Intelligence (AI)'),
           ),
           Tab(
             icon: Icon(Icons.workspace_premium_rounded, size: 16),
-            text: 'Plan & Billing',
+            text: tr('Plano & Assinatura', 'Plan & Billing'),
           ),
           Tab(
             icon: Icon(Icons.favorite_rounded, size: 16),
-            text: 'Support Project',
+            text: tr('Apoiar o Projeto', 'Support Project'),
           ),
         ],
       ),
@@ -258,8 +259,8 @@ class _SettingsAndBillingDialogState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Bring Your Own Key (BYOK) — Google Gemini',
+                      Text(
+                        tr('Use Sua Própria Chave (BYOK) — Google Gemini', 'Bring Your Own Key (BYOK) — Google Gemini'),
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
@@ -267,8 +268,8 @@ class _SettingsAndBillingDialogState
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Enter your personal Google Gemini API key to synthesize complex Flutter screens directly on your machine with zero latency.',
+                      Text(
+                        tr('Informe sua chave pessoal de API do Google Gemini para sintetizar telas Flutter complexas direto na sua máquina, com latência zero.', 'Enter your personal Google Gemini API key to synthesize complex Flutter screens directly on your machine with zero latency.'),
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -283,13 +284,13 @@ class _SettingsAndBillingDialogState
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: aiSettings.hasApiKey
-                                  ? AppColors.success.withOpacity(0.15)
-                                  : AppColors.warning.withOpacity(0.15),
+                                  ? AppColors.success.withValues(alpha: 0.15)
+                                  : AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: aiSettings.hasApiKey
-                                    ? AppColors.success.withOpacity(0.4)
-                                    : AppColors.warning.withOpacity(0.4),
+                                    ? AppColors.success.withValues(alpha: 0.4)
+                                    : AppColors.warning.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Row(
@@ -308,8 +309,8 @@ class _SettingsAndBillingDialogState
                                 Flexible(
                                   child: Text(
                                     aiSettings.hasApiKey
-                                        ? 'API Key Configured & Ready'
-                                        : 'No active key (Offline fallback mode)',
+                                        ? tr('Chave de API Configurada & Pronta', 'API Key Configured & Ready')
+                                        : tr('Nenhuma chave ativa (modo offline alternativo)', 'No active key (Offline fallback mode)'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -334,8 +335,8 @@ class _SettingsAndBillingDialogState
           const SizedBox(height: 20),
 
           // Google Gemini API Key Input
-          const Text(
-            'Gemini API Key (Google AI Studio)',
+          Text(
+            tr('Chave de API do Gemini (Google AI Studio)', 'Gemini API Key (Google AI Studio)'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
@@ -367,7 +368,7 @@ class _SettingsAndBillingDialogState
                       color: AppColors.textMuted,
                     ),
                     onPressed: () => setState(() => _obscureApiKey = !_obscureApiKey),
-                    tooltip: _obscureApiKey ? 'Show Key' : 'Hide Key',
+                    tooltip: _obscureApiKey ? tr('Mostrar Chave', 'Show Key') : tr('Ocultar Chave', 'Hide Key'),
                   ),
                   if (_apiKeyController.text.isNotEmpty)
                     IconButton(
@@ -378,7 +379,7 @@ class _SettingsAndBillingDialogState
                         });
                         ref.read(aiSettingsProvider.notifier).clearApiKey();
                       },
-                      tooltip: 'Clear',
+                      tooltip: tr('Limpar', 'Clear'),
                     ),
                 ],
               ),
@@ -413,7 +414,7 @@ class _SettingsAndBillingDialogState
                 ),
                 onPressed: _saveApiKey,
                 icon: const Icon(Icons.save_rounded, size: 15),
-                label: const Text('Save API Key', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                label: Text(tr('Salvar Chave de API', 'Save API Key'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -424,15 +425,15 @@ class _SettingsAndBillingDialogState
                 ),
                 onPressed: () => _openUrl(MonetizationConfig.googleAiStudioUrl),
                 icon: const Icon(Icons.open_in_new_rounded, size: 14, color: AppColors.secondary),
-                label: const Text('Get Free Key at Google AI Studio', style: TextStyle(fontSize: 12)),
+                label: Text(tr('Obter Chave Grátis no Google AI Studio', 'Get Free Key at Google AI Studio'), style: TextStyle(fontSize: 12)),
               ),
             ],
           ),
           const SizedBox(height: 18),
 
           // Gemini Model Selector
-          const Text(
-            'Gemini Model',
+          Text(
+            tr('Modelo Gemini', 'Gemini Model'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
@@ -448,7 +449,7 @@ class _SettingsAndBillingDialogState
                   child: _buildModelOptionCard(
                     key: const ValueKey('ai_model_option_gemini-2.5-flash'),
                     title: 'Gemini 2.5 Flash',
-                    subtitle: 'Fast & efficient for rapid UI & widget iteration',
+                    subtitle: tr('Rápido e eficiente para iterar UIs e widgets rapidamente', 'Fast & efficient for rapid UI & widget iteration'),
                     icon: Icons.bolt_rounded,
                     isSelected:
                         aiSettings.selectedModel == AiSettingsState.geminiFlashModel,
@@ -463,7 +464,7 @@ class _SettingsAndBillingDialogState
                     key: const ValueKey('ai_model_option_gemini-2.5-pro'),
                     title: 'Gemini 2.5 Pro',
                     subtitle:
-                        'Deeper reasoning for complex screens & architecture',
+                        tr('Raciocínio mais profundo para telas e arquitetura complexas', 'Deeper reasoning for complex screens & architecture'),
                     icon: Icons.auto_awesome_rounded,
                     isSelected:
                         aiSettings.selectedModel == AiSettingsState.geminiProModel,
@@ -485,14 +486,14 @@ class _SettingsAndBillingDialogState
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.borderSubtle),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.shield_outlined, size: 15, color: AppColors.textMuted),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Your BYOK API key and selected Gemini model are stored locally in ~/.flrd/ai_settings.json on your device and never shared with third-party servers.',
+                    tr('Sua chave de API BYOK e o modelo Gemini selecionado ficam salvos localmente em ~/.flrd/ai_settings.json no seu dispositivo e nunca são compartilhados com servidores de terceiros.', 'Your BYOK API key and selected Gemini model are stored locally in ~/.flrd/ai_settings.json on your device and never shared with third-party servers.'),
                     style: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11,
@@ -594,7 +595,7 @@ class _SettingsAndBillingDialogState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withOpacity(0.25) : Colors.transparent,
+          color: isSelected ? AppColors.primary.withValues(alpha: 0.25) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: isSelected ? Border.all(color: AppColors.primary) : null,
         ),
@@ -622,7 +623,7 @@ class _SettingsAndBillingDialogState
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: (user != null && user.isPro)
-              ? AppColors.secondary.withOpacity(0.3)
+              ? AppColors.secondary.withValues(alpha: 0.3)
               : AppColors.borderSubtle,
         ),
       ),
@@ -634,8 +635,8 @@ class _SettingsAndBillingDialogState
             decoration: BoxDecoration(
               color: user != null
                   ? (user.isPro
-                      ? AppColors.secondary.withOpacity(0.18)
-                      : AppColors.primary.withOpacity(0.18))
+                      ? AppColors.secondary.withValues(alpha: 0.18)
+                      : AppColors.primary.withValues(alpha: 0.18))
                   : AppColors.surfaceCard,
               shape: BoxShape.circle,
             ),
@@ -656,7 +657,7 @@ class _SettingsAndBillingDialogState
                   children: [
                     Flexible(
                       child: Text(
-                        user != null ? user.email : 'Conta Não Conectada',
+                        user != null ? user.email : tr('Conta Não Conectada', 'Account Not Connected'),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
@@ -670,17 +671,17 @@ class _SettingsAndBillingDialogState
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: (user != null && user.isPro)
-                            ? AppColors.secondary.withOpacity(0.18)
+                            ? AppColors.secondary.withValues(alpha: 0.18)
                             : AppColors.surfaceCard,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: (user != null && user.isPro)
-                              ? AppColors.secondary.withOpacity(0.3)
+                              ? AppColors.secondary.withValues(alpha: 0.3)
                               : AppColors.borderSubtle,
                         ),
                       ),
                       child: Text(
-                        user != null ? user.subscriptionTier.badgeLabel : 'Modo Offline',
+                        user != null ? user.subscriptionTier.badgeLabel : tr('Modo Offline', 'Offline Mode'),
                         style: TextStyle(
                           color: (user != null && user.isPro)
                               ? AppColors.secondary
@@ -695,8 +696,8 @@ class _SettingsAndBillingDialogState
                 const SizedBox(height: 3),
                 Text(
                   user != null
-                      ? 'Sincronização em Nuvem Multi-Dispositivo Ativa • ${user.aiCreditsRemaining}/${user.aiCreditsTotal} créditos IA'
-                      : 'Conecte sua conta FLRD para sincronizar licenças e projetos em múltiplos dispositivos.',
+                      ? tr('Sincronização em Nuvem Multi-Dispositivo Ativa • ${user.aiCreditsRemaining}/${user.aiCreditsTotal} créditos IA', 'Multi-Device Cloud Sync Active • ${user.aiCreditsRemaining}/${user.aiCreditsTotal} AI credits')
+                      : tr('Conecte sua conta FLRD para sincronizar licenças e projetos em múltiplos dispositivos.', 'Connect your FLRD account to sync licenses and projects across multiple devices.'),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -720,7 +721,7 @@ class _SettingsAndBillingDialogState
               color: AppColors.secondary,
             ),
             label: Text(
-              user != null ? 'Gerenciar Conta' : 'Conectar Conta',
+              user != null ? tr('Gerenciar Conta', 'Manage Account') : tr('Conectar Conta', 'Connect Account'),
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
@@ -751,7 +752,7 @@ class _SettingsAndBillingDialogState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildBillingTogglePill(
-                    label: 'Annual (2 months free 🎁)',
+                    label: tr('Anual (2 meses grátis 🎁)', 'Annual (2 months free 🎁)'),
                     isSelected: _isAnnualBilling,
                     onTap: () {
                       setState(() => _isAnnualBilling = true);
@@ -759,7 +760,7 @@ class _SettingsAndBillingDialogState
                     },
                   ),
                   _buildBillingTogglePill(
-                    label: 'Monthly',
+                    label: tr('Mensal', 'Monthly'),
                     isSelected: !_isAnnualBilling,
                     onTap: () {
                       setState(() => _isAnnualBilling = false);
@@ -788,13 +789,13 @@ class _SettingsAndBillingDialogState
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.15),
+                        color: AppColors.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(Icons.bolt_rounded, color: AppColors.primary, size: 22),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -807,7 +808,7 @@ class _SettingsAndBillingDialogState
                             ),
                           ),
                           Text(
-                            'For indie hackers & agile creators',
+                            tr('Para indie hackers e criadores ágeis', 'For indie hackers & agile creators'),
                             style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                           ),
                         ],
@@ -825,20 +826,20 @@ class _SettingsAndBillingDialogState
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Scaffold clean-architecture Flutter apps with turnkey AI generation ready to go.',
+                Text(
+                  tr('Gere apps Flutter em clean architecture com geração de IA pronta para usar.', 'Scaffold clean-architecture Flutter apps with turnkey AI generation ready to go.'),
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 14),
-                _buildBenefitItem('Unlimited app scaffolding (Riverpod SaaS, BLoC, SQLite)'),
+                _buildBenefitItem(tr('Scaffolding ilimitado de apps (Riverpod SaaS, BLoC, SQLite)', 'Unlimited app scaffolding (Riverpod SaaS, BLoC, SQLite)')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('Managed AI included (100 screens/month with zero config)'),
+                _buildBenefitItem(tr('IA gerenciada inclusa (100 telas/mês sem configuração)', 'Managed AI included (100 screens/month with zero config)')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('App Studio with interactive route flowchart'),
+                _buildBenefitItem(tr('App Studio com fluxograma interativo de rotas', 'App Studio with interactive route flowchart')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('Dart code editor with real-time syntax highlighting'),
+                _buildBenefitItem(tr('Editor de código Dart com destaque de sintaxe em tempo real', 'Dart code editor with real-time syntax highlighting')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('Native permissions injector for Android & iOS'),
+                _buildBenefitItem(tr('Injetor nativo de permissões para Android & iOS', 'Native permissions injector for Android & iOS')),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
@@ -855,7 +856,7 @@ class _SettingsAndBillingDialogState
                   ),
                   icon: const Icon(Icons.check_circle_outline_rounded, size: 16, color: AppColors.primary),
                   label: Text(
-                    _isAnnualBilling ? 'Subscribe Starter Annual (\$149/year)' : 'Subscribe Starter Monthly (\$15/month)',
+                    _isAnnualBilling ? tr('Assinar Starter Anual (\$149/ano)', 'Subscribe Starter Annual (\$149/year)') : tr('Assinar Starter Mensal (\$15/mês)', 'Subscribe Starter Monthly (\$15/month)'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
@@ -870,19 +871,19 @@ class _SettingsAndBillingDialogState
             decoration: BoxDecoration(
               color: AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.secondary.withOpacity(0.4), width: 1.5),
+              border: Border.all(color: AppColors.secondary.withValues(alpha: 0.4), width: 1.5),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppColors.secondary.withOpacity(0.08),
+                  AppColors.secondary.withValues(alpha: 0.08),
                   AppColors.surfaceCard,
                   AppColors.backgroundSecondary,
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.secondary.withOpacity(0.06),
+                  color: AppColors.secondary.withValues(alpha: 0.06),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -896,7 +897,7 @@ class _SettingsAndBillingDialogState
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.secondary.withOpacity(0.2),
+                        color: AppColors.secondary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(Icons.diamond_rounded, color: AppColors.secondary, size: 22),
@@ -923,12 +924,12 @@ class _SettingsAndBillingDialogState
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: AppColors.secondary.withOpacity(0.2),
+                                  color: AppColors.secondary.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: AppColors.secondary.withOpacity(0.4)),
+                                  border: Border.all(color: AppColors.secondary.withValues(alpha: 0.4)),
                                 ),
-                                child: const Text(
-                                  'MOST POPULAR',
+                                child: Text(
+                                  tr('MAIS POPULAR', 'MOST POPULAR'),
                                   style: TextStyle(
                                     color: AppColors.secondary,
                                     fontSize: 9,
@@ -938,8 +939,8 @@ class _SettingsAndBillingDialogState
                               ),
                             ],
                           ),
-                          const Text(
-                            'For teams, agencies & pro creators',
+                          Text(
+                            tr('Para equipes, agências e criadores profissionais', 'For teams, agencies & pro creators'),
                             style: TextStyle(color: AppColors.secondary, fontSize: 11),
                           ),
                         ],
@@ -957,22 +958,22 @@ class _SettingsAndBillingDialogState
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Full firepower: reverse engineer existing apps, bring your own AI keys with zero limits, and sell templates in the Marketplace.',
+                Text(
+                  tr('Potência total: faça engenharia reversa de apps existentes, use suas próprias chaves de IA sem limites e venda templates no Marketplace.', 'Full firepower: reverse engineer existing apps, bring your own AI keys with zero limits, and sell templates in the Marketplace.'),
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 14),
-                _buildBenefitItem('All Starter features included'),
+                _buildBenefitItem(tr('Todos os recursos Starter inclusos', 'All Starter features included')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('📂 Reverse Engineering: import and map any legacy app in Studio'),
+                _buildBenefitItem(tr('📂 Engenharia Reversa: importe e mapeie qualquer app legado no Studio', '📂 Reverse Engineering: import and map any legacy app in Studio')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('🚀 Unlimited BYOK: use your own AI key with no screen limits'),
+                _buildBenefitItem(tr('🚀 BYOK Ilimitado: use sua própria chave de IA sem limite de telas', '🚀 Unlimited BYOK: use your own AI key with no screen limits')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('💎 Marketplace Seller: publish templates and earn 75% creator payout'),
+                _buildBenefitItem(tr('💎 Vendedor no Marketplace: publique templates e ganhe 75% de repasse', '💎 Marketplace Seller: publish templates and earn 75% creator payout')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('🧠 Batch Screen Generation (interconnected multi-screen flows)'),
+                _buildBenefitItem(tr('🧠 Geração de Telas em Lote (fluxos interconectados de várias telas)', '🧠 Batch Screen Generation (interconnected multi-screen flows)')),
                 const SizedBox(height: 6),
-                _buildBenefitItem('⭐ Priority VIP Core Support with early access'),
+                _buildBenefitItem(tr('⭐ Suporte VIP Prioritário com acesso antecipado', '⭐ Priority VIP Core Support with early access')),
                 const SizedBox(height: 18),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
@@ -989,7 +990,7 @@ class _SettingsAndBillingDialogState
                   ),
                   icon: const Icon(Icons.workspace_premium_rounded, size: 18),
                   label: Text(
-                    _isAnnualBilling ? 'Subscribe Studio Pro Annual (\$299/year)' : 'Subscribe Studio Pro Monthly (\$35/month)',
+                    _isAnnualBilling ? tr('Assinar Studio Pro Anual (\$299/ano)', 'Subscribe Studio Pro Annual (\$299/year)') : tr('Assinar Studio Pro Mensal (\$35/mês)', 'Subscribe Studio Pro Monthly (\$35/month)'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ),
@@ -1020,10 +1021,10 @@ class _SettingsAndBillingDialogState
                     children: [
                       Text(
                         aiSettings.isProActive
-                            ? 'License Status: FLRD Pro Active'
+                            ? tr('Status da Licença: FLRD Pro Ativo', 'License Status: FLRD Pro Active')
                             : (aiSettings.selectedPlan == 'starter'
-                                ? 'License Status: FLRD Starter Active'
-                                : 'License Status: FLRD Community'),
+                                ? tr('Status da Licença: FLRD Starter Ativo', 'License Status: FLRD Starter Active')
+                                : tr('Status da Licença: FLRD Community', 'License Status: FLRD Community')),
                         style: TextStyle(
                           color: (aiSettings.isProActive || aiSettings.selectedPlan == 'starter')
                               ? AppColors.success
@@ -1034,8 +1035,8 @@ class _SettingsAndBillingDialogState
                       ),
                       Text(
                         aiSettings.isProActive
-                            ? 'Reverse Engineering, BYOK, and Marketplace unlocked!'
-                            : 'Subscribe to a plan to unlock all advanced capabilities.',
+                            ? tr('Engenharia Reversa, BYOK e Marketplace desbloqueados!', 'Reverse Engineering, BYOK, and Marketplace unlocked!')
+                            : tr('Assine um plano para desbloquear todos os recursos avançados.', 'Subscribe to a plan to unlock all advanced capabilities.'),
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
@@ -1050,13 +1051,13 @@ class _SettingsAndBillingDialogState
                     AppToast.info(
                       context,
                       !aiSettings.isProActive
-                          ? 'FLRD Pro license activated!'
-                          : 'Reverted to Community edition.',
+                          ? tr('Licença FLRD Pro ativada!', 'FLRD Pro license activated!')
+                          : tr('Revertido para a edição Community.', 'Reverted to Community edition.'),
                       duration: const Duration(seconds: 2),
                     );
                   },
                   child: Text(
-                    aiSettings.isProActive ? 'Deactivate Pro' : 'Activate License',
+                    aiSettings.isProActive ? tr('Desativar Pro', 'Deactivate Pro') : tr('Ativar Licença', 'Activate License'),
                     style: const TextStyle(fontSize: 11, color: AppColors.secondary),
                   ),
                 ),
@@ -1097,8 +1098,8 @@ class _SettingsAndBillingDialogState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Open source description
-          const Text(
-            'Apoie o Desenvolvimento Independente',
+          Text(
+            tr('Apoie o Desenvolvimento Independente', 'Support Independent Development'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
@@ -1106,9 +1107,8 @@ class _SettingsAndBillingDialogState
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'O FLRD é um projeto independente de código aberto desenvolvido por Robson David (@iRoobsoN) para acelerar a criação de aplicações Flutter profissionais. '
-            'Seu apoio financia o desenvolvimento de novos templates, presets arquiteturais e melhorias contínuas.',
+          Text(
+            tr('O FLRD é um projeto independente de código aberto desenvolvido por Robson David (@iRoobsoN) para acelerar a criação de aplicações Flutter profissionais. Seu apoio financia o desenvolvimento de novos templates, presets arquiteturais e melhorias contínuas.', 'FLRD is an independent open-source project developed by Robson David (@iRoobsoN) to accelerate the creation of professional Flutter applications. Your support funds the development of new templates, architectural presets, and continuous improvements.'),
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -1133,11 +1133,11 @@ class _SettingsAndBillingDialogState
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.success.withOpacity(0.18),
+                        color: AppColors.success.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
-                        'PIX (Brasil)',
+                      child: Text(
+                        tr('PIX (Brasil)', 'PIX (Brazil)'),
                         style: TextStyle(
                           color: AppColors.success,
                           fontSize: 10,
@@ -1148,7 +1148,7 @@ class _SettingsAndBillingDialogState
                     const Spacer(),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.success.withOpacity(0.2),
+                        backgroundColor: AppColors.success.withValues(alpha: 0.2),
                         foregroundColor: AppColors.success,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         elevation: 0,
@@ -1156,8 +1156,8 @@ class _SettingsAndBillingDialogState
                       ),
                       onPressed: () => _copyPixKey(context),
                       icon: const Icon(Icons.copy_rounded, size: 13),
-                      label: const Text(
-                        'Copiar Chave',
+                      label: Text(
+                        tr('Copiar Chave', 'Copy Key'),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1189,7 +1189,7 @@ class _SettingsAndBillingDialogState
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.payment_rounded,
@@ -1211,7 +1211,7 @@ class _SettingsAndBillingDialogState
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Apoie internacionalmente com cartão de crédito via PayPal.',
+                          tr('Apoie internacionalmente com cartão de crédito via PayPal.', 'Support internationally with a credit card via PayPal.'),
                           style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
@@ -1242,7 +1242,7 @@ class _SettingsAndBillingDialogState
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.volunteer_activism_rounded,
@@ -1264,7 +1264,7 @@ class _SettingsAndBillingDialogState
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Apoio mensal recorrente através da plataforma oficial do GitHub.',
+                          tr('Apoio mensal recorrente através da plataforma oficial do GitHub.', 'Recurring monthly support through the official GitHub platform.'),
                           style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
@@ -1300,7 +1300,7 @@ class _SettingsAndBillingDialogState
             ),
             onPressed: () => _openUrl('https://github.com/iRoobsoN/flrd'),
             icon: const Icon(Icons.star_rounded, size: 16, color: Colors.amber),
-            label: const Text('Star on GitHub', style: TextStyle(fontSize: 11)),
+            label: Text(tr('Dar Estrela no GitHub', 'Star on GitHub'), style: TextStyle(fontSize: 11)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1312,7 +1312,7 @@ class _SettingsAndBillingDialogState
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close', style: TextStyle(fontSize: 12)),
+            child: Text(tr('Fechar', 'Close'), style: TextStyle(fontSize: 12)),
           ),
         ],
       ),

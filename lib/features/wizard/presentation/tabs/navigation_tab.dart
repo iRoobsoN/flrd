@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -17,8 +18,8 @@ class NavigationTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Etapa 3 • Navegação do Aplicativo',
+          Text(
+            tr('Etapa 3 • Navegação do Aplicativo', 'Step 3 • App Navigation'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -26,8 +27,8 @@ class NavigationTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Escolha como o usuário troca de tela entre as principais seções do aplicativo.',
+          Text(
+            tr('Escolha como o usuário troca de tela entre as principais seções do aplicativo.', 'Choose how the user moves between the main sections of the app.'),
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -118,7 +119,7 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceSelected,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppColors.primary.withOpacity(0.5)),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -206,7 +207,7 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.navStyle.ptLabel,
+                      widget.navStyle.localizedLabel,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/language_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -39,7 +40,7 @@ class AppStudioScreen extends ConsumerStatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: AppColors.surface,
@@ -320,7 +321,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (kIsWeb) {
       AppToast.info(
         context,
-        'O reescaneamento de arquivos locais está disponível no app desktop.',
+        tr('O reescaneamento de arquivos locais está disponível no app desktop.', 'Rescanning local files is available in the desktop app.'),
       );
       return;
     }
@@ -329,7 +330,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (!pubspecFile.existsSync()) {
       AppToast.warning(
         context,
-        'Projeto não encontrado no disco para reescanear rotas.',
+        tr('Projeto não encontrado no disco para reescanear rotas.', 'Project not found on disk to rescan routes.'),
       );
       return;
     }
@@ -347,13 +348,13 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       final count = result.routeNodes.length;
       AppToast.success(
         context,
-        '$count ${count == 1 ? 'tela/rota detectada' : 'telas/rotas detectadas'} em ${result.project.name}.',
+        tr('$count ${count == 1 ? 'tela/rota detectada' : 'telas/rotas detectadas'} em ${result.project.name}.', '$count ${count == 1 ? 'screen/route detected' : 'screens/routes detected'} in ${result.project.name}.'),
       );
     } catch (e) {
       if (!mounted) return;
       AppToast.error(
         context,
-        'Falha ao reescanear rotas do projeto: $e',
+        tr('Falha ao reescanear rotas do projeto: $e', 'Failed to rescan project routes: $e'),
       );
     } finally {
       if (mounted) {
@@ -366,7 +367,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (kIsWeb) {
       AppToast.info(
         context,
-        'Abra no seu terminal local: code "${widget.project.path}"',
+        tr('Abra no seu terminal local: code "${widget.project.path}"', 'Open in your local terminal: code "${widget.project.path}"'),
       );
       return;
     }
@@ -374,7 +375,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       await Process.run('code', [widget.project.path], runInShell: true);
     } catch (e) {
       if (mounted) {
-        AppToast.error(context, 'Erro ao abrir VS Code: $e');
+        AppToast.error(context, tr('Erro ao abrir VS Code: $e', 'Error opening VS Code: $e'));
       }
     }
   }
@@ -515,7 +516,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.15),
+              color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
@@ -548,7 +549,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'monospace',
-                    color: AppColors.textMuted.withOpacity(0.8),
+                    color: AppColors.textMuted.withValues(alpha: 0.8),
                     fontSize: 8.5,
                   ),
                 ),
@@ -606,8 +607,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                       label: Text(
                         studio.nodes.isNotEmpty &&
                                 studio.nodes.every((n) => n.isCollapsed)
-                            ? 'Expand All'
-                            : 'Collapse All',
+                            ? tr('Expandir Tudo', 'Expand All')
+                            : tr('Recolher Tudo', 'Collapse All'),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 9.5,
@@ -637,8 +638,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                         size: 12,
                         color: AppColors.textSecondary,
                       ),
-                      label: const Text(
-                        'Fit View',
+                      label: Text(
+                        tr('Ajustar à Tela', 'Fit View'),
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 9.5,
@@ -658,7 +659,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                               : AppColors.border,
                         ),
                         backgroundColor: _isDiagramCollapsed
-                            ? AppColors.primary.withOpacity(0.12)
+                            ? AppColors.primary.withValues(alpha: 0.12)
                             : AppColors.surface,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -692,8 +693,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                       ),
                       label: Text(
                         _isDiagramCollapsed
-                            ? '▶ Show Diagram'
-                            : '◀ Collapse Diagram',
+                            ? tr('▶ Mostrar Diagrama', '▶ Show Diagram')
+                            : tr('◀ Recolher Diagrama', '◀ Collapse Diagram'),
                         style: TextStyle(
                           color: _isDiagramCollapsed
                               ? AppColors.primary
@@ -705,7 +706,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                     ),
                     const SizedBox(width: 4),
                     Tooltip(
-                      message: 'Reescanear telas e rotas do projeto em disco',
+                      message: tr('Reescanear telas e rotas do projeto em disco', 'Rescan project screens and routes on disk'),
                       child: InkWell(
                         key: const ValueKey('studio_rescan_routes_button'),
                         onTap:
@@ -756,8 +757,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                         size: 12,
                         color: AppColors.textSecondary,
                       ),
-                      label: const Text(
-                        'Folder',
+                      label: Text(
+                        tr('Pasta', 'Folder'),
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 9.5,
@@ -779,8 +780,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                       ),
                       onPressed: _openVsCode,
                       icon: const Icon(Icons.code_rounded, size: 12),
-                      label: const Text(
-                        'Open VS Code',
+                      label: Text(
+                        tr('Abrir no VS Code', 'Open VS Code'),
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
@@ -809,8 +810,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                         size: 12,
                         color: AppColors.secondary,
                       ),
-                      label: const Text(
-                        'Publish',
+                      label: Text(
+                        tr('Publicar', 'Publish'),
                         style: TextStyle(
                           color: AppColors.secondary,
                           fontSize: 9.5,
@@ -845,14 +846,14 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               _buildStudioViewTab(
                 index: 0,
                 icon: Icons.alt_route_rounded,
-                label: 'Routes Flowchart',
+                label: tr('Fluxograma de Rotas', 'Routes Flowchart'),
                 isSelected: currentIndex == 0,
               ),
               const SizedBox(width: 2),
               _buildStudioViewTab(
                 index: 1,
                 icon: Icons.extension_rounded,
-                label: 'Packages & Permissions',
+                label: tr('Pacotes e Permissões', 'Packages & Permissions'),
                 isSelected: currentIndex == 1,
               ),
             ],
@@ -880,12 +881,12 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withOpacity(0.18)
+              ? AppColors.primary.withValues(alpha: 0.18)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: isSelected
-                ? AppColors.primary.withOpacity(0.4)
+                ? AppColors.primary.withValues(alpha: 0.4)
                 : Colors.transparent,
           ),
         ),
@@ -967,7 +968,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           ),
           const SizedBox(width: 6),
           Text(
-            'No celular${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:',
+            tr('No celular${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:', 'On phone${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
@@ -1029,8 +1030,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               ),
               onPressed: () => jumpToNode(openCodeTab: false),
               icon: const Icon(Icons.my_location_rounded, size: 12),
-              label: const Text(
-                'Ir para tela',
+              label: Text(
+                tr('Ir para tela', 'Go to screen'),
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
               ),
             ),
@@ -1054,8 +1055,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 size: 12,
                 color: AppColors.secondary,
               ),
-              label: const Text(
-                'Ver código',
+              label: Text(
+                tr('Ver código', 'View code'),
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600),
               ),
             ),
@@ -1070,7 +1071,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                   color: AppColors.success.withValues(alpha: 0.4),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -1080,7 +1081,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                   ),
                   SizedBox(width: 4),
                   Text(
-                    'Você está vendo esta tela',
+                    tr('Você está vendo esta tela', 'You are viewing this screen'),
                     style: TextStyle(
                       color: AppColors.success,
                       fontSize: 10,
@@ -1091,8 +1092,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               ),
             ),
           ] else ...[
-            const Text(
-              'Sugestão ao vivo (tela não mapeada no diagrama)',
+            Text(
+              tr('Sugestão ao vivo (tela não mapeada no diagrama)', 'Live suggestion (screen not mapped in the diagram)'),
               style: TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 10,
@@ -1101,7 +1102,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           ],
           const SizedBox(width: 6),
           Tooltip(
-            message: 'Atualizar tela detectada no aparelho',
+            message: tr('Atualizar tela detectada no aparelho', 'Refresh screen detected on device'),
             child: InkWell(
               key: const ValueKey('refresh_live_device_screen_button'),
               onTap: () => ref
@@ -1284,14 +1285,14 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: AppColors.surface.withOpacity(0.92),
+                        color: AppColors.surface.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
                           IconButton(
-                            tooltip: 'Aumentar Zoom',
+                            tooltip: tr('Aumentar Zoom', 'Zoom In'),
                             icon: const Icon(Icons.add_rounded, size: 16),
                             color: AppColors.textPrimary,
                             onPressed: _zoomIn,
@@ -1305,7 +1306,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                                       100)
                                   .round();
                               return Tooltip(
-                                message: 'Resetar zoom para 100%',
+                                message: tr('Resetar zoom para 100%', 'Reset zoom to 100%'),
                                 child: InkWell(
                                   key: const ValueKey(
                                     'canvas_zoom_percent_button',
@@ -1332,14 +1333,14 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                             },
                           ),
                           IconButton(
-                            tooltip: 'Diminuir Zoom',
+                            tooltip: tr('Diminuir Zoom', 'Zoom Out'),
                             icon: const Icon(Icons.remove_rounded, size: 16),
                             color: AppColors.textPrimary,
                             onPressed: _zoomOut,
                           ),
                           IconButton(
                             key: const ValueKey('fit_view_button'),
-                            tooltip: 'Center/Fit View',
+                            tooltip: tr('Centralizar/Ajustar à Tela', 'Center/Fit View'),
                             icon: const Icon(Icons.center_focus_strong_rounded, size: 16),
                             color: AppColors.textPrimary,
                             onPressed: () => _fitView(studio.nodes),
@@ -1352,7 +1353,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '${studio.nodes.length} Routes Mapped',
+                            tr('${studio.nodes.length} Rotas Mapeadas', '${studio.nodes.length} Routes Mapped'),
                             style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
@@ -1368,7 +1369,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                           const SizedBox(width: 8),
                           IconButton(
                             key: const ValueKey('canvas_collapse_diagram_button'),
-                            tooltip: 'Collapse Diagram',
+                            tooltip: tr('Recolher Diagrama', 'Collapse Diagram'),
                             icon: const Icon(Icons.arrow_left_rounded, size: 16),
                             color: AppColors.textPrimary,
                             onPressed: () {
@@ -1411,8 +1412,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                             widget.project,
                           ),
                           icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                          label: const Text(
-                            'Generate Screen with AI',
+                          label: Text(
+                            tr('Gerar Tela com IA', 'Generate Screen with AI'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
@@ -1482,7 +1483,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(node.icon, color: AppColors.primary, size: 16),
@@ -1503,7 +1504,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                     key: const ValueKey('inspector_show_diagram_button'),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.primary),
-                      backgroundColor: AppColors.primary.withOpacity(0.12),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.12),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
@@ -1511,8 +1512,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                     ),
                     onPressed: () => setState(() => _isDiagramCollapsed = false),
                     icon: const Icon(Icons.arrow_right_rounded, size: 14, color: AppColors.primary),
-                    label: const Text(
-                      '▶ Show Diagram',
+                    label: Text(
+                      tr('▶ Mostrar Diagrama', '▶ Show Diagram'),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 11,
@@ -1599,12 +1600,12 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withOpacity(0.2)
+              ? AppColors.primary.withValues(alpha: 0.2)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: isSelected
-                ? AppColors.primary.withOpacity(0.5)
+                ? AppColors.primary.withValues(alpha: 0.5)
                 : Colors.transparent,
           ),
         ),
@@ -1635,8 +1636,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Route Path
-          const Text(
-            'GoRouter Route Path',
+          Text(
+            tr('Caminho da Rota GoRouter', 'GoRouter Route Path'),
             style: TextStyle(
               color: AppColors.textMuted,
               fontSize: 10,
@@ -1667,8 +1668,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           const SizedBox(height: 14),
 
           // File Path
-          const Text(
-            'Source Code File',
+          Text(
+            tr('Arquivo de Código-Fonte', 'Source Code File'),
             style: TextStyle(
               color: AppColors.textMuted,
               fontSize: 10,
@@ -1698,7 +1699,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               ),
               const SizedBox(width: 6),
               Text(
-                node.isProtected ? 'Protected by Auth Guard' : 'Public Route',
+                node.isProtected ? tr('Protegida por Auth Guard', 'Protected by Auth Guard') : tr('Rota Pública', 'Public Route'),
                 style: TextStyle(
                   color: node.isProtected
                       ? AppColors.textPrimary
@@ -1740,8 +1741,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               ),
               onPressed: _openVsCode,
               icon: const Icon(Icons.code_rounded, size: 14),
-              label: const Text(
-                'Open File in VS Code',
+              label: Text(
+                tr('Abrir Arquivo no VS Code', 'Open File in VS Code'),
                 style: TextStyle(color: AppColors.textPrimary, fontSize: 11),
               ),
             ),
@@ -1756,7 +1757,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 ),
                 onPressed: () => notifier.removeNode(node.id),
                 icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                label: const Text('Remove Route from Graph',
+                label: Text(tr('Remover Rota do Grafo', 'Remove Route from Graph'),
                     style: TextStyle(fontSize: 11)),
               ),
             ),
@@ -1797,8 +1798,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               size: 15,
               color: AppColors.secondary,
             ),
-            label: const Text(
-              'Open in Fullscreen Modal',
+            label: Text(
+              tr('Abrir em Modal de Tela Cheia', 'Open in Fullscreen Modal'),
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 11,

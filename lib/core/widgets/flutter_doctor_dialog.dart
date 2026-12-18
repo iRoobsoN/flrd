@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_version.dart';
 import '../localization/app_strings.dart';
 import '../localization/language_provider.dart';
 import '../services/flutter_doctor_service.dart';
@@ -116,7 +117,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     final uri = Uri.tryParse(url);
     if (uri == null) {
       if (!mounted) return;
-      AppToast.error(context, 'Invalid link: $url');
+      AppToast.error(context, tr('Link inválido: $url', 'Invalid link: $url'));
       return;
     }
 
@@ -125,11 +126,11 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (!mounted) return;
-        AppToast.error(context, 'Could not open link: $url');
+        AppToast.error(context, tr('Não foi possível abrir o link: $url', 'Could not open link: $url'));
       }
     } catch (e) {
       if (!mounted) return;
-      AppToast.error(context, 'Error opening link: $e');
+      AppToast.error(context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
     }
   }
 
@@ -209,7 +210,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
             border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.55),
+                color: Colors.black.withValues(alpha: 0.55),
                 blurRadius: 36,
                 offset: const Offset(0, 14),
               ),
@@ -324,7 +325,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -375,7 +376,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 icon: const Icon(Icons.close_rounded, size: 20),
                 color: AppColors.textMuted,
                 splashRadius: 18,
-                tooltip: 'Close',
+                tooltip: tr('Fechar', 'Close'),
               ),
             ],
           ),
@@ -430,11 +431,11 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.secondary.withOpacity(0.15),
+                          color: AppColors.secondary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
+                          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             SizedBox(
@@ -447,7 +448,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                             ),
                             SizedBox(width: 5),
                             Text(
-                              'Scanning',
+                              tr('Escaneando', 'Scanning'),
                               style: TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 10,
@@ -461,9 +462,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withOpacity(0.15),
+                          color: AppColors.success.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                          border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -490,9 +491,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               margin: const EdgeInsets.only(right: 6),
                               decoration: BoxDecoration(
-                                color: AppColors.warning.withOpacity(0.15),
+                                color: AppColors.warning.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+                                border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
                               ),
                               child: Text(
                                 '${report.warningCount} !',
@@ -508,9 +509,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppColors.danger.withOpacity(0.15),
+                                color: AppColors.danger.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.danger.withOpacity(0.3)),
+                                border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
                               ),
                               child: Text(
                                 '${report.missingCount} X',
@@ -674,14 +675,14 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: isSelected
-              ? (color != null ? color.withOpacity(0.15) : AppColors.surfaceSelected)
+              ? (color != null ? color.withValues(alpha: 0.15) : AppColors.surfaceSelected)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           border: isSelected
               ? Border.all(
                   color: color != null
-                      ? color.withOpacity(0.4)
-                      : AppColors.primary.withOpacity(0.4),
+                      ? color.withValues(alpha: 0.4)
+                      : AppColors.primary.withValues(alpha: 0.4),
                 )
               : null,
         ),
@@ -880,9 +881,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
       case 'chrome':
         return 'Chrome Web';
       case 'connected_device':
-        return 'Dispositivos';
+        return tr('Dispositivos', 'Devices');
       case 'network_resources':
-        return 'Rede / Internet';
+        return tr('Rede / Internet', 'Network / Internet');
       case 'git_cli':
         return 'Git';
       case 'java_jdk_lts':
@@ -952,12 +953,12 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               else
                 for (final item in readyItems)
                   Material(
-                    color: AppColors.success.withOpacity(0.12),
+                    color: AppColors.success.withValues(alpha: 0.12),
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(5),
                       side: BorderSide(
-                        color: AppColors.success.withOpacity(0.32),
+                        color: AppColors.success.withValues(alpha: 0.32),
                       ),
                     ),
                     child: InkWell(
@@ -1023,7 +1024,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                     color: (item.isMissing
                             ? AppColors.danger
                             : AppColors.warning)
-                        .withOpacity(0.12),
+                        .withValues(alpha: 0.12),
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(5),
@@ -1031,7 +1032,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                         color: (item.isMissing
                                 ? AppColors.danger
                                 : AppColors.warning)
-                            .withOpacity(0.35),
+                            .withValues(alpha: 0.35),
                       ),
                     ),
                     child: InkWell(
@@ -1071,9 +1072,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.24)),
+        border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
       child: Row(
         children: [
@@ -1137,12 +1138,12 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         border: Border.all(
           color: item.status == DoctorItemStatus.healthy
               ? AppColors.borderSubtle
-              : statusColor.withOpacity(0.35),
+              : statusColor.withValues(alpha: 0.35),
           width: item.status == DoctorItemStatus.healthy ? 1.0 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1163,9 +1164,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.12),
+                      color: statusColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: statusColor.withOpacity(0.25)),
+                      border: Border.all(color: statusColor.withValues(alpha: 0.25)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1295,9 +1296,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.08),
+                        color: AppColors.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1376,7 +1377,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
             decoration: BoxDecoration(
               color: AppColors.background,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
+              border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
@@ -1560,8 +1561,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          const Text(
-            'FLRD Doctor • v0.2.1',
+          Text(
+            'FLRD Doctor • ${AppVersion.display}',
             style: TextStyle(
               color: AppColors.textPlaceholder,
               fontSize: 10,
@@ -1576,7 +1577,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   key: const ValueKey('doctor_copy_checklist_button'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
-                    side: BorderSide(color: AppColors.secondary.withOpacity(0.4)),
+                    side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.4)),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),

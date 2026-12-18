@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -35,7 +36,7 @@ class WizardSidebar extends ConsumerWidget {
                   child: Text(
                     strings.configurationSteps,
                     style: TextStyle(
-                      color: AppColors.textMuted.withOpacity(0.8),
+                      color: AppColors.textMuted.withValues(alpha: 0.8),
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
@@ -68,8 +69,8 @@ class WizardSidebar extends ConsumerWidget {
                 return _SidebarStepItem(
                   key: ValueKey('wizard_sidebar_step_${step.name}'),
                   stepNumber: '0${index + 1}',
-                  title: step.title,
-                  subtitle: step.subtitle,
+                  title: step.localizedTitle,
+                  subtitle: step.localizedSubtitle,
                   isSelected: isSelected,
                   isCompleted: isCompleted,
                   isLocked: !isUnlocked,
@@ -78,7 +79,7 @@ class WizardSidebar extends ConsumerWidget {
                     if (!moved) {
                       AppToast.info(
                         context,
-                        'Conclua a etapa atual (${state.currentStep.title}) clicando em Continuar antes de avançar.',
+                        tr('Conclua a etapa atual (${state.currentStep.localizedTitle}) clicando em Continuar antes de avançar.', 'Complete the current step (${state.currentStep.localizedTitle}) by clicking Continue before moving on.'),
                       );
                     }
                   },
@@ -120,11 +121,11 @@ class _AuthorSponsorCard extends ConsumerWidget {
           end: Alignment.bottomRight,
           colors: [
             AppColors.surfaceCard,
-            AppColors.surfaceHover.withOpacity(0.4),
+            AppColors.surfaceHover.withValues(alpha: 0.4),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +186,7 @@ class _AuthorSponsorCard extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.12),
+              color: AppColors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
@@ -221,7 +222,7 @@ class _AuthorSponsorCard extends ConsumerWidget {
                       vertical: 6,
                       horizontal: 4,
                     ),
-                    side: BorderSide(color: AppColors.primary.withOpacity(0.4)),
+                    side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                     ),
@@ -339,7 +340,7 @@ class _SidebarStepItemState extends State<_SidebarStepItem> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: widget.isSelected
-                    ? AppColors.primary.withOpacity(0.5)
+                    ? AppColors.primary.withValues(alpha: 0.5)
                     : Colors.transparent,
               ),
             ),
@@ -353,14 +354,14 @@ class _SidebarStepItemState extends State<_SidebarStepItem> {
                     color: widget.isSelected
                         ? AppColors.primary
                         : (widget.isCompleted
-                            ? AppColors.success.withOpacity(0.15)
+                            ? AppColors.success.withValues(alpha: 0.15)
                             : AppColors.surfaceCard),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: widget.isSelected
                           ? AppColors.primary
                           : (widget.isCompleted
-                              ? AppColors.success.withOpacity(0.5)
+                              ? AppColors.success.withValues(alpha: 0.5)
                               : AppColors.borderSubtle),
                     ),
                   ),

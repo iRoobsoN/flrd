@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/route_node.dart';
 
@@ -132,9 +133,9 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                       : (widget.isLiveOnDevice
                           ? AppColors.success
                           : (_isHovered
-                              ? AppColors.secondary.withOpacity(0.6)
+                              ? AppColors.secondary.withValues(alpha: 0.6)
                               : (node.isAIGenerated
-                                  ? AppColors.secondary.withOpacity(0.4)
+                                  ? AppColors.secondary.withValues(alpha: 0.4)
                                   : AppColors.border)))),
               width: widget.isSelected || _isDragging || widget.isLiveOnDevice
                   ? 1.8
@@ -143,13 +144,13 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
             boxShadow: _isDragging
                 ? [
                     BoxShadow(
-                      color: (widget.isSelected ? AppColors.primary : AppColors.secondary).withOpacity(0.35),
+                      color: (widget.isSelected ? AppColors.primary : AppColors.secondary).withValues(alpha: 0.35),
                       blurRadius: 24,
                       spreadRadius: 2,
                       offset: const Offset(0, 8),
                     ),
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -157,7 +158,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 : (widget.isSelected
                     ? [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.3),
+                          color: AppColors.primary.withValues(alpha: 0.3),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),
@@ -165,7 +166,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                     : (widget.isLiveOnDevice
                         ? [
                             BoxShadow(
-                              color: AppColors.success.withOpacity(0.24),
+                              color: AppColors.success.withValues(alpha: 0.24),
                               blurRadius: 14,
                               spreadRadius: 1,
                               offset: const Offset(0, 3),
@@ -174,7 +175,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                         : (_isHovered
                             ? [
                                 BoxShadow(
-                                  color: AppColors.secondary.withOpacity(0.12),
+                                  color: AppColors.secondary.withValues(alpha: 0.12),
                                   blurRadius: 12,
                                 ),
                               ]
@@ -202,9 +203,9 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
         key: ValueKey(isExpand ? 'expand_btn_${widget.node.id}' : 'collapse_btn_${widget.node.id}'),
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: AppColors.backgroundSecondary.withOpacity(0.6),
+          color: AppColors.backgroundSecondary.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: AppColors.borderSubtle.withOpacity(0.5)),
+          border: Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.5)),
         ),
         child: Icon(
           isExpand ? Icons.expand_more_rounded : Icons.expand_less_rounded,
@@ -225,8 +226,8 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
           height: 22,
           decoration: BoxDecoration(
             color: node.isAIGenerated
-                ? AppColors.secondary.withOpacity(0.12)
-                : AppColors.primary.withOpacity(0.12),
+                ? AppColors.secondary.withValues(alpha: 0.12)
+                : AppColors.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(5),
           ),
           child: Icon(
@@ -284,15 +285,15 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
         if (widget.isLiveOnDevice) ...[
           Tooltip(
             message:
-                'Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+                tr('Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)', 'Currently open on the connected device (indication only — you can edit other screens)'),
             child: Container(
               key: ValueKey('live_device_badge_${node.id}'),
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.success.withOpacity(0.16),
+                color: AppColors.success.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: AppColors.success.withOpacity(0.55),
+                  color: AppColors.success.withValues(alpha: 0.55),
                 ),
               ),
               child: const Icon(
@@ -346,7 +347,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
             if (widget.isLiveOnDevice) ...[
               Tooltip(
                 message:
-                    'Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+                    tr('Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)', 'Screen currently open on the connected device (indication only — you can edit other screens)'),
                 child: Container(
                   key: ValueKey('live_device_badge_${node.id}'),
                   padding: const EdgeInsets.symmetric(
@@ -355,13 +356,13 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                   ),
                   margin: const EdgeInsets.only(right: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withOpacity(0.16),
+                    color: AppColors.success.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                      color: AppColors.success.withOpacity(0.55),
+                      color: AppColors.success.withValues(alpha: 0.55),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -371,7 +372,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                       ),
                       SizedBox(width: 3),
                       Text(
-                        'No celular',
+                        tr('No celular', 'On phone'),
                         style: TextStyle(
                           color: AppColors.success,
                           fontSize: 8.5,
@@ -391,10 +392,10 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 ),
                 margin: const EdgeInsets.only(right: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.secondary.withOpacity(0.15),
+                  color: AppColors.secondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -404,7 +405,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                     ),
                     SizedBox(width: 3),
                     Text(
-                      'AI Gen',
+                      tr('Gerada por IA', 'AI Gen'),
                       style: TextStyle(
                         color: AppColors.secondary,
                         fontSize: 9,
@@ -423,10 +424,10 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 ),
                 margin: const EdgeInsets.only(right: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
+                  color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -436,7 +437,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                     ),
                     SizedBox(width: 3),
                     Text(
-                      'Guard',
+                      tr('Protegida', 'Guard'),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 9,
@@ -461,8 +462,8 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
               height: 28,
               decoration: BoxDecoration(
                 color: node.isAIGenerated
-                    ? AppColors.secondary.withOpacity(0.12)
-                    : AppColors.primary.withOpacity(0.12),
+                    ? AppColors.secondary.withValues(alpha: 0.12)
+                    : AppColors.primary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
@@ -514,7 +515,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'monospace',
-                  color: AppColors.textMuted.withOpacity(0.7),
+                  color: AppColors.textMuted.withValues(alpha: 0.7),
                   fontSize: 9,
                 ),
               ),

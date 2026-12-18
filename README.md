@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![CI](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml/badge.svg)](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v0.3.1-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.3.1)
+[![Release](https://img.shields.io/badge/Release-v0.4.0-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.4.0)
 [![Download Windows x64](https://img.shields.io/badge/Download-Windows_x64_(.zip)-28a745?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/iRoobsoN/flrd/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -59,7 +59,7 @@ Most scaffolding tools stop at generation. FLRD also helps when the project stop
 1. Download `flrd-windows-x64.zip` from the [latest release](https://github.com/iRoobsoN/flrd/releases/latest).
 2. Extract it and run `flrd.exe`.
 
-> The desktop app currently ships for **Windows**. Generating and running Flutter projects also requires the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed on your machine — FLRD drives your local SDK rather than bundling one. The latest published release is **v0.3.1**.
+> The desktop app currently ships for **Windows**. Generating and running Flutter projects also requires the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed on your machine — FLRD drives your local SDK rather than bundling one. The latest published release is **v0.4.0**.
 
 ### Option B — CLI
 

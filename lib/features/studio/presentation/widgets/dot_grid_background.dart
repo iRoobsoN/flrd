@@ -83,7 +83,7 @@ class DotGridPainter extends CustomPainter {
 
     final scale = transform.getMaxScaleOnAxis();
     final paint = Paint()
-      ..color = AppColors.border.withOpacity(0.35)
+      ..color = AppColors.border.withValues(alpha: 0.35)
       ..strokeWidth = (2.0 * scale).clamp(1.0, 3.0)
       ..strokeCap = StrokeCap.round;
 

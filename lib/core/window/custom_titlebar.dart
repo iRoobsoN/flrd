@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
+import '../app_version.dart';
+import '../localization/app_strings.dart';
 import '../localization/language_provider.dart';
 import '../localization/language_selector_widget.dart';
 import '../services/flutter_sdk_service.dart';
@@ -111,8 +113,8 @@ class CustomTitleBar extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Text(
-                'v0.2.1',
+              child: Text(
+                AppVersion.display,
                 style: TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 10,
@@ -126,8 +128,8 @@ class CustomTitleBar extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 180),
               child: Tooltip(
                 message: sdkStatus.isInstalled
-                    ? 'Flutter SDK active (${sdkStatus.version ?? "Ready"}). Click to run FLRD Doctor.'
-                    : 'Flutter SDK missing in PATH. Click to run FLRD Doctor.',
+                    ? tr('Flutter SDK ativo (${sdkStatus.version ?? "Pronto"}). Clique para rodar o FLRD Doctor.', 'Flutter SDK active (${sdkStatus.version ?? "Ready"}). Click to run FLRD Doctor.')
+                    : tr('Flutter SDK ausente no PATH. Clique para rodar o FLRD Doctor.', 'Flutter SDK missing in PATH. Click to run FLRD Doctor.'),
                 child: InkWell(
                   onTap: () => FlutterDoctorDialog.show(context),
                   borderRadius: BorderRadius.circular(12),
@@ -135,17 +137,17 @@ class CustomTitleBar extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: sdkStatus.isInstalled
-                          ? AppColors.success.withOpacity(0.12)
+                          ? AppColors.success.withValues(alpha: 0.12)
                           : (sdkStatus.isChecking
-                              ? AppColors.secondary.withOpacity(0.12)
-                              : AppColors.warning.withOpacity(0.15)),
+                              ? AppColors.secondary.withValues(alpha: 0.12)
+                              : AppColors.warning.withValues(alpha: 0.15)),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: sdkStatus.isInstalled
-                            ? AppColors.success.withOpacity(0.3)
+                            ? AppColors.success.withValues(alpha: 0.3)
                             : (sdkStatus.isChecking
-                                ? AppColors.secondary.withOpacity(0.3)
-                                : AppColors.warning.withOpacity(0.4)),
+                                ? AppColors.secondary.withValues(alpha: 0.3)
+                                : AppColors.warning.withValues(alpha: 0.4)),
                       ),
                     ),
                     child: Row(
@@ -284,7 +286,7 @@ class CustomTitleBar extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Tooltip(
-          message: 'Entrar ou Criar Conta FLRD',
+          message: tr('Entrar ou Criar Conta FLRD', 'Sign In or Create FLRD Account'),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => UserAccountDialog.show(context),
@@ -295,7 +297,7 @@ class CustomTitleBar extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -305,7 +307,7 @@ class CustomTitleBar extends ConsumerWidget {
                   ),
                   SizedBox(width: 5),
                   Text(
-                    'Entrar',
+                    tr('Entrar', 'Sign In'),
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11,
@@ -326,7 +328,7 @@ class CustomTitleBar extends ConsumerWidget {
     final tierBadgeText = switch (tier) {
       SubscriptionTier.studioPro => '⭐ PRO',
       SubscriptionTier.starter => '⚡ STARTER',
-      SubscriptionTier.community => '🌱 FREE',
+      SubscriptionTier.community => tr('🌱 GRÁTIS', '🌱 FREE'),
     };
 
     final badgeColor = isPro ? AppColors.secondary : AppColors.success;
@@ -334,7 +336,7 @@ class CustomTitleBar extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Tooltip(
-        message: '${user.effectiveName} (${tier.label}) - Clique para ver o perfil',
+        message: tr('${user.effectiveName} (${tier.label}) - Clique para ver o perfil', '${user.effectiveName} (${tier.label}) - Click to view profile'),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => UserAccountDialog.show(context),
@@ -345,7 +347,7 @@ class CustomTitleBar extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isPro
-                    ? AppColors.secondary.withOpacity(0.4)
+                    ? AppColors.secondary.withValues(alpha: 0.4)
                     : AppColors.borderSubtle,
               ),
             ),
@@ -373,7 +375,7 @@ class CustomTitleBar extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                   decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.16),
+                    color: badgeColor.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(

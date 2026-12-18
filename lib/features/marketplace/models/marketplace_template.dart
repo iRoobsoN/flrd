@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../wizard/models/project_config.dart';
+import '../../../core/localization/app_strings.dart';
 
 class TemplateManifestContext {
   final String designSystem;
@@ -36,6 +37,9 @@ class MarketplaceTemplate {
   final IconData icon;
   final TemplateManifestContext manifest;
   final NichePack? initialNichePack;
+  // Official templates stay visible but locked until direct Stripe
+  // sales are ready. No price is shown while locked.
+  final bool isLocked;
 
   const MarketplaceTemplate({
     required this.id,
@@ -56,8 +60,13 @@ class MarketplaceTemplate {
     required this.icon,
     required this.manifest,
     this.initialNichePack,
+    this.isLocked = true,
   });
 
-  bool get isFree => priceUsd == 0.0;
-  String get formattedPrice => isFree ? 'FREE' : '\$${priceUsd.toStringAsFixed(0)} USD';
+  bool get isFree => !isLocked && priceUsd == 0.0;
+  String get formattedPrice => isLocked
+      ? tr('EM BREVE', 'COMING SOON')
+      : isFree
+          ? tr('GRÁTIS', 'FREE')
+          : '\$${priceUsd.toStringAsFixed(0)} USD';
 }

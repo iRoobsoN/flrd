@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/app_version.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/language_provider.dart';
 import '../../../core/localization/language_selector_widget.dart';
@@ -103,13 +104,10 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                         _buildHeroHeader(context, ref, strings),
                         const SizedBox(height: 32),
 
-                        // Action Tiles (New Project, My Projects, Marketplace)
-                        _buildActionCards(context, strings),
-                        const SizedBox(height: 36),
-
-                        // CLI Terminal Tip Banner
-                        _buildCliBanner(context, strings),
-                        const SizedBox(height: 36),
+                        // Primary action: create. Projects come right below;
+                        // marketplace stays a discreet secondary tab.
+                        _buildPrimaryAction(context, strings),
+                        const SizedBox(height: 28),
 
                         // Section Switcher Tabs (Obsidian Glass)
                         Container(
@@ -132,7 +130,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                               _buildSectionTabButton(
                                 index: 1,
                                 title: strings.marketplaceTitle,
-                                badge: 'USD \$ • $templatesCount kits',
+                                badge: tr('Oficiais • $templatesCount kits', 'Official • $templatesCount kits'),
                                 icon: Icons.storefront_rounded,
                               ),
                             ],
@@ -157,7 +155,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                                   child: MarketplaceView(),
                                 ),
                         ),
-                        const SizedBox(height: 48),
+                        const SizedBox(height: 28),
+                        _buildCliBanner(context, strings),
+                        const SizedBox(height: 36),
 
                         // Community Footer
                         _buildCommunityFooter(context, strings),
@@ -193,7 +193,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isSelected
-                ? AppColors.primary.withOpacity(0.5)
+                ? AppColors.primary.withValues(alpha: 0.5)
                 : Colors.transparent,
           ),
         ),
@@ -224,7 +224,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primary.withOpacity(0.2)
+                      ? AppColors.primary.withValues(alpha: 0.2)
                       : AppColors.surfaceCard,
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -243,9 +243,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.success.withOpacity(0.15),
+                  color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   badge,
@@ -282,13 +282,13 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 vertical: 4,
               ),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.12),
+                color: AppColors.primary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.3),
+                  color: AppColors.primary.withValues(alpha: 0.3),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -298,7 +298,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'FLRD STUDIO v0.2.1 • OPEN-SOURCE ENGINE',
+                    tr('FLRD STUDIO ${AppVersion.display} • ENGINE OPEN-SOURCE', 'FLRD STUDIO ${AppVersion.display} • OPEN-SOURCE ENGINE'),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10,
@@ -370,7 +370,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                       color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppColors.secondary.withOpacity(0.35),
+                        color: AppColors.secondary.withValues(alpha: 0.35),
                       ),
                     ),
                     child: const Row(
@@ -476,7 +476,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               end: Alignment.bottomRight,
               colors: [
                 AppColors.surface,
-                AppColors.surfaceCard.withOpacity(0.8),
+                AppColors.surfaceCard.withValues(alpha: 0.8),
               ],
             ),
           ),
@@ -528,71 +528,51 @@ class _HubScreenState extends ConsumerState<HubScreen> {
     );
   }
 
-  Widget _buildActionCards(BuildContext context, AppStrings strings) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth > 750;
-
-        final newProjectCard = _ActionCard(
-          title: strings.newProjectTitle,
-          description: strings.newProjectDesc,
-          icon: Icons.rocket_launch_rounded,
-          accentColor: AppColors.primary,
-          buttonText: '${strings.newProjectTitle} →',
-          isPrimary: true,
-          onTap: () {
+  Widget _buildPrimaryAction(BuildContext context, AppStrings strings) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ElevatedButton.icon(
+          onPressed: () {
             ref.read(wizardProvider.notifier).resetWizard();
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const WizardScreen()),
             );
           },
-        );
-
-        final myProjectsCard = _ActionCard(
-          title: strings.myProjectsTitle,
-          description: strings.myProjectsDesc,
-          icon: Icons.grid_view_rounded,
-          accentColor: AppColors.secondary,
-          buttonText: '${strings.myProjectsTitle} →',
-          onTap: () {
-            setState(() => _activeSection = 0);
-          },
-        );
-
-        final marketplaceCard = _ActionCard(
-          title: strings.marketplaceTitle,
-          description: strings.marketplaceDesc,
-          icon: Icons.storefront_rounded,
-          accentColor: AppColors.success,
-          buttonText: '${strings.marketplaceTitle} →',
-          onTap: () {
-            setState(() => _activeSection = 1);
-          },
-        );
-
-        if (isWide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: newProjectCard),
-              const SizedBox(width: 16),
-              Expanded(child: myProjectsCard),
-              const SizedBox(width: 16),
-              Expanded(child: marketplaceCard),
-            ],
-          );
-        } else {
-          return Column(
-            children: [
-              newProjectCard,
-              const SizedBox(height: 16),
-              myProjectsCard,
-              const SizedBox(height: 16),
-              marketplaceCard,
-            ],
-          );
-        }
-      },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+          label: Text(
+            strings.newProjectTitle,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => ImportProjectDialog.show(context),
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: AppColors.border),
+            backgroundColor: AppColors.surface,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: const Icon(Icons.file_download_outlined, size: 16),
+          label: Text(strings.importProject),
+        ),
+        Text(
+          strings.newProjectDesc,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+        ),
+      ],
     );
   }
 
@@ -610,7 +590,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.12),
+              color: AppColors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
@@ -652,7 +632,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               );
               AppToast.success(
                 context,
-                'Comando copiado: dart run bin/flrd.dart',
+                tr('Comando copiado: dart run bin/flrd.dart', 'Command copied: dart run bin/flrd.dart'),
                 duration: const Duration(seconds: 2),
               );
             },
@@ -733,7 +713,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                             ref.read(projectsProvider).projects.length;
                         AppToast.info(
                           context,
-                          'Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.',
+                          tr('Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.', 'Scan complete: $count ${count == 1 ? "real Flutter project found" : "real Flutter projects found"} on this computer.'),
                           duration: const Duration(seconds: 2),
                         );
                       }
@@ -753,7 +733,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                       color: AppColors.primary,
                     ),
               label: Text(
-                isScanning ? 'Escaneando...' : strings.scanProjects,
+                isScanning ? tr('Escaneando...', 'Scanning...') : strings.scanProjects,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12,
@@ -763,9 +743,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
             const SizedBox(width: 8),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary.withOpacity(0.18),
+                backgroundColor: AppColors.primary.withValues(alpha: 0.18),
                 foregroundColor: AppColors.primary,
-                side: BorderSide(color: AppColors.primary.withOpacity(0.5)),
+                side: BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1005,9 +985,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.warning.withOpacity(0.08),
+        color: AppColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning.withOpacity(0.35)),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -1018,7 +998,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.warning.withOpacity(0.15),
+                  color: AppColors.warning.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -1053,7 +1033,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Dismiss / Fechar',
+                tooltip: tr('Fechar', 'Dismiss'),
                 icon: const Icon(
                   Icons.close_rounded,
                   size: 18,
@@ -1138,117 +1118,3 @@ class _HubScreenState extends ConsumerState<HubScreen> {
   }
 }
 
-class _ActionCard extends StatefulWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color accentColor;
-  final String buttonText;
-  final bool isPrimary;
-  final VoidCallback onTap;
-
-  const _ActionCard({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.accentColor,
-    required this.buttonText,
-    this.isPrimary = false,
-    required this.onTap,
-  });
-
-  @override
-  State<_ActionCard> createState() => _ActionCardState();
-}
-
-class _ActionCardState extends State<_ActionCard> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: widget.isPrimary
-                ? AppColors.surfaceCard
-                : (_isHovered ? AppColors.surfaceHover : AppColors.surface),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _isHovered
-                  ? widget.accentColor.withOpacity(0.8)
-                  : (widget.isPrimary
-                        ? widget.accentColor.withOpacity(0.4)
-                        : AppColors.border),
-              width: _isHovered ? 1.5 : 1.0,
-            ),
-            boxShadow: _isHovered
-                ? [
-                    BoxShadow(
-                      color: widget.accentColor.withOpacity(0.18),
-                      blurRadius: 20,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : [],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: widget.accentColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: widget.accentColor.withOpacity(0.25),
-                  ),
-                ),
-                child: Icon(widget.icon, color: widget.accentColor, size: 22),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.title,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                widget.description,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.buttonText,
-                      style: TextStyle(
-                        color: widget.accentColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

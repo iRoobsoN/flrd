@@ -6,6 +6,7 @@ import '../../../wizard/models/project_config.dart';
 import '../../../wizard/presentation/controllers/wizard_controller.dart';
 import '../../../wizard/presentation/wizard_screen.dart';
 import '../../models/marketplace_template.dart';
+import '../../../../core/localization/app_strings.dart';
 
 class TemplateDetailsModal extends ConsumerWidget {
   final MarketplaceTemplate template;
@@ -47,7 +48,7 @@ class TemplateDetailsModal extends ConsumerWidget {
 
     AppToast.info(
       context,
-      'Blueprint "${template.title}" carregado no assistente. Escolha a pasta real para gerar o projeto no disco!',
+      tr('Blueprint "${template.title}" carregado no assistente. Escolha a pasta real para gerar o projeto no disco!', 'Blueprint "${template.title}" loaded in the wizard. Choose the real folder to generate the project on disk!'),
       duration: const Duration(seconds: 4),
     );
   }
@@ -78,10 +79,10 @@ class TemplateDetailsModal extends ConsumerWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: t.accentColor.withOpacity(0.15),
+                      color: t.accentColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: t.accentColor.withOpacity(0.4),
+                        color: t.accentColor.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Icon(t.icon, color: t.accentColor, size: 26),
@@ -101,7 +102,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Criado por ${t.author} • Categoria: ${t.category}',
+                          tr('Criado por ${t.author} • Categoria: ${t.category}', 'Created by ${t.author} • Category: ${t.category}'),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -117,13 +118,13 @@ class TemplateDetailsModal extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: t.isFree
-                          ? AppColors.success.withOpacity(0.15)
-                          : AppColors.primary.withOpacity(0.2),
+                          ? AppColors.success.withValues(alpha: 0.15)
+                          : AppColors.primary.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: t.isFree
-                            ? AppColors.success.withOpacity(0.4)
-                            : AppColors.primary.withOpacity(0.4),
+                            ? AppColors.success.withValues(alpha: 0.4)
+                            : AppColors.primary.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Text(
@@ -155,6 +156,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (t.rating > 0)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -165,7 +167,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${t.rating} (${t.reviewsCount} avaliações)',
+                          tr('${t.rating} (${t.reviewsCount} avaliações)', '${t.rating} (${t.reviewsCount} reviews)'),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12,
@@ -174,6 +176,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    if (t.downloadsCount > 0)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -202,7 +205,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${t.screensCount} telas inclusas',
+                          tr('${t.screensCount} telas inclusas', '${t.screensCount} screens included'),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
@@ -232,7 +235,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.accentColor.withOpacity(0.3)),
+                  border: Border.all(color: t.accentColor.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,8 +248,8 @@ class TemplateDetailsModal extends ConsumerWidget {
                           color: t.accentColor,
                         ),
                         const SizedBox(width: 8),
-                        const Text(
-                          'Contrato de Consistência & Contexto do Template',
+                        Text(
+                          tr('Contrato de Consistência & Contexto do Template', 'Template Consistency & Context Contract'),
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13,
@@ -262,12 +265,12 @@ class TemplateDetailsModal extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     _buildBlueprintRow(
-                      '🏗️ Gerenciamento de Estado:',
+                      tr('🏗️ Gerenciamento de Estado:', '🏗️ State Management:'),
                       m.stateManagement,
                     ),
                     const SizedBox(height: 6),
                     _buildBlueprintRow(
-                      '🗺️ Padrão de Rotas:',
+                      tr('🗺️ Padrão de Rotas:', '🗺️ Routing Pattern:'),
                       m.routingPattern,
                     ),
                     const SizedBox(height: 10),
@@ -288,7 +291,7 @@ class TemplateDetailsModal extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Garantia Anti-Quebra: Toda nova tela criada ou gerada via IA consumirá este manifesto (.flrd/manifest.json) para manter 100% da identidade do template.',
+                              tr('Garantia Anti-Quebra: Toda nova tela criada ou gerada via IA consumirá este manifesto (.flrd/manifest.json) para manter 100% da identidade do template.', 'Anti-Breakage Guarantee: Every new screen created or generated via AI will consume this manifest (.flrd/manifest.json) to keep 100% of the template identity.'),
                               style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 11,
@@ -305,8 +308,8 @@ class TemplateDetailsModal extends ConsumerWidget {
               const SizedBox(height: 20),
 
               // Included Screens
-              const Text(
-                'Telas e Módulos Inclusos no Template:',
+              Text(
+                tr('Telas e Módulos Inclusos no Template:', 'Screens and Modules Included in the Template:'),
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -353,8 +356,8 @@ class TemplateDetailsModal extends ConsumerWidget {
               const SizedBox(height: 20),
 
               // Features
-              const Text(
-                'Principais Recursos do Pacote:',
+              Text(
+                tr('Principais Recursos do Pacote:', 'Key Package Features:'),
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -393,12 +396,27 @@ class TemplateDetailsModal extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
-            'Fechar',
+          child: Text(
+            tr('Fechar', 'Close'),
             style: TextStyle(color: AppColors.textMuted),
           ),
         ),
-        if (t.isFree) ...[
+        if (t.isLocked) ...[
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: null,
+            icon: const Icon(Icons.lock_rounded, size: 16),
+            label: Text(
+              tr('Em breve', 'Coming soon'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ] else if (t.isFree) ...[
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
@@ -410,8 +428,8 @@ class TemplateDetailsModal extends ConsumerWidget {
             ),
             onPressed: () => _installTemplate(context, ref),
             icon: const Icon(Icons.download_rounded, size: 16),
-            label: const Text(
-              'Instalar Template no Meu PC (Grátis)',
+            label: Text(
+              tr('Usar este ponto de partida (Grátis)', 'Use this starting point (Free)'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -429,13 +447,13 @@ class TemplateDetailsModal extends ConsumerWidget {
               Navigator.of(context).pop();
               AppToast.info(
                 context,
-                'Checkout Seguro Stripe simulado: \$${t.priceUsd.toStringAsFixed(0)} USD (75% ao criador ${t.author} / 25% FLRD Platform Fee).',
+                tr('Este modelo ainda não está à venda.', 'This template is not for sale yet.'),
                 duration: const Duration(seconds: 4),
               );
             },
             icon: const Icon(Icons.shopping_bag_rounded, size: 16),
             label: Text(
-              'Comprar Template (${t.formattedPrice})',
+              tr('Em breve', 'Coming soon'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

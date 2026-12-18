@@ -13,6 +13,20 @@ class AppStrings {
   final AppLanguage language;
   const AppStrings(this.language);
 
+  /// Idioma global selecionado no topo. Sincronizado pelo
+  /// LanguageNotifier; FLRDApp observa o provider e reconstrói a
+  /// árvore inteira ao trocar, então [tr] vale pra toda a interface,
+  /// inclusive serviços sem BuildContext (explicador, caçador, captura).
+  static AppLanguage current = AppLanguage.en;
+
+  /// Tradução inline seguindo o padrão do projeto. Espanhol cai pro
+  /// inglês quando não informado.
+  String tr(String pt, String en, [String? es]) => switch (language) {
+    AppLanguage.pt => pt,
+    AppLanguage.en => en,
+    AppLanguage.es => es ?? en,
+  };
+
   // Hub Screen Strings
   String get hubTitle => switch (language) {
     AppLanguage.pt => 'FLRD Studio',
@@ -70,11 +84,11 @@ class AppStrings {
 
   String get marketplaceDesc => switch (language) {
     AppLanguage.pt =>
-      'Explore templates prontos da comunidade ou venda os seus em USD com split de 75% via Stripe.',
+      'Modelos oficiais do FLRD, prontos pra começar seu app.',
     AppLanguage.en =>
-      'Explore community templates or sell yours in USD with 75% automated split via Stripe.',
+      'Official FLRD templates, ready to kick-start your app.',
     AppLanguage.es =>
-      'Explore plantillas de la comunidad o venda las suyas en USD con división del 75% vía Stripe.',
+      'Plantillas oficiales de FLRD, listas para empezar tu app.',
   };
 
   String get docsTitle => switch (language) {
@@ -346,3 +360,7 @@ class AppStrings {
     AppLanguage.es => 'Emular',
   };
 }
+
+/// Atalho global: traduz usando o idioma selecionado no seletor.
+String tr(String pt, String en, [String? es]) =>
+    AppStrings(AppStrings.current).tr(pt, en, es);

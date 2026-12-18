@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/marketplace_template.dart';
 import 'template_details_modal.dart';
+import '../../../../core/localization/app_strings.dart';
 
 class TemplateCard extends StatefulWidget {
   final MarketplaceTemplate template;
@@ -32,14 +33,14 @@ class _TemplateCardState extends State<TemplateCard> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _isHovered
-                  ? t.accentColor.withOpacity(0.8)
+                  ? t.accentColor.withValues(alpha: 0.8)
                   : AppColors.border,
               width: _isHovered ? 1.5 : 1.0,
             ),
             boxShadow: _isHovered
                 ? [
                     BoxShadow(
-                      color: t.accentColor.withOpacity(0.16),
+                      color: t.accentColor.withValues(alpha: 0.16),
                       blurRadius: 18,
                       offset: const Offset(0, 4),
                     ),
@@ -56,10 +57,10 @@ class _TemplateCardState extends State<TemplateCard> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: t.accentColor.withOpacity(0.15),
+                      color: t.accentColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: t.accentColor.withOpacity(0.3),
+                        color: t.accentColor.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Icon(t.icon, color: t.accentColor, size: 20),
@@ -95,22 +96,31 @@ class _TemplateCardState extends State<TemplateCard> {
                     ),
                     decoration: BoxDecoration(
                       color: t.isFree
-                          ? AppColors.success.withOpacity(0.15)
-                          : AppColors.primary.withOpacity(0.2),
+                          ? AppColors.success.withValues(alpha: 0.15)
+                          : AppColors.primary.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
                         color: t.isFree
-                            ? AppColors.success.withOpacity(0.4)
-                            : AppColors.primary.withOpacity(0.4),
+                            ? AppColors.success.withValues(alpha: 0.4)
+                            : AppColors.primary.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: Text(
-                      t.formattedPrice,
-                      style: TextStyle(
-                        color: t.isFree ? AppColors.success : Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (t.isLocked) ...[
+                          const Icon(Icons.lock_rounded, size: 12, color: Colors.white),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          t.formattedPrice,
+                          style: TextStyle(
+                            color: t.isFree ? AppColors.success : Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -174,23 +184,25 @@ class _TemplateCardState extends State<TemplateCard> {
               // Bottom Stats & Action
               Row(
                 children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 14,
-                    color: Colors.amber,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    t.rating.toString(),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
+                  if (t.rating > 0) ...[
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: Colors.amber,
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 3),
+                    Text(
+                      t.rating.toString(),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   Text(
-                    '• ${t.screensCount} screens',
+                    tr('${t.screensCount} telas', '${t.screensCount} screens'),
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11,
@@ -198,7 +210,9 @@ class _TemplateCardState extends State<TemplateCard> {
                   ),
                   const Spacer(),
                   Text(
-                    'View Details →',
+                    t.isLocked
+                        ? tr('🔒 Em breve', '🔒 Coming soon')
+                        : tr('Ver Detalhes →', 'View Details →'),
                     style: TextStyle(
                       color: t.accentColor,
                       fontSize: 11,

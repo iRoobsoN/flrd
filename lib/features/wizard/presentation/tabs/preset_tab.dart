@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -18,8 +19,8 @@ class PresetTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Etapa 2 • Preset de Arquitetura (Tipo de App)',
+          Text(
+            tr('Etapa 2 • Preset de Arquitetura (Tipo de App)', 'Step 2 • Architecture Preset (App Type)'),
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -27,8 +28,8 @@ class PresetTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.',
+          Text(
+            tr('Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.', 'Choose the foundation that best matches the kind of app you want to build. Everything comes with starter screens, navigation and packages already configured.'),
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -85,9 +86,9 @@ class _PresetDecisionGuide extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withOpacity(0.28)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.28)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -96,7 +97,7 @@ class _PresetDecisionGuide extends StatelessWidget {
               SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Não sabe qual escolher? Guia rápido de 5 segundos:',
+                  tr('Não sabe qual escolher? Guia rápido de 5 segundos:', 'Not sure which to pick? 5-second quick guide:'),
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12.5,
@@ -113,19 +114,19 @@ class _PresetDecisionGuide extends StatelessWidget {
             children: [
               _GuideItem(
                 title: 'SaaS / Indie Hacker',
-                hint: 'Seu app tem login e salva dados na nuvem (Supabase).',
+                hint: tr('Seu app tem login e salva dados na nuvem (Supabase).', 'Your app has login and saves data in the cloud (Supabase).'),
               ),
               _GuideItem(
                 title: 'Clean-Lite Scalable',
-                hint: 'Vai conectar numa API própria ou crescer com equipe.',
+                hint: tr('Vai conectar numa API própria ou crescer com equipe.', 'It will connect to your own API or grow with a team.'),
               ),
               _GuideItem(
                 title: 'Offline-First Utility',
-                hint: 'Funciona direto no celular sem precisar de servidor.',
+                hint: tr('Funciona direto no celular sem precisar de servidor.', 'Works right on the phone with no server needed.'),
               ),
               _GuideItem(
                 title: 'Boutique Service OS',
-                hint: 'Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).',
+                hint: tr('Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).', 'Scheduling, /#/agendar link, WhatsApp win-back and cash register (multi-niche).'),
               ),
             ],
           ),
@@ -233,7 +234,7 @@ class _PresetCardState extends State<_PresetCard> {
             boxShadow: widget.isSelected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.15),
+                      color: AppColors.primary.withValues(alpha: 0.15),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -249,12 +250,12 @@ class _PresetCardState extends State<_PresetCard> {
                 height: 46,
                 decoration: BoxDecoration(
                   color: widget.isSelected
-                      ? AppColors.primary.withOpacity(0.2)
+                      ? AppColors.primary.withValues(alpha: 0.2)
                       : AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: widget.isSelected
-                        ? AppColors.primary.withOpacity(0.6)
+                        ? AppColors.primary.withValues(alpha: 0.6)
                         : AppColors.borderSubtle,
                   ),
                 ),
@@ -289,18 +290,18 @@ class _PresetCardState extends State<_PresetCard> {
                           decoration: BoxDecoration(
                             color: (p == PresetType.saas ||
                                     p == PresetType.boutiqueService)
-                                ? AppColors.primary.withOpacity(0.2)
+                                ? AppColors.primary.withValues(alpha: 0.2)
                                 : AppColors.surface,
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(
                               color: (p == PresetType.saas ||
                                       p == PresetType.boutiqueService)
-                                  ? AppColors.primary.withOpacity(0.45)
+                                  ? AppColors.primary.withValues(alpha: 0.45)
                                   : AppColors.borderSubtle,
                             ),
                           ),
                           child: Text(
-                            p.badgeLabel,
+                            p.localizedBadgeLabel,
                             style: TextStyle(
                               color: (p == PresetType.saas ||
                                       p == PresetType.boutiqueService)
@@ -315,7 +316,7 @@ class _PresetCardState extends State<_PresetCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      p.friendlySubtitle,
+                      p.localizedFriendlySubtitle,
                       style: const TextStyle(
                         color: AppColors.secondary,
                         fontSize: 12.5,
@@ -324,7 +325,7 @@ class _PresetCardState extends State<_PresetCard> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      p.plainExplanation,
+                      p.localizedPlainExplanation,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -338,15 +339,15 @@ class _PresetCardState extends State<_PresetCard> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.background.withOpacity(0.55),
+                        color: AppColors.background.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Exemplos de apps para criar com este preset:',
+                          Text(
+                            tr('Exemplos de apps para criar com este preset:', 'Examples of apps to build with this preset:'),
                             style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 11,
@@ -357,7 +358,7 @@ class _PresetCardState extends State<_PresetCard> {
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
-                            children: p.appExamples.map((example) {
+                            children: p.localizedAppExamples.map((example) {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -367,7 +368,7 @@ class _PresetCardState extends State<_PresetCard> {
                                   color: AppColors.surfaceCard,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppColors.secondary.withOpacity(0.25),
+                                    color: AppColors.secondary.withValues(alpha: 0.25),
                                   ),
                                 ),
                                 child: Row(
@@ -402,11 +403,11 @@ class _PresetCardState extends State<_PresetCard> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,
-                      children: p.technicalHighlights.map((feat) {
+                      children: p.localizedTechnicalHighlights.map((feat) {
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppColors.background.withOpacity(0.45),
+                            color: AppColors.background.withValues(alpha: 0.45),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: AppColors.borderSubtle),
                           ),
@@ -435,8 +436,8 @@ class _PresetCardState extends State<_PresetCard> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
-                          'Pacotes incluídos:',
+                        Text(
+                          tr('Pacotes incluídos:', 'Included packages:'),
                           style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 10.5,

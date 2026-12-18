@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../localization/language_provider.dart';
 import '../services/flutter_sdk_service.dart';
 import '../theme/app_colors.dart';
+import '../localization/app_strings.dart';
 
 class FlutterSdkDialog extends ConsumerStatefulWidget {
   final bool requiredForGeneration;
@@ -79,12 +80,12 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isReady
-                  ? AppColors.success.withOpacity(0.3)
-                  : AppColors.warning.withOpacity(0.4),
+                  ? AppColors.success.withValues(alpha: 0.3)
+                  : AppColors.warning.withValues(alpha: 0.4),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 28,
                 offset: const Offset(0, 10),
               ),
@@ -108,8 +109,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: isReady
-                            ? AppColors.success.withOpacity(0.15)
-                            : AppColors.warning.withOpacity(0.15),
+                            ? AppColors.success.withValues(alpha: 0.15)
+                            : AppColors.warning.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
@@ -134,8 +135,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           const SizedBox(height: 2),
                           Text(
                             isReady
-                                ? 'Host environment is validated and ready for build operations.'
-                                : 'Flutter SDK was not found in your system PATH.',
+                                ? tr('Ambiente host validado e pronto para operações de build.', 'Host environment is validated and ready for build operations.')
+                                : tr('Flutter SDK não encontrado no PATH do seu sistema.', 'Flutter SDK was not found in your system PATH.'),
                             style: TextStyle(
                               color: isReady ? AppColors.success : AppColors.textSecondary,
                               fontSize: 12,
@@ -178,12 +179,12 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: AppColors.success.withOpacity(0.15),
+                                      color: AppColors.success.withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
                                     ),
                                     child: Text(
-                                      'Flutter ${sdk.version ?? "Ready"}',
+                                      tr('Flutter ${sdk.version ?? "Pronto"}', 'Flutter ${sdk.version ?? "Ready"}'),
                                       style: const TextStyle(
                                         color: AppColors.success,
                                         fontSize: 11,
@@ -192,8 +193,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                     ),
                                   ),
                                   const SizedBox(width: 10),
-                                  const Text(
-                                    'Detected & Active',
+                                  Text(
+                                    tr('Detectado & Ativo', 'Detected & Active'),
                                     style: TextStyle(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
@@ -202,8 +203,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              const Text(
-                                'Executable Location:',
+                              Text(
+                                tr('Local do Executável:', 'Executable Location:'),
                                 style: TextStyle(
                                   color: AppColors.textMuted,
                                   fontSize: 11,
@@ -223,8 +224,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        const Text(
-                          'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.',
+                        Text(
+                          tr('Todos os recursos do host estão ativos: scaffolding com flutter create, resolução de dependências, injeção AST e ponte com o terminal do VS Code.', 'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.'),
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
                         ),
                       ] else ...[
@@ -234,13 +235,13 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           decoration: BoxDecoration(
                             color: AppColors.surfaceCard,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+                            border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
                           ),
-                          child: const Column(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Why is the Flutter SDK required?',
+                                tr('Por que o Flutter SDK é necessário?', 'Why is the Flutter SDK required?'),
                                 style: TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 13,
@@ -249,15 +250,15 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               ),
                               SizedBox(height: 6),
                               Text(
-                                'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.',
+                                tr('O FLRD usa sua Flutter CLI local para gerar arquivos em clean architecture, resolver dependências do pubspec e configurar permissões de plataforma em disco. A UI, o AI Studio e o Architecture Explorer continuam totalmente funcionais.', 'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.'),
                                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
-                          '3-Step Quick Setup Guide:',
+                        Text(
+                          tr('Guia Rápido de Configuração em 3 Passos:', '3-Step Quick Setup Guide:'),
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12,
@@ -267,20 +268,20 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         const SizedBox(height: 8),
                         _buildStepRow(
                           step: '1',
-                          title: 'Download the Flutter SDK archive',
-                          desc: 'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.',
+                          title: tr('Baixe o arquivo do Flutter SDK', 'Download the Flutter SDK archive'),
+                          desc: tr('Pegue o pacote oficial para Windows, macOS ou Linux em docs.flutter.dev.', 'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.'),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '2',
-                          title: 'Extract to a clean folder',
-                          desc: 'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).',
+                          title: tr('Extraia para uma pasta limpa', 'Extract to a clean folder'),
+                          desc: tr('Recomendado: C:\\src\\flutter (evite pastas que exigem direitos de admin, como Program Files).', 'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).'),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '3',
-                          title: 'Add to System PATH',
-                          desc: 'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".',
+                          title: tr('Adicione ao PATH do Sistema', 'Add to System PATH'),
+                          desc: tr('Adicione C:\\src\\flutter\\bin às suas Variáveis de Ambiente e clique em "Verificar Novamente".', 'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".'),
                         ),
                       ],
                     ],
@@ -353,8 +354,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                       if (widget.requiredForGeneration && widget.onProceedDryRun != null)
                         TextButton(
                           onPressed: widget.onProceedDryRun,
-                          child: const Text(
-                            'Continue in Dry-Run Mode',
+                          child: Text(
+                            tr('Continuar em Modo Dry-Run', 'Continue in Dry-Run Mode'),
                             style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                           ),
                         ),
@@ -367,7 +368,7 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Close', style: TextStyle(fontSize: 12)),
+                        child: Text(tr('Fechar', 'Close'), style: TextStyle(fontSize: 12)),
                       ),
                     ],
                   ),
@@ -394,9 +395,9 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
           height: 18,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.2),
+            color: AppColors.primary.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: AppColors.primary.withOpacity(0.4)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
           ),
           child: Text(
             step,
