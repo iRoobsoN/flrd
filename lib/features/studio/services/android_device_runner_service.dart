@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import '../models/connected_device.dart';
+import '../models/flutter_run_mode.dart';
 
 typedef ProcessRunnerFn = Future<ProcessResult> Function(
   String executable,
@@ -67,8 +68,7 @@ class AndroidDeviceRunnerService {
         _writeFileSync = writeFileSync ?? _defaultWriteFileSync,
         _deleteDirectorySync =
             deleteDirectorySync ?? _defaultDeleteDirectorySync,
-        _listSubdirectories =
-            listSubdirectories ?? _defaultListSubdirectories,
+        _listSubdirectories = listSubdirectories ?? _defaultListSubdirectories,
         _isWindowsOverride = isWindowsOverride;
 
   static bool _defaultWriteFileSync(String path, String content) {
@@ -120,8 +120,7 @@ class AndroidDeviceRunnerService {
     }
   }
 
-  bool get _isWindows =>
-      _isWindowsOverride ?? (!kIsWeb && Platform.isWindows);
+  bool get _isWindows => _isWindowsOverride ?? (!kIsWeb && Platform.isWindows);
 
   static Future<ProcessResult> _defaultProcessRunner(
     String executable,
@@ -364,7 +363,8 @@ class AndroidDeviceRunnerService {
       24: '8.14',
       25: '9.1',
     };
-    final minGradle = minGradleByJava[javaMajor] ?? (javaMajor > 25 ? '9.1' : '7.3');
+    final minGradle =
+        minGradleByJava[javaMajor] ?? (javaMajor > 25 ? '9.1' : '7.3');
     return _compareVersions(gradleVersion, minGradle) >= 0;
   }
 
@@ -500,13 +500,13 @@ class AndroidDeviceRunnerService {
     final joined = logLines.join('\n');
     final lower = joined.toLowerCase();
 
-    final isJavaGradleMismatch =
-        lower.contains('gradle build failed due to java/gradle incompatibility') ||
-            (lower.contains('the java version used for the build is') &&
-                lower.contains('incompatible with gradle')) ||
-            lower.contains('unsupported class file major version') ||
-            (lower.contains('could not open cp_init generic class cache') &&
-                lower.contains('semantic analysis'));
+    final isJavaGradleMismatch = lower.contains(
+            'gradle build failed due to java/gradle incompatibility') ||
+        (lower.contains('the java version used for the build is') &&
+            lower.contains('incompatible with gradle')) ||
+        lower.contains('unsupported class file major version') ||
+        (lower.contains('could not open cp_init generic class cache') &&
+            lower.contains('semantic analysis'));
 
     if (isJavaGradleMismatch) {
       final javaMatch = RegExp(
@@ -593,7 +593,8 @@ class AndroidDeviceRunnerService {
     if (isMsvcEnvMissing) {
       final relevant = _extractRelevantLogWindow(
         logLines,
-        RegExp(r'cmake_mt-notfound|lnk1181|lnk1104|kernel32\.lib|libcmt\.lib|cl\.exe',
+        RegExp(
+            r'cmake_mt-notfound|lnk1181|lnk1104|kernel32\.lib|libcmt\.lib|cl\.exe',
             caseSensitive: false),
       );
       if (detectedMsvcCompilerPath != null && hasMsvcLibs) {
@@ -620,7 +621,8 @@ class AndroidDeviceRunnerService {
           : 'xcode-select --install';
       return AndroidBuildDiagnostic(
         issueType: AndroidBuildIssueType.cmakeMsvcEnvironmentMissing,
-        title: 'Windows SDK (kernel32.lib / mt.exe) ausente no Visual Studio C++',
+        title:
+            'Windows SDK (kernel32.lib / mt.exe) ausente no Visual Studio C++',
         explanation:
             'O CMake encontrou o compilador MSVC (cl.exe), mas não encontrou as bibliotecas/ferramentas do Windows 10/11 SDK '
             '(`kernel32.lib`, `LIBCMT.lib`, `mt.exe`). Certifique-se de que o componente "Windows 10/11 SDK" esteja marcado no Visual Studio Build Tools.',
@@ -636,17 +638,17 @@ class AndroidDeviceRunnerService {
       );
     }
 
-    final isCmakeHostCompilerMismatch =
-        ((lower.contains('unable to find library -lkernel32') ||
-                    lower.contains('unable to find library -lmingw32')) &&
-                (lower.contains('clang') ||
-                    lower.contains('lld') ||
-                    lower.contains('cmaketestccompiler'))) ||
-            (lower.contains('host-toolchain.cmake') &&
-                !lower.contains('cl.exe') &&
-                lower.contains('is not able to compile a simple test program')) ||
-            lower.contains('host compiler not found') ||
-            lower.contains('vulkan_glslc_executable-notfound');
+    final isCmakeHostCompilerMismatch = ((lower
+                    .contains('unable to find library -lkernel32') ||
+                lower.contains('unable to find library -lmingw32')) &&
+            (lower.contains('clang') ||
+                lower.contains('lld') ||
+                lower.contains('cmaketestccompiler'))) ||
+        (lower.contains('host-toolchain.cmake') &&
+            !lower.contains('cl.exe') &&
+            lower.contains('is not able to compile a simple test program')) ||
+        lower.contains('host compiler not found') ||
+        lower.contains('vulkan_glslc_executable-notfound');
 
     if (isCmakeHostCompilerMismatch) {
       final relevant = _extractRelevantLogWindow(
@@ -713,10 +715,10 @@ class AndroidDeviceRunnerService {
       );
     }
 
-    final isNinjaMissing =
-        (lower.contains('cmake was unable to find a build program corresponding to') &&
-                lower.contains('ninja')) ||
-            lower.contains('cmake_make_program is not set');
+    final isNinjaMissing = (lower.contains(
+                'cmake was unable to find a build program corresponding to') &&
+            lower.contains('ninja')) ||
+        lower.contains('cmake_make_program is not set');
 
     if (isNinjaMissing) {
       final relevant = _extractRelevantLogWindow(
@@ -726,7 +728,8 @@ class AndroidDeviceRunnerService {
       if (detectedNinjaPath != null) {
         return AndroidBuildDiagnostic(
           issueType: AndroidBuildIssueType.cmakeBuildToolMissing,
-          title: 'Ninja já existe no PC, mas o cache CMake / PATH estava antigo',
+          title:
+              'Ninja já existe no PC, mas o cache CMake / PATH estava antigo',
           explanation:
               'Encontramos o executável Ninja em "$detectedNinjaPath". '
               'O build anterior falhou porque a janela foi aberta antes da instalação do Ninja ou o cache `android/app/.cxx` guardou a falha antiga. '
@@ -741,8 +744,9 @@ class AndroidDeviceRunnerService {
         );
       }
 
-      final ninjaCmd =
-          _isWindows ? 'winget install -e --id Ninja-build.Ninja' : 'brew install ninja';
+      final ninjaCmd = _isWindows
+          ? 'winget install -e --id Ninja-build.Ninja'
+          : 'brew install ninja';
       return AndroidBuildDiagnostic(
         issueType: AndroidBuildIssueType.cmakeBuildToolMissing,
         title: 'CMake não encontrou o executável "Ninja"',
@@ -759,11 +763,10 @@ class AndroidDeviceRunnerService {
       );
     }
 
-    final isSdkLicenseOrComponent =
-        lower.contains('licenses not accepted') ||
-            lower.contains('you have not accepted the license agreements') ||
-            lower.contains('cmdline-tools component is missing') ||
-            lower.contains('failed to install the following android sdk packages');
+    final isSdkLicenseOrComponent = lower.contains('licenses not accepted') ||
+        lower.contains('you have not accepted the license agreements') ||
+        lower.contains('cmdline-tools component is missing') ||
+        lower.contains('failed to install the following android sdk packages');
 
     if (isSdkLicenseOrComponent) {
       return AndroidBuildDiagnostic(
@@ -786,19 +789,22 @@ class AndroidDeviceRunnerService {
 
     // --- Runtime & Install/ADB diagnostics ---
 
-    final adrenoDiag = _classifyVulkanAdrenoPipelineCrash(logLines, joined, lower);
+    final adrenoDiag =
+        _classifyVulkanAdrenoPipelineCrash(logLines, joined, lower);
     if (adrenoDiag != null) return adrenoDiag;
 
     final oomDiag = _classifyAndroidOutOfMemory(logLines, joined, lower);
     if (oomDiag != null) return oomDiag;
 
-    final nativeDiag = _classifyNativeCrashSigsegvOrSigabrt(logLines, joined, lower);
+    final nativeDiag =
+        _classifyNativeCrashSigsegvOrSigabrt(logLines, joined, lower);
     if (nativeDiag != null) return nativeDiag;
 
     final installDiag = _classifyAndroidInstallFailed(logLines, joined);
     if (installDiag != null) return installDiag;
 
-    final adbDisconnectDiag = _classifyAdbDeviceDisconnected(logLines, joined, lower);
+    final adbDisconnectDiag =
+        _classifyAdbDeviceDisconnected(logLines, joined, lower);
     if (adbDisconnectDiag != null) return adbDisconnectDiag;
 
     final dartDiag = _classifyDartRuntimeException(
@@ -842,8 +848,7 @@ class AndroidDeviceRunnerService {
       }
     }
     if (matchedIndices.isEmpty) {
-      final start =
-          logLines.length > maxLines ? logLines.length - maxLines : 0;
+      final start = logLines.length > maxLines ? logLines.length - maxLines : 0;
       return logLines.sublist(start);
     }
     final first = matchedIndices.first;
@@ -878,7 +883,8 @@ class AndroidDeviceRunnerService {
       if (RegExp(r'\bSIGSEGV\b|SEGV_MAPERR|SEGV_ACCERR', caseSensitive: false)
           .hasMatch(joined)) {
         signalLabel = 'SIGSEGV';
-      } else if (RegExp(r'\bSIGABRT\b', caseSensitive: false).hasMatch(joined)) {
+      } else if (RegExp(r'\bSIGABRT\b', caseSensitive: false)
+          .hasMatch(joined)) {
         signalLabel = 'SIGABRT';
       }
     }
@@ -1228,7 +1234,8 @@ class AndroidDeviceRunnerService {
     );
     final relevant = _extractRelevantLogWindow(
       logLines,
-      RegExp(r'INSTALL_FAILED_|adb(?:\.exe)?|Error launching', caseSensitive: false),
+      RegExp(r'INSTALL_FAILED_|adb(?:\.exe)?|Error launching',
+          caseSensitive: false),
     );
 
     String explanation;
@@ -1426,8 +1433,7 @@ class AndroidDeviceRunnerService {
     String? projectPackageName,
   }) {
     final hasUnhandled = lower.contains('unhandled exception:');
-    final hasCaughtBanner =
-        joined.contains('══╡ EXCEPTION CAUGHT BY') ||
+    final hasCaughtBanner = joined.contains('══╡ EXCEPTION CAUGHT BY') ||
         lower.contains('exception caught by');
 
     if (!hasUnhandled && !hasCaughtBanner) return null;
@@ -1499,12 +1505,11 @@ class AndroidDeviceRunnerService {
     String targetGradleFile,
   })? extractAndroidCompileSdkMismatch(String joined) {
     final lower = joined.toLowerCase();
-    final hasCompileSdkCue =
-        lower.contains('compile against android sdk') ||
-            lower.contains('requires android sdk version') ||
-            lower.contains('compiles against android sdk') ||
-            lower.contains('compile against a higher android sdk') ||
-            lower.contains('compile against version');
+    final hasCompileSdkCue = lower.contains('compile against android sdk') ||
+        lower.contains('requires android sdk version') ||
+        lower.contains('compiles against android sdk') ||
+        lower.contains('compile against a higher android sdk') ||
+        lower.contains('compile against version');
     if (!hasCompileSdkCue) return null;
 
     var maxRequired = 0;
@@ -1593,9 +1598,9 @@ class AndroidDeviceRunnerService {
       multiLine: true,
     ).allMatches(joined).toList(growable: false);
 
-    final hasKernelFailure =
-        lower.contains('target kernel_snapshot_program failed') ||
-            lower.contains("execution failed for task ':app:compileflutterbuild");
+    final hasKernelFailure = lower
+            .contains('target kernel_snapshot_program failed') ||
+        lower.contains("execution failed for task ':app:compileflutterbuild");
 
     if (errMatches.isEmpty && !hasKernelFailure) return null;
 
@@ -1640,7 +1645,8 @@ class AndroidDeviceRunnerService {
     );
 
     if (isGoogleFontsTextThemeConflict) {
-      final fileOnly = primaryLocation?.split(':').first ?? 'lib/core/theme/app_theme.dart';
+      final fileOnly =
+          primaryLocation?.split(':').first ?? 'lib/core/theme/app_theme.dart';
       final sdkNote = sdkMismatch != null
           ? ' Além disso, ${sdkMismatch.plugins.isNotEmpty ? sdkMismatch.plugins.join(", ") : "um plugin Android"} exige `compileSdk = ${sdkMismatch.requiredSdk}`.'
           : '';
@@ -1688,11 +1694,14 @@ class AndroidDeviceRunnerService {
           : 'A compilação do código Dart falhou antes de empacotar o APK Android (`compileFlutterBuildDebug`).',
       relevantLogLines: relevant,
       steps: [
-        if (uniqueErrors.isNotEmpty) 'Erro(s) encontrado(s): ${uniqueErrors.join(" | ")}',
-        if (primaryLocation != null) 'Abra `$primaryLocation` para revisar a linha apontada.',
+        if (uniqueErrors.isNotEmpty)
+          'Erro(s) encontrado(s): ${uniqueErrors.join(" | ")}',
+        if (primaryLocation != null)
+          'Abra `$primaryLocation` para revisar a linha apontada.',
         if (sdkMismatch != null)
           'Aviso adicional detectado: atualize `compileSdk = ${sdkMismatch.requiredSdk}` em `${sdkMismatch.targetGradleFile}` (use o botão "Ver & Aplicar Correções" se disponível).',
-        if (isMissingImport) 'Execute `flutter pub get` para baixar dependências ou corrigir imports quebrados.',
+        if (isMissingImport)
+          'Execute `flutter pub get` para baixar dependências ou corrigir imports quebrados.',
         'Use "Gerar Solução com IA" caso queira uma sugestão automática contextualizada no seu arquivo.',
       ],
     );
@@ -1801,7 +1810,8 @@ class AndroidDeviceRunnerService {
       );
     }
 
-    if (initial.issueType == AndroidBuildIssueType.cmakeMsvcEnvironmentMissing) {
+    if (initial.issueType ==
+        AndroidBuildIssueType.cmakeMsvcEnvironmentMissing) {
       final vcvarsPath = await discoverVcvars64BatPath();
       final msvcEnv = vcvarsPath != null
           ? await _loadMsvcVcvarsEnvironment()
@@ -1977,8 +1987,8 @@ class AndroidDeviceRunnerService {
         checkDir(
           _joinOsPath(_joinOsPath(localAppData, 'Microsoft'), r'WinGet\Links'),
         );
-        final packagesDir =
-            _joinOsPath(_joinOsPath(localAppData, 'Microsoft'), r'WinGet\Packages');
+        final packagesDir = _joinOsPath(
+            _joinOsPath(localAppData, 'Microsoft'), r'WinGet\Packages');
         if (_dirExists(packagesDir)) {
           for (final pkg in _listSubdirectories(packagesDir)) {
             if (pkg.toLowerCase().contains('ninja')) {
@@ -2400,12 +2410,14 @@ class AndroidDeviceRunnerService {
       final localAppData = env['LOCALAPPDATA'];
       final userProfile = env['USERPROFILE'];
       if (localAppData != null && localAppData.isNotEmpty) {
-        addSdkCandidate(_joinOsPath(_joinOsPath(localAppData, 'Android'), 'Sdk'));
+        addSdkCandidate(
+            _joinOsPath(_joinOsPath(localAppData, 'Android'), 'Sdk'));
       }
       addSdkCandidate(r'C:\Android\Sdk');
       addSdkCandidate(r'C:\Android');
       if (userProfile != null && userProfile.isNotEmpty) {
-        addSdkCandidate(_joinOsPath(_joinOsPath(userProfile, 'Android'), 'Sdk'));
+        addSdkCandidate(
+            _joinOsPath(_joinOsPath(userProfile, 'Android'), 'Sdk'));
       }
     } else {
       final home = env['HOME'];
@@ -2480,7 +2492,8 @@ class AndroidDeviceRunnerService {
     }
 
     if (_isWindows) {
-      const studioJbr = r'C:\Program Files\Android\Android Studio\jbr\bin\java.exe';
+      const studioJbr =
+          r'C:\Program Files\Android\Android Studio\jbr\bin\java.exe';
       if (_fileExists(studioJbr)) return true;
     }
 
@@ -2571,7 +2584,8 @@ ConvertTo-Json -InputObject $items -Compress
   }
 
   /// Parses JSON returned by the Windows `Win32_PnPEntity` CIM query.
-  static List<WindowsUsbDeviceInfo> parseWindowsUsbDevicesJson(String rawStdout) {
+  static List<WindowsUsbDeviceInfo> parseWindowsUsbDevicesJson(
+      String rawStdout) {
     final trimmed = rawStdout.trim();
     if (trimmed.isEmpty) return const [];
 
@@ -2658,7 +2672,8 @@ ConvertTo-Json -InputObject $items -Compress
     }
 
     final adbUsb = usbDevices.where((d) => d.isAdbInterface).toList();
-    final phoneUsb = usbDevices.where((d) => !d.isAdbInterface && d.isPhoneLike).toList();
+    final phoneUsb =
+        usbDevices.where((d) => !d.isAdbInterface && d.isPhoneLike).toList();
 
     final primaryAdbUsb = adbUsb.isNotEmpty ? adbUsb.first : null;
     final matchingPhoneUsb = _findMatchingPhoneSibling(
@@ -2670,11 +2685,12 @@ ConvertTo-Json -InputObject $items -Compress
       adbInterface: primaryAdbUsb,
       phoneSibling: matchingPhoneUsb,
     );
-    final isSamsungUsb = (matchingPhoneUsb?.vidPidKey?.contains('04E8') ?? false) ||
-        (primaryAdbUsb?.vidPidKey?.contains('04E8') ?? false) ||
-        (usbLabel?.toLowerCase().contains('samsung') ?? false) ||
-        (usbLabel?.toLowerCase().contains('s25') ?? false) ||
-        (usbLabel?.toLowerCase().contains('galaxy') ?? false);
+    final isSamsungUsb =
+        (matchingPhoneUsb?.vidPidKey?.contains('04E8') ?? false) ||
+            (primaryAdbUsb?.vidPidKey?.contains('04E8') ?? false) ||
+            (usbLabel?.toLowerCase().contains('samsung') ?? false) ||
+            (usbLabel?.toLowerCase().contains('s25') ?? false) ||
+            (usbLabel?.toLowerCase().contains('galaxy') ?? false);
 
     final checks = <AndroidEnvironmentCheck>[
       if (isWindows)
@@ -2722,9 +2738,8 @@ ConvertTo-Json -InputObject $items -Compress
       ),
       AndroidEnvironmentCheck(
         label: 'Java JDK (Compilação Gradle)',
-        status: hasJava
-            ? DiagnosticCheckStatus.ok
-            : DiagnosticCheckStatus.warning,
+        status:
+            hasJava ? DiagnosticCheckStatus.ok : DiagnosticCheckStatus.warning,
         detail: hasJava
             ? 'Java disponível no ambiente'
             : 'Java JDK não encontrado (necessário para compilar no aparelho)',
@@ -3030,17 +3045,37 @@ ConvertTo-Json -InputObject $items -Compress
     return devices;
   }
 
+  /// Arguments for a `flutter run --machine` session in [runMode].
+  ///
+  /// Debug is the CLI default and takes no flag; profile and release add
+  /// `--profile` / `--release` so the device runs the optimized build.
+  static List<String> buildRunArguments({
+    required String deviceId,
+    FlutterRunMode runMode = FlutterRunMode.debug,
+  }) {
+    return [
+      'run',
+      '--machine',
+      if (runMode.flutterFlag != null) runMode.flutterFlag!,
+      '-d',
+      deviceId,
+    ];
+  }
+
   /// Spawns an interactive `flutter run --machine -d <deviceId>` daemon process
   /// with an enriched toolchain environment (fresh Registry PATH, Ninja, NDK glslc, MSVC).
   Future<Process> startAppProcess({
     required String projectPath,
     required String deviceId,
+    FlutterRunMode runMode = FlutterRunMode.debug,
   }) async {
+    final runArguments =
+        buildRunArguments(deviceId: deviceId, runMode: runMode);
     final customStarter = _customProcessStarter;
     if (customStarter != null && _customProcessEnvStarter == null) {
       return customStarter(
         'flutter',
-        ['run', '--machine', '-d', deviceId],
+        runArguments,
         workingDirectory: projectPath,
         runInShell: _isWindows,
       );
@@ -3061,7 +3096,7 @@ ConvertTo-Json -InputObject $items -Compress
     final starter = _customProcessEnvStarter ?? _defaultProcessEnvStarter;
     return starter(
       'flutter',
-      ['run', '--machine', '-d', deviceId],
+      runArguments,
       workingDirectory: projectPath,
       runInShell: _isWindows,
       environment: env,
@@ -3094,12 +3129,12 @@ ConvertTo-Json -InputObject $items -Compress
     required Map<String, dynamic> params,
   }) {
     return '${jsonEncode([
-      {
-        'id': id,
-        'method': method,
-        'params': params,
-      }
-    ])}\n';
+          {
+            'id': id,
+            'method': method,
+            'params': params,
+          }
+        ])}\n';
   }
 
   /// Ensures a spawned Flutter run process tree is terminated cleanly.
@@ -3119,6 +3154,103 @@ ConvertTo-Json -InputObject $items -Compress
         process.kill();
       } catch (_) {}
     }
+  }
+
+  /// Extracts the Android `applicationId` from Gradle build file contents
+  /// (`build.gradle` Groovy or `build.gradle.kts` Kotlin DSL).
+  static String? parseApplicationIdFromGradle(String content) {
+    final match = RegExp(
+      r'''applicationId\s*(?:=|\(|\s)\s*["']([A-Za-z][\w]*(?:\.[\w]+)+)["']''',
+    ).firstMatch(content);
+    return match?.group(1);
+  }
+
+  /// Extracts the `package` attribute from an AndroidManifest.xml content.
+  static String? parsePackageFromManifest(String content) {
+    final match = RegExp(
+      r'''<manifest[^>]*\bpackage\s*=\s*["']([A-Za-z][\w]*(?:\.[\w]+)+)["']''',
+    ).firstMatch(content);
+    return match?.group(1);
+  }
+
+  /// Resolves the Android package id (`applicationId`) of the Flutter project
+  /// at [projectPath], used to filter logcat down to that app. Returns `null`
+  /// when no Gradle applicationId or manifest package can be found.
+  String? resolveAndroidPackageId(String projectPath) {
+    for (final gradleName in const ['build.gradle.kts', 'build.gradle']) {
+      final content = _readFileSync(
+        p.join(projectPath, 'android', 'app', gradleName),
+      );
+      if (content == null) continue;
+      final id = parseApplicationIdFromGradle(content);
+      if (id != null) return id;
+    }
+    final manifest = _readFileSync(
+      p.join(
+        projectPath,
+        'android',
+        'app',
+        'src',
+        'main',
+        'AndroidManifest.xml',
+      ),
+    );
+    if (manifest != null) return parsePackageFromManifest(manifest);
+    return null;
+  }
+
+  /// Arguments for a streaming `adb logcat` capture on [deviceId].
+  ///
+  /// No server-side tag filter: crash stack traces span several tags
+  /// (AndroidRuntime, DEBUG, flutter, ActivityManager), so FLRD filters
+  /// client-side by package id instead of dropping lines on the device.
+  static List<String> buildLogcatArguments({required String deviceId}) {
+    return ['-s', deviceId, 'logcat', '-v', 'threadtime'];
+  }
+
+  /// Clears the device log buffer so a capture starts from a clean slate.
+  Future<void> clearLogcat({required String deviceId}) async {
+    final located = await _locateAdbAndSdk();
+    final adbPath = located.adbPath;
+    if (adbPath == null || adbPath.isEmpty) return;
+    try {
+      await _processRunner(
+        adbPath,
+        ['-s', deviceId, 'logcat', '-c'],
+        runInShell: _isWindows,
+      );
+    } catch (_) {
+      // Best effort: a stale buffer only means older lines in the capture.
+    }
+  }
+
+  /// Starts a streaming `adb logcat` process for [deviceId].
+  ///
+  /// Throws a [ProcessException] when adb cannot be located, so the caller
+  /// can surface an honest error instead of a silent empty capture.
+  Future<Process> startLogcatProcess({required String deviceId}) async {
+    final located = await _locateAdbAndSdk();
+    final adbPath = located.adbPath;
+    if (adbPath == null || adbPath.isEmpty) {
+      throw ProcessException(
+        'adb',
+        buildLogcatArguments(deviceId: deviceId),
+        'ADB (adb.exe) not found in the Android SDK.',
+      );
+    }
+    final starter = _customProcessStarter;
+    if (starter != null) {
+      return starter(
+        adbPath,
+        buildLogcatArguments(deviceId: deviceId),
+        runInShell: _isWindows,
+      );
+    }
+    return Process.start(
+      adbPath,
+      buildLogcatArguments(deviceId: deviceId),
+      runInShell: _isWindows,
+    );
   }
 
   /// Captures a PNG screenshot from the connected Android device via `adb`
@@ -3188,5 +3320,77 @@ ConvertTo-Json -InputObject $items -Compress
     } catch (e) {
       return (filePath: null, errorMessage: 'Erro ao capturar tela: $e');
     }
+  }
+}
+
+/// Client-side logcat filter that keeps only lines relevant to one app,
+/// plus a context window after a crash so the full stack trace survives
+/// even when individual frames do not mention the package id.
+class LogcatCrashFilter {
+  LogcatCrashFilter({required this.packageId, this.crashContextLines = 60});
+
+  final String packageId;
+
+  /// Lines kept after a crash marker (FATAL EXCEPTION, native tombstone).
+  final int crashContextLines;
+
+  int _remainingContext = 0;
+
+  /// Markers that open a fresh crash context window. Plain stack-frame tags
+  /// (AndroidRuntime, DEBUG) deliberately do not reset the window, or a
+  /// long trace would keep the filter open forever.
+  static const List<String> _crashMarkers = [
+    'FATAL EXCEPTION',
+    '*** *** ***',
+    'Fatal signal',
+    'Abort message',
+  ];
+
+  static const List<String> _crashTags = [
+    'AndroidRuntime',
+    ' E DEBUG',
+    'tombstone',
+  ];
+
+  /// Whether [line] should be shown in the capture console.
+  bool accept(String line) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty) return false;
+
+    final mentionsPackage = packageId.isNotEmpty && trimmed.contains(packageId);
+    final isCrashLine = _crashMarkers.any(trimmed.contains);
+    final isFlutterLine = trimmed.contains(' flutter ') ||
+        trimmed.contains(' I flutter') ||
+        trimmed.contains(' E flutter') ||
+        trimmed.contains('FlutterJNI') ||
+        trimmed.contains('flutter (');
+    // ActivityManager process start/death lines name the package, so they
+    // are already covered by [mentionsPackage]; this catches the generic
+    // "Process <pkg> has died" variants on older Android versions.
+    final isProcessDeath = trimmed.contains('has died') ||
+        trimmed.contains('ProcessRecord') && mentionsPackage;
+
+    if (isCrashLine) {
+      _remainingContext = crashContextLines;
+      return true;
+    }
+    final isCrashTagLine = _crashTags.any(trimmed.contains);
+    if (mentionsPackage || isFlutterLine || isProcessDeath || isCrashTagLine) {
+      if (_remainingContext > 0) _remainingContext--;
+      return true;
+    }
+    if (_remainingContext > 0) {
+      _remainingContext--;
+      return true;
+    }
+    return false;
+  }
+
+  /// Whether [line] looks like an error/crash line for console styling.
+  static bool isErrorLine(String line) {
+    return line.contains('FATAL EXCEPTION') ||
+        line.contains('AndroidRuntime') ||
+        line.contains(' E ') ||
+        line.contains('Fatal signal');
   }
 }

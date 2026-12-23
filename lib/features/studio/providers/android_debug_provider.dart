@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../ai/services/dart_verification_service.dart';
 import '../../ai/services/gemini_ai_service.dart';
 import '../models/connected_device.dart';
+import '../models/flutter_run_mode.dart';
 import '../services/android_device_runner_service.dart';
 import '../services/diagnostic_code_fix_service.dart';
 import '../services/live_device_screen_tracker_service.dart';
@@ -35,10 +36,20 @@ class AndroidDebugState {
   final bool isApplyingBuildFix;
   final List<DeviceLogEntry> logs;
 
+  /// Build mode selected for the next launch (and used by the active one).
+  final FlutterRunMode runMode;
+
+  /// Whether an `adb logcat` capture filtered by [logcatPackageId] is live.
+  final bool isLogcatActive;
+  final String? logcatPackageId;
+
   const AndroidDebugState({
     this.devices = const [],
     this.selectedDevice,
     this.status = DeviceRunStatus.idle,
+    this.runMode = FlutterRunMode.debug,
+    this.isLogcatActive = false,
+    this.logcatPackageId,
     this.activeAppId,
     this.projectPath,
     this.vmServiceUri,
@@ -62,6 +73,9 @@ class AndroidDebugState {
   bool get isRunningOrReloading =>
       status == DeviceRunStatus.running || status == DeviceRunStatus.reloading;
 
+  /// Hot Reload / Hot Restart exist only in debug builds.
+  bool get supportsHotReload => runMode.supportsHotReload;
+
   AndroidDebugState copyWith({
     List<ConnectedAndroidDevice>? devices,
     Object? selectedDevice = _unset,
@@ -77,6 +91,9 @@ class AndroidDebugState {
     Object? buildDiagnostic = _unset,
     bool? isApplyingBuildFix,
     List<DeviceLogEntry>? logs,
+    FlutterRunMode? runMode,
+    bool? isLogcatActive,
+    Object? logcatPackageId = _unset,
   }) {
     return AndroidDebugState(
       devices: devices ?? this.devices,
@@ -113,6 +130,11 @@ class AndroidDebugState {
           : buildDiagnostic as AndroidBuildDiagnostic?,
       isApplyingBuildFix: isApplyingBuildFix ?? this.isApplyingBuildFix,
       logs: logs ?? this.logs,
+      runMode: runMode ?? this.runMode,
+      isLogcatActive: isLogcatActive ?? this.isLogcatActive,
+      logcatPackageId: identical(logcatPackageId, _unset)
+          ? this.logcatPackageId
+          : logcatPackageId as String?,
     );
   }
 }
@@ -130,6 +152,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
   Process? _process;
   StreamSubscription<String>? _stdoutSub;
   StreamSubscription<String>? _stderrSub;
+  Process? _logcatProcess;
+  StreamSubscription<String>? _logcatSub;
   LiveDeviceScreenTrackerService? _liveScreenTracker;
   StreamSubscription<LiveDeviceScreenSnapshot>? _liveScreenSub;
   Timer? _reloadDebounceTimer;
@@ -188,9 +212,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       firstSummary = '$loc${first.message}'.trim();
     } else {
       final fallback = verify.errorSummary?.trim() ?? '';
-      firstSummary = fallback.isNotEmpty
-          ? fallback
-          : 'falha na análise estática Dart.';
+      firstSummary =
+          fallback.isNotEmpty ? fallback : 'falha na análise estática Dart.';
     }
 
     return '⚠️ flutter analyze reportou ${verify.errors.length} erro(s) após o patch: $firstSummary — use Reverter Patches se necessário.';
@@ -211,7 +234,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (!isResolution) {
       _currentRunLines.add(clean);
       if (_currentRunLines.length > _maxLogEntries) {
-        _currentRunLines.removeRange(0, _currentRunLines.length - _maxLogEntries);
+        _currentRunLines.removeRange(
+            0, _currentRunLines.length - _maxLogEntries);
       }
     }
 
@@ -340,7 +364,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         lower.contains('requires android sdk version') ||
         lower.contains('failed with exit code') ||
         lower.contains('cmake error') ||
-        lower.contains('cmake was unable to find a build program corresponding to') ||
+        lower.contains(
+            'cmake was unable to find a build program corresponding to') ||
         lower.contains('cmake_make_program is not set') ||
         lower.contains('unable to find library -lkernel32') ||
         lower.contains('unable to find library -lmingw32') ||
@@ -477,7 +502,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       );
       if (!mounted || generation != _launchGeneration) return;
       if (baseDiagnostic != null) {
-        final diagnostic = DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
+        final diagnostic =
+            DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
           baseDiagnostic,
           projectPath: effectiveProj,
           crashLogs: snapshot,
@@ -497,7 +523,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
         _evaluatedCurrentRunFailure = true;
         final keepAliveForDartException = !forceErrorStatus &&
-            diagnostic.issueType == AndroidBuildIssueType.dartRuntimeException &&
+            diagnostic.issueType ==
+                AndroidBuildIssueType.dartRuntimeException &&
             _hasActiveAppStarted &&
             _process != null &&
             state.isActiveSession;
@@ -575,9 +602,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         devices: devices,
         selectedDevice: nextSelected,
         lastDiagnostic: diagnostic,
-        status: state.isActiveSession
-            ? previousStatus
-            : DeviceRunStatus.idle,
+        status: state.isActiveSession ? previousStatus : DeviceRunStatus.idle,
         errorMessage: isScanError ? diagnostic.summary : null,
       );
     } catch (e) {
@@ -602,11 +627,21 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     state = state.copyWith(selectedDevice: device);
   }
 
-  /// Launches the project in [projectPath] on [device] (or `state.selectedDevice`).
+  /// Selects the build mode for the next launch. Ignored while a session is
+  /// active, so the running build never diverges from what the UI shows.
+  void selectRunMode(FlutterRunMode mode) {
+    if (state.isActiveSession) return;
+    state = state.copyWith(runMode: mode);
+  }
+
+  /// Launches the project in [projectPath] on [device] (or `state.selectedDevice`)
+  /// in [runMode] (or the mode selected in state).
   Future<bool> launchProject(
     String projectPath, {
     ConnectedAndroidDevice? device,
+    FlutterRunMode? runMode,
   }) async {
+    final effectiveRunMode = runMode ?? state.runMode;
     if (kIsWeb) {
       _appendLog(
         'Execução direta em dispositivo Android requer o aplicativo Desktop (Windows/macOS/Linux).',
@@ -655,6 +690,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     final preservedLogs = state.logs;
     state = state.copyWith(
       selectedDevice: targetDevice,
+      runMode: effectiveRunMode,
       status: DeviceRunStatus.launching,
       activeAppId: null,
       projectPath: normalizedProjectPath,
@@ -676,14 +712,22 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     _appendLog(
-      '🚀 Lançando app em tempo real no ${targetDevice.displayLabel} (${targetDevice.id})...',
+      '🚀 Launching app (${effectiveRunMode.label}) on ${targetDevice.displayLabel} (${targetDevice.id})...',
       isSystem: true,
     );
+    if (!effectiveRunMode.supportsHotReload) {
+      _appendLog(
+        'ℹ️ ${effectiveRunMode.label} mode: Hot Reload is unavailable. '
+        'Use the Logcat button to capture crashes from this build.',
+        isSystem: true,
+      );
+    }
 
     try {
       final proc = await _service.startAppProcess(
         projectPath: projectPath,
         deviceId: targetDevice.id,
+        runMode: effectiveRunMode,
       );
       if (!mounted) {
         await _service.killProcessTree(proc);
@@ -698,32 +742,32 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
           .transform(utf8.decoder)
           .transform(const LineSplitter())
           .listen(
-            _handleStdoutLine,
-            onDone: () {
-              if (!stdoutDone.isCompleted) stdoutDone.complete();
-            },
-            onError: (_) {
-              if (!stdoutDone.isCompleted) stdoutDone.complete();
-            },
-          );
+        _handleStdoutLine,
+        onDone: () {
+          if (!stdoutDone.isCompleted) stdoutDone.complete();
+        },
+        onError: (_) {
+          if (!stdoutDone.isCompleted) stdoutDone.complete();
+        },
+      );
 
       _stderrSub = proc.stderr
           .transform(utf8.decoder)
           .transform(const LineSplitter())
           .listen(
-            (line) {
-              if (line.trim().isNotEmpty) {
-                _appendLog(line, isError: true);
-                _inspectStreamedLineForDiagnostics(line);
-              }
-            },
-            onDone: () {
-              if (!stderrDone.isCompleted) stderrDone.complete();
-            },
-            onError: (_) {
-              if (!stderrDone.isCompleted) stderrDone.complete();
-            },
-          );
+        (line) {
+          if (line.trim().isNotEmpty) {
+            _appendLog(line, isError: true);
+            _inspectStreamedLineForDiagnostics(line);
+          }
+        },
+        onDone: () {
+          if (!stderrDone.isCompleted) stderrDone.complete();
+        },
+        onError: (_) {
+          if (!stderrDone.isCompleted) stderrDone.complete();
+        },
+      );
 
       unawaited(proc.exitCode.then((code) async {
         if (!mounted || _process != proc) return;
@@ -910,7 +954,9 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
               _evaluatedCurrentRunFailure ? state.buildDiagnostic : null,
         );
         _appendLog(
-          '✅ App em execução em tempo real no ${state.selectedDevice?.name ?? "Android"}! Edições salvas serão aplicadas via Hot Reload.',
+          state.supportsHotReload
+              ? '✅ App running live on ${state.selectedDevice?.name ?? "Android"}! Saved edits apply via Hot Reload.'
+              : '✅ App running (${state.runMode.label}) on ${state.selectedDevice?.name ?? "Android"}! Hot Reload is off in this mode.',
           isSystem: true,
         );
         if (_liveScreenTracker != null) {
@@ -1032,6 +1078,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
   /// Sends a Hot Reload command (`app.restart`, `fullRestart: false`) to the running device.
   Future<void> hotReload({String reason = 'manual'}) async {
     final appId = state.activeAppId;
+    if (!state.supportsHotReload) {
+      _appendLog(
+        'ℹ️ Hot Reload is only available in Debug mode '
+        '(current: ${state.runMode.label}). Stop and relaunch in Debug to use it.',
+        isSystem: true,
+      );
+      return;
+    }
     if (!state.isRunningOrReloading || appId == null || _process == null) {
       return;
     }
@@ -1048,6 +1102,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
   /// Sends a full Hot Restart command (`app.restart`, `fullRestart: true`) to the running device.
   Future<void> hotRestart() async {
     final appId = state.activeAppId;
+    if (!state.supportsHotReload) {
+      _appendLog(
+        'ℹ️ Hot Restart is only available in Debug mode '
+        '(current: ${state.runMode.label}).',
+        isSystem: true,
+      );
+      return;
+    }
     if (!state.isRunningOrReloading || appId == null || _process == null) {
       return;
     }
@@ -1064,6 +1126,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
   /// Called when code inside [projectPath] is persisted to disk (Editor save, AI generation, Widget Studio).
   /// Debounces rapid writes and triggers real-time Hot Reload if an Android session is running for that project.
   void onCodeSaved(String projectPath) {
+    if (!state.supportsHotReload) return;
     if (!state.isRunningOrReloading || state.projectPath == null) return;
 
     final activeNorm = p.normalize(state.projectPath!).toLowerCase();
@@ -1129,6 +1192,127 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
   void clearLogs() {
     state = state.copyWith(logs: const []);
+  }
+
+  /// Starts an `adb logcat` capture filtered to the app package of the
+  /// project at [projectPath] (or the active session project), so startup
+  /// crashes of an already-installed build (e.g. from the Play Store) show
+  /// up in the console without reinstalling anything.
+  ///
+  /// Independent from the run session: it can capture while no FLRD session
+  /// is active, which is exactly the store-build crash scenario.
+  Future<bool> startLogcatCapture({String? projectPath}) async {
+    if (kIsWeb) {
+      _appendLog(
+        'Logcat capture requires the FLRD Desktop app.',
+        isError: true,
+      );
+      return false;
+    }
+    if (state.isLogcatActive) return true;
+
+    final device = state.selectedDevice;
+    if (device == null) {
+      _appendLog(
+        '❌ Logcat: no Android device selected. Scan for devices first.',
+        isError: true,
+      );
+      return false;
+    }
+
+    final effectiveProjectPath = projectPath ?? state.projectPath;
+    final packageId = effectiveProjectPath == null
+        ? null
+        : _service.resolveAndroidPackageId(effectiveProjectPath);
+    if (packageId == null || packageId.isEmpty) {
+      _appendLog(
+        '❌ Logcat: could not resolve the Android applicationId from '
+        '${effectiveProjectPath ?? 'the current project'} '
+        '(android/app/build.gradle[.kts]). Capture not started.',
+        isError: true,
+      );
+      return false;
+    }
+
+    try {
+      await _service.clearLogcat(deviceId: device.id);
+      final proc = await _service.startLogcatProcess(deviceId: device.id);
+      if (!mounted) {
+        await _service.killProcessTree(proc);
+        return false;
+      }
+
+      final filter = LogcatCrashFilter(packageId: packageId);
+      _logcatProcess = proc;
+      _logcatSub = proc.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+        (line) {
+          if (!filter.accept(line)) return;
+          _appendLog(
+            '[logcat] ${line.trimRight()}',
+            isError: LogcatCrashFilter.isErrorLine(line),
+          );
+          _inspectStreamedLineForDiagnostics(line);
+        },
+        onDone: () {
+          if (_logcatProcess == proc) {
+            _logcatProcess = null;
+            _logcatSub = null;
+            if (mounted && state.isLogcatActive) {
+              state = state.copyWith(
+                isLogcatActive: false,
+                logcatPackageId: null,
+              );
+              _appendLog('⏹️ Logcat capture ended.', isSystem: true);
+            }
+          }
+        },
+        onError: (_) {},
+      );
+      unawaited(proc.stderr.drain<void>().catchError((_) {}));
+
+      state = state.copyWith(
+        isLogcatActive: true,
+        logcatPackageId: packageId,
+      );
+      _appendLog(
+        '📋 Logcat capture started for $packageId on ${device.name}. '
+        'Open the app on the device; crashes will appear here. '
+        'Press Logcat again to stop.',
+        isSystem: true,
+      );
+      return true;
+    } catch (e) {
+      _appendLog('❌ Logcat failed to start: $e', isError: true);
+      return false;
+    }
+  }
+
+  /// Stops the live logcat capture, if any.
+  Future<void> stopLogcatCapture() async {
+    final proc = _logcatProcess;
+    _logcatProcess = null;
+    await _logcatSub?.cancel();
+    _logcatSub = null;
+    if (proc != null) {
+      await _service.killProcessTree(proc);
+    }
+    if (!mounted) return;
+    if (state.isLogcatActive) {
+      state = state.copyWith(isLogcatActive: false, logcatPackageId: null);
+      _appendLog('⏹️ Logcat capture stopped.', isSystem: true);
+    }
+  }
+
+  /// Toggles the logcat capture for [projectPath].
+  Future<bool> toggleLogcatCapture({String? projectPath}) async {
+    if (state.isLogcatActive) {
+      await stopLogcatCapture();
+      return false;
+    }
+    return startLogcatCapture(projectPath: projectPath);
   }
 
   /// Applies a discovered compatible JDK via `flutter config --jdk-dir` and
@@ -1292,7 +1476,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (diagnostic == null || diagnostic.isGeneratingAiFix) return null;
 
     final generation = _launchGeneration;
-    final effectiveProjectPath = (projectPath ?? state.projectPath ?? '').trim();
+    final effectiveProjectPath =
+        (projectPath ?? state.projectPath ?? '').trim();
     final effectiveLogs = diagnostic.relevantLogLines.isNotEmpty
         ? diagnostic.relevantLogLines
         : (_currentRunLines.isNotEmpty
@@ -1404,7 +1589,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     for (final file in result.modifiedFiles) {
-      _appendLog('✅ Correção aplicada em: $file', isSystem: true, isResolution: true);
+      _appendLog('✅ Correção aplicada em: $file',
+          isSystem: true, isResolution: true);
     }
     if (result.backupDir != null) {
       _appendLog(
@@ -1455,8 +1641,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       buildDiagnostic: diagnostic.copyWith(
         suggestedPatches: remainingPatches,
         lastAppliedBackupDir: result.backupDir,
-        appliedFixSummary:
-            'Aplicado em: ${result.modifiedFiles.join(", ")}',
+        appliedFixSummary: 'Aplicado em: ${result.modifiedFiles.join(", ")}',
       ),
     );
 
@@ -1506,7 +1691,8 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       isSystem: true,
       isResolution: true,
     );
-    final reEnriched = DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
+    final reEnriched =
+        DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
       diagnostic.copyWith(
         lastAppliedBackupDir: null,
         appliedFixSummary: null,
@@ -1610,6 +1796,13 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     _process = null;
     if (proc != null) {
       _service.killProcessTree(proc);
+    }
+    final logcatProc = _logcatProcess;
+    _logcatProcess = null;
+    _logcatSub?.cancel();
+    _logcatSub = null;
+    if (logcatProc != null) {
+      _service.killProcessTree(logcatProc);
     }
     super.dispose();
   }
