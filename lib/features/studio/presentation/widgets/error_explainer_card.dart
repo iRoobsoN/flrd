@@ -14,6 +14,7 @@ class ErrorExplainerCard extends StatelessWidget {
     required this.explanation,
     this.onDismiss,
     this.onRunCommand,
+    this.onApplyFix,
   });
 
   final ErrorExplanation explanation;
@@ -21,6 +22,10 @@ class ErrorExplainerCard extends StatelessWidget {
 
   /// Executa o comando sugerido no terminal, quando quem chama oferece.
   final void Function(String command)? onRunCommand;
+
+  /// Aplica a correção automática (keep rules) após confirmação de quem
+  /// chama. Só aparece quando a explicação tem correção segura.
+  final VoidCallback? onApplyFix;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +93,34 @@ class ErrorExplainerCard extends StatelessWidget {
           _section(tr('Onde está', 'Where it is'), e.onde),
           _section(tr('Causa provável', 'Likely cause'), e.causaProvavel),
           _section(tr('Como corrigir', 'How to fix'), e.comoCorrigir),
+          if (e.hasAutoFix && onApplyFix != null) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                e.keepRules.join('\n'),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 10.5,
+                  color: Colors.white70,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                key: const ValueKey('error_explainer_apply_fix_button'),
+                onPressed: onApplyFix,
+                icon: const Icon(Icons.build_rounded, size: 14),
+                label: Text(tr('Aplicar correção', 'Apply fix')),
+              ),
+            ),
+          ],
           if (e.comandoSugerido != null) ...[
             const SizedBox(height: 6),
             Row(

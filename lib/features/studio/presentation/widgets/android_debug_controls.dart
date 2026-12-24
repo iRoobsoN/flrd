@@ -23,6 +23,7 @@ import '../../services/warning_hunter_service.dart';
 import 'warning_hunter_card.dart';
 import 'error_explainer_card.dart';
 import '../../services/live_log_capture_service.dart';
+import '../../services/native_crash_service.dart';
 import 'live_log_summary_card.dart';
 import '../../services/terminal_shell_service.dart';
 import 'android_connection_troubleshooter_dialog.dart';
@@ -992,6 +993,8 @@ class _AndroidDebugConsolePanelState
   String _lastTabId = '';
   bool _isPinnedToBottom = true;
   bool _isApplyingShellPatch = false;
+  Future<NativeCrashRisk?>? _nativeCrashRiskFuture;
+  String _nativeCrashRiskProject = '';
   double? _dragStartGlobalY;
   double? _dragStartHeight;
   double? _savedHeightBeforeMaximize;
@@ -1341,6 +1344,157 @@ class _AndroidDebugConsolePanelState
     );
   }
 
+  /// Confirma com o usuário e aplica keep rules no proguard do projeto.
+  /// Nunca escreve silenciosamente.
+  Future<void> _confirmAndApplyKeepRules(
+    BuildContext context,
+    List<String> rules,
+  ) async {
+    final projectPath = (widget.projectPath ?? '').trim();
+    if (projectPath.isEmpty || rules.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Aplicar correção?', 'Apply fix?'),
+            style: const TextStyle(fontSize: 15)),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr(
+                    'O FLRD vai adicionar estas linhas em '
+                    'android/app/proguard-rules.pro (cria o arquivo se não '
+                    'existir, sem duplicar o que já estiver lá):',
+                    'FLRD will add these lines to '
+                    'android/app/proguard-rules.pro (creating the file if '
+                    'needed, without duplicating existing rules):'),
+                style: const TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  rules.join('\n'),
+                  style: const TextStyle(
+                      fontFamily: 'monospace', fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr('Cancelar', 'Cancel')),
+          ),
+          FilledButton(
+            key: const ValueKey('confirm_apply_keep_rules_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr('Aplicar correção', 'Apply fix')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      final result = await applyKeepRulesToProject(
+        projectPath: projectPath,
+        rules: rules,
+      );
+      // Reavalia o risco preventivo depois da correção.
+      _nativeCrashRiskFuture = null;
+      if (mounted) setState(() {});
+      if (!context.mounted) return;
+      AppToast.success(
+        context,
+        result.changed
+            ? tr(
+                'Correção aplicada em android/app/proguard-rules.pro. '
+                    'Gere um novo release e teste abrindo o app.',
+                'Fix applied to android/app/proguard-rules.pro. '
+                    'Build a new release and test by opening the app.')
+            : tr('As keep rules já estavam no proguard-rules.pro.',
+                'The keep rules were already in proguard-rules.pro.'),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      AppToast.error(
+        context,
+        tr('Não consegui escrever o proguard-rules.pro: $e',
+            'Could not write proguard-rules.pro: $e'),
+      );
+    }
+  }
+
+  /// Diagnóstico preventivo (cacheado por projeto): AdMob + minify sem
+  /// keep rule do WorkManager = crash de release anunciado.
+  Future<NativeCrashRisk?> _nativeCrashRisk() {
+    final projectPath = (widget.projectPath ?? '').trim();
+    if (_nativeCrashRiskFuture == null ||
+        _nativeCrashRiskProject != projectPath) {
+      _nativeCrashRiskProject = projectPath;
+      _nativeCrashRiskFuture = checkProjectNativeCrashRisk(projectPath);
+    }
+    return _nativeCrashRiskFuture!;
+  }
+
+  Widget _buildNativeCrashRiskBanner(BuildContext context) {
+    return FutureBuilder<NativeCrashRisk?>(
+      future: _nativeCrashRisk(),
+      builder: (context, snapshot) {
+        final risk = snapshot.data;
+        if (risk == null) return const SizedBox.shrink();
+        return Container(
+          key: const ValueKey('native_crash_risk_banner'),
+          margin: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withValues(alpha: 0.10),
+            border:
+                Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.warning_amber_rounded,
+                  size: 15, color: AppColors.warning),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  tr(
+                      'Risco de crash em release: este projeto usa '
+                      'google_mobile_ads com minify ligado, mas faltam as '
+                      'keep rules do WorkManager. Sem elas, o app pode '
+                      'fechar ao abrir na Play Store (em debug funciona).',
+                      'Release crash risk: this project uses '
+                      'google_mobile_ads with minify on, but the WorkManager '
+                      'keep rules are missing. Without them, the app may '
+                      'close on launch from the Play Store (debug works).'),
+                  style: const TextStyle(fontSize: 11, height: 1.35),
+                ),
+              ),
+              const SizedBox(width: 6),
+              FilledButton.tonal(
+                key: const ValueKey('native_crash_risk_apply_button'),
+                onPressed: () =>
+                    _confirmAndApplyKeepRules(context, risk.missingRules),
+                child: Text(tr('Aplicar correção', 'Apply fix')),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _showExplainDialog(
     BuildContext context,
     TerminalTabSession activeTab,
@@ -1368,7 +1522,13 @@ class _AndroidDebugConsolePanelState
                           'If something failed, copy the output and paste it here in the chat and I will analyze it.'),
                   style: const TextStyle(fontSize: 12),
                 )
-              : ErrorExplainerCard(explanation: explanation),
+              : ErrorExplainerCard(
+                  explanation: explanation,
+                  onApplyFix: explanation.hasAutoFix
+                      ? () => _confirmAndApplyKeepRules(
+                          dialogContext, explanation.keepRules)
+                      : null,
+                ),
         ),
         actions: [
           TextButton(
@@ -1527,7 +1687,43 @@ class _AndroidDebugConsolePanelState
               for (final issue in capture.summary) {
                 capture.enrich(issue);
               }
-              return LiveLogSummaryCard(issues: capture.summary);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildNativeCrashRiskBanner(context),
+                  LiveLogSummaryCard(
+                    issues: capture.summary,
+                    onExplain: (issue) {
+                      final explanation = issue.explanation;
+                      if (explanation == null) return;
+                      showDialog<void>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: Text(tr('Explicar erro', 'Explain error'),
+                              style: const TextStyle(fontSize: 15)),
+                          content: SizedBox(
+                            width: 560,
+                            child: ErrorExplainerCard(
+                              explanation: explanation,
+                              onApplyFix: explanation.hasAutoFix
+                                  ? () => _confirmAndApplyKeepRules(
+                                      dialogContext, explanation.keepRules)
+                                  : null,
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(),
+                              child: Text(tr('Fechar', 'Close')),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              );
             }),
           if (!activeTab.isPinned &&
               activeTab.status == TerminalProcessStatus.exited &&
@@ -3271,6 +3467,9 @@ class _AndroidDebugConsolePanelState
       return ErrorExplainerCard(
         explanation: explanation,
         onDismiss: notifier.dismissError,
+        onApplyFix: explanation.hasAutoFix
+            ? () => _confirmAndApplyKeepRules(context, explanation.keepRules)
+            : null,
       );
     }
     return Container(
@@ -3344,7 +3543,12 @@ class _AndroidDebugConsolePanelState
     }
     final explanation = const ErrorExplainerService().explain(recentLines);
     if (explanation != null) {
-      return ErrorExplainerCard(explanation: explanation);
+      return ErrorExplainerCard(
+        explanation: explanation,
+        onApplyFix: explanation.hasAutoFix
+            ? () => _confirmAndApplyKeepRules(context, explanation.keepRules)
+            : null,
+      );
     }
     return _buildExitedShellBanner(tab, terminalNotifier);
   }

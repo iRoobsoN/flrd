@@ -7,6 +7,7 @@
 // Quando nenhum padrão conhecido casa, retorna `null` — nesse caso quem
 // chama pode cair para o diagnóstico com IA (Gemini BYOK) já existente.
 import '../../../core/localization/app_strings.dart';
+import 'native_crash_service.dart';
 
 class ErrorExplanation {
   const ErrorExplanation({
@@ -18,6 +19,7 @@ class ErrorExplanation {
     required this.comoCorrigir,
     this.comandoSugerido,
     this.trechoDoLog,
+    this.keepRules = const [],
   });
 
   /// Identificador estável do padrão (ex.: `gradle_plugin_nao_encontrado`).
@@ -43,6 +45,12 @@ class ErrorExplanation {
 
   /// Linha do log que casou com o padrão (evidência).
   final String? trechoDoLog;
+
+  /// Keep rules de correção automática segura (crash nativo/R8), quando
+  /// houver. A UI oferece "Apply fix" com confirmação; nunca silencioso.
+  final List<String> keepRules;
+
+  bool get hasAutoFix => keepRules.isNotEmpty;
 }
 
 class ErrorExplainerService {
@@ -52,6 +60,27 @@ class ErrorExplainerService {
   /// explicação do primeiro padrão conhecido encontrado, ou `null`.
   ErrorExplanation? explain(List<String> logLines) {
     if (logLines.isEmpty) return null;
+
+    // Crash nativo conhecido (release/R8) tem prioridade: é o erro que
+    // fecha o app antes da primeira tela e não aparece em debug.
+    final native = const NativeCrashMatcher().match(logLines);
+    if (native != null) {
+      return ErrorExplanation(
+        id: native.signature.id,
+        titulo: native.signature.title(),
+        tipo: tr('Crash nativo (release)', 'Native crash (release)'),
+        onde: tr(
+            'Na inicialização do Android, antes do código Dart rodar '
+            '(App Startup / ContentProvider).',
+            'During Android initialization, before any Dart code runs '
+            '(App Startup / ContentProvider).'),
+        causaProvavel: native.signature.cause(),
+        comoCorrigir: native.signature.fixSteps(),
+        trechoDoLog: native.evidence.isEmpty ? null : native.evidence,
+        keepRules: native.keepRules,
+      );
+    }
+
     final joined = logLines.join('\n');
 
     for (final pattern in _patterns) {
@@ -76,7 +105,9 @@ class ErrorExplainerService {
         final isStack = next.startsWith('#') ||
             next.contains('.dart:') ||
             next.startsWith('STACK') ||
-            next.contains('EXCEPTION CAUGHT');
+            next.contains('EXCEPTION CAUGHT') ||
+            next.contains('Caused by:') ||
+            next.contains('AndroidRuntime:');
         if (!isStack) break;
         buffer.writeln();
         buffer.write(next);
