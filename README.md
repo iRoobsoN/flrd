@@ -75,6 +75,15 @@ dart run bin/flrd.dart create my_corp_app --preset=clean-lite --nav=adaptive --o
 dart run bin/flrd.dart create my_notes_app --preset=offline --permissions=camera,notifications
 ```
 
+Read-only commands for coding agents (AI-first, versioned JSON, exit codes
+0 ok / 1 usage error / 2 environment not ready):
+
+```bash
+dart run bin/flrd_read.dart doctor --json
+dart run bin/flrd_read.dart project inspect <path> --json
+dart run bin/flrd_read.dart firebase plan <path> --json   # plan only, executes nothing
+```
+
 ### Option C — Run from source
 
 ```bash

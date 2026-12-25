@@ -1,10 +1,20 @@
 import 'dart:io';
 import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
+import 'package:flrd/cli/flrd_cli.dart';
 import 'package:flrd/features/generator/pipeline/project_generator.dart';
 import 'package:flrd/features/wizard/models/project_config.dart';
 
 void main(List<String> arguments) async {
+  // Comandos de leitura para agentes (AI-first): JSON puro com --json,
+  // sem banner. O restante (create/interativo) segue o fluxo abaixo.
+  if (arguments.isNotEmpty && FlrdCli.readCommands.contains(arguments.first)) {
+    final outcome = await FlrdCli().run(arguments);
+    stdout.write(outcome.stdoutText);
+    if (outcome.stderrText.isNotEmpty) stderr.write(outcome.stderrText);
+    exit(outcome.exitCode);
+  }
+
   void addSharedOptions(ArgParser p) {
     p
       ..addOption('org', abbr: 'o', defaultsTo: 'com.example', help: 'Organization / Reverse domain identifier')
@@ -132,6 +142,11 @@ Usage: flrd <command> [options]
 
 Commands:
   create <app_name>     Scaffold a new production-ready Flutter app
+  doctor [--json]       Diagnose the dev environment (read-only, agent-friendly)
+  project inspect <path> [--json]
+                        Inspect a Flutter project: deps, permissions, routes, Firebase
+  firebase plan <path> [--json]
+                        Print the guided Firebase provisioning plan (executes nothing)
 
 Options:
 ${parser.usage}

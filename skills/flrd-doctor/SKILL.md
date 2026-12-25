@@ -10,8 +10,13 @@ Prove the environment can build and run, or name the exact human step that
 unblocks it. Never guess that a tool is missing from a single failed lookup.
 
 ## Steps
-1. Run `flrd doctor --json` when available; otherwise use the FLRD UI
-   (Android Connection Assistant, Flutter Doctor) and read its result.
+1. Run the read-only doctor and parse its versioned JSON
+   (`schemaVersion`, `ready`, `tools[]`, `devices[]`, `nextSteps[]`;
+   exit 0 = ready, 2 = environment not ready):
+   `dart run bin/flrd_read.dart doctor --json` from the FLRD repo
+   (`flrd doctor --json` when FLRD is installed/compiled).
+   Fall back to the FLRD UI (Android Connection Assistant, Flutter Doctor)
+   only when the CLI is unavailable.
 2. Check, in order: Flutter SDK version, Java, Android SDK/ADB, connected
    devices, USB debugging authorization, target device state.
 3. A tool absent from `PATH` is not proof it is absent from the machine.
