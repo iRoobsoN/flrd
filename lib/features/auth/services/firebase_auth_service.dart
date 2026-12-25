@@ -68,10 +68,12 @@ class FirebaseAuthService {
   ) async {
     final cleanEmail = email.trim();
     if (cleanEmail.isEmpty) {
-      throw const AuthException('O e-mail não pode estar vazio.', code: 'INVALID_EMAIL');
+      throw const AuthException('O e-mail não pode estar vazio.',
+          code: 'INVALID_EMAIL');
     }
     if (password.trim().isEmpty) {
-      throw const AuthException('A senha não pode estar vazia.', code: 'INVALID_PASSWORD');
+      throw const AuthException('A senha não pode estar vazia.',
+          code: 'INVALID_PASSWORD');
     }
     if (password.length < 6) {
       throw const AuthException('A senha deve conter pelo menos 6 caracteres.',
@@ -85,7 +87,8 @@ class FirebaseAuthService {
     }
 
     try {
-      final uri = Uri.parse('$_firebaseBaseUrl/accounts:signInWithPassword?key=$apiKey');
+      final uri = Uri.parse(
+          '$_firebaseBaseUrl/accounts:signInWithPassword?key=$apiKey');
       final response = await _client.post(
         uri,
         headers: {'Content-Type': 'application/json'},
@@ -100,7 +103,8 @@ class FirebaseAuthService {
       if (response.statusCode == 200) {
         final tier = _inferTierFromEmail(cleanEmail);
         final user = UserAccount(
-          uid: data['localId'] as String? ?? 'flrd_uid_${cleanEmail.hashCode.abs()}',
+          uid: data['localId'] as String? ??
+              'flrd_uid_${cleanEmail.hashCode.abs()}',
           email: cleanEmail,
           displayName: data['displayName'] as String?,
           idToken: data['idToken'] as String?,
@@ -116,7 +120,8 @@ class FirebaseAuthService {
         await saveSession(user);
         return user;
       } else {
-        final err = (data['error'] as Map<String, dynamic>?)?['message'] as String?;
+        final err =
+            (data['error'] as Map<String, dynamic>?)?['message'] as String?;
         throw AuthException(_friendlyFirebaseError(err), code: err);
       }
     } on SocketException {
@@ -140,10 +145,12 @@ class FirebaseAuthService {
   ]) async {
     final cleanEmail = email.trim();
     if (cleanEmail.isEmpty) {
-      throw const AuthException('O e-mail não pode estar vazio.', code: 'INVALID_EMAIL');
+      throw const AuthException('O e-mail não pode estar vazio.',
+          code: 'INVALID_EMAIL');
     }
     if (password.trim().isEmpty) {
-      throw const AuthException('A senha não pode estar vazia.', code: 'INVALID_PASSWORD');
+      throw const AuthException('A senha não pode estar vazia.',
+          code: 'INVALID_PASSWORD');
     }
     if (password.length < 6) {
       throw const AuthException('A senha deve conter pelo menos 6 caracteres.',
@@ -175,7 +182,8 @@ class FirebaseAuthService {
 
         if (displayName != null && displayName.isNotEmpty && idToken != null) {
           try {
-            final updateUri = Uri.parse('$_firebaseBaseUrl/accounts:update?key=$apiKey');
+            final updateUri =
+                Uri.parse('$_firebaseBaseUrl/accounts:update?key=$apiKey');
             await _client.post(
               updateUri,
               headers: {'Content-Type': 'application/json'},
@@ -192,7 +200,8 @@ class FirebaseAuthService {
 
         final tier = _inferTierFromEmail(cleanEmail);
         final user = UserAccount(
-          uid: data['localId'] as String? ?? 'flrd_uid_${cleanEmail.hashCode.abs()}',
+          uid: data['localId'] as String? ??
+              'flrd_uid_${cleanEmail.hashCode.abs()}',
           email: cleanEmail,
           displayName: finalDisplayName,
           idToken: idToken,
@@ -208,7 +217,8 @@ class FirebaseAuthService {
         await saveSession(user);
         return user;
       } else {
-        final err = (data['error'] as Map<String, dynamic>?)?['message'] as String?;
+        final err =
+            (data['error'] as Map<String, dynamic>?)?['message'] as String?;
         throw AuthException(_friendlyFirebaseError(err), code: err);
       }
     } on SocketException {
@@ -248,7 +258,8 @@ class FirebaseAuthService {
     }
 
     try {
-      final uri = Uri.parse('$_firebaseBaseUrl/accounts:signInWithIdp?key=$apiKey');
+      final uri =
+          Uri.parse('$_firebaseBaseUrl/accounts:signInWithIdp?key=$apiKey');
       final response = await _client.post(
         uri,
         headers: {'Content-Type': 'application/json'},
@@ -262,7 +273,8 @@ class FirebaseAuthService {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200) {
         final user = UserAccount(
-          uid: data['localId'] as String? ?? 'flrd_oauth_${idToken.hashCode.abs()}',
+          uid: data['localId'] as String? ??
+              'flrd_oauth_${idToken.hashCode.abs()}',
           email: data['email'] as String? ?? 'user@$cleanProvider',
           displayName: data['displayName'] as String?,
           photoUrl: data['photoUrl'] as String?,
@@ -275,7 +287,8 @@ class FirebaseAuthService {
         await saveSession(user);
         return user;
       } else {
-        final err = (data['error'] as Map<String, dynamic>?)?['message'] as String?;
+        final err =
+            (data['error'] as Map<String, dynamic>?)?['message'] as String?;
         throw AuthException(_friendlyFirebaseError(err), code: err);
       }
     } on SocketException {
@@ -290,6 +303,58 @@ class FirebaseAuthService {
       );
       await saveSession(user);
       return user;
+    }
+  }
+
+  /// True when [idToken] is a JWT expiring within 5 minutes (or already
+  /// expired / undecodable). Firebase ID tokens live 1 hour.
+  static bool idTokenNeedsRefresh(String? idToken) {
+    if (idToken == null || idToken.isEmpty || idToken.startsWith('mock_')) {
+      return false;
+    }
+    try {
+      final parts = idToken.split('.');
+      if (parts.length != 3) return true;
+      final payload = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = (payload as Map<String, dynamic>)['exp'] as num?;
+      if (exp == null) return true;
+      final expiry = DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+      return expiry.isBefore(DateTime.now().add(const Duration(minutes: 5)));
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Exchanges the refresh token for a fresh ID token. Returns the
+  /// updated account (persisted), or null when refresh is impossible
+  /// (mock mode, no refresh token, network/auth failure).
+  Future<UserAccount?> refreshSession(UserAccount user) async {
+    final refreshToken = user.refreshToken;
+    if (isMockMode ||
+        refreshToken == null ||
+        refreshToken.isEmpty ||
+        refreshToken.startsWith('mock_')) {
+      return null;
+    }
+    try {
+      final response = await _client.post(
+        Uri.parse('https://securetoken.googleapis.com/v1/token?key=$apiKey'),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'grant_type=refresh_token&refresh_token='
+            '${Uri.encodeQueryComponent(refreshToken)}',
+      );
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final updated = user.copyWith(
+        idToken: data['id_token'] as String?,
+        refreshToken: data['refresh_token'] as String? ?? refreshToken,
+      );
+      await saveSession(updated);
+      return updated;
+    } catch (e) {
+      debugPrint('[FirebaseAuthService] refreshSession failed: $e');
+      return null;
     }
   }
 
@@ -397,7 +462,9 @@ class FirebaseAuthService {
 
   SubscriptionTier _inferTierFromEmail(String email) {
     final lower = email.toLowerCase();
-    if (lower.contains('pro') || lower.contains('admin') || lower.contains('studio')) {
+    if (lower.contains('pro') ||
+        lower.contains('admin') ||
+        lower.contains('studio')) {
       return SubscriptionTier.studioPro;
     }
     if (lower.contains('starter')) {

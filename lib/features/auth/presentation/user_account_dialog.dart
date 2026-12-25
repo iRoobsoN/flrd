@@ -48,6 +48,13 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
   final TextEditingController _signupPasswordController =
       TextEditingController();
 
+  final TextEditingController _githubController = TextEditingController();
+  final TextEditingController _siteController = TextEditingController();
+  final TextEditingController _projectsController = TextEditingController();
+  bool _linksPrefilled = false;
+  bool _savingLinks = false;
+  String? _linksMessage;
+
   final TextEditingController _memberSearchController = TextEditingController();
   CommunityProfile? _foundMember;
   int? _foundUps;
@@ -80,6 +87,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     _signupEmailController.dispose();
     _signupPasswordController.dispose();
     _memberSearchController.dispose();
+    _githubController.dispose();
+    _siteController.dispose();
+    _projectsController.dispose();
     super.dispose();
   }
 
@@ -149,21 +159,6 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         context,
         tr('Conta criada com sucesso! Seja bem-vindo ao FLRD.',
             'Account created successfully! Welcome to FLRD.'),
-        duration: const Duration(seconds: 2),
-      );
-    }
-  }
-
-  Future<void> _handleOAuthLogin(String provider) async {
-    final success = await ref
-        .read(authProvider.notifier)
-        .signInWithOAuth(provider, 'mock_${provider}_token');
-
-    if (success && mounted) {
-      AppToast.success(
-        context,
-        tr('Autenticado com sucesso via $provider!',
-            'Successfully authenticated via $provider!'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -422,13 +417,15 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                onPressed: isLoading ? null : () => _handleOAuthLogin('Google'),
+                // Social sign-in is not wired yet (desktop OAuth pending):
+                // disabled instead of sending a mock token that errors.
+                onPressed: null,
                 icon: const Icon(Icons.language_rounded,
                     size: 16, color: AppColors.secondary),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    tr('🌐 Continuar com Google', '🌐 Continue with Google'),
+                    tr('🌐 Google (em breve)', '🌐 Google (soon)'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -446,13 +443,13 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                onPressed: isLoading ? null : () => _handleOAuthLogin('GitHub'),
+                onPressed: null,
                 icon: const Icon(Icons.code_rounded,
                     size: 16, color: AppColors.textPrimary),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    tr('🐱 Continuar com GitHub', '🐱 Continue with GitHub'),
+                    tr('🐱 GitHub (em breve)', '🐱 GitHub (soon)'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -646,57 +643,159 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       error: (_, __) => const SizedBox.shrink(),
       data: (profile) {
         if (profile == null) return const SizedBox.shrink();
+        if (!_linksPrefilled) {
+          _linksPrefilled = true;
+          _githubController.text = profile.githubUrl ?? '';
+          _siteController.text = profile.siteUrl ?? '';
+          _projectsController.text = profile.projects.join('\n');
+        }
         final years = profile.accountAgeYears();
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderSubtle),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${profile.seniority.label} · ${profile.tier.label}',
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      years > 0
-                          ? '${profile.memberSinceLabel} · ${tr('$years ano(s) de FLRD', '$years year(s) of FLRD')}'
-                          : profile.memberSinceLabel,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceCard,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.borderSubtle),
               ),
-              Text(
-                tr('${profile.points} pts', '${profile.points} pts'),
-                style: const TextStyle(
-                  color: AppColors.secondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${profile.seniority.label} · ${profile.tier.label}',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          years > 0
+                              ? '${profile.memberSinceLabel} · ${tr('$years ano(s) de FLRD', '$years year(s) of FLRD')}'
+                              : profile.memberSinceLabel,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    tr('${profile.points} pts', '${profile.points} pts'),
+                    style: const TextStyle(
+                      color: AppColors.secondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 10),
+            _buildEditLinks(),
+          ],
         );
       },
     );
   }
 
-  Future<void> _searchMember(UserAccount user) async {
+  Widget _buildEditLinks() {
+    InputDecoration deco(String label, String hint) => InputDecoration(
+          labelText: label,
+          hintText: hint,
+          isDense: true,
+        );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Seu perfil público', 'Your public profile'),
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _githubController,
+            decoration: deco('GitHub', 'https://github.com/voce'),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _siteController,
+            decoration: deco(tr('Site', 'Website'), 'https://…'),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _projectsController,
+            maxLines: 3,
+            decoration: deco(
+              tr('Projetos (um link por linha, máx. 6)',
+                  'Projects (one link per line, max 6)'),
+              'https://github.com/voce/projeto',
+            ),
+          ),
+          if (_linksMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(_linksMessage!,
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+          ],
+          const SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: _savingLinks ? null : _saveLinks,
+            child: Text(_savingLinks
+                ? tr('Salvando…', 'Saving…')
+                : tr('Salvar perfil público', 'Save public profile')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _saveLinks() async {
+    final user = await ref.read(authProvider.notifier).ensureFreshSession();
+    if (user == null) return;
+    setState(() {
+      _savingLinks = true;
+      _linksMessage = null;
+    });
+    final ok = await ref.read(communityServiceProvider).updatePublicLinks(
+          user,
+          githubUrl: _githubController.text,
+          siteUrl: _siteController.text,
+          projects: _projectsController.text.split('\n'),
+        );
+    if (!mounted) return;
+    setState(() {
+      _savingLinks = false;
+      _linksMessage = ok
+          ? tr('Perfil salvo. Veja em flrd-community.web.app',
+              'Profile saved. See it at flrd-community.web.app')
+          : tr('Não salvou. Confira se os links começam com https://',
+              'Not saved. Check links start with https://');
+    });
+    if (ok) ref.invalidate(communityProfileProvider);
+  }
+
+  Future<void> _searchMember(UserAccount staleUser) async {
+    final user =
+        await ref.read(authProvider.notifier).ensureFreshSession() ?? staleUser;
     final number = int.tryParse(_memberSearchController.text.trim());
     if (number == null || number <= 0) return;
     setState(() {
@@ -729,7 +828,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     });
   }
 
-  Future<void> _toggleUp(UserAccount user) async {
+  Future<void> _toggleUp(UserAccount staleUser) async {
+    final user =
+        await ref.read(authProvider.notifier).ensureFreshSession() ?? staleUser;
     final target = _foundMember;
     if (target == null) return;
     final result =

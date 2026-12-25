@@ -87,7 +87,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Attempts to restore previously persisted user session on startup.
   Future<void> restoreSession() async {
     try {
-      final restored = await _authService.restoreSession();
+      var restored = await _authService.restoreSession();
+      if (restored != null &&
+          FirebaseAuthService.idTokenNeedsRefresh(restored.idToken)) {
+        restored = await _authService.refreshSession(restored) ?? restored;
+      }
       if (restored != null) {
         state = state.copyWith(user: restored, clearError: true);
         _syncWithAiSettings(restored);
@@ -97,6 +101,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Refreshes the ID token when it is expired/near expiry (Firebase
+  /// tokens live 1 hour). Returns the current user, updated when a
+  /// refresh happened. Safe to call before any authenticated request.
+  Future<UserAccount?> ensureFreshSession() async {
+    final user = state.user;
+    if (user == null) return null;
+    if (!FirebaseAuthService.idTokenNeedsRefresh(user.idToken)) return user;
+    final refreshed = await _authService.refreshSession(user);
+    if (refreshed != null) {
+      state = state.copyWith(user: refreshed, clearError: true);
+      return refreshed;
+    }
+    return user;
+  }
+
   /// Authenticates using email and password.
   Future<bool> signInWithEmailAndPassword(
     String email,
@@ -104,7 +123,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   ) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final user = await _authService.signInWithEmailAndPassword(email, password);
+      final user =
+          await _authService.signInWithEmailAndPassword(email, password);
       state = state.copyWith(
         user: user,
         isLoading: false,
@@ -202,7 +222,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> consumeAiCredit([int amount = 1]) async {
     final current = state.user;
     if (current == null) return;
-    final remaining = (current.aiCreditsRemaining - amount).clamp(0, current.aiCreditsTotal);
+    final remaining =
+        (current.aiCreditsRemaining - amount).clamp(0, current.aiCreditsTotal);
     final updated = current.copyWith(aiCreditsRemaining: remaining);
     await updateUser(updated);
   }

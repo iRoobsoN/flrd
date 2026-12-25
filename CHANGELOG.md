@@ -57,9 +57,11 @@ The community is an add-on: FLRD remains fully usable without an account.
   as placeholder.
 
 #### Notes
-* Google/GitHub sign-in buttons are still mocked; email/password is the
-  working path. Community profile presentation is a functional MVP and
-  will be polished later.
+* Google/GitHub sign-in buttons are disabled ("soon") until desktop
+  OAuth is wired; email/password is the working path. ID tokens refresh
+  automatically. Public profile links/projects are editable in the
+  account dialog. Community profile presentation is a functional MVP
+  and will be polished later.
 
 ---
 

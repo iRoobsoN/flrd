@@ -211,6 +211,27 @@ void main() {
     expect(await service.toggleUp(_user, 'uid-1'), isNull);
   });
 
+  test('updatePublicLinks patches links and rejects non-https', () async {
+    var patches = 0;
+    final service = _service(MockClient((request) async {
+      expect(request.method, 'PATCH');
+      patches++;
+      return http.Response('{}', 200);
+    }));
+    expect(
+        await service.updatePublicLinks(_user,
+            githubUrl: 'https://github.com/iRoobsoN',
+            siteUrl: '',
+            projects: ['https://github.com/iRoobsoN/flrd']),
+        isTrue);
+    expect(patches, 1);
+    expect(
+        await service.updatePublicLinks(_user,
+            githubUrl: 'http://inseguro', siteUrl: '', projects: []),
+        isFalse);
+    expect(patches, 1);
+  });
+
   test('persistent failure returns null instead of throwing', () async {
     final service = _service(MockClient((_) async {
       return http.Response('boom', 500);

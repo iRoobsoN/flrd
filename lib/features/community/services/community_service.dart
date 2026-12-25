@@ -345,6 +345,61 @@ class CommunityService {
     }
   }
 
+  /// Updates the owner's public links/projects. Only https URLs are
+  /// accepted; at most 6 projects. Empty strings clear the field.
+  /// Returns true on success, false on validation/transport failure.
+  Future<bool> updatePublicLinks(
+    UserAccount user, {
+    required String githubUrl,
+    required String siteUrl,
+    required List<String> projects,
+  }) async {
+    final idToken = user.idToken;
+    if (isMockMode ||
+        idToken == null ||
+        idToken.isEmpty ||
+        idToken.startsWith('mock_')) {
+      return false;
+    }
+    bool valid(String url) =>
+        url.isEmpty ||
+        (url.startsWith('https://') && url.length <= 200 && !url.contains(' '));
+    final cleanProjects =
+        projects.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    if (!valid(githubUrl.trim()) ||
+        !valid(siteUrl.trim()) ||
+        cleanProjects.length > 6 ||
+        cleanProjects.any((e) => !valid(e))) {
+      return false;
+    }
+    try {
+      final masks = ['githubUrl', 'siteUrl', 'projects']
+          .map((f) => 'updateMask.fieldPaths=$f')
+          .join('&');
+      final response = await _client.patch(
+        Uri.parse('$_documentsBase/publicProfiles/${user.uid}?$masks'),
+        headers: _headers(idToken),
+        body: jsonEncode({
+          'fields': {
+            'githubUrl': {'stringValue': githubUrl.trim()},
+            'siteUrl': {'stringValue': siteUrl.trim()},
+            'projects': {
+              'arrayValue': {
+                'values': [
+                  for (final project in cleanProjects) {'stringValue': project}
+                ]
+              }
+            },
+          }
+        }),
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      debugPrint('[CommunityService] updatePublicLinks failed: $e');
+      return false;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _runQuery(
     String collection,
     String field,

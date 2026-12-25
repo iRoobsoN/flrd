@@ -12,8 +12,10 @@ final communityServiceProvider = Provider<CommunityService>((ref) {
 /// Null when logged out, in mock mode, or on failure — the UI simply
 /// hides the badge card in those cases.
 final communityProfileProvider = FutureProvider<CommunityProfile?>((ref) async {
-  final user = ref.watch(authProvider).user;
-  if (user == null) return null;
+  final watched = ref.watch(authProvider).user;
+  if (watched == null) return null;
+  final user =
+      await ref.read(authProvider.notifier).ensureFreshSession() ?? watched;
   final service = ref.watch(communityServiceProvider);
   return service.ensureProfile(user);
 });
