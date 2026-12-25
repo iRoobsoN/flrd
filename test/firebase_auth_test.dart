@@ -590,8 +590,8 @@ void main() {
       expect(find.text('Sign In'), findsOneWidget);
 
       // Check Social login buttons
-      expect(find.text('🌐 Continue with Google'), findsOneWidget);
-      expect(find.text('🐱 Continue with GitHub'), findsOneWidget);
+      expect(find.text('🌐 Google (soon)'), findsOneWidget);
+      expect(find.text('🐱 GitHub (soon)'), findsOneWidget);
 
       // Switch to Sign-Up tab
       await tester.tap(find.text('✨ Sign Up'));

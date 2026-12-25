@@ -78,8 +78,8 @@ void main() {
       expect(find.text('Sign In'), findsOneWidget);
 
       // Social login buttons
-      expect(find.text('🌐 Continue with Google'), findsOneWidget);
-      expect(find.text('🐱 Continue with GitHub'), findsOneWidget);
+      expect(find.text('🌐 Google (soon)'), findsOneWidget);
+      expect(find.text('🐱 GitHub (soon)'), findsOneWidget);
     });
 
     testWidgets('Sign In validation warns when fields are empty',
