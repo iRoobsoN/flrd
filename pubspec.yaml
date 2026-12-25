@@ -22,7 +22,7 @@ dependencies:
 
   # Visuals & Micro-interactions
   flutter_animate: ^4.5.0
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
 
   # Scaffolding & Parsers
   args: ^2.5.0
