@@ -147,17 +147,9 @@ void main() {
       expect(find.text('PR'), findsOneWidget); // Initials for pro_robson
       expect(find.textContaining('UID: flrd_mock_'), findsOneWidget);
 
-      // Check Active Subscription Badge
-      expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
-
-      // Check AI Credits counter
-      expect(
-        find.text('⚡ 185 / 200 AI generations remaining this month'),
-        findsOneWidget,
-      );
-
-      // Check Stripe and Sign out buttons
-      expect(find.text('Manage Subscription (Stripe)'), findsOneWidget);
+      // No plan/credits theater.
+      expect(find.text('⭐ FLRD Studio Pro'), findsNothing);
+      expect(find.text('Manage Subscription (Stripe)'), findsNothing);
       expect(find.text('Sign Out'), findsOneWidget);
 
       // Tap Sign Out inside runAsync
@@ -210,7 +202,7 @@ void main() {
       expect(find.text('FLRD Authentication'), findsOneWidget);
     });
 
-    testWidgets('Shows Avatar + ⭐ PRO badge when logged in with Studio Pro',
+    testWidgets('Shows Avatar + name when logged in (no plan badge)',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -243,17 +235,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Avatar initials 'AD' and tier badge '⭐ PRO'
       expect(find.text('AD'), findsOneWidget);
-      expect(find.text('⭐ PRO'), findsOneWidget);
+      expect(find.text('Alice Developer'), findsWidgets);
+      expect(find.text('⭐ PRO'), findsNothing);
 
-      // Tap the pill to open UserAccountDialog
-      await tester.tap(find.text('⭐ PRO'));
+      await tester.tap(find.text('Alice Developer').first);
       await tester.pumpAndSettle();
 
       expect(find.byType(UserAccountDialog), findsOneWidget);
       expect(find.text('FLRD Account Profile'), findsOneWidget);
-      expect(find.text('Alice Developer'), findsOneWidget);
+      expect(find.text('Alice Developer'), findsWidgets);
     });
   });
 
@@ -287,15 +278,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Check user email & active subscription badge in sync card
       expect(find.text('robson@flrd.dev'), findsOneWidget);
-      expect(find.text('⭐ FLRD Studio Pro'), findsWidgets);
-      expect(
-        find.text(
-          'Multi-Device Cloud Sync Active • 185/200 AI credits',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Community account active'), findsOneWidget);
+      expect(find.text('FLRD is free and open source'), findsOneWidget);
       expect(find.text('Manage Account'), findsOneWidget);
 
       // Tap 'Gerenciar Conta' to open UserAccountDialog
@@ -327,11 +312,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Account Not Connected'), findsOneWidget);
-      expect(find.text('Offline Mode'), findsOneWidget);
       expect(
-        find.text(
-          'Connect your FLRD account to sync licenses and projects across multiple devices.',
-        ),
+        find.textContaining('Optional account'),
         findsOneWidget,
       );
       expect(find.text('Connect Account'), findsOneWidget);

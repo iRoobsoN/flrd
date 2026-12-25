@@ -66,15 +66,10 @@ Most scaffolding tools stop at generation. FLRD also helps when the project stop
 
 ### Option B — CLI
 
-```bash
-# Interactive wizard
-dart run bin/flrd.dart
-
-# Flag-driven scaffolding
-dart run bin/flrd.dart create my_saas_app --preset=saas --nav=tabs
-dart run bin/flrd.dart create my_corp_app --preset=clean-lite --nav=adaptive --org=com.company
-dart run bin/flrd.dart create my_notes_app --preset=offline --permissions=camera,notifications
-```
+Scaffolding from the terminal is not available yet: the `create` command
+still depends on Flutter UI code and does not run under pure Dart. Use the
+desktop app's wizard to create projects. What the CLI does today is the
+read-only agent surface below.
 
 Read-only commands for coding agents (AI-first, versioned JSON, exit codes
 0 ok / 1 usage error / 2 environment not ready):

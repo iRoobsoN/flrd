@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/config/monetization_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../domain/user_account.dart';
@@ -254,8 +253,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 Text(
                   user != null
                       ? tr(
-                          'Sincronização em nuvem & Gerenciamento de Assinatura',
-                          'Cloud Sync & Subscription Management')
+                          'Identidade na comunidade FLRD (opcional)',
+                          'FLRD community identity (optional)')
                       : tr(
                           'Acesse seus projetos e planos em qualquer dispositivo',
                           'Access your projects and plans on any device'),
@@ -964,10 +963,6 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
   }
 
   Widget _buildLoggedInProfile(UserAccount user, bool isLoading) {
-    final progress = user.aiCreditsTotal > 0
-        ? (user.aiCreditsRemaining / user.aiCreditsTotal).clamp(0.0, 1.0)
-        : 0.0;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1073,77 +1068,6 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         ),
         const SizedBox(height: 14),
 
-        // Active Subscription Badge Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: user.isPro
-                ? AppColors.secondary.withValues(alpha: 0.08)
-                : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: user.isPro
-                  ? AppColors.secondary.withValues(alpha: 0.3)
-                  : AppColors.borderSubtle,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: user.isPro
-                      ? AppColors.secondary.withValues(alpha: 0.2)
-                      : AppColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  user.subscriptionTier == SubscriptionTier.studioPro
-                      ? Icons.workspace_premium_rounded
-                      : (user.subscriptionTier == SubscriptionTier.starter
-                          ? Icons.bolt_rounded
-                          : Icons.eco_rounded),
-                  color: user.isPro ? AppColors.secondary : AppColors.success,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.subscriptionTier.badgeLabel,
-                      style: TextStyle(
-                        color: user.isPro
-                            ? AppColors.secondary
-                            : AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      user.isPro
-                          ? tr(
-                              'Sincronização em nuvem ativa em todos os seus computadores.',
-                              'Cloud sync active on all your computers.')
-                          : tr(
-                              'Plano comunitário com limite padrão de gerações.',
-                              'Community plan with the standard generation limit.'),
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-
         // Community member badge (number, seniority, tier). Hidden in
         // mock mode / on failure; never blocks the rest of the dialog.
         _buildCommunityBadge(),
@@ -1151,127 +1075,34 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         _buildMemberSearch(user),
         const SizedBox(height: 14),
 
-        // AI Credits Counter Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderSubtle),
+        // Actions: Sign Out
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.danger,
+            side: BorderSide(color: AppColors.danger.withValues(alpha: 0.5)),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    tr('Cota de IA', 'AI Quota'),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        tr('⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} Gerações de IA restantes neste mês',
-                            '⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} AI generations remaining this month'),
-                        style: const TextStyle(
-                          color: AppColors.secondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 8,
-                  backgroundColor: AppColors.surface,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    progress < 0.2 ? AppColors.danger : AppColors.secondary,
-                  ),
-                ),
-              ),
-            ],
+          onPressed: isLoading
+              ? null
+              : () async {
+                  await ref.read(authProvider.notifier).signOut();
+                  if (mounted) {
+                    AppToast.info(
+                      context,
+                      tr('Sessão encerrada com sucesso.',
+                          'Signed out successfully.'),
+                      duration: const Duration(seconds: 2),
+                    );
+                  }
+                },
+          icon: const Icon(Icons.logout_rounded,
+              size: 16, color: AppColors.danger),
+          label: Text(
+            tr('Desconectar', 'Sign Out'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
-        ),
-        const SizedBox(height: 18),
-
-        // Actions: Stripe Customer Portal & Sign Out
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceHover,
-                  foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(color: AppColors.border),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                ),
-                onPressed: () =>
-                    _openUrl(MonetizationConfig.stripeCustomerPortalUrl),
-                icon: const Icon(Icons.manage_accounts_rounded,
-                    size: 16, color: AppColors.secondary),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    tr('Gerenciar Assinatura (Stripe)',
-                        'Manage Subscription (Stripe)'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
-                  side: BorderSide(
-                      color: AppColors.danger.withValues(alpha: 0.5)),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                ),
-                onPressed: isLoading
-                    ? null
-                    : () async {
-                        await ref.read(authProvider.notifier).signOut();
-                        if (mounted) {
-                          AppToast.info(
-                            context,
-                            tr('Sessão encerrada com sucesso.',
-                                'Signed out successfully.'),
-                            duration: const Duration(seconds: 2),
-                          );
-                        }
-                      },
-                icon: const Icon(Icons.logout_rounded,
-                    size: 16, color: AppColors.danger),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    tr('Desconectar', 'Sign Out'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ],
     );

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+#### Fixed
+* **Honesty pass**: removed fake Stripe test checkout/portal links,
+  invented Lemon Squeezy/seller URLs, plan tiers and AI-credit theater
+  from the UI. Paid plans do not exist yet and the app now says so.
+  README no longer documents a `create` CLI that does not run yet.
+
+---
+
 ## [0.5.0] - 2026-12-25
 
 ### 🤖 AI-First Studio, Firebase Hub & Community Identity

@@ -11,7 +11,6 @@ import '../services/flutter_sdk_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/flutter_doctor_dialog.dart';
 import '../../features/settings/presentation/settings_and_billing_dialog.dart';
-import '../../features/auth/domain/user_account.dart';
 import '../../features/auth/presentation/user_account_dialog.dart';
 import '../../features/auth/providers/auth_provider.dart';
 
@@ -51,7 +50,8 @@ class CustomTitleBar extends ConsumerWidget {
                       }
                     },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   margin: const EdgeInsets.only(right: 10),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
@@ -128,13 +128,18 @@ class CustomTitleBar extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 180),
               child: Tooltip(
                 message: sdkStatus.isInstalled
-                    ? tr('Flutter SDK ativo (${sdkStatus.version ?? "Pronto"}). Clique para rodar o FLRD Doctor.', 'Flutter SDK active (${sdkStatus.version ?? "Ready"}). Click to run FLRD Doctor.')
-                    : tr('Flutter SDK ausente no PATH. Clique para rodar o FLRD Doctor.', 'Flutter SDK missing in PATH. Click to run FLRD Doctor.'),
+                    ? tr(
+                        'Flutter SDK ativo (${sdkStatus.version ?? "Pronto"}). Clique para rodar o FLRD Doctor.',
+                        'Flutter SDK active (${sdkStatus.version ?? "Ready"}). Click to run FLRD Doctor.')
+                    : tr(
+                        'Flutter SDK ausente no PATH. Clique para rodar o FLRD Doctor.',
+                        'Flutter SDK missing in PATH. Click to run FLRD Doctor.'),
                 child: InkWell(
                   onTap: () => FlutterDoctorDialog.show(context),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: sdkStatus.isInstalled
                           ? AppColors.success.withValues(alpha: 0.12)
@@ -286,7 +291,8 @@ class CustomTitleBar extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Tooltip(
-          message: tr('Entrar ou Criar Conta FLRD', 'Sign In or Create FLRD Account'),
+          message: tr(
+              'Entrar ou Criar Conta FLRD', 'Sign In or Create FLRD Account'),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => UserAccountDialog.show(context),
@@ -322,21 +328,15 @@ class CustomTitleBar extends ConsumerWidget {
       );
     }
 
-    // Authenticated state: shows user avatar/initials + active tier badge (e.g. ⭐ PRO)
-    final tier = user.subscriptionTier;
-    final isPro = user.isPro;
-    final tierBadgeText = switch (tier) {
-      SubscriptionTier.studioPro => '⭐ PRO',
-      SubscriptionTier.starter => '⚡ STARTER',
-      SubscriptionTier.community => tr('🌱 GRÁTIS', '🌱 FREE'),
-    };
-
-    final badgeColor = isPro ? AppColors.secondary : AppColors.success;
+    // Authenticated state: avatar/initials + name. No plan tiers exist
+    // yet, so no tier badge is shown.
+    const badgeColor = AppColors.success;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Tooltip(
-        message: tr('${user.effectiveName} (${tier.label}) - Clique para ver o perfil', '${user.effectiveName} (${tier.label}) - Click to view profile'),
+        message: tr('${user.effectiveName} - Clique para ver o perfil',
+            '${user.effectiveName} - Click to view profile'),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => UserAccountDialog.show(context),
@@ -346,9 +346,7 @@ class CustomTitleBar extends ConsumerWidget {
               color: AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isPro
-                    ? AppColors.secondary.withValues(alpha: 0.4)
-                    : AppColors.borderSubtle,
+                color: AppColors.borderSubtle,
               ),
             ),
             child: Row(
@@ -373,13 +371,14 @@ class CustomTitleBar extends ConsumerWidget {
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                   decoration: BoxDecoration(
                     color: badgeColor.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    tierBadgeText,
+                    user.effectiveName,
                     style: TextStyle(
                       color: badgeColor,
                       fontSize: 9.5,

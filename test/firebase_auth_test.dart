@@ -646,7 +646,7 @@ void main() {
       // Assert transition to Authenticated View
       expect(find.text('FLRD Account Profile'), findsOneWidget);
       expect(
-        find.text('Cloud Sync & Subscription Management'),
+        find.text('FLRD community identity (optional)'),
         findsOneWidget,
       );
 
@@ -655,22 +655,10 @@ void main() {
       expect(find.text('PR'), findsOneWidget); // Computed initials for pro_developer
       expect(find.textContaining('UID: flrd_mock_'), findsOneWidget);
 
-      // Subscription badge
-      expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
-      expect(
-        find.text('Cloud sync active on all your computers.'),
-        findsOneWidget,
-      );
-
-      // AI credits counter
-      expect(find.text('AI Quota'), findsOneWidget);
-      expect(
-        find.text('⚡ 185 / 200 AI generations remaining this month'),
-        findsOneWidget,
-      );
-
-      // Actions
-      expect(find.text('Manage Subscription (Stripe)'), findsOneWidget);
+      // No plan/credits theater: paid plans do not exist yet.
+      expect(find.text('⭐ FLRD Studio Pro'), findsNothing);
+      expect(find.text('AI Quota'), findsNothing);
+      expect(find.text('Manage Subscription (Stripe)'), findsNothing);
       expect(find.text('Sign Out'), findsOneWidget);
 
       // Test Sign Out inside runAsync
@@ -739,12 +727,10 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Verify titlebar now renders user initials and ⭐ PRO badge
       expect(find.text('PR'), findsOneWidget); // Initials
-      expect(find.text('⭐ PRO'), findsOneWidget);
+      expect(find.text('⭐ PRO'), findsNothing);
 
-      // Clicking the user profile pill opens UserAccountDialog with authenticated profile
-      await tester.tap(find.text('⭐ PRO'));
+      await tester.tap(find.text('PR'));
       await tester.pumpAndSettle();
 
       expect(find.byType(UserAccountDialog), findsOneWidget);
@@ -781,13 +767,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Cloud Sync status card
       expect(find.text('pro_cloud_sync@flrd.dev'), findsOneWidget);
-      expect(find.text('⭐ FLRD Studio Pro'), findsOneWidget);
-      expect(
-        find.textContaining('Multi-Device Cloud Sync Active'),
-        findsOneWidget,
-      );
+      expect(find.text('Community account active'), findsOneWidget);
       expect(find.text('Manage Account'), findsOneWidget);
 
       // Tap Gerenciar Conta
