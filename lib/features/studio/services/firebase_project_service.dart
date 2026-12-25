@@ -531,9 +531,7 @@ class FirebaseProjectService {
       dependencies: dependencies,
       firebaseOptionsExists: optionsDart != null,
       firebaseOptionsIsPlaceholder:
-          optionsDart != null &&
-          (optionsDart.contains('REPLACE_WITH_') ||
-              optionsDart.contains('000000000000')),
+          optionsDart != null && _optionsArePlaceholder(optionsDart),
       projectIdFromOptions: optionsDart == null
           ? null
           : parseProjectIdFromOptions(optionsDart),
@@ -552,6 +550,23 @@ class FirebaseProjectService {
       storageRulesExists: exists('storage.rules'),
       functionsPackageExists: exists(p.join('functions', 'package.json')),
       androidApplicationId: _readAndroidApplicationId(projectPath),
+    );
+  }
+
+  /// Placeholder only when no platform carries a real API key. A single
+  /// unregistered platform (e.g. iOS) keeping REPLACE_WITH_* must not flag
+  /// a project whose Android/Web config is already real.
+  static bool _optionsArePlaceholder(String optionsDart) {
+    final apiKeys = RegExp(r"""apiKey:\s*'([^']*)'""")
+        .allMatches(optionsDart)
+        .map((match) => match.group(1) ?? '')
+        .toList();
+    if (apiKeys.isEmpty) {
+      return optionsDart.contains('REPLACE_WITH_') ||
+          optionsDart.contains('000000000000');
+    }
+    return apiKeys.every(
+      (key) => key.startsWith('REPLACE_WITH_') || key.contains('000000000000'),
     );
   }
 

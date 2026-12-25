@@ -184,6 +184,21 @@ void main() {
       expect(d.androidApplicationId, 'com.empresa.meuapp');
     });
 
+    test('iOS placeholder não condena config real Android/Web', () async {
+      final files = _configuredLike();
+      files['lib/firebase_options.dart'] =
+          "${files['lib/firebase_options.dart']}\n"
+          "const ios = FirebaseOptions(apiKey: 'REPLACE_WITH_IOS_KEY', "
+          "appId: '1:000000000000:ios:0', messagingSenderId: '0', "
+          "projectId: 'meuapp-prod');\n";
+      final dir = await _fixture(files);
+      addTearDown(() => dir.delete(recursive: true));
+
+      final d = await service.diagnose(dir.path);
+      expect(d.firebaseOptionsIsPlaceholder, isFalse);
+      expect(d.isConfigured, isTrue);
+    });
+
     test('pasta sem pubspec não é projeto Flutter', () async {
       final dir = await _fixture({'README.md': 'oi'});
       addTearDown(() => dir.delete(recursive: true));
