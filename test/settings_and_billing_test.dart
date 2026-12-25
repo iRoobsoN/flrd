@@ -9,15 +9,7 @@ import 'package:flrd/features/settings/presentation/settings_and_billing_dialog.
 
 void main() {
   group('MonetizationConfig Tests', () {
-    test('Contains correct Lemon Squeezy, Pix, PayPal, and GitHub endpoints', () {
-      expect(
-        MonetizationConfig.lemonSqueezyProCheckoutUrl,
-        equals('https://flrd.lemonsqueezy.com/buy/flrd-pro'),
-      );
-      expect(
-        MonetizationConfig.lemonSqueezyStoreUrl,
-        equals('https://flrd.lemonsqueezy.com'),
-      );
+    test('Contains only real donation endpoints (Pix, PayPal, GitHub)', () {
       expect(
         MonetizationConfig.pixKey,
         equals('robson.dv14@gmail.com'),
@@ -31,10 +23,6 @@ void main() {
       expect(
         MonetizationConfig.githubSponsorsUrl,
         equals('https://github.com/sponsors/iRoobsoN'),
-      );
-      expect(
-        MonetizationConfig.marketplaceSellerPortalUrl,
-        equals('https://flrd.dev/sellers'),
       );
       expect(
         MonetizationConfig.googleAiStudioUrl,
@@ -119,19 +107,15 @@ void main() {
       expect(find.text('Gemini API Key saved successfully!'), findsOneWidget);
     });
 
-    testWidgets('Tab 2 (Plano & Faturamento): Displays FLRD Pro card, pricing, and benefits',
+    testWidgets('Tab 2 (Plano & Assinatura): honest free/open-source card, no fake plans',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
       await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
+        const ProviderScope(
+          child: MaterialApp(
             home: Scaffold(
               body: SettingsAndBillingDialog(initialTabIndex: 1),
             ),
@@ -140,52 +124,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Tier cards
-      expect(find.text('FLRD Starter'), findsOneWidget);
-      expect(find.text('FLRD Studio Pro'), findsOneWidget);
-      expect(find.text(r'$149 / year'), findsOneWidget);
-      expect(find.text(r'$299 / year'), findsOneWidget);
-
-      // Verify benefits checklist
-      expect(
-        find.text('Unlimited app scaffolding (Riverpod SaaS, BLoC, SQLite)'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('📂 Reverse Engineering: import and map any legacy app in Studio'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('🚀 Unlimited BYOK: use your own AI key with no screen limits'),
-        findsOneWidget,
-      );
-
-      // Verify annual buttons
-      expect(find.text('Subscribe Starter Annual (\$149/year)'), findsOneWidget);
-      expect(find.text('Subscribe Studio Pro Annual (\$299/year)'), findsOneWidget);
-
-      // Toggle to Monthly billing
-      final monthlyToggle = find.text('Monthly');
-      expect(monthlyToggle, findsOneWidget);
-      await tester.tap(monthlyToggle);
-      await tester.pumpAndSettle();
-
-      expect(find.text(r'$15 / month'), findsOneWidget);
-      expect(find.text(r'$35 / month'), findsOneWidget);
-      expect(find.text('Subscribe Starter Monthly (\$15/month)'), findsOneWidget);
-      expect(find.text('Subscribe Studio Pro Monthly (\$35/month)'), findsOneWidget);
-
-      // Test Pro status toggle
-      expect(container.read(aiSettingsProvider).isProActive, isFalse);
-      final activateFinder = find.text('Activate License');
-      expect(activateFinder, findsOneWidget);
-
-      await tester.ensureVisible(activateFinder);
-      await tester.tap(activateFinder);
-      await tester.pumpAndSettle();
-
-      expect(container.read(aiSettingsProvider).isProActive, isTrue);
-      expect(find.text('License Status: FLRD Pro Active'), findsOneWidget);
+      expect(find.textContaining('free and open source'), findsOneWidget);
+      expect(find.text('FLRD Starter'), findsNothing);
+      expect(find.text('FLRD Studio Pro'), findsNothing);
+      expect(find.textContaining('Subscribe'), findsNothing);
+      expect(find.text('Activate License'), findsNothing);
     });
 
     testWidgets('Tab 3 (Apoiar Projeto): Shows Pix key and Copy button',
@@ -267,56 +210,5 @@ void main() {
       expect(find.byType(SettingsAndBillingDialog), findsNothing);
     });
 
-    testWidgets('Plan and billing cycle preferences persist across dialog instances',
-        (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      // 1. Open dialog and change billing to Monthly and activate Pro
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: SettingsAndBillingDialog(initialTabIndex: 1),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Tap Monthly
-      await tester.tap(find.text('Monthly'));
-      await tester.pumpAndSettle();
-      expect(container.read(aiSettingsProvider).isAnnualBilling, isFalse);
-
-      // Activate Pro
-      final activateFinder = find.text('Activate License');
-      await tester.ensureVisible(activateFinder);
-      await tester.tap(activateFinder);
-      await tester.pumpAndSettle();
-      expect(container.read(aiSettingsProvider).isProActive, isTrue);
-
-      // Close and open a completely new dialog instance
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: SettingsAndBillingDialog(initialTabIndex: 1),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Verify state was preserved in new dialog instance
-      expect(find.text('License Status: FLRD Pro Active'), findsOneWidget);
-      expect(find.text('Subscribe Starter Monthly (\$15/month)'), findsOneWidget);
-    });
   });
 }
