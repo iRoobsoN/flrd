@@ -30,7 +30,7 @@ dependencies:
   yaml: ^3.1.2
   yaml_edit: ^2.2.1
   path: ^1.9.0
-  http: ^1.2.1
+  http: ^1.7.0
   process_run: ^1.1.0
 
   material_ui: any
