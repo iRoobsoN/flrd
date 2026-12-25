@@ -18,6 +18,7 @@ import '../providers/android_debug_provider.dart';
 import '../providers/studio_provider.dart';
 import '../providers/terminal_provider.dart';
 import '../services/live_device_screen_tracker_service.dart';
+import 'firebase_hub.dart';
 import 'widgets/ai_screen_generator_dialog.dart';
 import 'widgets/android_debug_controls.dart';
 import 'widgets/embedded_code_viewer.dart';
@@ -151,7 +152,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
   void initState() {
     super.initState();
     _currentProject = widget.project;
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (!mounted) return;
       if (_lastTabIndex != _tabController.index) {
@@ -485,6 +486,9 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                       setState(() => _currentProject = updated);
                     },
                   ),
+
+                  // Tab 3: Firebase guided provisioning
+                  FirebaseHub(project: _currentProject),
                 ],
               ),
             ),
@@ -855,6 +859,13 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 icon: Icons.extension_rounded,
                 label: tr('Pacotes e Permissões', 'Packages & Permissions'),
                 isSelected: currentIndex == 1,
+              ),
+              const SizedBox(width: 2),
+              _buildStudioViewTab(
+                index: 2,
+                icon: Icons.local_fire_department_rounded,
+                label: 'Firebase',
+                isSelected: currentIndex == 2,
               ),
             ],
           ),

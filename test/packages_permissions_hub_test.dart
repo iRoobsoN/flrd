@@ -427,9 +427,10 @@ void main() {
       // Verify old separate tabs are replaced by unified tab
       expect(find.byKey(const ValueKey('studio_view_tab_0')), findsOneWidget);
       expect(find.byKey(const ValueKey('studio_view_tab_1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('studio_view_tab_2')), findsNothing);
+      expect(find.byKey(const ValueKey('studio_view_tab_2')), findsOneWidget);
       expect(find.text('Routes Flowchart'), findsOneWidget);
       expect(find.text('Packages & Permissions'), findsOneWidget);
+      expect(find.text('Firebase'), findsOneWidget);
 
       // Switch to unified Hub tab
       await tester.tap(find.byKey(const ValueKey('studio_view_tab_1')));
