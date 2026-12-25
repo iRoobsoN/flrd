@@ -17,7 +17,7 @@ dependencies:
   # Desktop Window & Experience
   window_manager: ^0.3.9
   package_info_plus: ^8.3.0
-  file_picker: ^8.0.0
+  file_picker: ^11.0.3
   url_launcher: ^6.3.0
 
   # Visuals & Micro-interactions
