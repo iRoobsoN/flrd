@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Release workflow now publishes the CHANGELOG section as release
   notes plus the zip SHA256.
 
+### Hardening (phase 2)
+* Secrets live in the OS credential vault (Windows Credential
+  Manager/DPAPI via flutter_secure_storage): auth id/refresh tokens
+  and the user's Gemini API key no longer sit in plain JSON under
+  `~/.flrd/`. Legacy plaintext values migrate automatically on first
+  load and the files are scrubbed.
+
 ## [0.5.1] - 2026-12-25
 
 #### Fixed

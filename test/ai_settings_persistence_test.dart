@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:flrd/core/services/secret_store.dart';
 import 'package:flrd/features/ai/providers/ai_settings_provider.dart';
 import 'package:flrd/features/settings/presentation/settings_and_billing_dialog.dart';
+
+final _testSecrets = MemorySecretStore();
 
 void main() {
   late Directory tempDir;
@@ -144,7 +147,9 @@ void main() {
         'saveSync writes atomically without leaving temp files and loadSync reads back',
         () {
       final path = uniqueSettingsPath();
-      final storage = AiSettingsStorageService(settingsFilePath: path);
+      final secrets = MemorySecretStore();
+      final storage = AiSettingsStorageService(
+          settingsFilePath: path, secretStore: secrets);
 
       const first = AiSettingsState(
         apiKey: 'AIzaSy_first',
@@ -154,7 +159,9 @@ void main() {
 
       final file = File(path);
       expect(file.existsSync(), isTrue);
-      expect(storage.loadSync(), equals(first));
+      expect(File(path).readAsStringSync(), isNot(contains('AIzaSy_first')));
+      expect(secrets.values[SecretKeys.geminiApiKey], 'AIzaSy_first');
+      expect(storage.loadSync(), equals(first.copyWith(apiKey: null)));
 
       const second = AiSettingsState(
         apiKey: 'AIzaSy_second',
@@ -165,7 +172,7 @@ void main() {
       );
       storage.saveSync(second);
 
-      expect(storage.loadSync(), equals(second));
+      expect(storage.loadSync(), equals(second.copyWith(apiKey: null)));
       final siblings =
           file.parent.listSync().map((e) => p.basename(e.path)).toList();
       expect(siblings, equals(['ai_settings.json']));
@@ -212,10 +219,12 @@ void main() {
 
     test(
         'persists setApiKey, setSelectedModel, plan & billing mutations across fresh notifier reload',
-        () {
+        () async {
       final path = uniqueSettingsPath('roundtrip.json');
+      _testSecrets.values.clear();
 
-      final notifier1 = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final notifier1 = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
       expect(notifier1.isPersistenceEnabled, isTrue);
       expect(notifier1.state.selectedModel, equals('gemini-2.5-flash'));
 
@@ -233,14 +242,16 @@ void main() {
       // Verify raw JSON on disk
       final rawJson =
           jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
-      expect(rawJson['apiKey'], equals('AIzaSy_persisted_key_42'));
+      expect(rawJson.containsKey('apiKey'), isFalse);
       expect(rawJson['selectedModel'], equals('gemini-2.5-pro'));
       expect(rawJson['isAnnualBilling'], isFalse);
       expect(rawJson['selectedPlan'], equals('starter'));
       expect(rawJson['isProActive'], isTrue);
 
       // Reload in a brand-new notifier instance
-      final notifier2 = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final notifier2 = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(notifier2.state.apiKey, equals('AIzaSy_persisted_key_42'));
       expect(notifier2.state.hasApiKey, isTrue);
       expect(notifier2.state.selectedModel, equals('gemini-2.5-pro'));
@@ -250,47 +261,55 @@ void main() {
 
       // Verify toggleProActive and setProActive also persist
       notifier2.toggleProActive();
-      final notifier3 = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final notifier3 = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
       expect(notifier3.state.isProActive, isFalse);
       expect(notifier3.state.selectedPlan, equals('community'));
 
       notifier3.setProActive(true, plan: 'studioPro');
-      final notifier4 = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final notifier4 = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
       expect(notifier4.state.isProActive, isTrue);
       expect(notifier4.state.selectedPlan, equals('studioPro'));
     });
 
     test(
         'clearApiKey and blank setApiKey remove API key from disk while preserving selectedModel',
-        () {
+        () async {
       final path = uniqueSettingsPath('clear_key.json');
+      _testSecrets.values.clear();
 
-      final writer = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final writer = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
       writer.setApiKey('AIzaSy_secret_to_clear');
       writer.setSelectedModel('gemini-2.5-pro');
-      expect(File(path).readAsStringSync(), contains('AIzaSy_secret_to_clear'));
+      expect(File(path).readAsStringSync(),
+          isNot(contains('AIzaSy_secret_to_clear')));
 
       writer.clearApiKey();
 
       final fileContents = File(path).readAsStringSync();
       expect(fileContents, isNot(contains('AIzaSy_secret_to_clear')));
       final decoded = jsonDecode(fileContents) as Map<String, dynamic>;
-      expect(decoded['apiKey'], isNull);
+      expect(decoded.containsKey('apiKey'), isFalse);
       expect(decoded['selectedModel'], equals('gemini-2.5-pro'));
 
-      final reloaded = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final reloaded = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(reloaded.state.apiKey, isNull);
       expect(reloaded.state.hasApiKey, isFalse);
       expect(reloaded.state.selectedModel, equals('gemini-2.5-pro'));
 
       // Also verify blank setApiKey clears persisted key
       reloaded.setApiKey('AIzaSy_temp_again');
-      expect(File(path).readAsStringSync(), contains('AIzaSy_temp_again'));
+      expect(
+          File(path).readAsStringSync(), isNot(contains('AIzaSy_temp_again')));
       reloaded.setApiKey('   ');
       expect(
           File(path).readAsStringSync(), isNot(contains('AIzaSy_temp_again')));
-      final reloadedAfterBlank =
-          AiSettingsNotifier.persistent(settingsFilePath: path);
+      final reloadedAfterBlank = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
       expect(reloadedAfterBlank.state.apiKey, isNull);
     });
   });
@@ -307,11 +326,13 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       final path = uniqueSettingsPath('widget_roundtrip.json');
+      _testSecrets.values.clear();
 
       final container1 = ProviderContainer(
         overrides: [
           aiSettingsProvider.overrideWith(
-            (ref) => AiSettingsNotifier.persistent(settingsFilePath: path),
+            (ref) => AiSettingsNotifier.persistent(
+                settingsFilePath: path, secretStore: _testSecrets),
           ),
         ],
       );
@@ -370,7 +391,8 @@ void main() {
       final container2 = ProviderContainer(
         overrides: [
           aiSettingsProvider.overrideWith(
-            (ref) => AiSettingsNotifier.persistent(settingsFilePath: path),
+            (ref) => AiSettingsNotifier.persistent(
+                settingsFilePath: path, secretStore: _testSecrets),
           ),
         ],
       );
@@ -405,7 +427,9 @@ void main() {
       await tester.tap(clearBtn);
       await tester.pumpAndSettle();
 
-      final reloaded = AiSettingsNotifier.persistent(settingsFilePath: path);
+      final reloaded = AiSettingsNotifier.persistent(
+          settingsFilePath: path, secretStore: _testSecrets);
+      await tester.pump();
       expect(reloaded.state.apiKey, isNull);
       expect(reloaded.state.selectedModel, equals('gemini-2.5-pro'));
     });

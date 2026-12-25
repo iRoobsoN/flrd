@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../../../core/services/secret_store.dart';
 import '../domain/user_account.dart';
 
 /// Exception thrown by [FirebaseAuthService] when authentication fails.
@@ -25,6 +26,7 @@ class FirebaseAuthService {
   final String apiKey;
   final String sessionFilePath;
   final bool mockMode;
+  final SecretStore _secrets;
 
   static const String _firebaseBaseUrl =
       'https://identitytoolkit.googleapis.com/v1';
@@ -34,7 +36,9 @@ class FirebaseAuthService {
     String? apiKey,
     String? sessionFilePath,
     this.mockMode = false,
-  })  : _client = httpClient ?? http.Client(),
+    SecretStore? secretStore,
+  })  : _secrets = secretStore ?? defaultSecretStore(),
+        _client = httpClient ?? http.Client(),
         apiKey = apiKey ??
             const String.fromEnvironment('FIREBASE_API_KEY', defaultValue: ''),
         sessionFilePath = sessionFilePath ?? defaultSessionFilePath;
@@ -419,7 +423,16 @@ class FirebaseAuthService {
       if (!await file.parent.exists()) {
         await file.parent.create(recursive: true);
       }
-      await file.writeAsString(jsonEncode(user.toJson()));
+      if (user.idToken != null) {
+        await _secrets.write(SecretKeys.authIdToken, user.idToken!);
+      }
+      if (user.refreshToken != null) {
+        await _secrets.write(SecretKeys.authRefreshToken, user.refreshToken!);
+      }
+      final json = user.toJson()
+        ..remove('idToken')
+        ..remove('refreshToken');
+      await file.writeAsString(jsonEncode(json));
     } catch (e) {
       debugPrint('[FirebaseAuthService] Error saving local session: $e');
     }
@@ -437,6 +450,21 @@ class FirebaseAuthService {
         return null;
       }
       final json = jsonDecode(content) as Map<String, dynamic>;
+      final legacyId = json.remove('idToken') as String?;
+      final legacyRefresh = json.remove('refreshToken') as String?;
+      if (legacyId != null || legacyRefresh != null) {
+        // Migrate pre-vault plaintext tokens, then scrub the file.
+        if (legacyId != null) {
+          await _secrets.write(SecretKeys.authIdToken, legacyId);
+        }
+        if (legacyRefresh != null) {
+          await _secrets.write(SecretKeys.authRefreshToken, legacyRefresh);
+        }
+        await file.writeAsString(jsonEncode(json));
+      }
+      json['idToken'] = await _secrets.read(SecretKeys.authIdToken) ?? legacyId;
+      json['refreshToken'] =
+          await _secrets.read(SecretKeys.authRefreshToken) ?? legacyRefresh;
       return UserAccount.fromJson(json);
     } catch (e) {
       debugPrint('[FirebaseAuthService] Error restoring local session: $e');
@@ -451,6 +479,8 @@ class FirebaseAuthService {
       if (await file.exists()) {
         await file.delete();
       }
+      await _secrets.delete(SecretKeys.authIdToken);
+      await _secrets.delete(SecretKeys.authRefreshToken);
     } catch (e) {
       debugPrint('[FirebaseAuthService] Error clearing local session: $e');
     }

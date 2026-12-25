@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/services/secret_store.dart';
+
 const Object _sentinel = Object();
 
 /// Immutable state containing AI generation preferences, model selection,
@@ -128,10 +130,14 @@ class AiSettingsState {
 /// configuration atomically at `~/.flrd/ai_settings.json`.
 class AiSettingsStorageService {
   final String settingsFilePath;
+  final SecretStore _secrets;
   static int _tempWriteCounter = 0;
 
-  AiSettingsStorageService({String? settingsFilePath})
-      : settingsFilePath = settingsFilePath ?? defaultSettingsFilePath;
+  AiSettingsStorageService({
+    String? settingsFilePath,
+    SecretStore? secretStore,
+  })  : settingsFilePath = settingsFilePath ?? defaultSettingsFilePath,
+        _secrets = secretStore ?? defaultSecretStore();
 
   /// Default cross-platform storage location: `~/.flrd/ai_settings.json`.
   static String get defaultSettingsFilePath => resolveSettingsFilePath();
@@ -189,6 +195,10 @@ class AiSettingsStorageService {
 
   /// Loads persisted settings synchronously from [settingsFilePath].
   /// Returns `null` when the file is absent, blank, or malformed.
+  /// Legacy plaintext key found in the file by [loadSync], if any.
+  /// The notifier migrates it to the vault and re-saves scrubbed.
+  String? legacyPlaintextKey;
+
   AiSettingsState? loadSync() {
     if (kIsWeb) return null;
     try {
@@ -202,6 +212,10 @@ class AiSettingsStorageService {
       }
       final decoded = jsonDecode(content);
       if (decoded is Map<String, dynamic>) {
+        final legacy = decoded.remove('apiKey');
+        if (legacy is String && legacy.trim().isNotEmpty) {
+          legacyPlaintextKey = legacy.trim();
+        }
         return AiSettingsState.fromJson(decoded);
       }
       if (decoded is Map) {
@@ -231,8 +245,14 @@ class AiSettingsStorageService {
           '${targetFile.path}.tmp.$pid.${DateTime.now().microsecondsSinceEpoch}.$_tempWriteCounter';
       tempFile = File(tempPath);
 
-      final encoded =
-          const JsonEncoder.withIndent('  ').convert(state.toJson());
+      final key = state.apiKey?.trim();
+      if (key != null && key.isNotEmpty) {
+        _secrets.write(SecretKeys.geminiApiKey, key);
+      } else {
+        _secrets.delete(SecretKeys.geminiApiKey);
+      }
+      final json = state.toJson()..remove('apiKey');
+      final encoded = const JsonEncoder.withIndent('  ').convert(json);
       tempFile.writeAsStringSync(encoded, flush: true);
       tempFile.renameSync(targetFile.path);
       tempFile = null;
@@ -273,10 +293,14 @@ class AiSettingsNotifier extends StateNotifier<AiSettingsState> {
     AiSettingsState initialState = const AiSettingsState(),
     String? settingsFilePath,
     AiSettingsStorageService? storage,
+    SecretStore? secretStore,
     bool enablePersistence = true,
   })  : _storage = enablePersistence
             ? (storage ??
-                AiSettingsStorageService(settingsFilePath: settingsFilePath))
+                AiSettingsStorageService(
+                  settingsFilePath: settingsFilePath,
+                  secretStore: secretStore,
+                ))
             : null,
         _enablePersistence = enablePersistence,
         super(initialState) {
@@ -294,6 +318,20 @@ class AiSettingsNotifier extends StateNotifier<AiSettingsState> {
     final loaded = _storage!.loadSync();
     if (loaded != null) {
       state = loaded;
+    }
+    _loadKeyFromVault();
+  }
+
+  Future<void> _loadKeyFromVault() async {
+    final legacy = _storage!.legacyPlaintextKey;
+    if (legacy != null) {
+      state = state.copyWith(apiKey: legacy);
+      _persist(); // writes key to vault, file scrubbed
+      return;
+    }
+    final key = await _storage!._secrets.read(SecretKeys.geminiApiKey);
+    if (key != null && key.isNotEmpty && mounted && state.apiKey != key) {
+      state = state.copyWith(apiKey: key);
     }
   }
 

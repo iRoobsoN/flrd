@@ -34,6 +34,7 @@ dependencies:
   process_run: ^1.1.0
 
   material_ui: any
+  flutter_secure_storage: ^10.3.4
 executables:
   flrd: flrd
 
