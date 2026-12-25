@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### 🤖 AI-First Studio, Firebase Hub & Community Identity
+
+FLRD is becoming the Flutter studio built for agents to work in — and for
+people to see, approve and undo everything they did. This cycle adds a
+read-only JSON CLI for agents, official agent skills, a guided Firebase
+hub, a native-crash detector born from a real Play Store incident, and an
+optional community identity (member number, badges, ups, public profile).
+The community is an add-on: FLRD remains fully usable without an account.
+
+#### Added
+* **Agent CLI (read-only, JSON)**: `doctor`, `project inspect` and
+  `firebase plan` commands with pure JSON output (`schemaVersion: 1`),
+  honest exit codes and no secrets in output. Entry point:
+  `dart run bin/flrd_read.dart <command> --json`. Mutating commands are
+  planned one at a time, with dry-run and confirmation.
+* **Official agent skills**: 10 skills in `skills/` teaching AI agents to
+  work with FLRD (doctor, run on device, logcat triage, native crash fix,
+  analyze/test, packages & permissions, routes map, Firebase provisioning,
+  release check, screen scaffolding), with shared guardrails: no
+  push/deploy/paid action without approval, verify before claiming,
+  secrets never in logs.
+* **Firebase hub**: a dedicated studio tab that diagnoses a project's
+  Firebase state (packages, config placeholder vs real, `firebase.json`,
+  rules, applicationId), detects local tooling, and builds an ordered,
+  idempotent provisioning plan (Auth, Firestore, Storage, Hosting,
+  Functions, Messaging) with read-only/local/cloud/console/deploy badges,
+  confirmation before any mutation and dry-run deploys by default.
+  Free-tier first: Auth + Firestore + Hosting, no billing surprises.
+* **Native crash detector**: detects native crashes (e.g. R8 stripping a
+  required constructor), explains them in plain language, and offers a
+  confirmation-gated Apply fix, plus a preventive AdMob/R8 banner.
+* **Run modes & Logcat**: Debug/Profile/Release selector and Logcat
+  filtered by package, inside the studio.
+* **Community identity (optional)**: real account backed by the
+  `flrd-community` Firebase project (Spark/free). Sequential, unforgeable
+  member numbers — #1 Founder, #2–99 reserved for admin-granted Honorary
+  Founders, #100+ Early Builder — seniority badges, contribution tiers
+  (Bronze → Diamante), member lookup by number ("What's your FLRD ID?"),
+  one up per member, and a public profile page at `/u/{number}`.
+  Rules bound cosmetic points and never let clients grant plans, credits
+  or manual badges.
+
+#### Fixed
+* **Firebase config diagnosis**: an unregistered platform keeping
+  placeholder keys (e.g. iOS) no longer flags a real Android/Web config
+  as placeholder.
+
+#### Notes
+* Google/GitHub sign-in buttons are still mocked; email/password is the
+  working path. Community profile presentation is a functional MVP and
+  will be polished later.
+
+---
+
 ## [0.4.0] - 2026-12-18
 
 ### 🩺 Understandable Errors, Global Language & Official Templates

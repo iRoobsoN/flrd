@@ -1,4 +1,10 @@
-# FLRD Community backend (Firebase Spark, free)
+# FLRD Community
+
+> The community is an **optional add-on**, not the main FLRD service.
+> FLRD must remain fully usable without an account or login; never
+> gate core features behind community sign-in.
+
+Backend (Firebase Spark, free):
 
 - Project: `flrd-community` (separate from user projects). Auth
   (email/Google/GitHub) + Firestore `(default)` in `southamerica-east1`.
