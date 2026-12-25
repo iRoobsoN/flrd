@@ -34,7 +34,12 @@ jobs:
         run: flutter test
 
       - name: Build Windows Release Binary
-        run: flutter build windows --release
+        # Community config is public client identification (not a secret):
+        # without these defines the account/community ships inert.
+        run: >
+          flutter build windows --release
+          --dart-define=FLRD_FIREBASE_PROJECT_ID=flrd-community
+          --dart-define=FIREBASE_API_KEY=AIzaSyBM48U-u1IUE4LMBwr9f9MBprRoUqhnxUI
 
       - name: Bundle Visual C++ Runtime DLLs
         shell: pwsh
