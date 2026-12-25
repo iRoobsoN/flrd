@@ -33,9 +33,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
   final _guardian = TemplateGuardianService();
 
   final _titleController = TextEditingController();
-  final _authorController = TextEditingController(text: 'Robson David');
-  final _githubController = TextEditingController(text: 'iRoobsoN');
-  final _payoutController = TextEditingController(text: 'robson.dv14@gmail.com');
+  final _authorController = TextEditingController();
+  final _githubController = TextEditingController();
+  final _payoutController = TextEditingController();
   final _priceController = TextEditingController(text: '29');
   final _descController = TextEditingController();
   late final TextEditingController _pathController;
@@ -327,7 +327,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               child: _buildTextField(
                 controller: _authorController,
                 label: tr('Nome do Autor / Criador', 'Author / Creator Name'),
-                hint: tr('Ex: Robson David', 'E.g.: Robson David'),
+                hint: tr('Ex: Maria Silva', 'E.g.: Jane Doe'),
                 icon: Icons.person_outline_rounded,
               ),
             ),
@@ -336,7 +336,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               child: _buildTextField(
                 controller: _githubController,
                 label: tr('Usuário do GitHub', 'GitHub Handle'),
-                hint: tr('Ex: iRoobsoN', 'E.g.: iRoobsoN'),
+                hint: tr('Ex: maria-dev', 'E.g.: jane-dev'),
                 icon: Icons.code_rounded,
               ),
             ),

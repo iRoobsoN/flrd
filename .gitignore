@@ -55,3 +55,6 @@ screenshots/
 
 # Local AI agent customizations (ECC / Antigravity)
 .agents/
+
+# FLRD local project manifest (generated per machine)
+.flrd/

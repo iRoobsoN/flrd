@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![CI](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml/badge.svg)](https://github.com/iRoobsoN/flrd/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v0.5.0-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.5.0)
+[![Release](https://img.shields.io/badge/Release-v0.5.1-blueviolet?style=for-the-badge)](https://github.com/iRoobsoN/flrd/releases/tag/v0.5.1)
 [![Download Windows x64](https://img.shields.io/badge/Download-Windows_x64_(.zip)-28a745?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/iRoobsoN/flrd/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -40,7 +40,7 @@ After generation, the same studio keeps working on the project: it maps your rou
 - **Native config without hand-editing** — Permissions, `minSdk`/`targetSdk`, namespace, and iOS plist entries are written by FLRD's parsers (XML/YAML/plist + targeted Dart source analysis) instead of manual edits in fragile native files.
 - **Companion CLI** — The same scaffolding from the terminal, interactive or flag-driven (see below).
 - **Three languages** — Interface in Português (🇧🇷), English (🇺🇸), and Español (🇪🇸), switchable at runtime without restart.
-- **Tested like a tool should be** — 533 test cases across 42 test files, with `flutter analyze` and `flutter test` running in CI on every push, and a Windows release pipeline on GitHub Actions.
+- **Tested like a tool should be** — 645 test cases across 54 test files, with `flutter analyze` and `flutter test` running in CI on every push, and a Windows release pipeline on GitHub Actions.
 
 ## Diagnostics that fix things
 
@@ -62,7 +62,7 @@ Most scaffolding tools stop at generation. FLRD also helps when the project stop
 1. Download `flrd-windows-x64.zip` from the [latest release](https://github.com/iRoobsoN/flrd/releases/latest).
 2. Extract it and run `flrd.exe`.
 
-> The desktop app currently ships for **Windows**. Generating and running Flutter projects also requires the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed on your machine — FLRD drives your local SDK rather than bundling one. The latest published release is **v0.5.0**.
+> The desktop app currently ships for **Windows**. Generating and running Flutter projects also requires the [Flutter SDK](https://flutter.dev/docs/get-started/install) installed on your machine — FLRD drives your local SDK rather than bundling one. The latest published release is **v0.5.1**.
 
 ### Option B — CLI
 

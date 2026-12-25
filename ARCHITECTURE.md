@@ -9,7 +9,7 @@ This document details the architectural decisions, design patterns, and engineer
 Scaffolding tools frequently suffer from **rapid obsolescence**: frameworks evolve, package versions deprecate, and native build chains (Gradle, Kotlin, Xcode, Swift Package Manager) break brittle templates.
 
 FLRD is architected under one strict rule:
-> **Resilience over Hardcoding:** Never recreate what the host SDK does best, never freeze dynamic dependencies, and never manipulate code via brittle regex.
+> **Resilience over Hardcoding:** Never recreate what the host SDK does best and never freeze dynamic dependencies. Structured files (XML, plist, YAML) go through parsers; Dart source is analyzed with targeted patterns and verified with `flutter analyze` after every change, with rollback on failure.
 
 ---
 

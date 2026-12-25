@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.5.1] - 2026-12-25
 
 #### Fixed
 * **Honesty pass**: removed fake Stripe test checkout/portal links,
   invented Lemon Squeezy/seller URLs, plan tiers and AI-credit theater
   from the UI. Paid plans do not exist yet and the app now says so.
   README no longer documents a `create` CLI that does not run yet.
+* **No personal defaults**: the publish-template dialog no longer ships
+  pre-filled with the author's name/GitHub/payout email. Windows binary
+  metadata now says FLRD / Robson David instead of `com.example`.
+  ARCHITECTURE.md no longer claims "never regex". Test count in README
+  corrected (645 cases, 54 files).
 
 ---
 
