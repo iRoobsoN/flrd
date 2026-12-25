@@ -329,7 +329,7 @@ class AiSettingsNotifier extends StateNotifier<AiSettingsState> {
       _persist(); // writes key to vault, file scrubbed
       return;
     }
-    final key = await _storage!._secrets.read(SecretKeys.geminiApiKey);
+    final key = await _storage._secrets.read(SecretKeys.geminiApiKey);
     if (key != null && key.isNotEmpty && mounted && state.apiKey != key) {
       state = state.copyWith(apiKey: key);
     }
