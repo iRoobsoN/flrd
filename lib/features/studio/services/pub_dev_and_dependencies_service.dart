@@ -103,7 +103,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'dio',
       latestVersion: '5.8.0+1',
-      description: 'Powerful HTTP networking client for Dart & Flutter with interceptors.',
+      description:
+          'Powerful HTTP networking client for Dart & Flutter with interceptors.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 6500,
@@ -113,7 +114,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'go_router',
       latestVersion: '14.8.1',
-      description: 'Declarative router package for Flutter using Navigator 2.0.',
+      description:
+          'Declarative router package for Flutter using Navigator 2.0.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 3800,
@@ -123,7 +125,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'shared_preferences',
       latestVersion: '2.5.2',
-      description: 'Wraps platform-specific persistent storage for simple data.',
+      description:
+          'Wraps platform-specific persistent storage for simple data.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 5100,
@@ -133,7 +136,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'image_picker',
       latestVersion: '1.1.2',
-      description: 'Flutter plugin for selecting images from gallery or camera.',
+      description:
+          'Flutter plugin for selecting images from gallery or camera.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 4700,
@@ -143,7 +147,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'permission_handler',
       latestVersion: '11.4.0',
-      description: 'Cross-platform API to request and check runtime permissions.',
+      description:
+          'Cross-platform API to request and check runtime permissions.',
       grantedPoints: 150,
       maxPoints: 160,
       likeCount: 3600,
@@ -153,7 +158,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'cached_network_image',
       latestVersion: '3.4.1',
-      description: 'Flutter library to load and cache network images efficiently.',
+      description:
+          'Flutter library to load and cache network images efficiently.',
       grantedPoints: 150,
       maxPoints: 160,
       likeCount: 5300,
@@ -162,7 +168,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'http',
       latestVersion: '1.3.0',
-      description: 'Composable, multi-platform, Future-based API for HTTP requests.',
+      description:
+          'Composable, multi-platform, Future-based API for HTTP requests.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 3100,
@@ -171,7 +178,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'flutter_bloc',
       latestVersion: '9.1.0',
-      description: 'Flutter widgets that make it easy to implement the BLoC pattern.',
+      description:
+          'Flutter widgets that make it easy to implement the BLoC pattern.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 6200,
@@ -181,7 +189,8 @@ class PubDevService {
     PubDevPackageInfo(
       name: 'path_provider',
       latestVersion: '2.1.5',
-      description: 'Flutter plugin for finding commonly used filesystem locations.',
+      description:
+          'Flutter plugin for finding commonly used filesystem locations.',
       grantedPoints: 160,
       maxPoints: 160,
       likeCount: 3400,
@@ -220,12 +229,14 @@ class PubDevService {
           query: trimmed,
           highRatedOnly: highRatedOnly,
           favoritesOnly: favoritesOnly,
-          error: 'pub.dev retornou HTTP ${searchResp.statusCode}. Exibindo catálogo curado.',
+          error:
+              'pub.dev retornou HTTP ${searchResp.statusCode}. Exibindo catálogo curado.',
         );
       }
 
       final decoded = jsonDecode(searchResp.body);
-      final rawList = (decoded is Map<String, dynamic> ? decoded['packages'] : null);
+      final rawList =
+          (decoded is Map<String, dynamic> ? decoded['packages'] : null);
       if (rawList is! List) {
         return const PubDevSearchResult(packages: []);
       }
@@ -261,7 +272,8 @@ class PubDevService {
         query: trimmed,
         highRatedOnly: highRatedOnly,
         favoritesOnly: favoritesOnly,
-        error: 'Sem conexão com pub.dev no momento (${e.runtimeType}). Exibindo recomendações offline.',
+        error:
+            'Sem conexão com pub.dev no momento (${e.runtimeType}). Exibindo recomendações offline.',
       );
     } finally {
       if (shouldClose) {
@@ -465,7 +477,8 @@ class PubspecDependenciesService {
     if (!file.existsSync()) {
       return const PubspecDependenciesSnapshot(
         exists: false,
-        errorMessage: 'Arquivo pubspec.yaml não encontrado na pasta do projeto.',
+        errorMessage:
+            'Arquivo pubspec.yaml não encontrado na pasta do projeto.',
       );
     }
 
@@ -670,8 +683,7 @@ class PubspecDependenciesService {
         workingDirectory: p.normalize(projectRoot),
         runInShell: true,
       );
-      final text =
-          '${res.stdout ?? ''}\n${res.stderr ?? ''}'.trim();
+      final text = '${res.stdout ?? ''}\n${res.stderr ?? ''}'.trim();
       return (success: res.exitCode == 0, output: text);
     } catch (e) {
       return (success: false, output: 'Falha ao executar flutter pub get: $e');

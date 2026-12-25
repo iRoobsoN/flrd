@@ -167,7 +167,8 @@ warning • Unused import: 'dart:math' • lib/main.dart:2:8 • unused_import
       expect(result.infos[0].code, 'prefer_const_constructors');
     });
 
-    test('passed is true only when exitCode == 0 and errors is empty', () async {
+    test('passed is true only when exitCode == 0 and errors is empty',
+        () async {
       final projectDir = _createTempFlutterProject();
 
       final warningPass = await DartVerificationService.verifyDartFiles(
@@ -206,9 +207,10 @@ warning • Unused import: 'dart:math' • lib/main.dart:2:8 • unused_import
         'filters targetFiles to existing .dart files strictly inside projectPath',
         () async {
       final projectDir = _createTempFlutterProject();
-      final homeFile = File(p.join(projectDir.path, 'lib', 'screens', 'home.dart'))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('class Home {}\n');
+      final homeFile =
+          File(p.join(projectDir.path, 'lib', 'screens', 'home.dart'))
+            ..createSync(recursive: true)
+            ..writeAsStringSync('class Home {}\n');
       File(p.join(projectDir.path, 'README.md')).writeAsStringSync('# Readme');
 
       final outsideDir = Directory.systemTemp.createTempSync('flrd_outside_');
@@ -292,7 +294,8 @@ warning • Unused import: 'dart:math' • lib/main.dart:2:8 • unused_import
       // 4. Missing Flutter SDK executable (explicit nonexistent path, no mock runner)
       final missingSdkResult = await DartVerificationService.verifyDartFiles(
         projectPath: projectDir.path,
-        flutterExecutablePath: p.join(projectDir.path, 'missing_bin', 'flutter'),
+        flutterExecutablePath:
+            p.join(projectDir.path, 'missing_bin', 'flutter'),
       );
       expect(missingSdkResult.skipped, isTrue);
       expect(missingSdkResult.passed, isFalse);
@@ -307,10 +310,12 @@ warning • Unused import: 'dart:math' • lib/main.dart:2:8 • unused_import
       );
       expect(processExceptionResult.skipped, isTrue);
       expect(processExceptionResult.passed, isFalse);
-      expect(processExceptionResult.errorSummary, contains('Executable not found'));
+      expect(processExceptionResult.errorSummary,
+          contains('Executable not found'));
     });
 
-    test('resolveFlutterExecutable locates flutter.bat on Windows PATH and flutter on POSIX PATH',
+    test(
+        'resolveFlutterExecutable locates flutter.bat on Windows PATH and flutter on POSIX PATH',
         () async {
       final sdkDir = Directory.systemTemp.createTempSync('flrd_sdk_probe_');
       addTearDown(() {
@@ -323,7 +328,8 @@ warning • Unused import: 'dart:math' • lib/main.dart:2:8 • unused_import
       final posixExe = File(p.join(binDir.path, 'flutter'))
         ..writeAsStringSync('#!/bin/sh');
 
-      final resolvedWin = await DartVerificationService.resolveFlutterExecutable(
+      final resolvedWin =
+          await DartVerificationService.resolveFlutterExecutable(
         environment: {'PATH': binDir.path},
         isWindowsOverride: true,
         allowProcessLocator: false,
@@ -503,10 +509,10 @@ Substituído `AppColors.primary` por `Theme.of(context).colorScheme.primary`.
         'auto-repair loop applies local deterministic GoogleFonts TextTheme patch offline without AI',
         () async {
       final projectDir = _createTempFlutterProject();
-      final themeFile =
-          File(p.join(projectDir.path, 'lib', 'core', 'theme', 'app_theme.dart'))
-            ..createSync(recursive: true)
-            ..writeAsStringSync('''
+      final themeFile = File(
+          p.join(projectDir.path, 'lib', 'core', 'theme', 'app_theme.dart'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('''
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -696,7 +702,8 @@ class HomeScreen extends StatelessWidget {
         ..createSync(recursive: true)
         ..writeAsStringSync(brokenCode);
 
-      final backupDir = p.join(projectDir.path, '.flrd', 'backups', 'widget_no_rb');
+      final backupDir =
+          p.join(projectDir.path, '.flrd', 'backups', 'widget_no_rb');
       File(p.join(backupDir, 'lib', 'widget.dart'))
         ..createSync(recursive: true)
         ..writeAsStringSync(originalCode);

@@ -21,12 +21,14 @@ class PublishTemplateDialog extends ConsumerStatefulWidget {
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      builder: (context) => PublishTemplateDialog(initialProjectPath: projectPath),
+      builder: (context) =>
+          PublishTemplateDialog(initialProjectPath: projectPath),
     );
   }
 
   @override
-  ConsumerState<PublishTemplateDialog> createState() => _PublishTemplateDialogState();
+  ConsumerState<PublishTemplateDialog> createState() =>
+      _PublishTemplateDialogState();
 }
 
 class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
@@ -87,7 +89,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
     });
 
     final submission = TemplateSubmissionData(
-      title: _titleController.text.trim().isEmpty ? tr('Meu Template', 'My Template') : _titleController.text.trim(),
+      title: _titleController.text.trim().isEmpty
+          ? tr('Meu Template', 'My Template')
+          : _titleController.text.trim(),
       authorName: _authorController.text.trim(),
       githubHandle: _githubController.text.trim(),
       payoutAccount: _payoutController.text.trim(),
@@ -115,7 +119,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
 
   Future<void> _generatePackage() async {
     final submission = TemplateSubmissionData(
-      title: _titleController.text.trim().isEmpty ? tr('Meu Template', 'My Template') : _titleController.text.trim(),
+      title: _titleController.text.trim().isEmpty
+          ? tr('Meu Template', 'My Template')
+          : _titleController.text.trim(),
       authorName: _authorController.text.trim(),
       githubHandle: _githubController.text.trim(),
       payoutAccount: _payoutController.text.trim(),
@@ -126,7 +132,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
     );
 
     final projectDir = Directory(submission.projectPath);
-    final fingerprint = await _guardian.generateFingerprint(projectDir, templateId: submission.title);
+    final fingerprint = await _guardian.generateFingerprint(projectDir,
+        templateId: submission.title);
 
     final manifestData = _guardian.generateSignedManifest(
       submission: submission,
@@ -242,16 +249,18 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Publicar Template no Marketplace FLRD', 'Publish Template on the FLRD Marketplace'),
-                  style: TextStyle(
+                  tr('Publicar Template no Marketplace FLRD',
+                      'Publish Template on the FLRD Marketplace'),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  tr('Curadoria oficial com piso de preço anti-prostituição e verificação estrutural anti-plágio.', 'Official curation with an anti-undercutting price floor and structural anti-plagiarism verification.'),
-                  style: TextStyle(
+                  tr('Curadoria oficial com piso de preço anti-prostituição e verificação estrutural anti-plágio.',
+                      'Official curation with an anti-undercutting price floor and structural anti-plagiarism verification.'),
+                  style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 12,
                   ),
@@ -278,12 +287,13 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
       ),
       child: Row(
         children: [
-          Icon(Icons.shield_outlined, color: AppColors.primary, size: 22),
-          SizedBox(width: 12),
+          const Icon(Icons.shield_outlined, color: AppColors.primary, size: 22),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
-              tr('Compromisso de Valor: Para proteger o ecossistema, os templates possuem preços mínimos por categoria e auditoria de AST para barrar clones com alteração trivial.', 'Value Commitment: To protect the ecosystem, templates have minimum prices per category and AST auditing to block clones with trivial changes.'),
-              style: TextStyle(
+              tr('Compromisso de Valor: Para proteger o ecossistema, os templates possuem preços mínimos por categoria e auditoria de AST para barrar clones com alteração trivial.',
+                  'Value Commitment: To protect the ecosystem, templates have minimum prices per category and AST auditing to block clones with trivial changes.'),
+              style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
                 height: 1.35,
@@ -304,8 +314,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _titleController,
-                label: tr('Título Comercial do Template', 'Commercial Template Title'),
-                hint: tr('Ex: NovaBank FinTech Pro', 'E.g.: NovaBank FinTech Pro'),
+                label: tr('Título Comercial do Template',
+                    'Commercial Template Title'),
+                hint: tr(
+                    'Ex: NovaBank FinTech Pro', 'E.g.: NovaBank FinTech Pro'),
                 icon: Icons.title_rounded,
               ),
             ),
@@ -344,7 +356,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _payoutController,
-                label: tr('Conta de Recebimento (Pix / PayPal)', 'Payout Account (Pix / PayPal)'),
+                label: tr('Conta de Recebimento (Pix / PayPal)',
+                    'Payout Account (Pix / PayPal)'),
                 hint: tr('seu-email@gmail.com', 'your-email@gmail.com'),
                 icon: Icons.payments_outlined,
               ),
@@ -369,8 +382,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Categoria & Regra de Piso de Preço', 'Category & Price Floor Rule'),
-            style: TextStyle(
+            tr('Categoria & Regra de Piso de Preço',
+                'Category & Price Floor Rule'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -390,7 +404,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                       setState(() {
                         _selectedTier = tier;
                         if (_currentPrice < tier.minimumPriceUsd) {
-                          _priceController.text = tier.minimumPriceUsd.toStringAsFixed(0);
+                          _priceController.text =
+                              tier.minimumPriceUsd.toStringAsFixed(0);
                         }
                       });
                     },
@@ -403,7 +418,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                             : AppColors.surfaceCard,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isSelected ? AppColors.primary : AppColors.borderSubtle,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.borderSubtle,
                         ),
                       ),
                       child: Column(
@@ -412,14 +429,17 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                           Text(
                             tier.label,
                             style: TextStyle(
-                              color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            tr('Piso: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD', 'Floor: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD'),
+                            tr('Piso: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD',
+                                'Floor: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD'),
                             style: const TextStyle(
                               color: AppColors.secondary,
                               fontSize: 11,
@@ -443,9 +463,11 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                 width: 180,
                 child: TextField(
                   controller: _priceController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d*[\.,]?\d{0,2}')),
+                    FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*[\.,]?\d{0,2}')),
                   ],
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(
@@ -454,9 +476,11 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                     fontWeight: FontWeight.bold,
                   ),
                   decoration: InputDecoration(
-                    labelText: tr('Preço Pretendido (\$ USD)', 'Asking Price (\$ USD)'),
+                    labelText: tr(
+                        'Preço Pretendido (\$ USD)', 'Asking Price (\$ USD)'),
                     prefixText: '\$ ',
-                    labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    labelStyle: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 12),
                     filled: true,
                     fillColor: AppColors.surfaceCard,
                     border: OutlineInputBorder(
@@ -469,7 +493,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               const SizedBox(width: 20),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceCard,
                     borderRadius: BorderRadius.circular(8),
@@ -480,59 +505,64 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                     children: [
                       Flexible(
                         child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr('Seu Repasse (75%)', 'Your Payout (75%)'),
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                          ),
-                          Text(
-                            '\$${(_currentPrice * 0.75).toStringAsFixed(2)} USD',
-                            style: const TextStyle(
-                              color: AppColors.success,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Seu Repasse (75%)', 'Your Payout (75%)'),
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 11),
                             ),
-                          ),
-                        ],
+                            Text(
+                              '\$${(_currentPrice * 0.75).toStringAsFixed(2)} USD',
+                              style: const TextStyle(
+                                color: AppColors.success,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Flexible(
                         child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr('Taxa FLRD (25%)', 'FLRD Fee (25%)'),
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                          ),
-                          Text(
-                            '\$${(_currentPrice * 0.25).toStringAsFixed(2)} USD',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Taxa FLRD (25%)', 'FLRD Fee (25%)'),
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 11),
                             ),
-                          ),
-                        ],
+                            Text(
+                              '\$${(_currentPrice * 0.25).toStringAsFixed(2)} USD',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Flexible(
                         child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr('Piso Exigido', 'Required Floor'),
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                          ),
-                          Text(
-                            '\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD',
-                            style: TextStyle(
-                              color: _isBelowFloor ? AppColors.danger : AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Piso Exigido', 'Required Floor'),
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 11),
                             ),
-                          ),
-                        ],
+                            Text(
+                              '\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD',
+                              style: TextStyle(
+                                color: _isBelowFloor
+                                    ? AppColors.danger
+                                    : AppColors.textPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -549,16 +579,20 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               decoration: BoxDecoration(
                 color: AppColors.danger.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
+                border:
+                    Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 16),
+                  const Icon(Icons.warning_amber_rounded,
+                      color: AppColors.danger, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr('Preço abaixo do piso (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Ajuste o valor para prosseguir com a submissão.', 'Price below the floor (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Adjust the amount to proceed with submission.'),
-                      style: const TextStyle(color: AppColors.danger, fontSize: 11),
+                      tr('Preço abaixo do piso (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Ajuste o valor para prosseguir com a submissão.',
+                          'Price below the floor (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Adjust the amount to proceed with submission.'),
+                      style: const TextStyle(
+                          color: AppColors.danger, fontSize: 11),
                     ),
                   ),
                 ],
@@ -578,8 +612,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
           children: [
             Expanded(
               child: Text(
-                tr('Auditoria de Segurança & Anti-Plágio', 'Security & Anti-Plagiarism Audit'),
-                style: TextStyle(
+                tr('Auditoria de Segurança & Anti-Plágio',
+                    'Security & Anti-Plagiarism Audit'),
+                style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -592,22 +627,26 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
               ),
               icon: _isAuditing
                   ? const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.security_rounded, size: 16),
-              label: Text(_isAuditing ? tr('Auditando...', 'Auditing...') : tr('Executar Auditoria', 'Run Audit')),
+              label: Text(_isAuditing
+                  ? tr('Auditando...', 'Auditing...')
+                  : tr('Executar Auditoria', 'Run Audit')),
             ),
           ],
         ),
         const SizedBox(height: 12),
-
         if (_auditResult != null) ...[
           Container(
             padding: const EdgeInsets.all(14),
@@ -617,7 +656,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                   : AppColors.danger.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: _auditResult!.isValid ? AppColors.success : AppColors.danger,
+                color: _auditResult!.isValid
+                    ? AppColors.success
+                    : AppColors.danger,
               ),
             ),
             child: Column(
@@ -629,16 +670,22 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                       _auditResult!.isValid
                           ? Icons.check_circle_rounded
                           : Icons.cancel_rounded,
-                      color: _auditResult!.isValid ? AppColors.success : AppColors.danger,
+                      color: _auditResult!.isValid
+                          ? AppColors.success
+                          : AppColors.danger,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
                     Text(
                       _auditResult!.isValid
-                          ? tr('Auditoria Aprovada com Sucesso!', 'Audit Passed Successfully!')
-                          : tr('Pendências Encontradas na Auditoria', 'Issues Found in the Audit'),
+                          ? tr('Auditoria Aprovada com Sucesso!',
+                              'Audit Passed Successfully!')
+                          : tr('Pendências Encontradas na Auditoria',
+                              'Issues Found in the Audit'),
                       style: TextStyle(
-                        color: _auditResult!.isValid ? AppColors.success : AppColors.danger,
+                        color: _auditResult!.isValid
+                            ? AppColors.success
+                            : AppColors.danger,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -647,19 +694,23 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                 ),
                 const SizedBox(height: 10),
                 _buildAuditCheckRow(
-                  label: tr('Piso de Preço Respeitado', 'Price Floor Respected'),
+                  label:
+                      tr('Piso de Preço Respeitado', 'Price Floor Respected'),
                   passed: _auditResult!.priceFloorMet,
                 ),
                 _buildAuditCheckRow(
-                  label: tr('Segurança & Ausência de Chaves Privadas', 'Security & No Private Keys'),
+                  label: tr('Segurança & Ausência de Chaves Privadas',
+                      'Security & No Private Keys'),
                   passed: _auditResult!.securityPassed,
                 ),
                 _buildAuditCheckRow(
-                  label: tr('Originalidade & Anti-Plágio (< 70% similaridade)', 'Originality & Anti-Plagiarism (< 70% similarity)'),
+                  label: tr('Originalidade & Anti-Plágio (< 70% similaridade)',
+                      'Originality & Anti-Plagiarism (< 70% similarity)'),
                   passed: _auditResult!.originalityPassed,
-                  extra: tr('Similaridade máxima: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%', 'Maximum similarity: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%'),
+                  extra: tr(
+                      'Similaridade máxima: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%',
+                      'Maximum similarity: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%'),
                 ),
-
                 if (_auditResult!.errors.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   const Divider(color: AppColors.borderSubtle),
@@ -668,7 +719,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         '• $err',
-                        style: const TextStyle(color: AppColors.danger, fontSize: 11),
+                        style: const TextStyle(
+                            color: AppColors.danger, fontSize: 11),
                       ),
                     ),
                   ),
@@ -687,13 +739,14 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             ),
             child: Center(
               child: Text(
-                tr('Clique em "Executar Auditoria" para validar conformidade com as regras do marketplace.', 'Click "Run Audit" to validate compliance with the marketplace rules.'),
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                tr('Clique em "Executar Auditoria" para validar conformidade com as regras do marketplace.',
+                    'Click "Run Audit" to validate compliance with the marketplace rules.'),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 12),
               ),
             ),
           ),
         ],
-
         if (_manifestGenerated) ...[
           const SizedBox(height: 14),
           Container(
@@ -705,12 +758,17 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             ),
             child: Row(
               children: [
-                Icon(Icons.check_circle_outline_rounded, color: AppColors.primary, size: 20),
-                SizedBox(width: 10),
+                const Icon(Icons.check_circle_outline_rounded,
+                    color: AppColors.primary, size: 20),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    tr('Manifesto de titularidade assinado gerado em .flrd/manifest.json! Pronto para empacotamento.', 'Signed ownership manifest generated at .flrd/manifest.json! Ready for packaging.'),
-                    style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                    tr('Manifesto de titularidade assinado gerado em .flrd/manifest.json! Pronto para empacotamento.',
+                        'Signed ownership manifest generated at .flrd/manifest.json! Ready for packaging.'),
+                    style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -721,7 +779,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
     );
   }
 
-  Widget _buildAuditCheckRow({required String label, required bool passed, String? extra}) {
+  Widget _buildAuditCheckRow(
+      {required String label, required bool passed, String? extra}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -777,7 +836,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
   }
 
   Widget _buildFooter(BuildContext context) {
-    final canGenerate = _auditResult != null && _auditResult!.isValid && !_isBelowFloor;
+    final canGenerate =
+        _auditResult != null && _auditResult!.isValid && !_isBelowFloor;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -793,7 +853,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
         children: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(tr('Cancelar', 'Cancel'), style: TextStyle(color: AppColors.textMuted)),
+            child: Text(tr('Cancelar', 'Cancel'),
+                style: const TextStyle(color: AppColors.textMuted)),
           ),
           ElevatedButton.icon(
             onPressed: canGenerate ? _generatePackage : null,
@@ -801,12 +862,14 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               backgroundColor: AppColors.secondary,
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             icon: const Icon(Icons.rocket_launch_rounded, size: 16),
             label: Text(
-              tr('Gerar Manifesto & Empacotar (.flrdpkg)', 'Generate Manifest & Package (.flrdpkg)'),
-              style: TextStyle(fontWeight: FontWeight.bold),
+              tr('Gerar Manifesto & Empacotar (.flrdpkg)',
+                  'Generate Manifest & Package (.flrdpkg)'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
         ],

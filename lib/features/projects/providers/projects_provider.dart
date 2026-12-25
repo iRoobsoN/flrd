@@ -104,8 +104,7 @@ class ProjectsNotifier extends StateNotifier<ProjectsState> {
     required Set<DevicePermission> permissions,
     int routeCount = 5,
   }) {
-    final normalizedPath =
-        WorkspaceProjectsService.normalizeProjectPath(path);
+    final normalizedPath = WorkspaceProjectsService.normalizeProjectPath(path);
     final newProject = RegisteredProject(
       id: name.toLowerCase().replaceAll(' ', '_'),
       name: name,
@@ -135,8 +134,7 @@ class ProjectsNotifier extends StateNotifier<ProjectsState> {
     for (final existing in state.projects) {
       final existingKey =
           WorkspaceProjectsService.canonicalCompareKey(existing.path);
-      final isSameProject =
-          existing.id == normalizedProject.id ||
+      final isSameProject = existing.id == normalizedProject.id ||
           (targetKey.isNotEmpty && existingKey == targetKey);
       if (isSameProject) {
         if (!replaced) {

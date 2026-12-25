@@ -78,7 +78,8 @@ void main() {
       expect(report.isAllHealthy, isFalse);
     });
 
-    test('missingSdk factory provides actionable Flutter SDK pre-flight item', () {
+    test('missingSdk factory provides actionable Flutter SDK pre-flight item',
+        () {
       final report = DoctorReport.missingSdk(error: 'Path not configured');
       expect(report.isScanning, isFalse);
       expect(report.healthyCount, equals(0));
@@ -90,7 +91,8 @@ void main() {
       final sdkItem = report.items.first;
       expect(sdkItem.id, equals('flutter_sdk'));
       expect(sdkItem.status, equals(DoctorItemStatus.missing));
-      expect(sdkItem.actionUrl, equals('https://docs.flutter.dev/get-started/install'));
+      expect(sdkItem.actionUrl,
+          equals('https://docs.flutter.dev/get-started/install'));
       expect(sdkItem.solutionGuidance, isNotNull);
     });
 
@@ -106,13 +108,17 @@ void main() {
 
     test('health score and counts calculate correctly for mixed reports', () {
       const items = [
-        DoctorItem(id: '1', title: 'A', status: DoctorItemStatus.healthy, details: ''),
-        DoctorItem(id: '2', title: 'B', status: DoctorItemStatus.healthy, details: ''),
-        DoctorItem(id: '3', title: 'C', status: DoctorItemStatus.warning, details: ''),
-        DoctorItem(id: '4', title: 'D', status: DoctorItemStatus.missing, details: ''),
+        DoctorItem(
+            id: '1', title: 'A', status: DoctorItemStatus.healthy, details: ''),
+        DoctorItem(
+            id: '2', title: 'B', status: DoctorItemStatus.healthy, details: ''),
+        DoctorItem(
+            id: '3', title: 'C', status: DoctorItemStatus.warning, details: ''),
+        DoctorItem(
+            id: '4', title: 'D', status: DoctorItemStatus.missing, details: ''),
       ];
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 2,
         totalCount: 4,
@@ -137,7 +143,9 @@ void main() {
       expect(report.totalCount, equals(0));
     });
 
-    test('parses complete flutter doctor -v output with timing metrics and footer', () {
+    test(
+        'parses complete flutter doctor -v output with timing metrics and footer',
+        () {
       const sampleDoctorOutput = '''
 [√] Flutter (Channel stable, 3.47.9, on Microsoft Windows [versÆo 10.0.26200.9974], locale pt-BR) [477ms]
     • Flutter version 3.47.9 on channel stable at C:\\src\\flutter
@@ -193,14 +201,17 @@ void main() {
       final winItem = report.items[1];
       expect(winItem.id, equals('windows_version'));
       expect(winItem.status, equals(DoctorItemStatus.healthy));
-      expect(winItem.title, equals('Windows Version (Windows 11 or higher, 25H2, 2009)'));
+      expect(winItem.title,
+          equals('Windows Version (Windows 11 or higher, 25H2, 2009)'));
 
       // 3. Android toolchain (Missing)
       final androidItem = report.items[2];
       expect(androidItem.id, equals('android_toolchain'));
       expect(androidItem.status, equals(DoctorItemStatus.missing));
-      expect(androidItem.title, equals('Android toolchain - develop for Android devices'));
-      expect(androidItem.actionUrl, equals('https://developer.android.com/studio'));
+      expect(androidItem.title,
+          equals('Android toolchain - develop for Android devices'));
+      expect(androidItem.actionUrl,
+          equals('https://developer.android.com/studio'));
       expect(androidItem.actionCommand, equals('flutter config --android-sdk'));
       expect(androidItem.solutionGuidance, contains('Install Android Studio'));
 
@@ -225,7 +236,9 @@ void main() {
       expect(netItem.status, equals(DoctorItemStatus.healthy));
     });
 
-    test('enriches Android licenses warning with flutter doctor --android-licenses', () {
+    test(
+        'enriches Android licenses warning with flutter doctor --android-licenses',
+        () {
       const output = '''
 [!] Android toolchain - develop for Android devices (Android SDK version 34.0.0)
     ! Some Android licenses not accepted. To resolve this, run:
@@ -238,11 +251,14 @@ void main() {
 
       expect(item.status, equals(DoctorItemStatus.warning));
       expect(item.actionCommand, equals('flutter doctor --android-licenses'));
-      expect(item.solutionGuidance, contains('Accept the Android SDK platform licenses'));
+      expect(item.solutionGuidance,
+          contains('Accept the Android SDK platform licenses'));
       expect(item.actionUrl, isNotNull);
     });
 
-    test('enriches missing Visual Studio with C++ workload guidance and downloads URL', () {
+    test(
+        'enriches missing Visual Studio with C++ workload guidance and downloads URL',
+        () {
       const output = '''
 [X] Visual Studio - develop Windows apps
     X Visual Studio not installed; this is necessary to develop Windows to build desktop applications.
@@ -254,7 +270,8 @@ void main() {
       final item = report.items.first;
 
       expect(item.status, equals(DoctorItemStatus.missing));
-      expect(item.actionUrl, equals('https://visualstudio.microsoft.com/downloads/'));
+      expect(item.actionUrl,
+          equals('https://visualstudio.microsoft.com/downloads/'));
       expect(item.solutionGuidance, contains('Desktop development with C++'));
     });
 
@@ -293,7 +310,8 @@ void main() {
   });
 
   group('FlutterDoctorService StateNotifier & Provider Tests', () {
-    test('runDoctor with mocked runner parses doctor output and updates state', () async {
+    test('runDoctor with mocked runner parses doctor output and updates state',
+        () async {
       const mockStdout = '''
 [√] Flutter (Channel stable, 3.24.5)
 [√] Windows Version (Installed)
@@ -327,7 +345,9 @@ void main() {
       expect(service.state, equals(report));
     });
 
-    test('runDoctor catches missing Flutter executable and returns missingSdk report', () async {
+    test(
+        'runDoctor catches missing Flutter executable and returns missingSdk report',
+        () async {
       final service = FlutterDoctorService(
         autoScan: false,
         processRunner: (executable, arguments, {runInShell = true}) async {
@@ -348,13 +368,15 @@ void main() {
       expect(report.error, contains('Flutter executable not found'));
     });
 
-    test('Riverpod flutterDoctorProvider can be observed in ProviderContainer', () async {
+    test('Riverpod flutterDoctorProvider can be observed in ProviderContainer',
+        () async {
       final container = ProviderContainer(
         overrides: [
           flutterDoctorProvider.overrideWith(
             (ref) => FlutterDoctorService(
               autoScan: false,
-              processRunner: (executable, arguments, {runInShell = true}) async {
+              processRunner: (executable, arguments,
+                  {runInShell = true}) async {
                 return ProcessResult(1, 0, '[√] Flutter (Channel stable)', '');
               },
             ),
@@ -366,28 +388,39 @@ void main() {
       final initialState = container.read(flutterDoctorProvider);
       expect(initialState.isScanning, isFalse);
 
-      final report = await container.read(flutterDoctorProvider.notifier).runDoctor();
+      final report =
+          await container.read(flutterDoctorProvider.notifier).runDoctor();
       expect(report.healthyCount, equals(1));
       expect(container.read(flutterDoctorProvider).healthyCount, equals(1));
     });
 
-    test('extended PC probes detect ready Git/Ninja/NDK/ADB and flag Java 25 vs compatible JDK', () async {
-      final tempDir = Directory.systemTemp.createTempSync('flrd_doctor_probes_');
+    test(
+        'extended PC probes detect ready Git/Ninja/NDK/ADB and flag Java 25 vs compatible JDK',
+        () async {
+      final tempDir =
+          Directory.systemTemp.createTempSync('flrd_doctor_probes_');
       addTearDown(() {
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
       });
 
-      final sdkDir = Directory(p.join(tempDir.path, 'android_sdk'))..createSync(recursive: true);
-      Directory(p.join(sdkDir.path, 'ndk', '26.1.10909125')).createSync(recursive: true);
-      Directory(p.join(sdkDir.path, 'platform-tools')).createSync(recursive: true);
-      File(p.join(sdkDir.path, 'platform-tools', Platform.isWindows ? 'adb.exe' : 'adb'))
+      final sdkDir = Directory(p.join(tempDir.path, 'android_sdk'))
+        ..createSync(recursive: true);
+      Directory(p.join(sdkDir.path, 'ndk', '26.1.10909125'))
+          .createSync(recursive: true);
+      Directory(p.join(sdkDir.path, 'platform-tools'))
+          .createSync(recursive: true);
+      File(p.join(sdkDir.path, 'platform-tools',
+              Platform.isWindows ? 'adb.exe' : 'adb'))
           .writeAsStringSync('stub');
 
-      final jdk17Dir = Directory(p.join(tempDir.path, 'jdk17'))..createSync(recursive: true);
+      final jdk17Dir = Directory(p.join(tempDir.path, 'jdk17'))
+        ..createSync(recursive: true);
       Directory(p.join(jdk17Dir.path, 'bin')).createSync(recursive: true);
-      File(p.join(jdk17Dir.path, 'bin', Platform.isWindows ? 'java.exe' : 'java'))
+      File(p.join(
+              jdk17Dir.path, 'bin', Platform.isWindows ? 'java.exe' : 'java'))
           .writeAsStringSync('stub');
-      File(p.join(jdk17Dir.path, 'release')).writeAsStringSync('JAVA_VERSION="17.0.12"\n');
+      File(p.join(jdk17Dir.path, 'release'))
+          .writeAsStringSync('JAVA_VERSION="17.0.12"\n');
 
       final service = FlutterDoctorService(
         autoScan: false,
@@ -398,7 +431,8 @@ void main() {
         },
         processRunner: (executable, arguments, {runInShell = true}) async {
           if (executable == 'where.exe' || executable == 'which') {
-            return ProcessResult(1, 0, 'C:\\src\\flutter\\bin\\flutter.bat', '');
+            return ProcessResult(
+                1, 0, 'C:\\src\\flutter\\bin\\flutter.bat', '');
           }
           if (executable == 'flutter' &&
               arguments.isNotEmpty &&
@@ -413,13 +447,15 @@ void main() {
           if (executable == 'flutter' &&
               arguments.length >= 2 &&
               arguments[0] == 'config') {
-            return ProcessResult(3, 0, 'Configure Settings:\n  jdk-dir: (Not set)\n', '');
+            return ProcessResult(
+                3, 0, 'Configure Settings:\n  jdk-dir: (Not set)\n', '');
           }
           if (executable == 'git') {
             return ProcessResult(4, 0, 'git version 2.47.0.windows.1', '');
           }
           if (executable == 'java') {
-            return ProcessResult(5, 0, '', 'openjdk version "25.0.4" 2026-07-21');
+            return ProcessResult(
+                5, 0, '', 'openjdk version "25.0.4" 2026-07-21');
           }
           if (executable == 'ninja') {
             return ProcessResult(6, 0, '1.12.1', '');
@@ -439,10 +475,12 @@ void main() {
       final report = await service.runDoctor();
 
       expect(report.healthyItems.any((i) => i.id == 'git_cli'), isTrue);
-      expect(report.healthyItems.any((i) => i.id == 'native_cpp_toolchain'), isTrue);
+      expect(report.healthyItems.any((i) => i.id == 'native_cpp_toolchain'),
+          isTrue);
       expect(report.healthyItems.any((i) => i.id == 'adb_usb'), isTrue);
 
-      final jdkItem = report.pendingItems.firstWhere((i) => i.id == 'java_jdk_lts');
+      final jdkItem =
+          report.pendingItems.firstWhere((i) => i.id == 'java_jdk_lts');
       expect(jdkItem.status, equals(DoctorItemStatus.warning));
       expect(jdkItem.actionCommand, contains('flutter config --jdk-dir='));
       expect(jdkItem.actionCommand, contains(jdk17Dir.path));
@@ -454,7 +492,9 @@ void main() {
       expect(checklist, contains('Java / JDK Compatível'));
     });
 
-    test('normalizes Windows CP1252 mojibake [âˆš] bullets from flutter doctor output', () {
+    test(
+        'normalizes Windows CP1252 mojibake [âˆš] bullets from flutter doctor output',
+        () {
       const mojibakeOutput = '''
 [âˆš] Flutter (Channel stable, 3.47.9) [400ms]
     â€¢ Flutter version 3.47.9 at C:\\src\\flutter
@@ -467,9 +507,12 @@ void main() {
       final report = FlutterDoctorService.parseDoctorOutput(mojibakeOutput);
       expect(report.totalCount, equals(3));
       expect(report.healthyCount, equals(2));
-      expect(report.healthyItems.map((i) => i.id), containsAll(['flutter', 'visual_studio']));
-      expect(report.pendingItems.single.solutionGuidance, contains('Command-line Tools'));
-      expect(report.pendingItems.single.actionCommand, equals('flutter doctor --android-licenses'));
+      expect(report.healthyItems.map((i) => i.id),
+          containsAll(['flutter', 'visual_studio']));
+      expect(report.pendingItems.single.solutionGuidance,
+          contains('Command-line Tools'));
+      expect(report.pendingItems.single.actionCommand,
+          equals('flutter doctor --android-licenses'));
     });
   });
 }

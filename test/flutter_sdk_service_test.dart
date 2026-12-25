@@ -38,7 +38,8 @@ void main() {
       expect(status.error, equals('Not found in PATH'));
     });
 
-    test('webSandbox factory sets isInstalled true and Web Sandbox version', () {
+    test('webSandbox factory sets isInstalled true and Web Sandbox version',
+        () {
       final status = FlutterSdkStatus.webSandbox();
       expect(status.isChecking, isFalse);
       expect(status.isInstalled, isTrue);
@@ -47,7 +48,8 @@ void main() {
   });
 
   group('FlutterSdkDialog Widget Tests', () {
-    testWidgets('Renders detected status with version and path', (tester) async {
+    testWidgets('Renders detected status with version and path',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -81,7 +83,8 @@ void main() {
       expect(find.text('Close'), findsOneWidget);
     });
 
-    testWidgets('Renders missing status with 3-step guide and download button', (tester) async {
+    testWidgets('Renders missing status with 3-step guide and download button',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -105,7 +108,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Flutter SDK Environment'), findsOneWidget);
-      expect(find.text('Flutter SDK was not found in your system PATH.'), findsOneWidget);
+      expect(find.text('Flutter SDK was not found in your system PATH.'),
+          findsOneWidget);
       expect(find.text('Why is the Flutter SDK required?'), findsOneWidget);
       expect(find.text('3-Step Quick Setup Guide:'), findsOneWidget);
       expect(find.text('Download Flutter SDK (Official)'), findsOneWidget);
@@ -115,7 +119,9 @@ void main() {
   });
 
   group('CustomTitleBar Status Pill Integration Tests', () {
-    testWidgets('Displays Flutter version in status pill and opens doctor dialog on click', (tester) async {
+    testWidgets(
+        'Displays Flutter version in status pill and opens doctor dialog on click',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -179,7 +185,8 @@ void main() {
       expect(find.byType(FlutterDoctorDialog), findsNothing);
     });
 
-    testWidgets('Displays Flutter Missing warning when SDK not installed and opens doctor on click',
+    testWidgets(
+        'Displays Flutter Missing warning when SDK not installed and opens doctor on click',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -226,7 +233,9 @@ void main() {
   });
 
   group('HubScreen Missing SDK Banner Integration Tests', () {
-    testWidgets('Renders missing SDK banner on Hub when Flutter is not installed', (tester) async {
+    testWidgets(
+        'Renders missing SDK banner on Hub when Flutter is not installed',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -289,7 +298,9 @@ void main() {
       expect(find.text('Flutter SDK not found on system'), findsNothing);
     });
 
-    testWidgets('Tapping FLRD Doctor in missing SDK banner opens FlutterDoctorDialog', (tester) async {
+    testWidgets(
+        'Tapping FLRD Doctor in missing SDK banner opens FlutterDoctorDialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -316,7 +327,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap on FLRD Doctor button in missing banner
-      final bannerDoctorBtn = find.widgetWithText(ElevatedButton, 'FLRD Doctor');
+      final bannerDoctorBtn =
+          find.widgetWithText(ElevatedButton, 'FLRD Doctor');
       expect(bannerDoctorBtn, findsOneWidget);
       await tester.tap(bannerDoctorBtn);
       await tester.pumpAndSettle();
@@ -324,7 +336,9 @@ void main() {
       expect(find.byType(FlutterDoctorDialog), findsOneWidget);
     });
 
-    testWidgets('Tapping discreet FLRD Doctor in action area opens FlutterDoctorDialog', (tester) async {
+    testWidgets(
+        'Tapping discreet FLRD Doctor in action area opens FlutterDoctorDialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -374,7 +388,8 @@ void main() {
       expect(find.byType(FlutterDoctorDialog), findsOneWidget);
     });
 
-    testWidgets('Does not render banner when Flutter is detected', (tester) async {
+    testWidgets('Does not render banner when Flutter is detected',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);

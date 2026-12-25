@@ -9,11 +9,13 @@ const Object _variationSentinel = Object();
 class WidgetVariation {
   final String id;
   final String title;
-  final String styleTag; // e.g. "Glassmorphism Oval", "Bento Grid Profile", "Hero Banner"
+  final String
+      styleTag; // e.g. "Glassmorphism Oval", "Bento Grid Profile", "Hero Banner"
   final String description;
   final String dartCode;
   final IconData? icon;
-  final String techApproach; // e.g. "CircleAvatar + Glow + Row", "ClipRRect + Bento Grid", "Gradient Container + Action Button"
+  final String
+      techApproach; // e.g. "CircleAvatar + Glow + Row", "ClipRRect + Bento Grid", "Gradient Container + Action Button"
   final List<String> requiredImports;
   final String? extractedWidgetCode;
   final String? callSiteSnippet;
@@ -57,10 +59,9 @@ class WidgetVariation {
       requiredImports: requiredImports != null
           ? List<String>.unmodifiable(requiredImports)
           : this.requiredImports,
-      extractedWidgetCode:
-          identical(extractedWidgetCode, _variationSentinel)
-              ? this.extractedWidgetCode
-              : extractedWidgetCode as String?,
+      extractedWidgetCode: identical(extractedWidgetCode, _variationSentinel)
+          ? this.extractedWidgetCode
+          : extractedWidgetCode as String?,
       callSiteSnippet: identical(callSiteSnippet, _variationSentinel)
           ? this.callSiteSnippet
           : callSiteSnippet as String?,
@@ -87,7 +88,8 @@ class WidgetVariation {
     };
   }
 
-  factory WidgetVariation.fromJson(Map<String, dynamic> json, {IconData? icon}) {
+  factory WidgetVariation.fromJson(Map<String, dynamic> json,
+      {IconData? icon}) {
     final rawImports = json['requiredImports'] ?? json['required_imports'];
     final imports = <String>[];
     if (rawImports is Iterable) {
@@ -137,9 +139,8 @@ class WidgetVariation {
       dartCode: json['dartCode'] as String? ?? '',
       icon: icon,
       techApproach: json['techApproach'] as String? ?? '',
-      requiredImports: imports.isEmpty
-          ? const []
-          : List<String>.unmodifiable(imports),
+      requiredImports:
+          imports.isEmpty ? const [] : List<String>.unmodifiable(imports),
       extractedWidgetCode: extractedWidgetCode,
       callSiteSnippet: callSiteSnippet,
       plan: parsedPlan,

@@ -126,7 +126,8 @@ class NativePermissionsService {
       description: 'Captura de áudio, gravação de voz ou chamadas.',
       androidTag: 'android.permission.RECORD_AUDIO',
       iosKey: 'NSMicrophoneUsageDescription',
-      iosDefaultReason: 'Este app precisa acessar o microfone para gravar áudio.',
+      iosDefaultReason:
+          'Este app precisa acessar o microfone para gravar áudio.',
       icon: Icons.mic_rounded,
     ),
     const NativePermissionDescriptor(
@@ -135,7 +136,8 @@ class NativePermissionsService {
       description: 'Conexão com dispositivos BLE, impressoras e acessórios.',
       androidTag: 'android.permission.BLUETOOTH_CONNECT',
       iosKey: 'NSBluetoothAlwaysUsageDescription',
-      iosDefaultReason: 'Este app usa Bluetooth para conectar dispositivos próximos.',
+      iosDefaultReason:
+          'Este app usa Bluetooth para conectar dispositivos próximos.',
       icon: Icons.bluetooth_rounded,
     ),
     const NativePermissionDescriptor(
@@ -148,7 +150,8 @@ class NativePermissionsService {
     const NativePermissionDescriptor(
       id: 'foreground_service',
       name: 'Serviço em Segundo Plano',
-      description: 'Execução contínua de geração/processamento sem pausa do OS.',
+      description:
+          'Execução contínua de geração/processamento sem pausa do OS.',
       androidTag: 'android.permission.FOREGROUND_SERVICE',
       icon: Icons.settings_applications_rounded,
     ),
@@ -311,7 +314,8 @@ class NativePermissionsService {
 
       final existing = document
           .findAllElements('uses-permission')
-          .map((el) => el.getAttribute('android:name') ?? el.getAttribute('name'))
+          .map((el) =>
+              el.getAttribute('android:name') ?? el.getAttribute('name'))
           .whereType<String>()
           .toSet();
 
@@ -451,7 +455,8 @@ class NativePermissionsService {
       for (var i = 0; i < children.length; i++) {
         final k = children[i];
         if (k.name.local == 'key' && k.innerText.trim() == cleanKey) {
-          if (i + 1 < children.length && children[i + 1].name.local == 'string') {
+          if (i + 1 < children.length &&
+              children[i + 1].name.local == 'string') {
             children[i + 1].remove();
           }
           k.remove();

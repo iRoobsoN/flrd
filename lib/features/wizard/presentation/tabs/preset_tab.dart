@@ -20,8 +20,9 @@ class PresetTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 2 • Preset de Arquitetura (Tipo de App)', 'Step 2 • Architecture Preset (App Type)'),
-            style: TextStyle(
+            tr('Etapa 2 • Preset de Arquitetura (Tipo de App)',
+                'Step 2 • Architecture Preset (App Type)'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -29,8 +30,9 @@ class PresetTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.', 'Choose the foundation that best matches the kind of app you want to build. Everything comes with starter screens, navigation and packages already configured.'),
-            style: TextStyle(
+            tr('Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.',
+                'Choose the foundation that best matches the kind of app you want to build. Everything comes with starter screens, navigation and packages already configured.'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -93,12 +95,14 @@ class _PresetDecisionGuide extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
-              SizedBox(width: 8),
+              const Icon(Icons.lightbulb_outline_rounded,
+                  size: 16, color: AppColors.warning),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  tr('Não sabe qual escolher? Guia rápido de 5 segundos:', 'Not sure which to pick? 5-second quick guide:'),
-                  style: TextStyle(
+                  tr('Não sabe qual escolher? Guia rápido de 5 segundos:',
+                      'Not sure which to pick? 5-second quick guide:'),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
@@ -107,26 +111,31 @@ class _PresetDecisionGuide extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 14,
             runSpacing: 6,
             children: [
               _GuideItem(
                 title: 'SaaS / Indie Hacker',
-                hint: tr('Seu app tem login e salva dados na nuvem (Supabase).', 'Your app has login and saves data in the cloud (Supabase).'),
+                hint: tr('Seu app tem login e salva dados na nuvem (Supabase).',
+                    'Your app has login and saves data in the cloud (Supabase).'),
               ),
               _GuideItem(
                 title: 'Clean-Lite Scalable',
-                hint: tr('Vai conectar numa API própria ou crescer com equipe.', 'It will connect to your own API or grow with a team.'),
+                hint: tr('Vai conectar numa API própria ou crescer com equipe.',
+                    'It will connect to your own API or grow with a team.'),
               ),
               _GuideItem(
                 title: 'Offline-First Utility',
-                hint: tr('Funciona direto no celular sem precisar de servidor.', 'Works right on the phone with no server needed.'),
+                hint: tr('Funciona direto no celular sem precisar de servidor.',
+                    'Works right on the phone with no server needed.'),
               ),
               _GuideItem(
                 title: 'Boutique Service OS',
-                hint: tr('Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).', 'Scheduling, /#/agendar link, WhatsApp win-back and cash register (multi-niche).'),
+                hint: tr(
+                    'Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).',
+                    'Scheduling, /#/agendar link, WhatsApp win-back and cash register (multi-niche).'),
               ),
             ],
           ),
@@ -152,17 +161,23 @@ class _GuideItem extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 4),
-            child: Icon(Icons.arrow_right_rounded, size: 14, color: AppColors.secondary),
+            child: Icon(Icons.arrow_right_rounded,
+                size: 14, color: AppColors.secondary),
           ),
           const SizedBox(width: 2),
           Flexible(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.35),
+                style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary,
+                    height: 1.35),
                 children: [
                   TextSpan(
                     text: '$title: ',
-                    style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w700),
                   ),
                   TextSpan(text: hint),
                 ],
@@ -261,7 +276,9 @@ class _PresetCardState extends State<_PresetCard> {
                 ),
                 child: Icon(
                   p.icon,
-                  color: widget.isSelected ? AppColors.secondary : AppColors.textSecondary,
+                  color: widget.isSelected
+                      ? AppColors.secondary
+                      : AppColors.textSecondary,
                   size: 22,
                 ),
               ),
@@ -286,7 +303,8 @@ class _PresetCardState extends State<_PresetCard> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: (p == PresetType.saas ||
                                     p == PresetType.boutiqueService)
@@ -347,8 +365,9 @@ class _PresetCardState extends State<_PresetCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tr('Exemplos de apps para criar com este preset:', 'Examples of apps to build with this preset:'),
-                            style: TextStyle(
+                            tr('Exemplos de apps para criar com este preset:',
+                                'Examples of apps to build with this preset:'),
+                            style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -368,7 +387,8 @@ class _PresetCardState extends State<_PresetCard> {
                                   color: AppColors.surfaceCard,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppColors.secondary.withValues(alpha: 0.25),
+                                    color: AppColors.secondary
+                                        .withValues(alpha: 0.25),
                                   ),
                                 ),
                                 child: Row(
@@ -405,7 +425,8 @@ class _PresetCardState extends State<_PresetCard> {
                       runSpacing: 6,
                       children: p.localizedTechnicalHighlights.map((feat) {
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.background.withValues(alpha: 0.45),
                             borderRadius: BorderRadius.circular(6),
@@ -414,7 +435,8 @@ class _PresetCardState extends State<_PresetCard> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.check_rounded, size: 12, color: AppColors.success),
+                              const Icon(Icons.check_rounded,
+                                  size: 12, color: AppColors.success),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
@@ -438,7 +460,7 @@ class _PresetCardState extends State<_PresetCard> {
                       children: [
                         Text(
                           tr('Pacotes incluídos:', 'Included packages:'),
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
@@ -467,10 +489,14 @@ class _PresetCardState extends State<_PresetCard> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: widget.isSelected ? AppColors.primary : AppColors.textMuted,
+                    color: widget.isSelected
+                        ? AppColors.primary
+                        : AppColors.textMuted,
                     width: 2,
                   ),
-                  color: widget.isSelected ? AppColors.primary : Colors.transparent,
+                  color: widget.isSelected
+                      ? AppColors.primary
+                      : Colors.transparent,
                 ),
                 child: widget.isSelected
                     ? const Center(

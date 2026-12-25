@@ -109,7 +109,8 @@ class WorkspaceProjectsService {
     if (kIsWeb) return const [];
     final candidates = <String>[];
 
-    final home = Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
+    final home =
+        Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
     if (home != null && home.trim().isNotEmpty) {
       final trimmedHome = home.trim();
       for (final child in const [
@@ -285,7 +286,10 @@ class WorkspaceProjectsService {
         final name = p.basename(entity.path);
         if (name.isEmpty || name.startsWith('.')) continue;
         if (_ignoredDirNames.contains(name.toLowerCase())) continue;
-        queue.add((path: normalizeProjectPath(entity.path), depth: current.depth + 1));
+        queue.add((
+          path: normalizeProjectPath(entity.path),
+          depth: current.depth + 1
+        ));
       }
     }
 

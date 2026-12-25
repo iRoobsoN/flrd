@@ -143,7 +143,8 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(jsonMap['styleTag'], 'Glassmorphism Oval');
       expect(jsonMap['techApproach'], 'CircleAvatar + Glow + Row');
 
-      final fromJson = WidgetVariation.fromJson(jsonMap, icon: Icons.account_circle_rounded);
+      final fromJson =
+          WidgetVariation.fromJson(jsonMap, icon: Icons.account_circle_rounded);
       expect(fromJson, equals(variation1));
 
       // toString
@@ -153,7 +154,8 @@ class ProfileDashboardScreen extends StatelessWidget {
   });
 
   group('GeminiAiService.synthesizeWidgetVariations Tests', () {
-    test('generates 3 distinct variations for profile/photo/welcome prompt', () {
+    test('generates 3 distinct variations for profile/photo/welcome prompt',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'caixinha com foto de perfil e bem vindo',
         preset: PresetType.cleanLite,
@@ -188,7 +190,9 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(var3.dartCode, contains('ElevatedButton'));
     });
 
-    test('generates 3 distinct variations for bouncing ball prompt with animation and bounce curves', () {
+    test(
+        'generates 3 distinct variations for bouncing ball prompt with animation and bounce curves',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Uma bola que fica pingando',
         preset: PresetType.cleanLite,
@@ -220,7 +224,9 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(var3.dartCode, contains('BoxShape.circle'));
     });
 
-    test('generates 3 distinct variations for metrics prompts with extracted user terms', () {
+    test(
+        'generates 3 distinct variations for metrics prompts with extracted user terms',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Card de métricas com faturamento mensal e lucro',
         preset: PresetType.cleanLite,
@@ -240,7 +246,9 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(variations[2].dartCode, contains('Faturamento Total Acumulado'));
     });
 
-    test('generates 3 distinct variations dynamically reflecting arbitrary custom prompt keywords', () {
+    test(
+        'generates 3 distinct variations dynamically reflecting arbitrary custom prompt keywords',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'rastreador veicular com telemetria e velocidade',
         preset: PresetType.cleanLite,
@@ -261,10 +269,12 @@ class ProfileDashboardScreen extends StatelessWidget {
       );
 
       expect(variations.length, 3);
-      expect(variations.any((v) => v.styleTag.contains('Glassmorphism')), isTrue);
+      expect(
+          variations.any((v) => v.styleTag.contains('Glassmorphism')), isTrue);
       expect(variations.any((v) => v.styleTag.contains('Bento Grid')), isTrue);
       expect(variations.any((v) => v.styleTag.contains('Hero')), isTrue);
-      expect(variations.any((v) => v.dartCode.contains('Icons.pix_rounded')), isTrue);
+      expect(variations.any((v) => v.dartCode.contains('Icons.pix_rounded')),
+          isTrue);
     });
 
     test('generates 3 distinct variations for search/filter prompts', () {
@@ -293,9 +303,12 @@ class ProfileDashboardScreen extends StatelessWidget {
   });
 
   group('GeminiAiService.generateWidgetVariations API & Fallback Tests', () {
-    test('returns variations from simulated API response when apiKey is provided', () async {
+    test(
+        'returns variations from simulated API response when apiKey is provided',
+        () async {
       final mockClient = _MockHttpClient((request) async {
-        expect(request.url.toString(), contains('generativelanguage.googleapis.com'));
+        expect(request.url.toString(),
+            contains('generativelanguage.googleapis.com'));
         expect(request.url.queryParameters['key'], 'valid_api_key_test');
 
         final apiResponse = {
@@ -309,25 +322,31 @@ class ProfileDashboardScreen extends StatelessWidget {
                         'id': 'api_var_1',
                         'title': 'AI Custom Glass Card',
                         'styleTag': 'Glassmorphism Oval',
-                        'description': 'AI generated glassmorphism card for user profile.',
+                        'description':
+                            'AI generated glassmorphism card for user profile.',
                         'techApproach': 'CircleAvatar + Glow + Row',
-                        'dartCode': 'Container(child: const CircleAvatar(radius: 24))'
+                        'dartCode':
+                            'Container(child: const CircleAvatar(radius: 24))'
                       },
                       {
                         'id': 'api_var_2',
                         'title': 'AI Custom Bento Tile',
                         'styleTag': 'Bento Grid Profile',
-                        'description': 'AI generated bento profile tile with stats.',
+                        'description':
+                            'AI generated bento profile tile with stats.',
                         'techApproach': 'ClipRRect + Bento Grid',
-                        'dartCode': 'Container(child: ClipRRect(child: Text("Bento Stat")))'
+                        'dartCode':
+                            'Container(child: ClipRRect(child: Text("Bento Stat")))'
                       },
                       {
                         'id': 'api_var_3',
                         'title': 'AI Custom Hero Banner',
                         'styleTag': 'Hero Banner',
-                        'description': 'AI generated hero action banner with gradient.',
+                        'description':
+                            'AI generated hero action banner with gradient.',
                         'techApproach': 'Gradient Container + Action Button',
-                        'dartCode': 'Container(child: ElevatedButton(onPressed: null, child: Text("Go")))'
+                        'dartCode':
+                            'Container(child: ElevatedButton(onPressed: null, child: Text("Go")))'
                       }
                     ])
                   }
@@ -337,7 +356,8 @@ class ProfileDashboardScreen extends StatelessWidget {
           ]
         };
 
-        return http.Response(jsonEncode(apiResponse), 200, headers: {'content-type': 'application/json'});
+        return http.Response(jsonEncode(apiResponse), 200,
+            headers: {'content-type': 'application/json'});
       });
 
       final results = await GeminiAiService.generateWidgetVariations(
@@ -356,7 +376,9 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(results[2].title, 'AI Custom Hero Banner');
     });
 
-    test('falls back cleanly to synthesizeWidgetVariations when apiKey is null or empty', () async {
+    test(
+        'falls back cleanly to synthesizeWidgetVariations when apiKey is null or empty',
+        () async {
       final resultsNullKey = await GeminiAiService.generateWidgetVariations(
         prompt: 'caixinha com foto de perfil e bem vindo',
         preset: PresetType.cleanLite,
@@ -377,7 +399,9 @@ class ProfileDashboardScreen extends StatelessWidget {
       expect(resultsEmptyKey[0].styleTag, contains('Glassmorphism'));
     });
 
-    test('falls back cleanly to synthesizeWidgetVariations on network error or server 500', () async {
+    test(
+        'falls back cleanly to synthesizeWidgetVariations on network error or server 500',
+        () async {
       final errorClient = _MockHttpClient((request) async {
         throw const SocketException('Network is unreachable');
       });
@@ -410,8 +434,11 @@ class ProfileDashboardScreen extends StatelessWidget {
     });
   });
 
-  group('ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode Tests', () {
-    test('inserts widget snippet into children: [...] of a screen and returns valid compilable Dart code', () {
+  group('ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode Tests',
+      () {
+    test(
+        'inserts widget snippet into children: [...] of a screen and returns valid compilable Dart code',
+        () {
       const snippet = '''Container(
   padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
@@ -421,7 +448,8 @@ class ProfileDashboardScreen extends StatelessWidget {
   child: const Text('Widget Injetado'),
 )''';
 
-      final updatedCode = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+      final updatedCode =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         sampleScreenCode,
         snippet,
       );
@@ -433,12 +461,16 @@ class ProfileDashboardScreen extends StatelessWidget {
       // Verify earlier child still exists and has comma
       expect(updatedCode, contains('const SizedBox(height: 16),'));
       // Verify structure is complete
-      expect(updatedCode, contains('class ProfileDashboardScreen extends StatelessWidget'));
+      expect(updatedCode,
+          contains('class ProfileDashboardScreen extends StatelessWidget'));
       expect(updatedCode, contains('Widget build(BuildContext context)'));
     });
 
-    test('inserts widget snippet into screen without trailing comma inside children list', () {
-      const codeWithoutTrailingComma = '''import 'package:flutter/material.dart';
+    test(
+        'inserts widget snippet into screen without trailing comma inside children list',
+        () {
+      const codeWithoutTrailingComma =
+          '''import 'package:flutter/material.dart';
 
 class SimpleScreen extends StatelessWidget {
   const SimpleScreen({super.key});
@@ -457,7 +489,8 @@ class SimpleScreen extends StatelessWidget {
 ''';
 
       const snippet = 'const Text(\'Segundo Item\')';
-      final updated = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+      final updated =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         codeWithoutTrailingComma,
         snippet,
       );
@@ -470,19 +503,23 @@ class SimpleScreen extends StatelessWidget {
 
     test('generates full compilable scaffold when screen code is empty', () {
       const snippet = 'const Text(\'Widget em tela nova\')';
-      final generated = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+      final generated =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         '',
         snippet,
       );
 
-      expect(generated, contains('class GeneratedScreen extends StatelessWidget'));
+      expect(
+          generated, contains('class GeneratedScreen extends StatelessWidget'));
       expect(generated, contains('Scaffold('));
       expect(generated, contains('children: ['));
       expect(generated, contains('Widget em tela nova'));
     });
 
-    test('returns original code unmodified if snippet is empty or whitespace', () {
-      final unchanged = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+    test('returns original code unmodified if snippet is empty or whitespace',
+        () {
+      final unchanged =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         sampleScreenCode,
         '   \n\t  ',
       );
@@ -503,7 +540,9 @@ class SimpleScreen extends StatelessWidget {
       routeCount: 1,
     );
 
-    testWidgets('asserts legacy palette chips and fake Cloud/1.5 badges are COMPLETELY GONE from ScreenMaterialsBuilder', (tester) async {
+    testWidgets(
+        'asserts legacy palette chips and fake Cloud/1.5 badges are COMPLETELY GONE from ScreenMaterialsBuilder',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -526,7 +565,8 @@ class SimpleScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Assert legacy palette header and chips are completely absent
-      expect(find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
+      expect(
+          find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
       expect(find.text('+ AppBar'), findsNothing);
       expect(find.text('+ Título'), findsNothing);
       expect(find.text('+ Subtítulo'), findsNothing);
@@ -538,18 +578,24 @@ class SimpleScreen extends StatelessWidget {
       expect(find.text('+ Switch'), findsNothing);
       expect(find.text('+ Checkbox'), findsNothing);
       expect(find.text('+ Ícone'), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_drop_target')), findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_drop_target')),
+          findsNothing);
 
       // Assert fake cloud / legacy Gemini 1.5 badges are completely absent
-      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
-      expect(find.byKey(const ValueKey('widget_creator_provider_byok')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_provider_byok')),
+          findsNothing);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
       expect(find.text('🟢 Gemini 1.5 Flash Ativo'), findsNothing);
       expect(find.text('⚡ Motor Neural Local'), findsNothing);
     });
 
-    testWidgets('tests Honest BYOK Gemini 2.5 controls, unconfigured blocking, and Flash/Pro switching', (tester) async {
+    testWidgets(
+        'tests Honest BYOK Gemini 2.5 controls, unconfigured blocking, and Flash/Pro switching',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -579,20 +625,26 @@ class SimpleScreen extends StatelessWidget {
 
       // Initially unconfigured BYOK mode
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_save_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_input')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_save_button')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_placement_prompt_input')),
+          findsOneWidget);
 
       // Clicking Plan without key warns and refuses to generate dummy cards
       await tester.enterText(
         find.byKey(const ValueKey('widget_creator_prompt_input')),
         'Um relogio digital muito bonito',
       );
-      await tester.tap(find.byKey(const ValueKey('generate_widget_variations_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('generate_widget_variations_button')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
-      expect(find.byKey(const ValueKey('choose_variation_button_0')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey('choose_variation_button_0')),
+          findsNothing);
       expect(find.textContaining('Relogio Digital Muito'), findsNothing);
 
       // Save key inline
@@ -600,7 +652,8 @@ class SimpleScreen extends StatelessWidget {
         find.byKey(const ValueKey('widget_creator_api_key_input')),
         'AIzaCustomKey999',
       );
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_save_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_save_button')));
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaCustomKey999');
@@ -610,17 +663,21 @@ class SimpleScreen extends StatelessWidget {
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_pro')));
       await tester.pumpAndSettle();
 
-      expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
+      expect(container.read(aiSettingsProvider).selectedModel,
+          AiSettingsState.geminiProModel);
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
     });
 
-    testWidgets('Plan -> Preview -> Execute creates DigitalClock StatefulWidget and inserts at natural-language anchor', (tester) async {
+    testWidgets(
+        'Plan -> Preview -> Execute creates DigitalClock StatefulWidget and inserts at natural-language anchor',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 1400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final tempDir = Directory.systemTemp.createTempSync('flrd_studio_test_plan_');
+      final tempDir =
+          Directory.systemTemp.createTempSync('flrd_studio_test_plan_');
       addTearDown(() {
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
       });
@@ -721,16 +778,22 @@ class _DigitalClockState extends State<DigitalClock> {
                     'parts': [
                       {
                         'text': jsonEncode({
-                          'goalSummary': 'Relógio digital interativo com estilos.',
+                          'goalSummary':
+                              'Relógio digital interativo com estilos.',
                           'widgetName': 'DigitalClock',
                           'architectureType': 'statefulWidgetClass',
                           'stateFields': ['Timer? _timer', 'int _styleIndex'],
                           'interactions': ['onTap alterna estilos'],
-                          'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                          'requiredImports': [
+                            'dart:async',
+                            'package:flutter/material.dart'
+                          ],
                           'requiredPackages': [],
                           'placementStrategy': 'separateWidgetFile',
-                          'extractedWidgetFilePath': 'lib/features/profile/widgets/digital_clock.dart',
-                          'visualAnchorDescription': 'Logo abaixo do card Welcome',
+                          'extractedWidgetFilePath':
+                              'lib/features/profile/widgets/digital_clock.dart',
+                          'visualAnchorDescription':
+                              'Logo abaixo do card Welcome',
                           'insertionAnchorHint': 'after_text:Welcome',
                         }),
                       }
@@ -754,9 +817,13 @@ class _DigitalClockState extends State<DigitalClock> {
                         'id': 'clock_studio_1',
                         'title': 'DigitalClock Interativo',
                         'styleTag': 'Material 3 Clock',
-                        'description': 'Relógio com Timer.periodic e _styleIndex.',
+                        'description':
+                            'Relógio com Timer.periodic e _styleIndex.',
                         'techApproach': 'StatefulWidget + Timer.periodic',
-                        'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                        'requiredImports': [
+                          'dart:async',
+                          'package:flutter/material.dart'
+                        ],
                         'extractedWidgetCode': clockCode,
                         'callSiteSnippet': 'const DigitalClock()',
                         'dartCode': clockCode,
@@ -823,7 +890,8 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       await _pumpThroughRealAsync(tester);
 
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsOneWidget);
       expect(find.text('Logo abaixo do card Welcome'), findsOneWidget);
       expect(find.text('Timer? _timer'), findsOneWidget);
 

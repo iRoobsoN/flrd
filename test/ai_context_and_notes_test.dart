@@ -62,7 +62,8 @@ void main() {
   late RegisteredProject dummyProject;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('flrd_ai_context_notes_test_');
+    tempDir =
+        await Directory.systemTemp.createTemp('flrd_ai_context_notes_test_');
     dummyProject = RegisteredProject(
       id: 'proj_ai_context_notes',
       name: 'AI Context & Notes App',
@@ -95,7 +96,7 @@ void main() {
     icon: Icons.shopping_cart_checkout_rounded,
   );
 
-  final List<RouteNode> existingRoutes = const [
+  const List<RouteNode> existingRoutes = [
     RouteNode(
       id: 'home',
       title: 'HomeScreen',
@@ -155,16 +156,19 @@ class CheckoutScreen extends StatelessWidget {
 ''';
 
   group('1. ScreenMaterialItem.note Serialization and Persistence', () {
-    test('Constructor, copyWith, equality and toJson/fromJson preserve note', () {
+    test('Constructor, copyWith, equality and toJson/fromJson preserve note',
+        () {
       const itemWithNote = ScreenMaterialItem(
         id: 'mat_test_btn',
         type: ScreenMaterialType.primaryButton,
         label: 'Finalizar Pagamento',
         hint: 'Clique para pagar',
-        note: 'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica',
+        note:
+            'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica',
       );
 
-      expect(itemWithNote.note, 'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica');
+      expect(itemWithNote.note,
+          'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica');
       expect(itemWithNote.displayName, 'Finalizar Pagamento');
 
       // Test copyWith updating note
@@ -181,7 +185,8 @@ class CheckoutScreen extends StatelessWidget {
 
       // Test serialization to JSON
       final json = itemWithNote.toJson();
-      expect(json['note'], 'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica');
+      expect(json['note'],
+          'Botão pulsante com gradiente Obsidian e modal de confirmação biométrica');
       expect(json['label'], 'Finalizar Pagamento');
       expect(json['type'], 'primaryButton');
 
@@ -194,7 +199,9 @@ class CheckoutScreen extends StatelessWidget {
       expect(deserialized, equals(itemWithNote));
     });
 
-    test('ScreenMaterialCodeUpdater and Parser roundtrip component notes in Dart code', () {
+    test(
+        'ScreenMaterialCodeUpdater and Parser roundtrip component notes in Dart code',
+        () {
       const newMaterial = ScreenMaterialItem(
         id: 'mat_security_badge',
         type: ScreenMaterialType.containerCard,
@@ -212,7 +219,10 @@ class CheckoutScreen extends StatelessWidget {
       );
 
       // Verify that code contains the note comment
-      expect(updatedCode, contains('/// Note: Efeito de blur glassmorphism 20px com borda translúcida neon'));
+      expect(
+          updatedCode,
+          contains(
+              '/// Note: Efeito de blur glassmorphism 20px com borda translúcida neon'));
 
       // Extract materials back from code and verify note is recovered
       final extractedMaterials = ScreenMaterialParser.extractMaterialsFromCode(
@@ -221,7 +231,9 @@ class CheckoutScreen extends StatelessWidget {
       );
 
       final foundBadge = extractedMaterials.firstWhere(
-        (m) => m.label.contains('Selo de Segurança SSL') || m.type == ScreenMaterialType.containerCard,
+        (m) =>
+            m.label.contains('Selo de Segurança SSL') ||
+            m.type == ScreenMaterialType.containerCard,
       );
       expect(foundBadge.note, contains('Efeito de blur glassmorphism'));
 
@@ -235,21 +247,28 @@ class CheckoutScreen extends StatelessWidget {
         routeTitle: 'CheckoutScreen',
       );
 
-      expect(reUpdatedCode, contains('/// Note: Nota modificada: Suporte a Apple Pay e Google Pay'));
+      expect(
+          reUpdatedCode,
+          contains(
+              '/// Note: Nota modificada: Suporte a Apple Pay e Google Pay'));
 
       final finalExtracted = ScreenMaterialParser.extractMaterialsFromCode(
         reUpdatedCode,
         'CheckoutScreen',
       );
       final updatedBadge = finalExtracted.firstWhere(
-        (m) => m.id == foundBadge.id || m.label.contains('Selo de Segurança SSL'),
+        (m) =>
+            m.id == foundBadge.id || m.label.contains('Selo de Segurança SSL'),
       );
-      expect(updatedBadge.note, 'Nota modificada: Suporte a Apple Pay e Google Pay');
+      expect(updatedBadge.note,
+          'Nota modificada: Suporte a Apple Pay e Google Pay');
     });
   });
 
   group('2. generateAiEnhancePrompt Navigation Graph and Component Notes', () {
-    test('generateAiEnhancePrompt includes app routes and individual component notes', () {
+    test(
+        'generateAiEnhancePrompt includes app routes and individual component notes',
+        () {
       final materials = [
         const ScreenMaterialItem(
           id: 'mat_app_bar',
@@ -261,7 +280,8 @@ class CheckoutScreen extends StatelessWidget {
           id: 'mat_pix_btn',
           type: ScreenMaterialType.primaryButton,
           label: 'Gerar QR Code Pix',
-          note: 'Gera Pix dinâmico com countdown de 15 minutos e botão copiar código',
+          note:
+              'Gera Pix dinâmico com countdown de 15 minutos e botão copiar código',
         ),
         const ScreenMaterialItem(
           id: 'mat_subtitle',
@@ -291,22 +311,35 @@ class CheckoutScreen extends StatelessWidget {
       expect(prompt, contains('context.go() ou context.push()'));
 
       // Assert user notes per component injection
-      expect(prompt, contains('### User Component Notes & Behavioral Prompts:'));
-      expect(prompt, contains("- Component: Pagamento Seguro -> User Note: 'Barra transparente com botão voltar customizado'"));
-      expect(prompt, contains("- Component: Gerar QR Code Pix -> User Note: 'Gera Pix dinâmico com countdown de 15 minutos e botão copiar código'"));
+      expect(
+          prompt, contains('### User Component Notes & Behavioral Prompts:'));
+      expect(
+          prompt,
+          contains(
+              "- Component: Pagamento Seguro -> User Note: 'Barra transparente com botão voltar customizado'"));
+      expect(
+          prompt,
+          contains(
+              "- Component: Gerar QR Code Pix -> User Note: 'Gera Pix dinâmico com countdown de 15 minutos e botão copiar código'"));
 
       // Subtitle without note should not appear in User Component Notes section
-      expect(prompt, isNot(contains("- Component: Total a pagar: R\$ 249,90 -> User Note:")));
+      expect(
+          prompt,
+          isNot(contains(
+              "- Component: Total a pagar: R\$ 249,90 -> User Note:")));
     });
   });
 
   group('3. generateWidgetSpecificPrompt Focused Single Component', () {
-    test('generateWidgetSpecificPrompt produces focused snippet prompt without full scaffold', () {
+    test(
+        'generateWidgetSpecificPrompt produces focused snippet prompt without full scaffold',
+        () {
       const targetMaterial = ScreenMaterialItem(
         id: 'mat_card_metrics',
         type: ScreenMaterialType.containerCard,
         label: 'Card de Resumo Financeiro',
-        note: 'Gráfico em linha mini sparkline animado com percentual de crescimento em verde neon',
+        note:
+            'Gráfico em linha mini sparkline animado com percentual de crescimento em verde neon',
       );
 
       final prompt = ScreenMaterialCodeUpdater.generateWidgetSpecificPrompt(
@@ -316,20 +349,33 @@ class CheckoutScreen extends StatelessWidget {
         preset: PresetType.saas,
       );
 
-      expect(prompt, contains('Gere um widget Flutter completo, reativo e elegante'));
+      expect(prompt,
+          contains('Gere um widget Flutter completo, reativo e elegante'));
       expect(prompt, contains('Card de Resumo Financeiro'));
       expect(prompt, contains('Glass Card'));
-      expect(prompt, contains('Contexto da Tela: Rota "/checkout" (CheckoutScreen)'));
+      expect(prompt,
+          contains('Contexto da Tela: Rota "/checkout" (CheckoutScreen)'));
       expect(prompt, contains('Arquitetura do Projeto: SaaS'));
-      expect(prompt, contains('### Instrução Comportamental do Usuário (Nota Específica):'));
-      expect(prompt, contains('Gráfico em linha mini sparkline animado com percentual de crescimento em verde neon'));
+      expect(
+          prompt,
+          contains(
+              '### Instrução Comportamental do Usuário (Nota Específica):'));
+      expect(
+          prompt,
+          contains(
+              'Gráfico em linha mini sparkline animado com percentual de crescimento em verde neon'));
       expect(prompt, contains('Requisitos do Widget:'));
       expect(prompt, contains('Obsidian Glass Design System'));
-      expect(prompt, contains('Auto-contido: Deve ser um widget pronto para ser embutido'));
+      expect(
+          prompt,
+          contains(
+              'Auto-contido: Deve ser um widget pronto para ser embutido'));
     });
   });
 
-  group('4. AiScreenGeneratorDialog Plan Status, Credits, and Single-Widget Mode', () {
+  group(
+      '4. AiScreenGeneratorDialog Plan Status, Credits, and Single-Widget Mode',
+      () {
     Widget buildTestApp({
       required Widget child,
       List<Override> overrides = const [],
@@ -342,7 +388,9 @@ class CheckoutScreen extends StatelessWidget {
       );
     }
 
-    testWidgets('Displays current plan and honest BYOK status without Pro Cloud', (tester) async {
+    testWidgets(
+        'Displays current plan and honest BYOK status without Pro Cloud',
+        (tester) async {
       const proUser = UserAccount(
         uid: 'user_pro_verifier',
         email: 'verifier@flrd.dev',
@@ -363,7 +411,8 @@ class CheckoutScreen extends StatelessWidget {
         buildTestApp(
           child: Builder(
             builder: (context) => ElevatedButton(
-              onPressed: () => AiScreenGeneratorDialog.show(context, dummyProject),
+              onPressed: () =>
+                  AiScreenGeneratorDialog.show(context, dummyProject),
               child: const Text('Open Generator'),
             ),
           ),
@@ -392,12 +441,14 @@ class CheckoutScreen extends StatelessWidget {
       expect(find.text('⚡ Manage Plan / Subscription'), findsOneWidget);
     });
 
-    testWidgets('Shows "Gerenciar Plano / Inscrição" button opening settings', (tester) async {
+    testWidgets('Shows "Gerenciar Plano / Inscrição" button opening settings',
+        (tester) async {
       await tester.pumpWidget(
         buildTestApp(
           child: Builder(
             builder: (context) => ElevatedButton(
-              onPressed: () => AiScreenGeneratorDialog.show(context, dummyProject),
+              onPressed: () =>
+                  AiScreenGeneratorDialog.show(context, dummyProject),
               child: const Text('Open Generator'),
             ),
           ),
@@ -415,7 +466,9 @@ class CheckoutScreen extends StatelessWidget {
       expect(find.byType(SettingsAndBillingDialog), findsOneWidget);
     });
 
-    testWidgets('Consumes 0 credits and shows error when BYOK key is unconfigured', (tester) async {
+    testWidgets(
+        'Consumes 0 credits and shows error when BYOK key is unconfigured',
+        (tester) async {
       const proUser = UserAccount(
         uid: 'user_pro_charge',
         email: 'charge@flrd.dev',
@@ -437,7 +490,8 @@ class CheckoutScreen extends StatelessWidget {
         buildTestApp(
           child: Builder(
             builder: (context) => ElevatedButton(
-              onPressed: () => AiScreenGeneratorDialog.show(context, dummyProject),
+              onPressed: () =>
+                  AiScreenGeneratorDialog.show(context, dummyProject),
               child: const Text('Open Generator'),
             ),
           ),
@@ -467,7 +521,8 @@ class CheckoutScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(authNotifier.state.creditsRemaining, equals(185));
-      expect(find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
       expect(
         find.textContaining('Gemini (BYOK) key required'),
         findsAtLeastNWidgets(2),
@@ -585,11 +640,13 @@ class PaymentScreen extends StatelessWidget {
 
       final initialNodes = container.read(studioProvider).nodes.length;
 
-      await tester.ensureVisible(find.byKey(const Key('generate_screen_button')));
+      await tester
+          .ensureVisible(find.byKey(const Key('generate_screen_button')));
       await tester.tap(find.byKey(const Key('generate_screen_button')));
       await _pumpContextAsync(tester);
 
-      expect(find.byKey(const ValueKey('dialog_plan_preview_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dialog_plan_preview_card')),
+          findsOneWidget);
 
       await tester.ensureVisible(
         find.byKey(const Key('dialog_apply_and_verify_screen_button')),
@@ -611,18 +668,21 @@ class PaymentScreen extends StatelessWidget {
 
       expect(find.text('↩️ Changes reverted from backup'), findsOneWidget);
       expect(
-        File(p.join(tempDir.path, 'lib/features/payment/presentation/paymentscreen.dart'))
+        File(p.join(tempDir.path,
+                'lib/features/payment/presentation/paymentscreen.dart'))
             .existsSync(),
         isFalse,
       );
     });
 
-    testWidgets('Supports single-widget generation mode (targetMaterial)', (tester) async {
+    testWidgets('Supports single-widget generation mode (targetMaterial)',
+        (tester) async {
       const material = ScreenMaterialItem(
         id: 'mat_single_widget',
         type: ScreenMaterialType.switchTile,
         label: 'Notificações Push',
-        note: 'Switch com som suave ao alternar e salvamento local no SharedPreferences',
+        note:
+            'Switch com som suave ao alternar e salvamento local no SharedPreferences',
       );
 
       await tester.pumpWidget(
@@ -644,7 +704,8 @@ class PaymentScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Verify title switches to target material name
-      expect(find.text('Refine Widget with AI: Notificações Push'), findsOneWidget);
+      expect(find.text('Refine Widget with AI: Notificações Push'),
+          findsOneWidget);
 
       // Verify action button changes to widget refinement
       expect(find.text('✨ Refine and Inject Widget'), findsOneWidget);
@@ -661,7 +722,8 @@ class PaymentScreen extends StatelessWidget {
   });
 
   group('5. ScreenMaterialsBuilder Note Workflow & Focused AI Refinement', () {
-    testWidgets('Adding, editing, and clearing a note on a material', (tester) async {
+    testWidgets('Adding, editing, and clearing a note on a material',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -679,7 +741,8 @@ class PaymentScreen extends StatelessWidget {
                     node: testNode,
                     project: dummyProject,
                     currentCode: currentCode,
-                    onCodeChanged: (newCode) => setState(() => currentCode = newCode),
+                    onCodeChanged: (newCode) =>
+                        setState(() => currentCode = newCode),
                   ),
                 ),
               ),
@@ -709,11 +772,14 @@ class PaymentScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // 4. Assert note card and text
-      expect(find.byKey(const ValueKey('material_note_card_0')), findsOneWidget);
-      expect(find.text('"Campo com máscara de cupom e validação assíncrona"'), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_note_card_0')), findsOneWidget);
+      expect(find.text('"Campo com máscara de cupom e validação assíncrona"'),
+          findsOneWidget);
 
       // 5. Assert Refine AI button is visible
-      expect(find.byKey(const ValueKey('material_ai_refine_0')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_ai_refine_0')), findsOneWidget);
 
       // 6. Edit note
       await tester.tap(find.byKey(const ValueKey('material_note_edit_0')));
@@ -734,10 +800,13 @@ class PaymentScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('material_note_card_0')), findsNothing);
-      expect(find.byKey(const ValueKey('material_note_button_0')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_note_button_0')), findsOneWidget);
     });
 
-    testWidgets('Clicking [✨ Refinar este Widget com IA] triggers focused dialog', (tester) async {
+    testWidgets(
+        'Clicking [✨ Refinar este Widget com IA] triggers focused dialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -788,7 +857,9 @@ class PaymentScreen extends StatelessWidget {
   });
 
   group('6. Note-Driven Synthesis and Prompt Leakage Prevention Tests', () {
-    test('synthesizeScreenCode produces valid Dart code without syntax errors when given a complex multi-line prompt containing "###", "Descrição do fluxo:", etc.', () {
+    test(
+        'synthesizeScreenCode produces valid Dart code without syntax errors when given a complex multi-line prompt containing "###", "Descrição do fluxo:", etc.',
+        () {
       const fullPrompt = '''
 Crie uma tela Flutter profissional e completa para a rota "/billing/invoices" (Faturas).
 Descrição do fluxo: Histórico de faturamento e download de notas fiscais em PDF.
@@ -811,14 +882,18 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       // Verify compilable structure
       expect(code, contains("import 'package:flutter/material.dart';"));
       expect(code, contains('class InvoicesScreen extends StatefulWidget'));
-      expect(code, contains('class _InvoicesScreenState extends State<InvoicesScreen>'));
+      expect(code,
+          contains('class _InvoicesScreenState extends State<InvoicesScreen>'));
       expect(code, contains('class AppColors'));
 
       // Verify that multi-line markdown was placed entirely in Dart comments
       expect(code, contains('/// Crie uma tela Flutter profissional'));
-      expect(code, contains('/// Descrição do fluxo: Histórico de faturamento'));
-      expect(code, contains('/// ### App Navigation Graph & Available Routes:'));
-      expect(code, contains('/// ### User Component Notes & Behavioral Prompts:'));
+      expect(
+          code, contains('/// Descrição do fluxo: Histórico de faturamento'));
+      expect(
+          code, contains('/// ### App Navigation Graph & Available Routes:'));
+      expect(
+          code, contains('/// ### User Component Notes & Behavioral Prompts:'));
 
       // Validate balanced syntax tokens
       final openBraces = RegExp(r'\{').allMatches(code).length;
@@ -830,7 +905,9 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(openParens, equals(closeParens));
     });
 
-    test('synthesizeScreenCode NEVER contains the full raw prompt in any Text(...) widget', () {
+    test(
+        'synthesizeScreenCode NEVER contains the full raw prompt in any Text(...) widget',
+        () {
       const fullPrompt = '''
 Crie uma tela Flutter profissional e completa para a rota "/analytics/performance".
 Descrição do fluxo: Visão detalhada de conversões e funil de vendas.
@@ -856,13 +933,17 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
 
       // Ensure no raw markdown or header leak inside Text widgets
       expect(RegExp(r'Text\s*\([^)]*###[^)]*\)').hasMatch(code), isFalse);
-      expect(RegExp(r'Text\s*\([^)]*Descrição do fluxo:[^)]*\)').hasMatch(code), isFalse);
+      expect(RegExp(r'Text\s*\([^)]*Descrição do fluxo:[^)]*\)').hasMatch(code),
+          isFalse);
 
       // Clean extracted description must be rendered instead
-      expect(code, contains('Visão detalhada de conversões e funil de vendas.'));
+      expect(
+          code, contains('Visão detalhada de conversões e funil de vendas.'));
     });
 
-    test('synthesizeScreenCode respects user notes: dynamic title cycling ("trocando de nome aleatoriamente")', () {
+    test(
+        'synthesizeScreenCode respects user notes: dynamic title cycling ("trocando de nome aleatoriamente")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_app_bar_dynamic',
@@ -886,11 +967,14 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(code, contains("'Explorar',"));
       expect(code, contains("'Novidades',"));
       expect(code, contains("'Destaques',"));
-      expect(code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
+      expect(
+          code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
       expect(code, contains('Icons.shuffle_rounded'));
     });
 
-    test('synthesizeScreenCode respects user notes: centered alignment ("centralizado no meio da tela")', () {
+    test(
+        'synthesizeScreenCode respects user notes: centered alignment ("centralizado no meio da tela")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_center',
@@ -913,7 +997,9 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(code, contains('Center(child:'));
     });
 
-    test('synthesizeScreenCode respects user notes: color switching state ("trocar de cor")', () {
+    test(
+        'synthesizeScreenCode respects user notes: color switching state ("trocar de cor")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_btn_color',
@@ -932,7 +1018,10 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       );
 
       expect(code, contains('Color _buttonColor = AppColors.primary;'));
-      expect(code, contains('_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
+      expect(
+          code,
+          contains(
+              '_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
       expect(code, contains('backgroundColor: _buttonColor'));
     });
   });

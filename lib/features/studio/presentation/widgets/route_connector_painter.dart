@@ -186,14 +186,12 @@ class RouteConnectorPainter extends CustomPainter {
       final parent = nodeMap[parentId];
       if (parent == null) continue;
 
-      final parentPos =
-          activeDrag != null && activeDrag.nodeId == parent.id
-              ? activeDrag.position
-              : parent.position;
-      final nodePos =
-          activeDrag != null && activeDrag.nodeId == node.id
-              ? activeDrag.position
-              : node.position;
+      final parentPos = activeDrag != null && activeDrag.nodeId == parent.id
+          ? activeDrag.position
+          : parent.position;
+      final nodePos = activeDrag != null && activeDrag.nodeId == node.id
+          ? activeDrag.position
+          : node.position;
 
       final parentHeight = parent.isCollapsed ? 38.0 : cardHeight;
       final nodeHeight = node.isCollapsed ? 38.0 : cardHeight;

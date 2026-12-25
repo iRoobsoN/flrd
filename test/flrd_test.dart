@@ -50,12 +50,15 @@ void main() {
       }
     });
 
-    test('AndroidManifestInjector injects permission safely without corrupting XML', () async {
+    test(
+        'AndroidManifestInjector injects permission safely without corrupting XML',
+        () async {
       final manifestDir = Directory('${tempDir.path}/android/app/src/main');
       await manifestDir.create(recursive: true);
       final manifestFile = File('${manifestDir.path}/AndroidManifest.xml');
 
-      await manifestFile.writeAsString('''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+      await manifestFile.writeAsString(
+          '''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="test_app">
     </application>
 </manifest>''');
@@ -69,10 +72,12 @@ void main() {
 
       final content = await manifestFile.readAsString();
       expect(content.contains('android.permission.CAMERA'), isTrue);
-      expect(content.contains('android.permission.ACCESS_FINE_LOCATION'), isTrue);
+      expect(
+          content.contains('android.permission.ACCESS_FINE_LOCATION'), isTrue);
     });
 
-    test('IosPlistInjector injects usage descriptions into Info.plist', () async {
+    test('IosPlistInjector injects usage descriptions into Info.plist',
+        () async {
       final iosDir = Directory('${tempDir.path}/ios/Runner');
       await iosDir.create(recursive: true);
       final plistFile = File('${iosDir.path}/Info.plist');
@@ -215,7 +220,8 @@ void main() {
     test('updateNodePosition changes node coordinates', () {
       final notifier = StudioNotifier();
       notifier.updateNodePosition('dashboard', const Offset(420, 500));
-      final dashboard = notifier.state.nodes.firstWhere((n) => n.id == 'dashboard');
+      final dashboard =
+          notifier.state.nodes.firstWhere((n) => n.id == 'dashboard');
       expect(dashboard.position, const Offset(420, 500));
     });
   });
@@ -236,7 +242,8 @@ void main() {
 
     test('Templates carry consistency blueprint and manifest', () {
       final notifier = MarketplaceNotifier();
-      final saas = notifier.state.templates.firstWhere((t) => t.id == 'saas-starter');
+      final saas =
+          notifier.state.templates.firstWhere((t) => t.id == 'saas-starter');
       expect(saas.manifest.designSystem.isNotEmpty, isTrue);
       expect(saas.manifest.aiPromptRules.isNotEmpty, isTrue);
       expect(saas.manifest.screenNames.length, greaterThanOrEqualTo(5));
@@ -248,11 +255,16 @@ void main() {
       final notifier = MarketplaceNotifier();
       notifier.setCategory('SaaS');
       expect(notifier.state.filteredTemplates, isNotEmpty);
-      expect(notifier.state.filteredTemplates.every((t) => t.category == 'SaaS'), isTrue);
+      expect(
+          notifier.state.filteredTemplates.every((t) => t.category == 'SaaS'),
+          isTrue);
 
       notifier.setCategory('Offline');
       expect(notifier.state.filteredTemplates, isNotEmpty);
-      expect(notifier.state.filteredTemplates.every((t) => t.category == 'Offline'), isTrue);
+      expect(
+          notifier.state.filteredTemplates
+              .every((t) => t.category == 'Offline'),
+          isTrue);
     });
 
     test('Search query filters templates by title or tags', () {

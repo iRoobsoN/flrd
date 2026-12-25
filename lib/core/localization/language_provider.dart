@@ -16,8 +16,8 @@ class LanguageNotifier extends StateNotifier<AppLanguage> {
 
 final appLanguageProvider =
     StateNotifierProvider<LanguageNotifier, AppLanguage>((ref) {
-      return LanguageNotifier();
-    });
+  return LanguageNotifier();
+});
 
 final appStringsProvider = Provider<AppStrings>((ref) {
   final lang = ref.watch(appLanguageProvider);

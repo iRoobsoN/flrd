@@ -42,7 +42,8 @@ class _FakeVmChannel implements VmServiceChannel {
       final result = rpcHandler!(method, params);
       scheduleMicrotask(() {
         if (!incoming.isClosed) {
-          incoming.add(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': result}));
+          incoming
+              .add(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': result}));
         }
       });
     }
@@ -169,7 +170,8 @@ Map<String, dynamic> _buildTabTree({required bool settingsVisible}) {
         'widgetRuntimeType': 'ShellScreen',
         'createdByLocalProject': true,
         'creationLocation': {
-          'file': 'file:///C:/Projects/demo/lib/features/shell/shell_screen.dart',
+          'file':
+              'file:///C:/Projects/demo/lib/features/shell/shell_screen.dart',
         },
         'children': [
           {
@@ -218,7 +220,8 @@ Map<String, dynamic> _buildTabTree({required bool settingsVisible}) {
 
 void main() {
   group('LiveDeviceScreenTrackerService', () {
-    test('normalizes VM Service URIs and inspector file paths cross-platform', () {
+    test('normalizes VM Service URIs and inspector file paths cross-platform',
+        () {
       expect(
         LiveDeviceScreenTrackerService.normalizeVmServiceWsUri(
           'http://127.0.0.1:51234/abc=/',
@@ -254,8 +257,11 @@ void main() {
       );
     });
 
-    test('skips Offstage hidden tabs and ranks active content page ahead of ShellScreen and main.dart', () {
-      final homeSnap = LiveDeviceScreenTrackerService.extractSnapshotFromSummaryTree(
+    test(
+        'skips Offstage hidden tabs and ranks active content page ahead of ShellScreen and main.dart',
+        () {
+      final homeSnap =
+          LiveDeviceScreenTrackerService.extractSnapshotFromSummaryTree(
         _buildTabTree(settingsVisible: false),
         projectPath: r'C:\Projects\demo',
       );
@@ -319,7 +325,9 @@ void main() {
       );
     });
 
-    test('connects via VM Service RPC, polls with objectGroup, disposes group only on stop, and updates on Flutter.Navigation', () async {
+    test(
+        'connects via VM Service RPC, polls with objectGroup, disposes group only on stop, and updates on Flutter.Navigation',
+        () async {
       final channel = _FakeVmChannel();
       var onSettings = false;
       channel.rpcHandler = (method, params) {
@@ -367,7 +375,8 @@ void main() {
       expect(treeCalls, isNotEmpty);
       expect(
         treeCalls.every(
-          (m) => (m['params'] as Map?)?['objectGroup'] != null &&
+          (m) =>
+              (m['params'] as Map?)?['objectGroup'] != null &&
               (m['params'] as Map?)?['groupName'] == null,
         ),
         isTrue,
@@ -408,13 +417,16 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final tempProj = Directory.systemTemp.createTempSync('flrd_live_track_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_live_track_');
         File(p.join(tempProj.path, 'pubspec.yaml'))
             .writeAsStringSync('name: demo\nversion: 1.0.0\n');
-        File(p.join(tempProj.path, 'lib', 'features', 'home', 'presentation', 'home_page.dart'))
+        File(p.join(tempProj.path, 'lib', 'features', 'home', 'presentation',
+            'home_page.dart'))
           ..createSync(recursive: true)
           ..writeAsStringSync('class HomePage {}\n');
-        File(p.join(tempProj.path, 'lib', 'features', 'settings', 'presentation', 'settings_page.dart'))
+        File(p.join(tempProj.path, 'lib', 'features', 'settings',
+            'presentation', 'settings_page.dart'))
           ..createSync(recursive: true)
           ..writeAsStringSync('class SettingsPage {}\n');
 
@@ -442,8 +454,11 @@ void main() {
         });
 
         final fakeRunner = AndroidDeviceRunnerService(
-          processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
-            if (exec == 'flutter' && args.isNotEmpty && args.first == 'devices') {
+          processRunner: (exec, args,
+              {workingDirectory, runInShell = true}) async {
+            if (exec == 'flutter' &&
+                args.isNotEmpty &&
+                args.first == 'devices') {
               return ProcessResult(
                 1,
                 0,
@@ -466,7 +481,8 @@ void main() {
             }
             return ProcessResult(3, 0, '', '');
           },
-          processStarter: (exec, args, {workingDirectory, runInShell = true}) async =>
+          processStarter: (exec, args,
+                  {workingDirectory, runInShell = true}) async =>
               fakeProc,
         );
 

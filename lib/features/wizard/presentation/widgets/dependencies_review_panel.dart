@@ -76,8 +76,9 @@ class _AdvancedDependenciesSectionState
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              tr('Opções Avançadas (Opcional) • Revisão de Dependências', 'Advanced Options (Optional) • Dependency Review'),
-                              style: TextStyle(
+                              tr('Opções Avançadas (Opcional) • Revisão de Dependências',
+                                  'Advanced Options (Optional) • Dependency Review'),
+                              style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
@@ -90,19 +91,24 @@ class _AdvancedDependenciesSectionState
                               ),
                               decoration: BoxDecoration(
                                 color: isCustomized
-                                    ? AppColors.secondary.withValues(alpha: 0.16)
+                                    ? AppColors.secondary
+                                        .withValues(alpha: 0.16)
                                     : AppColors.surface,
                                 borderRadius: BorderRadius.circular(5),
                                 border: Border.all(
                                   color: isCustomized
-                                      ? AppColors.secondary.withValues(alpha: 0.45)
+                                      ? AppColors.secondary
+                                          .withValues(alpha: 0.45)
                                       : AppColors.borderSubtle,
                                 ),
                               ),
                               child: Text(
                                 isCustomized
-                                    ? tr('Personalizado ($selectedCount/$totalPlanned)', 'Customized ($selectedCount/$totalPlanned)')
-                                    : tr('$selectedCount pacotes incluídos', '$selectedCount packages included'),
+                                    ? tr(
+                                        'Personalizado ($selectedCount/$totalPlanned)',
+                                        'Customized ($selectedCount/$totalPlanned)')
+                                    : tr('$selectedCount pacotes incluídos',
+                                        '$selectedCount packages included'),
                                 style: TextStyle(
                                   color: isCustomized
                                       ? AppColors.secondary
@@ -116,8 +122,9 @@ class _AdvancedDependenciesSectionState
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          tr('Para devs avançados: revise o que será importado no pubspec.yaml, desmarque pacotes indesejados ou inclua extras antes de gerar.', 'For advanced devs: review what will be imported into pubspec.yaml, uncheck unwanted packages or add extras before generating.'),
-                          style: TextStyle(
+                          tr('Para devs avançados: revise o que será importado no pubspec.yaml, desmarque pacotes indesejados ou inclua extras antes de gerar.',
+                              'For advanced devs: review what will be imported into pubspec.yaml, uncheck unwanted packages or add extras before generating.'),
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11.5,
                           ),
@@ -127,12 +134,13 @@ class _AdvancedDependenciesSectionState
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton.icon(
-                    key: const ValueKey('open_dependencies_review_dialog_button'),
+                    key: const ValueKey(
+                        'open_dependencies_review_dialog_button'),
                     onPressed: () => DependenciesReviewDialog.show(context),
                     icon: const Icon(Icons.fact_check_outlined, size: 14),
                     label: Text(
                       tr('Abrir Revisão', 'Open Review'),
-                      style: TextStyle(fontSize: 11),
+                      style: const TextStyle(fontSize: 11),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.secondary,
@@ -222,7 +230,8 @@ class DependenciesReviewDialog extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          tr('Revisão de Dependências — ${config.projectName}', 'Dependency Review — ${config.projectName}'),
+                          tr('Revisão de Dependências — ${config.projectName}',
+                              'Dependency Review — ${config.projectName}'),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 16,
@@ -230,7 +239,8 @@ class DependenciesReviewDialog extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          tr('Preset ativo: ${config.preset.name} • $selectedCount pacote(s) serão adicionados ao pubspec.yaml', 'Active preset: ${config.preset.name} • $selectedCount package(s) will be added to pubspec.yaml'),
+                          tr('Preset ativo: ${config.preset.name} • $selectedCount pacote(s) serão adicionados ao pubspec.yaml',
+                              'Active preset: ${config.preset.name} • $selectedCount package(s) will be added to pubspec.yaml'),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11.5,
@@ -262,7 +272,8 @@ class DependenciesReviewDialog extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   ElevatedButton.icon(
-                    key: const ValueKey('close_dependencies_review_dialog_button'),
+                    key: const ValueKey(
+                        'close_dependencies_review_dialog_button'),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.check_rounded, size: 16),
                     label: Text(tr('Concluir Revisão', 'Finish Review')),
@@ -328,7 +339,8 @@ class _DependenciesReviewBodyState
     if (!_validExtraPackageRegex.hasMatch(pkgName)) {
       AppToast.error(
         context,
-        tr('Nome de pacote inválido. Use snake_case (ex.: equatable, intl).', 'Invalid package name. Use snake_case (e.g. equatable, intl).'),
+        tr('Nome de pacote inválido. Use snake_case (ex.: equatable, intl).',
+            'Invalid package name. Use snake_case (e.g. equatable, intl).'),
       );
       return;
     }
@@ -383,8 +395,9 @@ class _DependenciesReviewBodyState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('DADOS INICIAIS (MANTÉM 100% DAS TELAS DO PRESET)', 'INITIAL DATA (KEEPS 100% OF THE PRESET SCREENS)'),
-                  style: TextStyle(
+                  tr('DADOS INICIAIS (MANTÉM 100% DAS TELAS DO PRESET)',
+                      'INITIAL DATA (KEEPS 100% OF THE PRESET SCREENS)'),
+                  style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -398,7 +411,8 @@ class _DependenciesReviewBodyState
                   children: SeedMode.values.map((mode) {
                     return ChoiceChip(
                       key: ValueKey('deps_seed_mode_${mode.id}'),
-                      label: Text(mode.label, style: const TextStyle(fontSize: 11)),
+                      label: Text(mode.label,
+                          style: const TextStyle(fontSize: 11)),
                       selected: config.seedMode == mode,
                       onSelected: (_) => ref
                           .read(wizardProvider.notifier)
@@ -409,7 +423,8 @@ class _DependenciesReviewBodyState
                 const SizedBox(height: 4),
                 Text(
                   config.seedMode.description,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 10.5),
                 ),
               ],
             ),
@@ -438,7 +453,9 @@ class _DependenciesReviewBodyState
                     ? Icons.warning_amber_rounded
                     : Icons.cleaning_services_rounded,
                 size: 18,
-                color: config.minimalScaffold ? AppColors.danger : AppColors.secondary,
+                color: config.minimalScaffold
+                    ? AppColors.danger
+                    : AppColors.secondary,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -446,7 +463,8 @@ class _DependenciesReviewBodyState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr('Esqueleto Mínimo (NÃO gera telas do preset)', 'Minimal Skeleton (does NOT generate preset screens)'),
+                      tr('Esqueleto Mínimo (NÃO gera telas do preset)',
+                          'Minimal Skeleton (does NOT generate preset screens)'),
                       style: TextStyle(
                         color: config.minimalScaffold
                             ? AppColors.danger
@@ -456,8 +474,9 @@ class _DependenciesReviewBodyState
                       ),
                     ),
                     Text(
-                      tr('Descarta todas as telas de domínio, Firebase e modais do template. Mantém apenas o menu de navegação escolhido, tema, cores e PermissionService (e remove pacotes não usados). Para remover só dados fictícios, use "Produção Limpo" acima!', 'Discards all domain screens, Firebase and template modals. Keeps only the chosen navigation menu, theme, colors and PermissionService (and removes unused packages). To remove only fake data, use "Produção Limpo" above!'),
-                      style: TextStyle(
+                      tr('Descarta todas as telas de domínio, Firebase e modais do template. Mantém apenas o menu de navegação escolhido, tema, cores e PermissionService (e remove pacotes não usados). Para remover só dados fictícios, use "Produção Limpo" acima!',
+                          'Discards all domain screens, Firebase and template modals. Keeps only the chosen navigation menu, theme, colors and PermissionService (and removes unused packages). To remove only fake data, use "Produção Limpo" above!'),
+                      style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 10.5,
                         height: 1.3,
@@ -469,7 +488,7 @@ class _DependenciesReviewBodyState
               Switch.adaptive(
                 key: const ValueKey('advanced_minimal_scaffold_switch'),
                 value: config.minimalScaffold,
-                activeColor: AppColors.danger,
+                activeThumbColor: AppColors.danger,
                 onChanged: (val) => ref
                     .read(wizardProvider.notifier)
                     .updateConfig((c) => c.copyWith(minimalScaffold: val)),
@@ -485,21 +504,23 @@ class _DependenciesReviewBodyState
             decoration: BoxDecoration(
               color: AppColors.warning.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+              border:
+                  Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                const Icon(
                   Icons.info_outline_rounded,
                   size: 16,
                   color: AppColors.warning,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Você desmarcou pacotes usados pelos arquivos de exemplo do preset. Para evitar erros de compilação, o FLRD gerará automaticamente uma estrutura mínima limpa com os pacotes mantidos.', 'You unchecked packages used by the preset example files. To avoid compile errors, FLRD will automatically generate a clean minimal structure with the kept packages.'),
-                    style: TextStyle(
+                    tr('Você desmarcou pacotes usados pelos arquivos de exemplo do preset. Para evitar erros de compilação, o FLRD gerará automaticamente uma estrutura mínima limpa com os pacotes mantidos.',
+                        'You unchecked packages used by the preset example files. To avoid compile errors, FLRD will automatically generate a clean minimal structure with the kept packages.'),
+                    style: const TextStyle(
                       color: AppColors.warning,
                       fontSize: 11,
                       height: 1.35,
@@ -516,8 +537,9 @@ class _DependenciesReviewBodyState
           children: [
             Expanded(
               child: Text(
-                tr('DEPENDÊNCIAS QUE SERÃO IMPORTADAS NO PUBSPEC.YAML', 'DEPENDENCIES THAT WILL BE IMPORTED INTO PUBSPEC.YAML'),
-                style: TextStyle(
+                tr('DEPENDÊNCIAS QUE SERÃO IMPORTADAS NO PUBSPEC.YAML',
+                    'DEPENDENCIES THAT WILL BE IMPORTED INTO PUBSPEC.YAML'),
+                style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
@@ -532,7 +554,7 @@ class _DependenciesReviewBodyState
                 icon: const Icon(Icons.restart_alt_rounded, size: 14),
                 label: Text(
                   tr('Restaurar padrão', 'Restore default'),
-                  style: TextStyle(fontSize: 11),
+                  style: const TextStyle(fontSize: 11),
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.secondary,
@@ -570,7 +592,9 @@ class _DependenciesReviewBodyState
                 ),
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: tr('Incluir pacote extra já na criação (ex.: intl, equatable)', 'Include an extra package at creation (e.g. intl, equatable)'),
+                  hintText: tr(
+                      'Incluir pacote extra já na criação (ex.: intl, equatable)',
+                      'Include an extra package at creation (e.g. intl, equatable)'),
                   hintStyle: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -593,7 +617,8 @@ class _DependenciesReviewBodyState
               key: const ValueKey('advanced_add_extra_pkg_button'),
               onPressed: _addExtraPackage,
               icon: const Icon(Icons.add_rounded, size: 15),
-              label: Text(tr('Incluir', 'Add'), style: TextStyle(fontSize: 11.5)),
+              label: Text(tr('Incluir', 'Add'),
+                  style: const TextStyle(fontSize: 11.5)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
                 foregroundColor: AppColors.background,
@@ -691,7 +716,7 @@ class _PlannedDependencyTile extends StatelessWidget {
           Switch.adaptive(
             key: ValueKey('review_dep_toggle_${dependency.name}'),
             value: included,
-            activeColor: AppColors.success,
+            activeThumbColor: AppColors.success,
             onChanged: onChanged,
           ),
         ],

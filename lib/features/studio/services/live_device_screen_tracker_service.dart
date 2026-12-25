@@ -539,8 +539,7 @@ class LiveDeviceScreenTrackerService {
       if (relFile != null && (createdByLocal || relFile.startsWith('lib/'))) {
         candidates.add((
           filePath: relFile,
-          widgetName: widgetName ??
-              p.posix.basenameWithoutExtension(relFile),
+          widgetName: widgetName ?? p.posix.basenameWithoutExtension(relFile),
           depth: depth,
         ));
       }
@@ -594,7 +593,8 @@ class LiveDeviceScreenTrackerService {
   ) {
     if (nodes.isEmpty || !snapshot.hasLocation) return null;
 
-    String normPath(String raw) => raw.replaceAll('\\', '/').trim().toLowerCase();
+    String normPath(String raw) =>
+        raw.replaceAll('\\', '/').trim().toLowerCase();
 
     // 1. Exact relative filePath match (walking activeProjectFiles in priority order).
     final filesToCheck = <String>[

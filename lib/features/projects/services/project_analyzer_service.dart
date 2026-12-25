@@ -33,7 +33,8 @@ class ProjectAnalyzerService {
   /// Analyzes a Flutter project directory located at [projectPath].
   ///
   /// Throws an [Exception] if [projectPath] does not contain a valid `pubspec.yaml`.
-  static Future<AnalyzedProjectResult> analyzeProject(String projectPath) async {
+  static Future<AnalyzedProjectResult> analyzeProject(
+      String projectPath) async {
     var cleanPath = projectPath.trim();
     if ((cleanPath.startsWith('"') && cleanPath.endsWith('"')) ||
         (cleanPath.startsWith("'") && cleanPath.endsWith("'"))) {
@@ -47,7 +48,8 @@ class ProjectAnalyzerService {
 
     final pubspecFile = File(p.join(cleanPath, 'pubspec.yaml'));
     if (!await pubspecFile.exists()) {
-      throw Exception('No pubspec.yaml found at "$cleanPath". Please specify a valid Flutter project root.');
+      throw Exception(
+          'No pubspec.yaml found at "$cleanPath". Please specify a valid Flutter project root.');
     }
 
     // 1. Parse pubspec.yaml
@@ -60,7 +62,8 @@ class ProjectAnalyzerService {
     }
 
     if (yamlMap is! YamlMap) {
-      throw Exception('Invalid pubspec.yaml structure at "$cleanPath". Expected a YAML map.');
+      throw Exception(
+          'Invalid pubspec.yaml structure at "$cleanPath". Expected a YAML map.');
     }
 
     final rawName = yamlMap['name'];
@@ -161,10 +164,12 @@ class ProjectAnalyzerService {
 
   /// Detects the project's architectural preset based on dependencies.
   static PresetType _detectPreset(Set<String> dependencies) {
-    if (dependencies.contains('flutter_riverpod') || dependencies.contains('riverpod')) {
+    if (dependencies.contains('flutter_riverpod') ||
+        dependencies.contains('riverpod')) {
       return PresetType.saas;
     }
-    if (dependencies.contains('flutter_bloc') || dependencies.contains('bloc')) {
+    if (dependencies.contains('flutter_bloc') ||
+        dependencies.contains('bloc')) {
       return PresetType.cleanLite;
     }
     if (dependencies.contains('sqflite') ||
@@ -181,7 +186,8 @@ class ProjectAnalyzerService {
   }
 
   /// Detects native permissions configured in AndroidManifest.xml and Info.plist.
-  static Future<Set<DevicePermission>> _detectPermissions(String projectPath) async {
+  static Future<Set<DevicePermission>> _detectPermissions(
+      String projectPath) async {
     final permissions = <DevicePermission>{};
 
     // Android Manifest inspection
@@ -200,7 +206,10 @@ class ProjectAnalyzerService {
         final document = XmlDocument.parse(content);
         final manifestTags = document
             .findAllElements('uses-permission')
-            .map((el) => el.getAttribute('android:name') ?? el.getAttribute('name') ?? '')
+            .map((el) =>
+                el.getAttribute('android:name') ??
+                el.getAttribute('name') ??
+                '')
             .where((s) => s.isNotEmpty)
             .toSet();
 
@@ -339,7 +348,8 @@ class ProjectAnalyzerService {
     }
 
     final dartFiles = <File>[];
-    await for (final entity in libDir.list(recursive: true, followLinks: false)) {
+    await for (final entity
+        in libDir.list(recursive: true, followLinks: false)) {
       if (entity is! File) continue;
       final baseName = p.basename(entity.path).toLowerCase();
       if (!baseName.endsWith('.dart')) continue;
@@ -367,7 +377,8 @@ class ProjectAnalyzerService {
 
     for (final file in dartFiles) {
       final fileName = p.basename(file.path);
-      final relPath = p.relative(file.path, from: projectPath).replaceAll('\\', '/');
+      final relPath =
+          p.relative(file.path, from: projectPath).replaceAll('\\', '/');
       final content = fileContents[file.path] ?? '';
       final isExplicitScreenFile = screenFilePattern.hasMatch(fileName);
 
@@ -528,13 +539,16 @@ class ProjectAnalyzerService {
       // Inside *_screen.dart / *_page.dart / *_view.dart, accept public Widget classes even if stubbed;
       // across other .dart files (e.g. lib/screens.dart, lib/main.dart), match Screen/Page/View or Scaffold builders.
       final shouldInclude = isExplicitScreenFile
-          ? (hasScreenName || buildsScaffold || isExplicitRouteTarget || discovered.isEmpty)
+          ? (hasScreenName ||
+              buildsScaffold ||
+              isExplicitRouteTarget ||
+              discovered.isEmpty)
           : (hasScreenName || buildsScaffold || isExplicitRouteTarget);
 
       if (!shouldInclude) continue;
 
-      final routePath = explicitRoutes[className] ??
-          _generateRoutePathForClass(className);
+      final routePath =
+          explicitRoutes[className] ?? _generateRoutePathForClass(className);
 
       discovered.add(
         _DiscoveredScreenCandidate(
@@ -583,7 +597,8 @@ class ProjectAnalyzerService {
     return blocks.join('\n\n');
   }
 
-  static String? _extractSingleClassBlock(String content, String exactClassName) {
+  static String? _extractSingleClassBlock(
+      String content, String exactClassName) {
     final escaped = RegExp.escape(exactClassName);
     final classStartRegex = RegExp(
       'class\\s+$escaped\\b[^{;]*\\{',
@@ -730,7 +745,8 @@ class ProjectAnalyzerService {
     }
   }
 
-  static void _assignTreePositions(List<_DiscoveredScreenCandidate> candidates) {
+  static void _assignTreePositions(
+      List<_DiscoveredScreenCandidate> candidates) {
     final byId = <String, _DiscoveredScreenCandidate>{
       for (final c in candidates) c.assignedId: c,
     };
@@ -770,7 +786,8 @@ class ProjectAnalyzerService {
         for (var i = 0; i < layer.length; i++) {
           final subCol = i ~/ 4;
           final row = i % 4;
-          layer[i].position = Offset(baseX + (subCol * 330.0), 80.0 + (row * 155.0));
+          layer[i].position =
+              Offset(baseX + (subCol * 330.0), 80.0 + (row * 155.0));
         }
         currentColOffset += (layer.length - 1) ~/ 4;
       }
@@ -815,7 +832,8 @@ class ProjectAnalyzerService {
   static String _generateRoutePath(String fileName, String title) {
     var cleaned = fileName
         .replaceAll(RegExp(r'\.dart$', caseSensitive: false), '')
-        .replaceAll(RegExp(r'(_screen|_page|_view)$', caseSensitive: false), '');
+        .replaceAll(
+            RegExp(r'(_screen|_page|_view)$', caseSensitive: false), '');
     cleaned = cleaned.replaceAll('_', '-').trim();
     if (cleaned.isEmpty) {
       cleaned = title.toLowerCase().replaceAll(' ', '-');
@@ -830,31 +848,49 @@ class ProjectAnalyzerService {
       return Icons.view_carousel_rounded;
     }
     if (lower.contains('home')) return Icons.home_rounded;
-    if (lower.contains('login') || lower.contains('auth') || lower.contains('signin')) {
+    if (lower.contains('login') ||
+        lower.contains('auth') ||
+        lower.contains('signin')) {
       return Icons.lock_outline_rounded;
     }
     if (lower.contains('register') || lower.contains('signup')) {
       return Icons.person_add_alt_1_rounded;
     }
-    if (lower.contains('dashboard') || lower.contains('analytic') || lower.contains('metric')) {
+    if (lower.contains('dashboard') ||
+        lower.contains('analytic') ||
+        lower.contains('metric')) {
       return Icons.space_dashboard_rounded;
     }
     if (lower.contains('explore') || lower.contains('feed')) {
       return Icons.explore_rounded;
     }
-    if (lower.contains('gallery') || lower.contains('history') || lower.contains('photo') || lower.contains('img')) {
+    if (lower.contains('gallery') ||
+        lower.contains('history') ||
+        lower.contains('photo') ||
+        lower.contains('img')) {
       return Icons.photo_library_rounded;
     }
-    if (lower.contains('inpaint') || lower.contains('paint') || lower.contains('draw') || lower.contains('txt')) {
+    if (lower.contains('inpaint') ||
+        lower.contains('paint') ||
+        lower.contains('draw') ||
+        lower.contains('txt')) {
       return Icons.auto_fix_high_rounded;
     }
-    if (lower.contains('profile') || lower.contains('user') || lower.contains('account')) {
+    if (lower.contains('profile') ||
+        lower.contains('user') ||
+        lower.contains('account')) {
       return Icons.account_circle_rounded;
     }
-    if (lower.contains('setting') || lower.contains('config') || lower.contains('preference') || lower.contains('model')) {
+    if (lower.contains('setting') ||
+        lower.contains('config') ||
+        lower.contains('preference') ||
+        lower.contains('model')) {
       return Icons.settings_rounded;
     }
-    if (lower.contains('payment') || lower.contains('checkout') || lower.contains('wallet') || lower.contains('pix')) {
+    if (lower.contains('payment') ||
+        lower.contains('checkout') ||
+        lower.contains('wallet') ||
+        lower.contains('pix')) {
       return Icons.payment_rounded;
     }
     if (lower.contains('notification') || lower.contains('alert')) {
@@ -935,26 +971,33 @@ class ProjectAnalyzerService {
   }
 
   /// Detects the organization id from build scripts or Android manifest.
-  static Future<String> _detectOrgId(String projectPath, String projectName) async {
+  static Future<String> _detectOrgId(
+      String projectPath, String projectName) async {
     // 1. Try reading from existing manifest.json
     final manifestFile = File(p.join(projectPath, '.flrd', 'manifest.json'));
     if (await manifestFile.exists()) {
       try {
         final content = await manifestFile.readAsString();
         final data = jsonDecode(content);
-        if (data is Map && data['orgId'] is String && (data['orgId'] as String).isNotEmpty) {
+        if (data is Map &&
+            data['orgId'] is String &&
+            (data['orgId'] as String).isNotEmpty) {
           return data['orgId'] as String;
         }
       } catch (_) {}
     }
 
     // 2. Try android/app/build.gradle or build.gradle.kts
-    for (final gradleName in ['android/app/build.gradle', 'android/app/build.gradle.kts']) {
+    for (final gradleName in [
+      'android/app/build.gradle',
+      'android/app/build.gradle.kts'
+    ]) {
       final gradleFile = File(p.join(projectPath, gradleName));
       if (await gradleFile.exists()) {
         try {
           final content = await gradleFile.readAsString();
-          final appMatch = RegExp(r'(?:applicationId|namespace)\s*=?\s*["'']([^"'']+)["'']')
+          final appMatch = RegExp(
+                  r'(?:applicationId|namespace)\s*=?\s*["' ']([^"' ']+)["' ']')
               .firstMatch(content);
           if (appMatch != null) {
             final fullId = appMatch.group(1);
@@ -975,7 +1018,8 @@ class ProjectAnalyzerService {
   }
 
   /// Detects navigation style preference from existing configuration or code.
-  static Future<NavigationStyle> _detectNavigationStyle(String projectPath) async {
+  static Future<NavigationStyle> _detectNavigationStyle(
+      String projectPath) async {
     final manifestFile = File(p.join(projectPath, '.flrd', 'manifest.json'));
     if (await manifestFile.exists()) {
       try {
@@ -1030,10 +1074,10 @@ class ProjectAnalyzerService {
     manifestData['orgId'] = manifestData['orgId'] ?? orgId;
     manifestData['preset'] = _presetToIdentifier(preset);
     manifestData['presetName'] = preset.name;
-    manifestData['stateManagement'] =
-        manifestData['stateManagement'] ?? _defaultStateManagementForPreset(preset);
-    manifestData['designSystem'] = manifestData['designSystem'] ??
-        _defaultDesignSystemForPreset(preset);
+    manifestData['stateManagement'] = manifestData['stateManagement'] ??
+        _defaultStateManagementForPreset(preset);
+    manifestData['designSystem'] =
+        manifestData['designSystem'] ?? _defaultDesignSystemForPreset(preset);
     manifestData['routingPattern'] = manifestData['routingPattern'] ??
         _defaultRoutingPatternForPreset(preset, dependencies);
     manifestData['navigationStyle'] = navigationStyle.name;

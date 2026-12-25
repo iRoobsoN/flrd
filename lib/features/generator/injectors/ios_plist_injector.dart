@@ -11,9 +11,8 @@ class IosPlistInjector {
     required String projectRoot,
     required Set<DevicePermission> permissions,
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
     final plistPath = p.normalize(
       p.join(
         normalizedRoot,
@@ -45,7 +44,8 @@ class IosPlistInjector {
 
       for (final perm in permissions) {
         if (!existingKeys.contains(perm.iosKey)) {
-          final keyElement = XmlElement(XmlName('key'), [], [XmlText(perm.iosKey)]);
+          final keyElement =
+              XmlElement(XmlName('key'), [], [XmlText(perm.iosKey)]);
           final stringElement = XmlElement(
             XmlName('string'),
             [],
@@ -57,7 +57,8 @@ class IosPlistInjector {
         }
       }
 
-      await plistFile.writeAsString(document.toXmlString(pretty: true, indent: '\t'));
+      await plistFile
+          .writeAsString(document.toXmlString(pretty: true, indent: '\t'));
       return true;
     } on FileSystemException {
       return false;

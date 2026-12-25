@@ -77,7 +77,8 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
     final isCollapsed = _isCollapsed;
 
     return MouseRegion(
-      cursor: _isDragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+      cursor:
+          _isDragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
       onEnter: (_) {
         if (mounted) setState(() => _isHovered = true);
       },
@@ -112,7 +113,8 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
           widget.onDragEnd?.call();
         },
         child: AnimatedContainer(
-          duration: _isDragging ? Duration.zero : const Duration(milliseconds: 150),
+          duration:
+              _isDragging ? Duration.zero : const Duration(milliseconds: 150),
           clipBehavior: Clip.antiAlias,
           width: 260,
           height: isCollapsed ? 38 : 110,
@@ -123,7 +125,9 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
           decoration: BoxDecoration(
             color: widget.isSelected
                 ? AppColors.surfaceSelected
-                : (_isDragging || _isHovered ? AppColors.surfaceHover : AppColors.surfaceCard),
+                : (_isDragging || _isHovered
+                    ? AppColors.surfaceHover
+                    : AppColors.surfaceCard),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: widget.isSelected
@@ -144,7 +148,10 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
             boxShadow: _isDragging
                 ? [
                     BoxShadow(
-                      color: (widget.isSelected ? AppColors.primary : AppColors.secondary).withValues(alpha: 0.35),
+                      color: (widget.isSelected
+                              ? AppColors.primary
+                              : AppColors.secondary)
+                          .withValues(alpha: 0.35),
                       blurRadius: 24,
                       spreadRadius: 2,
                       offset: const Offset(0, 8),
@@ -175,7 +182,8 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                         : (_isHovered
                             ? [
                                 BoxShadow(
-                                  color: AppColors.secondary.withValues(alpha: 0.12),
+                                  color: AppColors.secondary
+                                      .withValues(alpha: 0.12),
                                   blurRadius: 12,
                                 ),
                               ]
@@ -200,12 +208,15 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
       behavior: HitTestBehavior.opaque,
       onTap: _toggleCollapse,
       child: Container(
-        key: ValueKey(isExpand ? 'expand_btn_${widget.node.id}' : 'collapse_btn_${widget.node.id}'),
+        key: ValueKey(isExpand
+            ? 'expand_btn_${widget.node.id}'
+            : 'collapse_btn_${widget.node.id}'),
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: AppColors.backgroundSecondary.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.5)),
         ),
         child: Icon(
           isExpand ? Icons.expand_more_rounded : Icons.expand_less_rounded,
@@ -233,9 +244,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
           child: Icon(
             node.icon,
             size: 13,
-            color: node.isAIGenerated
-                ? AppColors.secondary
-                : AppColors.primary,
+            color: node.isAIGenerated ? AppColors.secondary : AppColors.primary,
           ),
         ),
         const SizedBox(width: 8),
@@ -284,8 +293,9 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
 
         if (widget.isLiveOnDevice) ...[
           Tooltip(
-            message:
-                tr('Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)', 'Currently open on the connected device (indication only — you can edit other screens)'),
+            message: tr(
+                'Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+                'Currently open on the connected device (indication only — you can edit other screens)'),
             child: Container(
               key: ValueKey('live_device_badge_${node.id}'),
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -346,8 +356,9 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
             const SizedBox(width: 6),
             if (widget.isLiveOnDevice) ...[
               Tooltip(
-                message:
-                    tr('Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)', 'Screen currently open on the connected device (indication only — you can edit other screens)'),
+                message: tr(
+                    'Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+                    'Screen currently open on the connected device (indication only — you can edit other screens)'),
                 child: Container(
                   key: ValueKey('live_device_badge_${node.id}'),
                   padding: const EdgeInsets.symmetric(
@@ -365,15 +376,15 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.smartphone_rounded,
                         size: 10,
                         color: AppColors.success,
                       ),
-                      SizedBox(width: 3),
+                      const SizedBox(width: 3),
                       Text(
                         tr('No celular', 'On phone'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: AppColors.success,
                           fontSize: 8.5,
                           fontWeight: FontWeight.bold,
@@ -398,15 +409,15 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.auto_awesome_rounded,
                       size: 10,
                       color: AppColors.secondary,
                     ),
-                    SizedBox(width: 3),
+                    const SizedBox(width: 3),
                     Text(
                       tr('Gerada por IA', 'AI Gen'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.secondary,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
@@ -430,15 +441,15 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.lock_rounded,
                       size: 9,
                       color: AppColors.primary,
                     ),
-                    SizedBox(width: 3),
+                    const SizedBox(width: 3),
                     Text(
                       tr('Protegida', 'Guard'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 9,
                         fontWeight: FontWeight.w600,

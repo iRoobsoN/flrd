@@ -5,7 +5,8 @@ import '../../wizard/models/project_config.dart';
 class PermissionServiceTemplate {
   PermissionServiceTemplate._();
 
-  static Future<void> synthesize(String targetPath, Set<DevicePermission> permissions) async {
+  static Future<void> synthesize(
+      String targetPath, Set<DevicePermission> permissions) async {
     if (permissions.isEmpty) return;
 
     final filePath = p.normalize(

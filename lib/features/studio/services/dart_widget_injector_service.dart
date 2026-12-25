@@ -264,8 +264,9 @@ class DartWidgetInjectorService {
 
     try {
       if (screenExists) {
-        final relScreen =
-            p.relative(resolvedScreenPath, from: canonicalRoot).replaceAll('\\', '/');
+        final relScreen = p
+            .relative(resolvedScreenPath, from: canonicalRoot)
+            .replaceAll('\\', '/');
         _writeBackup(
           backupRoot: backupRoot,
           relativePath: relScreen,
@@ -279,8 +280,9 @@ class DartWidgetInjectorService {
           preparedWidgetFileContent != null) {
         final widgetFile = File(resolvedWidgetPath);
         final widgetExisted = widgetFile.existsSync();
-        final relWidget =
-            p.relative(resolvedWidgetPath, from: canonicalRoot).replaceAll('\\', '/');
+        final relWidget = p
+            .relative(resolvedWidgetPath, from: canonicalRoot)
+            .replaceAll('\\', '/');
         if (widgetExisted) {
           _writeBackup(
             backupRoot: backupRoot,
@@ -295,8 +297,9 @@ class DartWidgetInjectorService {
         _atomicWriteFile(widgetFile, preparedWidgetFileContent);
       }
 
-      final relScreen =
-          p.relative(resolvedScreenPath, from: canonicalRoot).replaceAll('\\', '/');
+      final relScreen = p
+          .relative(resolvedScreenPath, from: canonicalRoot)
+          .replaceAll('\\', '/');
       if (screenExists) {
         modifiedFiles.add(relScreen);
       } else {
@@ -359,7 +362,8 @@ class DartWidgetInjectorService {
     return AiExecutionPlan.sanitizeWidgetName(variation.title);
   }
 
-  static ({String? targetPath, String? error}) _resolveExtractedWidgetTargetPath({
+  static ({String? targetPath, String? error})
+      _resolveExtractedWidgetTargetPath({
     required String canonicalRoot,
     required String resolvedScreenPath,
     required String widgetClassName,
@@ -435,7 +439,8 @@ class DartWidgetInjectorService {
     return snake.isEmpty ? 'generated_widget' : snake;
   }
 
-  static ({List<String> imports, String body}) _splitImportsAndBody(String code) {
+  static ({List<String> imports, String body}) _splitImportsAndBody(
+      String code) {
     final directives = DartSyntaxScanner.findImportDirectives(code);
     if (directives.isEmpty) {
       return (imports: const [], body: code.trim());
@@ -604,8 +609,8 @@ class DartWidgetInjectorService {
     }
 
     // No imports yet: place after optional `library ...;` or leading comments.
-    final libMatch = RegExp(r'^\s*library\s+[^;]+;', multiLine: true)
-        .firstMatch(screenCode);
+    final libMatch =
+        RegExp(r'^\s*library\s+[^;]+;', multiLine: true).firstMatch(screenCode);
     if (libMatch != null) {
       final insertPos = libMatch.end;
       return '${screenCode.substring(0, insertPos)}\n\n$block${screenCode.substring(insertPos)}';
@@ -656,7 +661,9 @@ class DartWidgetInjectorService {
             RegExp.escape(widgetClassName) +
             r'\s*\(\s*(?:\{[^}]*\})?\s*\)',
       ).hasMatch(extractedWidgetCode);
-      return hasZeroArgConst ? 'const $widgetClassName()' : '$widgetClassName()';
+      return hasZeroArgConst
+          ? 'const $widgetClassName()'
+          : '$widgetClassName()';
     }
     return _stripTrailingSeparator(variation.dartCode.trim());
   }
@@ -693,8 +700,7 @@ class DartWidgetInjectorService {
     }
 
     if (visual.isNotEmpty &&
-        (rawHint.isEmpty ||
-            rawHint.toLowerCase() == 'bottom_of_column')) {
+        (rawHint.isEmpty || rawHint.toLowerCase() == 'bottom_of_column')) {
       final naturalFromVisual = _matchNaturalLanguageHint(visual);
       if (naturalFromVisual != null) return naturalFromVisual;
     }
@@ -702,7 +708,8 @@ class DartWidgetInjectorService {
     return (kind: _AnchorKind.bottomOfColumn, needle: null);
   }
 
-  static ({_AnchorKind kind, String? needle})? _matchStructuredHint(String raw) {
+  static ({_AnchorKind kind, String? needle})? _matchStructuredHint(
+      String raw) {
     if (raw.isEmpty) return null;
     final lower = raw.toLowerCase();
 
@@ -1077,7 +1084,8 @@ class DartWidgetInjectorService {
     return [...layout, ...others];
   }
 
-  static ({DartChildrenListMatch list, int elemIndex})? _findChildMatchingNeedle(
+  static ({DartChildrenListMatch list, int elemIndex})?
+      _findChildMatchingNeedle(
     String code,
     List<DartChildrenListMatch> lists,
     String needle,
@@ -1115,14 +1123,14 @@ class DartWidgetInjectorService {
     // not include that separator. Strip it so the anchor can match.
     var cleanNeedle = needle.trim();
     while (cleanNeedle.endsWith(',') || cleanNeedle.endsWith(';')) {
-      cleanNeedle = cleanNeedle.substring(0, cleanNeedle.length - 1).trimRight();
+      cleanNeedle =
+          cleanNeedle.substring(0, cleanNeedle.length - 1).trimRight();
     }
     if (cleanNeedle.isEmpty) return false;
     if (caseSensitive) {
       return snippet.contains(cleanNeedle);
     }
-    final normSnippet =
-        snippet.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final normSnippet = snippet.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     final normNeedle =
         cleanNeedle.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     return normSnippet.contains(normNeedle);
@@ -1143,7 +1151,8 @@ class DartWidgetInjectorService {
     final openBracket = strip.openBracket;
     final closeBracket = strip.closeBracket;
 
-    final listLineIndent = _lineIndentAt(code, listMatch.matchStart - strip.deltaBeforeList);
+    final listLineIndent =
+        _lineIndentAt(code, listMatch.matchStart - strip.deltaBeforeList);
     final closingLineStart = code.lastIndexOf('\n', closeBracket);
     var parentIndent = listLineIndent;
     if (closingLineStart != -1) {
@@ -1244,11 +1253,11 @@ class DartWidgetInjectorService {
     }
 
     final target = elems[elemIndex];
-    final listIndent = _lineIndentAt(code, listMatch.matchStart - strip.deltaBeforeList);
+    final listIndent =
+        _lineIndentAt(code, listMatch.matchStart - strip.deltaBeforeList);
     final onOwnLine = _lineStartAt(code, target.codeStart) > strip.openBracket;
-    final elemIndent = onOwnLine
-        ? _lineIndentAt(code, target.codeStart)
-        : '$listIndent  ';
+    final elemIndent =
+        onOwnLine ? _lineIndentAt(code, target.codeStart) : '$listIndent  ';
     final wrapped = _wrapCallSite(callSite, elemIndent);
 
     if (!insertAfter) {
@@ -1385,9 +1394,11 @@ class DartWidgetInjectorService {
       openParen -= (constEnd - constStart);
     }
 
-    final closeParen = DartSyntaxScanner.findMatchingDelimiter(working, openParen);
+    final closeParen =
+        DartSyntaxScanner.findMatchingDelimiter(working, openParen);
     if (closeParen == -1) return null;
-    final args = DartSyntaxScanner.findNamedArguments(working, openParen, closeParen);
+    final args =
+        DartSyntaxScanner.findNamedArguments(working, openParen, closeParen);
     final childArg = args.where((a) => a.name == 'child').firstOrNull;
     if (childArg == null) return null;
 
@@ -1450,7 +1461,8 @@ $baseIndent)''';
       ).allMatches(before);
       for (final m in enclosing) {
         final parenIdx = m.end - 1;
-        final closeParen = DartSyntaxScanner.findMatchingDelimiter(code, parenIdx);
+        final closeParen =
+            DartSyntaxScanner.findMatchingDelimiter(code, parenIdx);
         if (closeParen != -1 && closeParen > listMatch.closeBracket) {
           edits.add((start: m.start, end: m.start + m.group(1)!.length));
         }

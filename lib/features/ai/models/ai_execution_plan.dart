@@ -60,9 +60,8 @@ class AiGenerationOutcome<T> {
       errorMessage: identical(errorMessage, _planSentinel)
           ? this.errorMessage
           : errorMessage as String?,
-      plan: identical(plan, _planSentinel)
-          ? this.plan
-          : plan as AiExecutionPlan?,
+      plan:
+          identical(plan, _planSentinel) ? this.plan : plan as AiExecutionPlan?,
     );
   }
 
@@ -78,8 +77,7 @@ class AiGenerationOutcome<T> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(data, source, modelUsed, errorMessage, plan);
+  int get hashCode => Object.hash(data, source, modelUsed, errorMessage, plan);
 
   @override
   String toString() =>
@@ -448,7 +446,8 @@ class AiExecutionPlan {
     if (raw is String) {
       final trimmed = raw.trim();
       if (trimmed.isEmpty || trimmed == 'null') return const [];
-      final splitter = splitOnComma ? RegExp(r'[\r\n,;]+') : RegExp(r'[\r\n;]+');
+      final splitter =
+          splitOnComma ? RegExp(r'[\r\n,;]+') : RegExp(r'[\r\n;]+');
       final items = trimmed
           .split(splitter)
           .map((part) => part.trim())

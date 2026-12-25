@@ -33,16 +33,20 @@ void main() {
       id: 'android_toolchain',
       title: 'Android Toolchain - develop for Android devices',
       status: DoctorItemStatus.warning,
-      details: '! Some Android licenses not accepted.\nTo resolve: flutter doctor --android-licenses',
-      solutionGuidance: 'Run the licenses agreement command and accept all terms with "y".',
+      details:
+          '! Some Android licenses not accepted.\nTo resolve: flutter doctor --android-licenses',
+      solutionGuidance:
+          'Run the licenses agreement command and accept all terms with "y".',
       actionCommand: 'flutter doctor --android-licenses',
     ),
     DoctorItem(
       id: 'visual_studio',
       title: 'Visual Studio - develop Windows apps',
       status: DoctorItemStatus.missing,
-      details: 'X Visual Studio not installed.\nRequires Desktop development with C++ workload.',
-      solutionGuidance: 'Download Visual Studio Community 2022 and check Desktop development with C++.',
+      details:
+          'X Visual Studio not installed.\nRequires Desktop development with C++ workload.',
+      solutionGuidance:
+          'Download Visual Studio Community 2022 and check Desktop development with C++.',
       actionCommand: 'winget install Microsoft.VisualStudio.2022.Community',
       actionUrl: 'https://visualstudio.microsoft.com/downloads/',
     ),
@@ -53,7 +57,8 @@ void main() {
     healthyCount: 1,
     totalCount: 3,
     items: sampleItems,
-    rawOutput: '[√] Flutter (Channel stable, 3.24.5)\n[!] Android toolchain\n[X] Visual Studio',
+    rawOutput:
+        '[√] Flutter (Channel stable, 3.24.5)\n[!] Android toolchain\n[X] Visual Studio',
   );
 
   Widget createTestWidget({
@@ -65,7 +70,8 @@ void main() {
     return ProviderScope(
       key: key,
       overrides: [
-        appLanguageProvider.overrideWith((ref) => LanguageNotifier()..setLanguage(language)),
+        appLanguageProvider
+            .overrideWith((ref) => LanguageNotifier()..setLanguage(language)),
         flutterDoctorProvider.overrideWith(
           (ref) => mockService ?? MockDoctorService(report),
         ),
@@ -79,7 +85,9 @@ void main() {
   }
 
   group('FlutterDoctorDialog Widget Tests', () {
-    testWidgets('Renders header, health score bar, and status badges correctly in EN', (tester) async {
+    testWidgets(
+        'Renders header, health score bar, and status badges correctly in EN',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -102,12 +110,15 @@ void main() {
       expect(find.text('Missing'), findsOneWidget);
 
       // Item titles
-      expect(find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
-      expect(find.text('Android Toolchain - develop for Android devices'), findsOneWidget);
+      expect(
+          find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
+      expect(find.text('Android Toolchain - develop for Android devices'),
+          findsOneWidget);
       expect(find.text('Visual Studio - develop Windows apps'), findsOneWidget);
     });
 
-    testWidgets('Renders PT strings gracefully when language is Portuguese', (tester) async {
+    testWidgets('Renders PT strings gracefully when language is Portuguese',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -128,7 +139,9 @@ void main() {
       expect(find.text('Re-escanear Agora'), findsOneWidget);
     });
 
-    testWidgets('Auto-expands items with issues and toggles expansion on card header tap', (tester) async {
+    testWidgets(
+        'Auto-expands items with issues and toggles expansion on card header tap',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -138,14 +151,20 @@ void main() {
 
       // Since Android and Visual Studio have issues, their solution guidance is expanded
       expect(find.text('Recommended Solution'), findsNWidgets(2));
-      expect(find.text('Run the licenses agreement command and accept all terms with "y".'), findsOneWidget);
+      expect(
+          find.text(
+              'Run the licenses agreement command and accept all terms with "y".'),
+          findsOneWidget);
 
       // Flutter is healthy, so its details are initially collapsed
       // Tap on Flutter Engine header to expand it
       await tester.tap(find.text('Flutter Engine (Channel stable, 3.24.5)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('• Flutter version 3.24.5 on Microsoft Windows 11\n• Up to date'), findsOneWidget);
+      expect(
+          find.text(
+              '• Flutter version 3.24.5 on Microsoft Windows 11\n• Up to date'),
+          findsOneWidget);
 
       // Tap again to collapse it
       await tester.tap(find.text('Flutter Engine (Channel stable, 3.24.5)'));
@@ -153,21 +172,26 @@ void main() {
 
       // Details inside expanded block no longer visible as full block
       // (The preview line in header shows first line)
-      expect(find.text('• Flutter version 3.24.5 on Microsoft Windows 11'), findsOneWidget);
+      expect(find.text('• Flutter version 3.24.5 on Microsoft Windows 11'),
+          findsOneWidget);
     });
 
-    testWidgets('Action buttons: Copy Command to clipboard and verify SnackBar feedback', (tester) async {
+    testWidgets(
+        'Action buttons: Copy Command to clipboard and verify SnackBar feedback',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
       // Intercept clipboard calls
       String? copiedClipboardText;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
         SystemChannels.platform,
         (MethodCall methodCall) async {
           if (methodCall.method == 'Clipboard.setData') {
-            copiedClipboardText = (methodCall.arguments as Map)['text'] as String?;
+            copiedClipboardText =
+                (methodCall.arguments as Map)['text'] as String?;
             return null;
           }
           return null;
@@ -192,7 +216,9 @@ void main() {
       expect(find.text('Command copied to clipboard!'), findsOneWidget);
     });
 
-    testWidgets('Action buttons: Download / Docs URL button is present with correct label', (tester) async {
+    testWidgets(
+        'Action buttons: Download / Docs URL button is present with correct label',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -203,7 +229,9 @@ void main() {
       expect(find.text('Download / Docs'), findsOneWidget);
     });
 
-    testWidgets('Rescan button triggers runDoctor and displays loading state when isScanning', (tester) async {
+    testWidgets(
+        'Rescan button triggers runDoctor and displays loading state when isScanning',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -245,7 +273,8 @@ void main() {
       expect(find.text('flutter doctor -v'), findsOneWidget);
     });
 
-    testWidgets('Filters work correctly: Needs Attention and Healthy Only', (tester) async {
+    testWidgets('Filters work correctly: Needs Attention and Healthy Only',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -254,28 +283,35 @@ void main() {
       await tester.pumpAndSettle();
 
       // Initially all 3 items visible
-      expect(find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
-      expect(find.text('Android Toolchain - develop for Android devices'), findsOneWidget);
+      expect(
+          find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
+      expect(find.text('Android Toolchain - develop for Android devices'),
+          findsOneWidget);
       expect(find.text('Visual Studio - develop Windows apps'), findsOneWidget);
 
       // Tap "Needs Attention (2)" filter
       await tester.tap(find.text('Needs Attention (2)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Flutter Engine (Channel stable, 3.24.5)'), findsNothing);
-      expect(find.text('Android Toolchain - develop for Android devices'), findsOneWidget);
+      expect(
+          find.text('Flutter Engine (Channel stable, 3.24.5)'), findsNothing);
+      expect(find.text('Android Toolchain - develop for Android devices'),
+          findsOneWidget);
       expect(find.text('Visual Studio - develop Windows apps'), findsOneWidget);
 
       // Tap "Healthy (1)" filter
       await tester.tap(find.text('Healthy (1)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
-      expect(find.text('Android Toolchain - develop for Android devices'), findsNothing);
+      expect(
+          find.text('Flutter Engine (Channel stable, 3.24.5)'), findsOneWidget);
+      expect(find.text('Android Toolchain - develop for Android devices'),
+          findsNothing);
       expect(find.text('Visual Studio - develop Windows apps'), findsNothing);
     });
 
-    testWidgets('Expand All and Collapse All buttons operate properly', (tester) async {
+    testWidgets('Expand All and Collapse All buttons operate properly',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -297,7 +333,9 @@ void main() {
       expect(find.text('Recommended Solution'), findsNothing);
     });
 
-    testWidgets('Raw output collapsible section opens and displays terminal log', (tester) async {
+    testWidgets(
+        'Raw output collapsible section opens and displays terminal log',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -313,10 +351,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Copy Log'), findsOneWidget);
-      expect(find.textContaining('[√] Flutter (Channel stable, 3.24.5)'), findsOneWidget);
+      expect(find.textContaining('[√] Flutter (Channel stable, 3.24.5)'),
+          findsOneWidget);
     });
 
-    testWidgets('Static FlutterDoctorDialog.show(context) helper displays dialog', (tester) async {
+    testWidgets(
+        'Static FlutterDoctorDialog.show(context) helper displays dialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -324,7 +365,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            flutterDoctorProvider.overrideWith((ref) => MockDoctorService(sampleReport)),
+            flutterDoctorProvider
+                .overrideWith((ref) => MockDoctorService(sampleReport)),
           ],
           child: MaterialApp(
             home: Builder(
@@ -348,13 +390,16 @@ void main() {
       expect(find.byType(FlutterDoctorDialog), findsOneWidget);
     });
 
-    testWidgets('Displays PC overview card, grouped ready/pending sections, and copies checklist', (tester) async {
+    testWidgets(
+        'Displays PC overview card, grouped ready/pending sections, and copies checklist',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
       String? copiedText;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
         SystemChannels.platform,
         (MethodCall methodCall) async {
           if (methodCall.method == 'Clipboard.setData') {
@@ -364,7 +409,8 @@ void main() {
         },
       );
       addTearDown(() {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
           SystemChannels.platform,
           null,
         );
@@ -373,14 +419,18 @@ void main() {
       await tester.pumpWidget(createTestWidget(language: AppLanguage.pt));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('doctor_pc_overview_card')), findsOneWidget);
-      expect(find.byKey(const ValueKey('doctor_pending_section_header')), findsOneWidget);
-      expect(find.byKey(const ValueKey('doctor_ready_section_header')), findsOneWidget);
+      expect(find.byKey(const ValueKey('doctor_pc_overview_card')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('doctor_pending_section_header')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('doctor_ready_section_header')),
+          findsOneWidget);
       expect(find.text('Já feitos neste PC (1)'), findsOneWidget);
       expect(find.text('Pendentes para atenção (2)'), findsOneWidget);
 
       // Copy checklist button in footer
-      final copyChecklistBtn = find.byKey(const ValueKey('doctor_copy_checklist_button'));
+      final copyChecklistBtn =
+          find.byKey(const ValueKey('doctor_copy_checklist_button'));
       expect(copyChecklistBtn, findsOneWidget);
       await tester.tap(copyChecklistBtn);
       await tester.pump();

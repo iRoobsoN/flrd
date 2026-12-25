@@ -114,7 +114,9 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
-                        isReady ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+                        isReady
+                            ? Icons.check_circle_rounded
+                            : Icons.warning_amber_rounded,
                         color: isReady ? AppColors.success : AppColors.warning,
                         size: 22,
                       ),
@@ -135,10 +137,16 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           const SizedBox(height: 2),
                           Text(
                             isReady
-                                ? tr('Ambiente host validado e pronto para operações de build.', 'Host environment is validated and ready for build operations.')
-                                : tr('Flutter SDK não encontrado no PATH do seu sistema.', 'Flutter SDK was not found in your system PATH.'),
+                                ? tr(
+                                    'Ambiente host validado e pronto para operações de build.',
+                                    'Host environment is validated and ready for build operations.')
+                                : tr(
+                                    'Flutter SDK não encontrado no PATH do seu sistema.',
+                                    'Flutter SDK was not found in your system PATH.'),
                             style: TextStyle(
-                              color: isReady ? AppColors.success : AppColors.textSecondary,
+                              color: isReady
+                                  ? AppColors.success
+                                  : AppColors.textSecondary,
                               fontSize: 12,
                             ),
                           ),
@@ -177,14 +185,19 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: AppColors.success.withValues(alpha: 0.15),
+                                      color: AppColors.success
+                                          .withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                                      border: Border.all(
+                                          color: AppColors.success
+                                              .withValues(alpha: 0.3)),
                                     ),
                                     child: Text(
-                                      tr('Flutter ${sdk.version ?? "Pronto"}', 'Flutter ${sdk.version ?? "Ready"}'),
+                                      tr('Flutter ${sdk.version ?? "Pronto"}',
+                                          'Flutter ${sdk.version ?? "Ready"}'),
                                       style: const TextStyle(
                                         color: AppColors.success,
                                         fontSize: 11,
@@ -194,8 +207,9 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    tr('Detectado & Ativo', 'Detected & Active'),
-                                    style: TextStyle(
+                                    tr('Detectado & Ativo',
+                                        'Detected & Active'),
+                                    style: const TextStyle(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
                                     ),
@@ -204,8 +218,9 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                tr('Local do Executável:', 'Executable Location:'),
-                                style: TextStyle(
+                                tr('Local do Executável:',
+                                    'Executable Location:'),
+                                style: const TextStyle(
                                   color: AppColors.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -225,8 +240,12 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          tr('Todos os recursos do host estão ativos: scaffolding com flutter create, resolução de dependências, injeção AST e ponte com o terminal do VS Code.', 'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.'),
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+                          tr('Todos os recursos do host estão ativos: scaffolding com flutter create, resolução de dependências, injeção AST e ponte com o terminal do VS Code.',
+                              'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.'),
+                          style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              height: 1.4),
                         ),
                       ] else ...[
                         // Missing SDK Guide View
@@ -235,31 +254,39 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           decoration: BoxDecoration(
                             color: AppColors.surfaceCard,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+                            border: Border.all(
+                                color:
+                                    AppColors.warning.withValues(alpha: 0.3)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr('Por que o Flutter SDK é necessário?', 'Why is the Flutter SDK required?'),
-                                style: TextStyle(
+                                tr('Por que o Flutter SDK é necessário?',
+                                    'Why is the Flutter SDK required?'),
+                                style: const TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               Text(
-                                tr('O FLRD usa sua Flutter CLI local para gerar arquivos em clean architecture, resolver dependências do pubspec e configurar permissões de plataforma em disco. A UI, o AI Studio e o Architecture Explorer continuam totalmente funcionais.', 'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.'),
-                                style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+                                tr('O FLRD usa sua Flutter CLI local para gerar arquivos em clean architecture, resolver dependências do pubspec e configurar permissões de plataforma em disco. A UI, o AI Studio e o Architecture Explorer continuam totalmente funcionais.',
+                                    'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.'),
+                                style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                    height: 1.4),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          tr('Guia Rápido de Configuração em 3 Passos:', '3-Step Quick Setup Guide:'),
-                          style: TextStyle(
+                          tr('Guia Rápido de Configuração em 3 Passos:',
+                              '3-Step Quick Setup Guide:'),
+                          style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -268,20 +295,29 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         const SizedBox(height: 8),
                         _buildStepRow(
                           step: '1',
-                          title: tr('Baixe o arquivo do Flutter SDK', 'Download the Flutter SDK archive'),
-                          desc: tr('Pegue o pacote oficial para Windows, macOS ou Linux em docs.flutter.dev.', 'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.'),
+                          title: tr('Baixe o arquivo do Flutter SDK',
+                              'Download the Flutter SDK archive'),
+                          desc: tr(
+                              'Pegue o pacote oficial para Windows, macOS ou Linux em docs.flutter.dev.',
+                              'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.'),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '2',
-                          title: tr('Extraia para uma pasta limpa', 'Extract to a clean folder'),
-                          desc: tr('Recomendado: C:\\src\\flutter (evite pastas que exigem direitos de admin, como Program Files).', 'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).'),
+                          title: tr('Extraia para uma pasta limpa',
+                              'Extract to a clean folder'),
+                          desc: tr(
+                              'Recomendado: C:\\src\\flutter (evite pastas que exigem direitos de admin, como Program Files).',
+                              'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).'),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '3',
-                          title: tr('Adicione ao PATH do Sistema', 'Add to System PATH'),
-                          desc: tr('Adicione C:\\src\\flutter\\bin às suas Variáveis de Ambiente e clique em "Verificar Novamente".', 'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".'),
+                          title: tr('Adicione ao PATH do Sistema',
+                              'Add to System PATH'),
+                          desc: tr(
+                              'Adicione C:\\src\\flutter\\bin às suas Variáveis de Ambiente e clique em "Verificar Novamente".',
+                              'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".'),
                         ),
                       ],
                     ],
@@ -290,94 +326,111 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
               ),
 
               // Footer Actions
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
-                border: Border(
-                  top: BorderSide(color: AppColors.borderSubtle),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: const BoxDecoration(
+                  color: AppColors.backgroundSecondary,
+                  borderRadius:
+                      BorderRadius.vertical(bottom: Radius.circular(16)),
+                  border: Border(
+                    top: BorderSide(color: AppColors.borderSubtle),
+                  ),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (!isReady)
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                            ),
+                            onPressed: _openInstallUrl,
+                            icon:
+                                const Icon(Icons.open_in_new_rounded, size: 14),
+                            label: Text(
+                              strings.downloadFlutter,
+                              style: const TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: AppColors.border),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                          ),
+                          onPressed: _isRechecking ? null : _handleRecheck,
+                          icon: _isRechecking
+                              ? const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.secondary),
+                                )
+                              : const Icon(Icons.refresh_rounded,
+                                  size: 14, color: AppColors.secondary),
+                          label: Text(
+                            strings.recheckSdk,
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (widget.requiredForGeneration &&
+                            widget.onProceedDryRun != null)
+                          TextButton(
+                            onPressed: widget.onProceedDryRun,
+                            child: Text(
+                              tr('Continuar em Modo Dry-Run',
+                                  'Continue in Dry-Run Mode'),
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 11),
+                            ),
+                          ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.surface,
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: AppColors.border),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(tr('Fechar', 'Close'),
+                              style: const TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (!isReady)
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          onPressed: _openInstallUrl,
-                          icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                          label: Text(
-                            strings.downloadFlutter,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        onPressed: _isRechecking ? null : _handleRecheck,
-                        icon: _isRechecking
-                            ? const SizedBox(
-                                width: 12,
-                                height: 12,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.secondary),
-                              )
-                            : const Icon(Icons.refresh_rounded, size: 14, color: AppColors.secondary),
-                        label: Text(
-                          strings.recheckSdk,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (widget.requiredForGeneration && widget.onProceedDryRun != null)
-                        TextButton(
-                          onPressed: widget.onProceedDryRun,
-                          child: Text(
-                            tr('Continuar em Modo Dry-Run', 'Continue in Dry-Run Mode'),
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                          ),
-                        ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(tr('Fechar', 'Close'), style: TextStyle(fontSize: 12)),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -412,7 +465,8 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.3),
+              style: const TextStyle(
+                  color: AppColors.textSecondary, fontSize: 11, height: 1.3),
               children: [
                 TextSpan(
                   text: '$title: ',

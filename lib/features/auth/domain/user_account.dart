@@ -31,7 +31,8 @@ enum SubscriptionTier {
   }
 
   /// Whether this tier includes paid Pro privileges.
-  bool get isPro => this == SubscriptionTier.studioPro || this == SubscriptionTier.starter;
+  bool get isPro =>
+      this == SubscriptionTier.studioPro || this == SubscriptionTier.starter;
 
   /// Whether this tier is a paid subscription.
   bool get isSubscribed => this != SubscriptionTier.community;
@@ -84,7 +85,8 @@ class UserAccount {
   bool get isPro => _isProOverride ?? subscriptionTier.isPro;
 
   /// Whether the user has any active paid subscription.
-  bool get isSubscribed => _isSubscribedOverride ?? subscriptionTier.isSubscribed;
+  bool get isSubscribed =>
+      _isSubscribedOverride ?? subscriptionTier.isSubscribed;
 
   /// Human-friendly display name fallback to email user part.
   String get effectiveName {
@@ -158,7 +160,8 @@ class UserAccount {
       photoUrl: json['photoUrl'] as String?,
       idToken: json['idToken'] as String?,
       refreshToken: json['refreshToken'] as String?,
-      subscriptionTier: SubscriptionTier.fromString(json['subscriptionTier'] as String?),
+      subscriptionTier:
+          SubscriptionTier.fromString(json['subscriptionTier'] as String?),
       aiCreditsRemaining: json['aiCreditsRemaining'] as int? ?? 10,
       aiCreditsTotal: json['aiCreditsTotal'] as int? ?? 10,
       isPro: json['isPro'] as bool?,

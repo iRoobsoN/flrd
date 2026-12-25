@@ -7,7 +7,8 @@ import 'package:flrd/features/projects/presentation/widgets/import_project_dialo
 
 void main() {
   group('ImportProjectDialog Tests', () {
-    testWidgets('Renders ImportProjectDialog with path input and shortcut chips',
+    testWidgets(
+        'Renders ImportProjectDialog with path input and shortcut chips',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         const ProviderScope(

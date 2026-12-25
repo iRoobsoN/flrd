@@ -62,7 +62,8 @@ void main() {
   group('AiExecutionPlan', () {
     test('fromJson and toJson roundtrip preserves all fields accurately', () {
       const plan = AiExecutionPlan(
-        goalSummary: 'Create an interactive digital clock with 4 switchable styles',
+        goalSummary:
+            'Create an interactive digital clock with 4 switchable styles',
         widgetName: 'DigitalClockWidget',
         architectureType: 'statefulWidgetClass',
         stateFields: ['DateTime _now', 'Timer? _timer', 'int _styleIndex'],
@@ -83,14 +84,17 @@ void main() {
 
       expect(decoded, equals(plan));
       expect(decoded.toJson(), equals(json));
-      expect(decoded.placementStrategy, AiPlanPlacementStrategy.separateWidgetFile);
+      expect(decoded.placementStrategy,
+          AiPlanPlacementStrategy.separateWidgetFile);
       expect(
         () => decoded.stateFields.add('int _extra'),
         throwsUnsupportedError,
       );
     });
 
-    test('PascalCase sanitizer handles snake, kebab, spaces, accents, digits, and invalid inputs', () {
+    test(
+        'PascalCase sanitizer handles snake, kebab, spaces, accents, digits, and invalid inputs',
+        () {
       expect(
         AiExecutionPlan.sanitizeWidgetName('DigitalClockWidget'),
         'DigitalClockWidget',
@@ -133,8 +137,10 @@ void main() {
       );
     });
 
-    test('fromJson safely coerces malformed, missing, and snake_case JSON values', () {
-      final plan = AiExecutionPlan.fromJson({
+    test(
+        'fromJson safely coerces malformed, missing, and snake_case JSON values',
+        () {
+      final plan = AiExecutionPlan.fromJson(const {
         'goal_summary': 'Add a compact metrics card',
         'widget_name': '123_metrics-card!',
         'architecture_type': 'stateless_snippet',
@@ -171,7 +177,7 @@ void main() {
       expect(plan.visualAnchorDescription, 'Centered in body');
       expect(plan.insertionAnchorHint, 'center_body');
 
-      final emptyFallback = AiExecutionPlan.fromJson({
+      final emptyFallback = AiExecutionPlan.fromJson(const {
         'architectureType': 'totallyUnknownType',
         'placementStrategy': 'unknownPlace',
       });
@@ -241,9 +247,9 @@ class AppTheme {
 }
 ''');
 
-        final widgetsDir =
-            Directory(p.join(tempDir.path, 'lib', 'features', 'home', 'widgets'))
-              ..createSync(recursive: true);
+        final widgetsDir = Directory(
+            p.join(tempDir.path, 'lib', 'features', 'home', 'widgets'))
+          ..createSync(recursive: true);
         await File(p.join(widgetsDir.path, 'greeting_card.dart')).writeAsString(
           'class GreetingCard {}',
         );

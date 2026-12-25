@@ -62,16 +62,17 @@ class MarketplaceView extends ConsumerWidget {
                   children: [
                     Text(
                       tr('Modelos Oficiais do FLRD', 'Official FLRD Templates'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      tr('Pontos de partida oficiais e simples, um para cada situação. Em breve à venda.', 'Simple official starting points, one for each situation. Coming soon for purchase.') ,
-                      style: TextStyle(
+                      tr('Pontos de partida oficiais e simples, um para cada situação. Em breve à venda.',
+                          'Simple official starting points, one for each situation. Coming soon for purchase.'),
+                      style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
@@ -97,9 +98,13 @@ class MarketplaceView extends ConsumerWidget {
                     color: AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: tr('Buscar por nome, tag ou tech (ex.: SaaS, BLoC, Offline)...', 'Search by name, tag, or tech (e.g. SaaS, BLoC, Offline)...'),
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+                    hintText: tr(
+                        'Buscar por nome, tag ou tech (ex.: SaaS, BLoC, Offline)...',
+                        'Search by name, tag, or tech (e.g. SaaS, BLoC, Offline)...'),
+                    hintStyle: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 12),
+                    prefixIcon: const Icon(Icons.search_rounded,
+                        size: 16, color: AppColors.textMuted),
                     filled: true,
                     fillColor: AppColors.surface,
                     contentPadding: EdgeInsets.zero,
@@ -126,7 +131,8 @@ class MarketplaceView extends ConsumerWidget {
                 child: FilterChip(
                   label: Text(switch (category) {
                     'All' => tr('Todos', 'All'),
-                    'Whitelabel' => tr('Negócio de Serviço', 'Service Business'),
+                    'Whitelabel' =>
+                      tr('Negócio de Serviço', 'Service Business'),
                     _ => category,
                   }),
                   selected: isSelected,
@@ -134,12 +140,15 @@ class MarketplaceView extends ConsumerWidget {
                   selectedColor: AppColors.primary.withValues(alpha: 0.2),
                   backgroundColor: AppColors.surface,
                   labelStyle: TextStyle(
-                    color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   ),
                   side: BorderSide(
-                    color: isSelected ? AppColors.primary : AppColors.borderSubtle,
+                    color:
+                        isSelected ? AppColors.primary : AppColors.borderSubtle,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
@@ -163,15 +172,19 @@ class MarketplaceView extends ConsumerWidget {
             ),
             child: Center(
               child: Text(
-                tr('Nenhum template encontrado para os filtros selecionados.', 'No templates found for the selected filters.'),
-                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                tr('Nenhum template encontrado para os filtros selecionados.',
+                    'No templates found for the selected filters.'),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ),
           ),
         ] else ...[
           LayoutBuilder(
             builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth > 900 ? 3 : (constraints.maxWidth > 600 ? 2 : 1);
+              final crossAxisCount = constraints.maxWidth > 900
+                  ? 3
+                  : (constraints.maxWidth > 600 ? 2 : 1);
 
               return GridView.builder(
                 shrinkWrap: true,

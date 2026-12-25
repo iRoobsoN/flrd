@@ -107,7 +107,7 @@ class FlrdCli {
     final args = rest.where((a) => a != '--json').toList();
 
     if (args.contains('--help') || args.contains('-h')) {
-      return CliOutcome(exitCode: 0, stdoutText: '$_usage\n');
+      return const CliOutcome(exitCode: 0, stdoutText: '$_usage\n');
     }
 
     return switch (command) {

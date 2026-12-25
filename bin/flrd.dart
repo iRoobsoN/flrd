@@ -17,26 +17,66 @@ void main(List<String> arguments) async {
 
   void addSharedOptions(ArgParser p) {
     p
-      ..addOption('org', abbr: 'o', defaultsTo: 'com.example', help: 'Organization / Reverse domain identifier')
-      ..addOption('preset', abbr: 'p', defaultsTo: 'saas', allowed: ['saas', 'clean-lite', 'offline', 'boutique-service'], help: 'Architectural preset')
-      ..addOption('niche', defaultsTo: 'estetica', help: 'NichePack ID for boutique-service (estetica, barbearia_premium, odontologia, petshop, personal, psicologia)')
-      ..addOption('tenant-id', defaultsTo: '', help: 'Firestore tenantId for boutique-service (defaults to project name)')
-      ..addOption('firebase-project', defaultsTo: '', help: 'Optional Firebase project ID for .firebaserc and Hosting URL')
-      ..addOption('tenancy', defaultsTo: '', allowed: ['', 'local', 'single', 'multi'], help: 'Tenancy tier for boutique-service (local | single | multi)')
-      ..addOption('seed-mode', defaultsTo: 'rich_demo', allowed: ['rich_demo', 'catalog_only', 'empty_workspace'], help: 'Initial seed data for boutique-service (rich_demo | catalog_only | empty_workspace)')
-      ..addOption('billing-gateway', defaultsTo: 'both', allowed: ['both', 'asaas', 'stripe'], help: 'Cloud Functions billing webhook gateway (both | asaas | stripe)')
-      ..addOption('auth-mode', defaultsTo: 'demo', allowed: ['demo', 'prod'], help: 'Legacy alias for Firestore rules mode (demo | prod)')
-      ..addMultiOption('platforms', defaultsTo: const ['android', 'ios', 'web'], help: 'Comma-separated Flutter platforms (android,ios,web,windows,macos,linux)')
-      ..addOption('nav', abbr: 'n', defaultsTo: 'tabs', allowed: ['tabs', 'drawer', 'adaptive'], help: 'Navigation shell style')
+      ..addOption('org',
+          abbr: 'o',
+          defaultsTo: 'com.example',
+          help: 'Organization / Reverse domain identifier')
+      ..addOption('preset',
+          abbr: 'p',
+          defaultsTo: 'saas',
+          allowed: ['saas', 'clean-lite', 'offline', 'boutique-service'],
+          help: 'Architectural preset')
+      ..addOption('niche',
+          defaultsTo: 'estetica',
+          help:
+              'NichePack ID for boutique-service (estetica, barbearia_premium, odontologia, petshop, personal, psicologia)')
+      ..addOption('tenant-id',
+          defaultsTo: '',
+          help:
+              'Firestore tenantId for boutique-service (defaults to project name)')
+      ..addOption('firebase-project',
+          defaultsTo: '',
+          help: 'Optional Firebase project ID for .firebaserc and Hosting URL')
+      ..addOption('tenancy',
+          defaultsTo: '',
+          allowed: ['', 'local', 'single', 'multi'],
+          help: 'Tenancy tier for boutique-service (local | single | multi)')
+      ..addOption('seed-mode',
+          defaultsTo: 'rich_demo',
+          allowed: ['rich_demo', 'catalog_only', 'empty_workspace'],
+          help:
+              'Initial seed data for boutique-service (rich_demo | catalog_only | empty_workspace)')
+      ..addOption('billing-gateway',
+          defaultsTo: 'both',
+          allowed: ['both', 'asaas', 'stripe'],
+          help:
+              'Cloud Functions billing webhook gateway (both | asaas | stripe)')
+      ..addOption('auth-mode',
+          defaultsTo: 'demo',
+          allowed: ['demo', 'prod'],
+          help: 'Legacy alias for Firestore rules mode (demo | prod)')
+      ..addMultiOption('platforms',
+          defaultsTo: const ['android', 'ios', 'web'],
+          help:
+              'Comma-separated Flutter platforms (android,ios,web,windows,macos,linux)')
+      ..addOption('nav',
+          abbr: 'n',
+          defaultsTo: 'tabs',
+          allowed: ['tabs', 'drawer', 'adaptive'],
+          help: 'Navigation shell style')
       ..addOption('path', defaultsTo: '.', help: 'Target parent directory')
-      ..addMultiOption('permissions', help: 'Comma-separated permissions: camera,location,notifications,photos,biometrics')
-      ..addFlag('interactive', abbr: 'i', defaultsTo: false, help: 'Run interactive question wizard')
+      ..addMultiOption('permissions',
+          help:
+              'Comma-separated permissions: camera,location,notifications,photos,biometrics')
+      ..addFlag('interactive',
+          abbr: 'i', defaultsTo: false, help: 'Run interactive question wizard')
       ..addFlag('help', abbr: 'h', negatable: false, help: 'Show usage help');
   }
 
   final parser = ArgParser();
   addSharedOptions(parser);
-  parser.addFlag('version', abbr: 'v', negatable: false, help: 'Show FLRD version');
+  parser.addFlag('version',
+      abbr: 'v', negatable: false, help: 'Show FLRD version');
 
   final createCmd = parser.addCommand('create');
   addSharedOptions(createCmd);
@@ -44,7 +84,8 @@ void main(List<String> arguments) async {
   try {
     final results = parser.parse(arguments);
 
-    final isHelp = results['help'] == true || (results.command != null && results.command!['help'] == true);
+    final isHelp = results['help'] == true ||
+        (results.command != null && results.command!['help'] == true);
     if (isHelp) {
       _printBanner();
       _printHelp(parser);
@@ -97,11 +138,13 @@ void main(List<String> arguments) async {
       ),
     );
 
-    stdout.writeln('\n\x1B[1;36m⚙️  Executing FLRD Scaffolding Pipeline...\x1B[0m');
+    stdout.writeln(
+        '\n\x1B[1;36m⚙️  Executing FLRD Scaffolding Pipeline...\x1B[0m');
     stdout.writeln('   Project: \x1B[32m${config.projectName}\x1B[0m');
     stdout.writeln('   Org ID:  \x1B[32m${config.orgId}\x1B[0m');
     stdout.writeln('   Preset:  \x1B[35m${config.preset.name}\x1B[0m');
-    stdout.writeln('   Nav:     \x1B[33m${config.navigationStyle.title}\x1B[0m');
+    stdout
+        .writeln('   Nav:     \x1B[33m${config.navigationStyle.title}\x1B[0m');
     stdout.writeln('   Target:  \x1B[34m$targetLocation\x1B[0m\n');
 
     final generator = ProjectGenerator(
@@ -114,7 +157,8 @@ void main(List<String> arguments) async {
     if (success) {
       _printSuccessBox(config, targetLocation);
     } else {
-      stderr.writeln('\n\x1B[1;31m❌ Scaffolding encountered errors. See logs above.\x1B[0m\n');
+      stderr.writeln(
+          '\n\x1B[1;31m❌ Scaffolding encountered errors. See logs above.\x1B[0m\n');
       exit(1);
     }
   } catch (e) {
@@ -182,7 +226,8 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
   final seedModeStr = getOption<String>('seed-mode', 'rich_demo');
   final billingGatewayStr = getOption<String>('billing-gateway', 'both');
   final authModeStr = getOption<String>('auth-mode', 'demo');
-  final rawPlatforms = getOption<List<String>>('platforms', const ['android', 'ios', 'web']);
+  final rawPlatforms =
+      getOption<List<String>>('platforms', const ['android', 'ios', 'web']);
   final navStr = getOption<String>('nav', 'tabs');
   final org = getOption<String>('org', 'com.example');
   final path = getOption<String>('path', '.');
@@ -238,7 +283,14 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
     }
   }
 
-  final allowedPlatforms = const {'android', 'ios', 'web', 'windows', 'macos', 'linux'};
+  const allowedPlatforms = {
+    'android',
+    'ios',
+    'web',
+    'windows',
+    'macos',
+    'linux'
+  };
   final targetPlatforms = rawPlatforms
       .map((item) => item.trim().toLowerCase())
       .where(allowedPlatforms.contains)
@@ -268,15 +320,18 @@ ProjectConfig _buildConfigFromArgs(ArgResults results, String projectName) {
             !(results.command?.wasParsed('nav') ?? false)
         ? NavigationStyle.adaptiveRail
         : nav,
-    permissions: permissions.isEmpty ? {DevicePermission.notifications} : permissions,
-    targetPlatforms:
-        targetPlatforms.isEmpty ? const {'android', 'ios', 'web'} : targetPlatforms,
+    permissions:
+        permissions.isEmpty ? {DevicePermission.notifications} : permissions,
+    targetPlatforms: targetPlatforms.isEmpty
+        ? const {'android', 'ios', 'web'}
+        : targetPlatforms,
     seedMode: SeedMode.fromId(seedModeStr),
     nichePack: nichePack,
     firebaseConfig: firebaseConfig,
   );
   if (nichePack != null) {
-    return baseConfig.copyWith(seedColor: nichePack.branding.palette.primaryColor);
+    return baseConfig.copyWith(
+        seedColor: nichePack.branding.palette.primaryColor);
   }
   return baseConfig;
 }
@@ -310,10 +365,12 @@ Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
 
   // 3. Preset
   stdout.writeln('\n? Choose an Architectural Preset:');
-  stdout.writeln('  [1] SaaS / Indie Hacker (Riverpod + Supabase + Router Guards)');
+  stdout.writeln(
+      '  [1] SaaS / Indie Hacker (Riverpod + Supabase + Router Guards)');
   stdout.writeln('  [2] Clean-Lite (BLoC 8.x + Dio + GetIt DI)');
   stdout.writeln('  [3] Offline-First Utility (SQLite / Drift + Provider)');
-  stdout.writeln('  [4] Boutique Service OS (Whitelabel Multi-Nicho + Firestore + /#/agendar)');
+  stdout.writeln(
+      '  [4] Boutique Service OS (Whitelabel Multi-Nicho + Firestore + /#/agendar)');
   stdout.write('Enter choice [1]: ');
   final presetChoice = stdin.readLineSync()?.trim();
   PresetType preset = PresetType.saas;
@@ -324,13 +381,15 @@ Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
   NichePack? nichePack;
   var firebaseConfig = const FirebaseBlueprintConfig();
   if (preset == PresetType.boutiqueService) {
-    stdout.write('? Niche preset (estetica, barbearia_premium, odontologia, petshop, personal, psicologia) [estetica]: ');
+    stdout.write(
+        '? Niche preset (estetica, barbearia_premium, odontologia, petshop, personal, psicologia) [estetica]: ');
     final nicheInput = stdin.readLineSync()?.trim();
     nichePack = NichePack.byId(nicheInput);
     stdout.write('? Firestore tenantId [$name]: ');
     final tenantInput = stdin.readLineSync()?.trim();
     firebaseConfig = FirebaseBlueprintConfig(
-      tenantId: (tenantInput != null && tenantInput.isNotEmpty) ? tenantInput : name,
+      tenantId:
+          (tenantInput != null && tenantInput.isNotEmpty) ? tenantInput : name,
     );
   }
 
@@ -338,7 +397,8 @@ Future<ProjectConfig> _runInteractiveWizard(String? prefillName) async {
   stdout.writeln('\n? Choose a Navigation Layout:');
   stdout.writeln('  [1] Modern Tabs (Bottom Navigation Bar)');
   stdout.writeln('  [2] Navigation Drawer');
-  stdout.writeln('  [3] Adaptive Shell (Tabs on Mobile, Rail on Desktop/Tablet)');
+  stdout
+      .writeln('  [3] Adaptive Shell (Tabs on Mobile, Rail on Desktop/Tablet)');
   stdout.write('Enter choice [1]: ');
   final navChoice = stdin.readLineSync()?.trim();
   NavigationStyle nav = NavigationStyle.tabs;

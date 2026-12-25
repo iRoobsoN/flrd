@@ -25,7 +25,8 @@ void main() {
   );
 
   group('RouteNodeCard Fluid Drag & Cursor Tests', () {
-    testWidgets('Displays grab cursor initially and grabbing cursor during drag',
+    testWidgets(
+        'Displays grab cursor initially and grabbing cursor during drag',
         (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -46,25 +47,30 @@ void main() {
       );
 
       // Initially grab cursor
-      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor, SystemMouseCursors.grab);
+      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor,
+          SystemMouseCursors.grab);
 
       // Start drag gesture and move past touch slop
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       await gesture.moveBy(const Offset(25, 25));
       await tester.pump();
 
       // During drag: grabbing cursor
-      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor, SystemMouseCursors.grabbing);
+      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor,
+          SystemMouseCursors.grabbing);
 
       // End drag gesture
       await gesture.up();
       await tester.pump();
 
       // Returns to grab cursor
-      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor, SystemMouseCursors.grab);
+      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor,
+          SystemMouseCursors.grab);
     });
 
-    testWidgets('Triggers onDragStart, onDragUpdate, onDrag, and onDragEnd callbacks',
+    testWidgets(
+        'Triggers onDragStart, onDragUpdate, onDrag, and onDragEnd callbacks',
         (tester) async {
       bool dragStarted = false;
       bool dragEnded = false;
@@ -88,7 +94,8 @@ void main() {
       );
       await tester.pump();
 
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       // First move exceeds drag touch slop to trigger onPanStart
       await gesture.moveBy(const Offset(20, 20));
       await tester.pump();
@@ -125,7 +132,8 @@ void main() {
       );
       await tester.pump();
 
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       await gesture.moveBy(const Offset(25, 25));
       await tester.pump();
 
@@ -137,7 +145,8 @@ void main() {
         of: find.byType(RouteNodeCard),
         matching: find.byType(MouseRegion),
       );
-      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor, SystemMouseCursors.grab);
+      expect(tester.widget<MouseRegion>(nodeCardMouseRegion).cursor,
+          SystemMouseCursors.grab);
     });
 
     testWidgets('Eliminates 150ms animation lag during drag with Duration.zero',
@@ -156,16 +165,19 @@ void main() {
       await tester.pump();
 
       // In idle state, duration is 150ms
-      final idleContainer = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final idleContainer =
+          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
       expect(idleContainer.duration, const Duration(milliseconds: 150));
 
       // Start drag and move past touch slop
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       await gesture.moveBy(const Offset(25, 25));
       await tester.pump();
 
       // During drag, duration is Duration.zero to prevent lag
-      final draggingContainer = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final draggingContainer =
+          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
       expect(draggingContainer.duration, Duration.zero);
 
       // Release drag
@@ -173,7 +185,8 @@ void main() {
       await tester.pump();
 
       // Returns to 150ms
-      final releasedContainer = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final releasedContainer =
+          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
       expect(releasedContainer.duration, const Duration(milliseconds: 150));
     });
 
@@ -192,17 +205,20 @@ void main() {
       );
       await tester.pump();
 
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       await gesture.moveBy(const Offset(25, 25));
       await tester.pump();
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final container =
+          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
       final decoration = container.decoration as BoxDecoration;
 
       // Elevated shadow has blurRadius: 24
       expect(decoration.boxShadow, isNotNull);
       expect(
-        decoration.boxShadow!.any((s) => s.blurRadius == 24 && s.spreadRadius == 2),
+        decoration.boxShadow!
+            .any((s) => s.blurRadius == 24 && s.spreadRadius == 2),
         isTrue,
       );
 
@@ -230,11 +246,13 @@ void main() {
       );
       await tester.pump();
 
-      final gesture = await tester.startGesture(tester.getCenter(find.byType(RouteNodeCard)));
+      final gesture = await tester
+          .startGesture(tester.getCenter(find.byType(RouteNodeCard)));
       await gesture.moveBy(const Offset(25, 25));
       await tester.pump();
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final container =
+          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
       final decoration = container.decoration as BoxDecoration;
 
       expect(decoration.boxShadow, isNotNull);
@@ -249,7 +267,8 @@ void main() {
   });
 
   group('InteractiveViewer Pan Disabling during Node Drag Tests', () {
-    testWidgets('Disables InteractiveViewer pan when node drag begins and re-enables on end',
+    testWidgets(
+        'Disables InteractiveViewer pan when node drag begins and re-enables on end',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -282,11 +301,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Initially, InteractiveViewer.panEnabled must be true
-      final ivInitial = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+      final ivInitial =
+          tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       expect(ivInitial.panEnabled, isTrue);
 
       // Start drag on a RouteNodeCard and move to activate drag
-      final cardFinder = find.widgetWithText(RouteNodeCard, 'Splash & AuthGuard');
+      final cardFinder =
+          find.widgetWithText(RouteNodeCard, 'Splash & AuthGuard');
       final gesture = await tester.startGesture(tester.getCenter(cardFinder));
       await gesture.moveBy(const Offset(30, 30));
       await tester.pump();
@@ -294,7 +315,8 @@ void main() {
       await tester.pump();
 
       // During drag: panEnabled is FALSE to avoid gesture conflict
-      final ivDuringDrag = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+      final ivDuringDrag =
+          tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       expect(ivDuringDrag.panEnabled, isFalse);
 
       // Release drag
@@ -302,13 +324,15 @@ void main() {
       await tester.pump();
 
       // Post-drag: panEnabled is restored to TRUE
-      final ivPostDrag = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+      final ivPostDrag =
+          tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       expect(ivPostDrag.panEnabled, isTrue);
     });
   });
 
   group('Scale-Compensated Motion & Boundary Clamping Tests', () {
-    test('Calculates zoom-compensated delta accurately at various zoom levels', () {
+    test('Calculates zoom-compensated delta accurately at various zoom levels',
+        () {
       // Scale 1.0 (identity)
       final matrix1 = Matrix4.identity();
       final scale1 = matrix1.getMaxScaleOnAxis().clamp(0.2, 5.0);
@@ -318,32 +342,34 @@ void main() {
       expect(canvasDelta1, const Offset(10, 20));
 
       // Zoom In: Scale 2.0 (canvas moves half as many units for the same screen pointer motion)
-      final matrix2 = Matrix4.identity()..scale(2.0, 2.0);
+      final matrix2 = Matrix4.identity()..scaleByDouble(2.0, 2.0, 2.0, 1);
       final scale2 = matrix2.getMaxScaleOnAxis().clamp(0.2, 5.0);
       expect(scale2, 2.0);
       final canvasDelta2 = delta1 / scale2;
       expect(canvasDelta2, const Offset(5, 10));
 
       // Zoom Out: Scale 0.5 (canvas moves double units)
-      final matrix3 = Matrix4.identity()..scale(0.5, 0.5);
+      final matrix3 = Matrix4.identity()..scaleByDouble(0.5, 0.5, 0.5, 1);
       final scale3 = matrix3.getMaxScaleOnAxis().clamp(0.2, 5.0);
       expect(scale3, 0.5);
       final canvasDelta3 = delta1 / scale3;
       expect(canvasDelta3, const Offset(20, 40));
 
       // Extreme Scale Clamp Check (min 0.2, max 5.0)
-      final matrixMin = Matrix4.identity()..scale(0.05, 0.05);
+      final matrixMin = Matrix4.identity()..scaleByDouble(0.05, 0.05, 0.05, 1);
       expect(matrixMin.getMaxScaleOnAxis().clamp(0.2, 5.0), 0.2);
 
-      final matrixMax = Matrix4.identity()..scale(10.0, 10.0);
+      final matrixMax = Matrix4.identity()..scaleByDouble(10.0, 10.0, 10.0, 1);
       expect(matrixMax.getMaxScaleOnAxis().clamp(0.2, 5.0), 5.0);
     });
 
-    test('Clamps node position within canvas boundary rules (dx: 20..1530, dy: 20..780)', () {
+    test(
+        'Clamps node position within canvas boundary rules (dx: 20..1530, dy: 20..780)',
+        () {
       const minX = 20.0;
       const maxX = 1800.0 - 270.0; // 1530.0
       const minY = 20.0;
-      const maxY = 900.0 - 120.0;  // 780.0
+      const maxY = 900.0 - 120.0; // 780.0
 
       expect(maxX, 1530.0);
       expect(maxY, 780.0);
@@ -370,7 +396,8 @@ void main() {
       expect(pos3, const Offset(1530.0, 780.0));
     });
 
-    testWidgets('Dragging RouteNodeCard in AppStudioScreen updates node position in studioProvider',
+    testWidgets(
+        'Dragging RouteNodeCard in AppStudioScreen updates node position in studioProvider',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -427,7 +454,8 @@ void main() {
       expect(updatedNode.position.dy, closeTo(initialPos.dy + 30, 0.5));
     });
 
-    testWidgets('Dragging node on infinite canvas moves without clamp restrictions',
+    testWidgets(
+        'Dragging node on infinite canvas moves without clamp restrictions',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -496,8 +524,10 @@ void main() {
           .read(studioProvider)
           .nodes
           .firstWhere((n) => n.id == loginNode.id);
-      expect(updatedLogin.position.dx, closeTo(loginNode.position.dx - 3000, 1.0));
-      expect(updatedLogin.position.dy, closeTo(loginNode.position.dy - 3000, 1.0));
+      expect(
+          updatedLogin.position.dx, closeTo(loginNode.position.dx - 3000, 1.0));
+      expect(
+          updatedLogin.position.dy, closeTo(loginNode.position.dy - 3000, 1.0));
     });
 
     testWidgets('Drag motion is compensated when canvas zoom level changes',
@@ -592,10 +622,13 @@ void main() {
   });
 
   group('Flowchart Rendering Performance & Zoom Readout Tests', () {
-    test('ViewportDotGridPainter keeps dot count bounded across extreme zoom levels', () {
+    test(
+        'ViewportDotGridPainter keeps dot count bounded across extreme zoom levels',
+        () {
       const fullHd = Size(1920, 1080);
       for (final scale in const [0.1, 0.25, 0.5, 1.0, 2.0, 2.5]) {
-        final step = ViewportDotGridPainter.effectiveScreenSpacing(scale: scale);
+        final step =
+            ViewportDotGridPainter.effectiveScreenSpacing(scale: scale);
         expect(step, greaterThanOrEqualTo(16.0));
         final count = ViewportDotGridPainter.estimateDotCount(
           viewportSize: fullHd,

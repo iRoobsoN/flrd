@@ -20,7 +20,7 @@ void main() {
       const size = Size(1280, 720);
       final offsets = DotGridPainter.visibleDotOffsets(
         size,
-        Matrix4.identity()..translate(-500.0, -300.0),
+        Matrix4.identity()..translateByDouble(-500.0, -300.0, 0, 1),
       );
 
       for (final offset in offsets) {
@@ -32,7 +32,7 @@ void main() {
     test('zooming far out coarsens the grid instead of exploding', () {
       final offsets = DotGridPainter.visibleDotOffsets(
         const Size(1600, 900),
-        Matrix4.identity()..scale(0.1),
+        Matrix4.identity()..scaleByDouble(0.1, 0.1, 0.1, 1),
       );
 
       // Without coarsening this would be ~180k sub-pixel dots.
@@ -46,7 +46,7 @@ void main() {
       );
       final panned = DotGridPainter.visibleDotOffsets(
         const Size(280, 280),
-        Matrix4.identity()..translate(10.0, 0.0),
+        Matrix4.identity()..translateByDouble(10.0, 0.0, 0, 1),
       );
 
       expect(panned.first.dx, base.first.dx + 10);
@@ -68,8 +68,8 @@ void main() {
     expect(find.byType(DotGridBackground), findsOneWidget);
 
     controller.value = Matrix4.identity()
-      ..translate(-120.0, -60.0)
-      ..scale(1.5);
+      ..translateByDouble(-120.0, -60.0, 0, 1)
+      ..scaleByDouble(1.5, 1.5, 1.5, 1);
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

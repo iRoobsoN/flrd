@@ -154,7 +154,8 @@ class DiagnosticCodeFixService {
 
     final combinedText = '${affectedLocation ?? ''}\n${crashLogs.join('\n')}';
     final lowerCombined = combinedText.toLowerCase();
-    final candidateRelPaths = <({String relPath, int? targetLine, bool deepFocal})>[];
+    final candidateRelPaths =
+        <({String relPath, int? targetLine, bool deepFocal})>[];
     final seenPaths = <String>{};
 
     void addCandidate(
@@ -365,7 +366,8 @@ class DiagnosticCodeFixService {
     );
 
     if (analysis.patches.isEmpty &&
-        diagnostic.issueType != AndroidBuildIssueType.vulkanAdrenoPipelineCrash &&
+        diagnostic.issueType !=
+            AndroidBuildIssueType.vulkanAdrenoPipelineCrash &&
         diagnostic.issueType !=
             AndroidBuildIssueType.nativeCrashSigsegvOrSigabrt) {
       return diagnostic;
@@ -410,7 +412,8 @@ class DiagnosticCodeFixService {
         );
 
     final joined = crashLogs.join('\n');
-    final lower = '$issueTitle\n$joined\n${affectedLocation ?? ''}'.toLowerCase();
+    final lower =
+        '$issueTitle\n$joined\n${affectedLocation ?? ''}'.toLowerCase();
     final filesNote = context.inspectedFiles.isNotEmpty
         ? context.inspectedFiles.map((f) => '`$f`').join(', ')
         : 'nenhum arquivo fonte local lido';
@@ -468,9 +471,12 @@ class DiagnosticCodeFixService {
         )
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• **Libere recursos antes de nova alocação:** Descarregue o contexto/modelo anterior (`free`/`release`) antes de carregar outro modelo ou rodar `img2img`.')
-        ..writeln('• **Reduza o consumo de memória:** Diminua resolução (`512x512`), `batch_size = 1`, `n_ctx` menor ou use quantização `Q4_K_M`/`Q4_0`.')
-        ..writeln('• **Bitmaps no Android (Kotlin/Java):** Use `BitmapFactory.Options().inSampleSize` para redimensionar antes de enviar buffers via JNI e chame `bitmap.recycle()`.');
+        ..writeln(
+            '• **Libere recursos antes de nova alocação:** Descarregue o contexto/modelo anterior (`free`/`release`) antes de carregar outro modelo ou rodar `img2img`.')
+        ..writeln(
+            '• **Reduza o consumo de memória:** Diminua resolução (`512x512`), `batch_size = 1`, `n_ctx` menor ou use quantização `Q4_K_M`/`Q4_0`.')
+        ..writeln(
+            '• **Bitmaps no Android (Kotlin/Java):** Use `BitmapFactory.Options().inSampleSize` para redimensionar antes de enviar buffers via JNI e chame `bitmap.recycle()`.');
       return AppFixAnalysisResult(
         explanationMarkdown: buffer.toString().trimRight(),
         patches: patches,
@@ -503,9 +509,12 @@ class DiagnosticCodeFixService {
       buffer
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• **Cheque retornos nulos em C++/JNI:** Nunca desreferencie contexto/modelo/pipeline sem validar `if (ctx == nullptr || results[0].data == nullptr) return ...;`.')
-        ..writeln('• **Proteja fronteira JNI:** Valide `GetStringUTFChars` / `GetByteArrayElements`, verifique `env->ExceptionCheck()` e capture `std::exception` em `try/catch` antes de retornar ao Kotlin.')
-        ..writeln('• **Sincronização de Threads:** Garanta que apenas uma chamada nativa use o mesmo contexto por vez (`std::mutex`) e nunca libere memória enquanto uma worker thread ainda a utiliza.');
+        ..writeln(
+            '• **Cheque retornos nulos em C++/JNI:** Nunca desreferencie contexto/modelo/pipeline sem validar `if (ctx == nullptr || results[0].data == nullptr) return ...;`.')
+        ..writeln(
+            '• **Proteja fronteira JNI:** Valide `GetStringUTFChars` / `GetByteArrayElements`, verifique `env->ExceptionCheck()` e capture `std::exception` em `try/catch` antes de retornar ao Kotlin.')
+        ..writeln(
+            '• **Sincronização de Threads:** Garanta que apenas uma chamada nativa use o mesmo contexto por vez (`std::mutex`) e nunca libere memória enquanto uma worker thread ainda a utiliza.');
       return AppFixAnalysisResult(
         explanationMarkdown: buffer.toString().trimRight(),
         patches: patches,
@@ -518,12 +527,16 @@ class DiagnosticCodeFixService {
       final code = codeMatch?.group(0) ?? 'INSTALL_FAILED';
       buffer
         ..writeln('**1. Causa Raiz:**')
-        ..writeln('O gerenciador de pacotes do Android rejeitou a instalação do APK com `$code`.')
+        ..writeln(
+            'O gerenciador de pacotes do Android rejeitou a instalação do APK com `$code`.')
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• Para `VERSION_DOWNGRADE` ou `UPDATE_INCOMPATIBLE`: execute `adb uninstall <seu.applicationId>` e relance.')
-        ..writeln('• Para `INSUFFICIENT_STORAGE`: libere espaço no aparelho e evite embutir modelos gigantes dentro de `assets/` do APK.')
-        ..writeln('• Para `NO_MATCHING_ABIS`: confira `ndk { abiFilters "arm64-v8a" }` no `android/app/build.gradle`.');
+        ..writeln(
+            '• Para `VERSION_DOWNGRADE` ou `UPDATE_INCOMPATIBLE`: execute `adb uninstall <seu.applicationId>` e relance.')
+        ..writeln(
+            '• Para `INSUFFICIENT_STORAGE`: libere espaço no aparelho e evite embutir modelos gigantes dentro de `assets/` do APK.')
+        ..writeln(
+            '• Para `NO_MATCHING_ABIS`: confira `ndk { abiFilters "arm64-v8a" }` no `android/app/build.gradle`.');
       return AppFixAnalysisResult(
         explanationMarkdown: buffer.toString().trimRight(),
         patches: patches,
@@ -536,12 +549,16 @@ class DiagnosticCodeFixService {
         lower.contains('device offline')) {
       buffer
         ..writeln('**1. Causa Raiz:**')
-        ..writeln('A sessão ADB perdeu comunicação com o dispositivo físico ou emulador durante o deploy/execução.')
+        ..writeln(
+            'A sessão ADB perdeu comunicação com o dispositivo físico ou emulador durante o deploy/execução.')
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• Troque para uma porta USB direta (sem hub), verifique o cabo e desbloqueie a tela do celular.')
-        ..writeln('• Confirme modo USB **Transferência de arquivos (MTP)** e **Depuração USB** ativa.')
-        ..writeln('• Clique em **"Re-detectar & Rodar"** para atualizar o serial ADB e relançar.');
+        ..writeln(
+            '• Troque para uma porta USB direta (sem hub), verifique o cabo e desbloqueie a tela do celular.')
+        ..writeln(
+            '• Confirme modo USB **Transferência de arquivos (MTP)** e **Depuração USB** ativa.')
+        ..writeln(
+            '• Clique em **"Re-detectar & Rodar"** para atualizar o serial ADB e relançar.');
       return AppFixAnalysisResult(
         explanationMarkdown: buffer.toString().trimRight(),
         patches: patches,
@@ -563,8 +580,10 @@ class DiagnosticCodeFixService {
         )
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• Verifique uso de operador `!` em valores possivelmente nulos, acesso a índices vazios (`RangeError`) ou `setState` após `dispose` (`if (!mounted) return;`).')
-        ..writeln('• Envolva chamadas assíncronas externas (I/O, canais nativos `MethodChannel`, HTTP) em blocos `try { ... } catch (e) { ... }` com feedback seguro na UI.');
+        ..writeln(
+            '• Verifique uso de operador `!` em valores possivelmente nulos, acesso a índices vazios (`RangeError`) ou `setState` após `dispose` (`if (!mounted) return;`).')
+        ..writeln(
+            '• Envolva chamadas assíncronas externas (I/O, canais nativos `MethodChannel`, HTTP) em blocos `try { ... } catch (e) { ... }` com feedback seguro na UI.');
       if (dartSnippet.key.isNotEmpty) {
         final previewLines = dartSnippet.value.split('\n').take(18).join('\n');
         buffer
@@ -623,7 +642,8 @@ class DiagnosticCodeFixService {
         final dartFile = dartErrorMatch?.group(1)?.replaceAll('\\', '/') ??
             'lib/core/theme/app_theme.dart';
         buffer
-          ..writeln('**1. Causa Raiz (Conflito `google_fonts` × `material_ui`):**')
+          ..writeln(
+              '**1. Causa Raiz (Conflito `google_fonts` × `material_ui`):**')
           ..writeln(
             'A compilação Dart falhou em `$dartFile` porque `GoogleFonts.*TextTheme(...)` tentou trocar `TextTheme` entre `package:flutter/src/material/text_theme.dart` (`TextTheme/*1*/`) e `package:material_ui/src/text_theme.dart` (`TextTheme/*2*/`).',
           )
@@ -703,12 +723,16 @@ class DiagnosticCodeFixService {
 
     buffer
       ..writeln('**1. Causa Raiz:**')
-      ..writeln('Falha detectada durante o ciclo de build/execução Android: `$issueTitle`.')
+      ..writeln(
+          'Falha detectada durante o ciclo de build/execução Android: `$issueTitle`.')
       ..writeln()
       ..writeln('**2. Passos Recomendados:**')
-      ..writeln('• Revise as últimas linhas do console e valide o ambiente (JDK 17, Android SDK, CMake/Ninja/MSVC).')
-      ..writeln('• Execute `flutter clean` se caches antigos de Gradle/CMake estiverem persistindo.')
-      ..writeln('• Configure uma chave Gemini em Configurações/IA para análise contextual avançada.');
+      ..writeln(
+          '• Revise as últimas linhas do console e valide o ambiente (JDK 17, Android SDK, CMake/Ninja/MSVC).')
+      ..writeln(
+          '• Execute `flutter clean` se caches antigos de Gradle/CMake estiverem persistindo.')
+      ..writeln(
+          '• Configure uma chave Gemini em Configurações/IA para análise contextual avançada.');
     return AppFixAnalysisResult(
       explanationMarkdown: buffer.toString().trimRight(),
       patches: patches,
@@ -760,8 +784,7 @@ class DiagnosticCodeFixService {
       for (final m in pattern.allMatches(normalized)) {
         if (m.start < lastPatchedEnd) continue;
 
-        final closeParenIdx =
-            _findMatchingClosingParen(normalized, m.end - 1);
+        final closeParenIdx = _findMatchingClosingParen(normalized, m.end - 1);
         if (closeParenIdx == null) continue;
 
         var afterIdx = closeParenIdx + 1;
@@ -885,7 +908,8 @@ class DiagnosticCodeFixService {
       final rawReplace = '$prefixOp$requiredInt$suffixComment';
       final expandedStart =
           _expandPrecedingLinesUntilUnique(normalized, match.start, match.end);
-      final lineContextPrefix = normalized.substring(expandedStart, match.start);
+      final lineContextPrefix =
+          normalized.substring(expandedStart, match.start);
 
       outPatches.add(
         DiagnosticFilePatch(
@@ -975,7 +999,8 @@ class DiagnosticCodeFixService {
         cursor = cursor - 1;
         final lineStart = source.lastIndexOf('\n', cursor > 0 ? cursor - 1 : 0);
         cursor = lineStart == -1 ? 0 : lineStart + 1;
-        if (_countOccurrences(source, source.substring(cursor, endOffset)) <= 1) {
+        if (_countOccurrences(source, source.substring(cursor, endOffset)) <=
+            1) {
           return cursor;
         }
       }
@@ -1013,7 +1038,8 @@ class DiagnosticCodeFixService {
     final parsedPatches = <DiagnosticFilePatch>[];
 
     if (match != null) {
-      cleanedMarkdown = rawAiText.replaceRange(match.start, match.end, '').trim();
+      cleanedMarkdown =
+          rawAiText.replaceRange(match.start, match.end, '').trim();
       final jsonStr = match.group(1) ?? '';
       try {
         final decoded = jsonDecode(jsonStr);
@@ -1077,7 +1103,8 @@ class DiagnosticCodeFixService {
     return filterValidPatches(projectPath: projectPath, patches: combined);
   }
 
-  static ({String matchedSearch, String normalizedReplace})? _resolveLineEndingMatch(
+  static ({String matchedSearch, String normalizedReplace})?
+      _resolveLineEndingMatch(
     String fileContent,
     DiagnosticFilePatch patch,
   ) {
@@ -1309,7 +1336,8 @@ class DiagnosticCodeFixService {
       const ['ggml-vulkan.cpp'],
     );
     for (final vkFile in vulkanFiles) {
-      final relVk = p.relative(vkFile.path, from: projectPath).replaceAll('\\', '/');
+      final relVk =
+          p.relative(vkFile.path, from: projectPath).replaceAll('\\', '/');
       final vkSrc = _safeRead(vkFile, maxBytes: 2 * 1024 * 1024);
       if (vkSrc == null) continue;
 
@@ -1357,10 +1385,8 @@ class DiagnosticCodeFixService {
       }
 
       // Check Qualcomm Adreno cooperative matrix blacklist
-      const amdDefaultSwitch =
-          'default:\n        return true;';
-      const amdDefaultSwitchCrlf =
-          'default:\r\n        return true;';
+      const amdDefaultSwitch = 'default:\n        return true;';
+      const amdDefaultSwitchCrlf = 'default:\r\n        return true;';
       if (vkSrc.contains('ggml_vk_khr_cooperative_matrix_support') &&
           !vkSrc.contains('case VK_VENDOR_ID_QUALCOMM') &&
           (vkSrc.contains(amdDefaultSwitch) ||
@@ -1458,7 +1484,9 @@ class DiagnosticCodeFixService {
       // Build safe, non-overlapping patch(es) for cpp & kt when anchors match
       if (hasImg2ImgMismatch && ktSrc != null && mainKtFile != null) {
         _tryBuildCoordinatedImg2ImgPatches(
-          relKt: p.relative(mainKtFile.path, from: projectPath).replaceAll('\\', '/'),
+          relKt: p
+              .relative(mainKtFile.path, from: projectPath)
+              .replaceAll('\\', '/'),
           ktSrc: ktSrc,
           relCpp: relCpp,
           cppSrc: cppSrc,
@@ -1483,7 +1511,8 @@ class DiagnosticCodeFixService {
       );
     }
 
-    final report = StringBuffer()..writeln('**1. Causa Raiz Exata Detectada no Código:**');
+    final report = StringBuffer()
+      ..writeln('**1. Causa Raiz Exata Detectada no Código:**');
     if (findings.isEmpty) {
       report
         ..writeln(
@@ -1493,9 +1522,12 @@ class DiagnosticCodeFixService {
         )
         ..writeln()
         ..writeln('**2. Correções Recomendadas:**')
-        ..writeln('• Defina `GGML_VK_DISABLE_COOPMAT=1`, `GGML_VK_DISABLE_COOPMAT2=1` e `GGML_VK_DISABLE_F16=1` (ou `GGML_VULKAN_COOPMAT=OFF` / fallback em CPU) antes de inicializar o contexto Vulkan nativo.')
-        ..writeln('• Habilite `diffusion_conv_direct = true` / `vae_conv_direct = true` e propague falhas de pipeline via `c.get()`.')
-        ..writeln('• Valide dimensões múltiplas de 64 (ex.: `512x512`) e checagem de ponteiros `VK_NULL_HANDLE` / `results[0].data`.');
+        ..writeln(
+            '• Defina `GGML_VK_DISABLE_COOPMAT=1`, `GGML_VK_DISABLE_COOPMAT2=1` e `GGML_VK_DISABLE_F16=1` (ou `GGML_VULKAN_COOPMAT=OFF` / fallback em CPU) antes de inicializar o contexto Vulkan nativo.')
+        ..writeln(
+            '• Habilite `diffusion_conv_direct = true` / `vae_conv_direct = true` e propague falhas de pipeline via `c.get()`.')
+        ..writeln(
+            '• Valide dimensões múltiplas de 64 (ex.: `512x512`) e checagem de ponteiros `VK_NULL_HANDLE` / `results[0].data`.');
     } else {
       for (final f in findings) {
         report.writeln(f);
@@ -1539,7 +1571,8 @@ class DiagnosticCodeFixService {
         outPatches.add(
           DiagnosticFilePatch(
             relativePath: relCpp,
-            description: 'Validar results[0].data == nullptr antes de copiar pixels',
+            description:
+                'Validar results[0].data == nullptr antes de copiar pixels',
             searchText: isCrlf
                 ? 'if (results == nullptr) {\r\n        LOGE("Falha ao gerar a imagem!");\r\n        free_sd_ctx(sd_ctx);\r\n        return env->NewByteArray(0);\r\n    }'
                 : 'if (results == nullptr) {\n        LOGE("Falha ao gerar a imagem!");\n        free_sd_ctx(sd_ctx);\n        return env->NewByteArray(0);\n    }',
@@ -1628,7 +1661,8 @@ class DiagnosticCodeFixService {
       );
 
       final callBlock = ktCallMatch.group(0)!;
-      if (callBlock.contains('val imageBytes = processarGGUF(modelPath, prompt, negativePrompt, steps, cfgScale, seed, width, height)')) {
+      if (callBlock.contains(
+          'val imageBytes = processarGGUF(modelPath, prompt, negativePrompt, steps, cfgScale, seed, width, height)')) {
         var updatedCall = callBlock.replaceFirst(
           'val height = call.argument<Int>("height") ?: 512',
           'val height = call.argument<Int>("height") ?: 512\n                val initImagePath = call.argument<String>("initImagePath") ?: ""\n                val maskImagePath = call.argument<String>("maskImagePath") ?: ""\n                val denoisingStrength = call.argument<Number>("denoisingStrength")?.toFloat() ?: 0.7f',
@@ -1664,7 +1698,8 @@ class DiagnosticCodeFixService {
         outPatches.add(
           DiagnosticFilePatch(
             relativePath: relCpp,
-            description: 'Adicionar headers <stdlib.h> e <vector> para buffers e setenv Vulkan',
+            description:
+                'Adicionar headers <stdlib.h> e <vector> para buffers e setenv Vulkan',
             searchText: includeMatch.group(0)!,
             replaceText:
                 '#include <jni.h>\n#include <stdlib.h>\n#include <string>\n#include <vector>\n#include <android/log.h>\n#include "stable-diffusion.cpp/include/stable-diffusion.h"',
@@ -1672,7 +1707,8 @@ class DiagnosticCodeFixService {
         );
       }
 
-      final fnNameMatch = RegExp(r'Java_[A-Za-z0-9_]+').firstMatch(fnMatch.group(0)!);
+      final fnNameMatch =
+          RegExp(r'Java_[A-Za-z0-9_]+').firstMatch(fnMatch.group(0)!);
       final fnName = fnNameMatch?.group(0) ??
           'Java_com_example_snapia_MainActivity_processarGGUF';
 
@@ -1799,7 +1835,8 @@ $fnName(
     required List<DiagnosticFilePatch> outPatches,
   }) {
     if (missingDisableF16 && cppSrc.contains('sd_ctx_params_t ctx_params;')) {
-      if (!cppSrc.contains('<stdlib.h>') && cppSrc.contains('#include <jni.h>')) {
+      if (!cppSrc.contains('<stdlib.h>') &&
+          cppSrc.contains('#include <jni.h>')) {
         outPatches.add(
           DiagnosticFilePatch(
             relativePath: relCpp,
@@ -1810,7 +1847,8 @@ $fnName(
         );
       }
 
-      const initNeedle = 'sd_ctx_params_t ctx_params;\n    sd_ctx_params_init(&ctx_params);';
+      const initNeedle =
+          'sd_ctx_params_t ctx_params;\n    sd_ctx_params_init(&ctx_params);';
       const initNeedleCrlf =
           'sd_ctx_params_t ctx_params;\r\n    sd_ctx_params_init(&ctx_params);';
       if (cppSrc.contains(initNeedle) || cppSrc.contains(initNeedleCrlf)) {
@@ -1845,7 +1883,8 @@ $fnName(
         outPatches.add(
           DiagnosticFilePatch(
             relativePath: relCpp,
-            description: 'Preservar quantização original do GGUF (SD_TYPE_COUNT padrão)',
+            description:
+                'Preservar quantização original do GGUF (SD_TYPE_COUNT padrão)',
             searchText: cppSrc.contains(q8LineCrlf) ? q8LineCrlf : q8Line,
             replaceText:
                 '    // ctx_params.wtype mantido como SD_TYPE_COUNT para respeitar o GGUF\n',
@@ -1863,7 +1902,8 @@ $fnName(
         outPatches.add(
           DiagnosticFilePatch(
             relativePath: relCpp,
-            description: 'Evitar SIGSEGV verificando results[0].data == nullptr',
+            description:
+                'Evitar SIGSEGV verificando results[0].data == nullptr',
             searchText:
                 cppSrc.contains(nullBlockCrlf) ? nullBlockCrlf : nullBlock,
             replaceText:
@@ -1924,9 +1964,8 @@ $fnName(
               lowerName == 'tests') {
             continue;
           }
-          final relDepth = p
-              .split(p.relative(entity.path, from: cppDir.path))
-              .length;
+          final relDepth =
+              p.split(p.relative(entity.path, from: cppDir.path)).length;
           if (relDepth <= 5) {
             visitedDirs.add(entity);
           }
@@ -1944,7 +1983,8 @@ $fnName(
       final dir = Directory(p.join(cleanRoot, rel));
       if (!dir.existsSync()) continue;
       try {
-        for (final entity in dir.listSync(recursive: true, followLinks: false)) {
+        for (final entity
+            in dir.listSync(recursive: true, followLinks: false)) {
           if (entity is File && p.basename(entity.path) == 'CMakeCache.txt') {
             candidates.add(entity);
           }
@@ -1997,7 +2037,9 @@ $fnName(
         scanned++;
         final lowerName = p.basename(entity.path).toLowerCase();
         if (entity is Directory) {
-          if (lowerName == '.git' || lowerName == 'build' || lowerName == '.cxx') {
+          if (lowerName == '.git' ||
+              lowerName == 'build' ||
+              lowerName == '.cxx') {
             continue;
           }
           queue.add(entity);
@@ -2088,9 +2130,7 @@ $fnName(
         numbered.add('$marker ${i + 1}: ${lines[i]}');
       }
       final joined = numbered.join('\n');
-      return joined.length <= maxChars
-          ? joined
-          : joined.substring(0, maxChars);
+      return joined.length <= maxChars ? joined : joined.substring(0, maxChars);
     }
 
     if (content.length <= maxChars) return content;

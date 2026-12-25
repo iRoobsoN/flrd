@@ -151,8 +151,7 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
           if (_appliedCount == null)
             ElevatedButton.icon(
               key: const ValueKey('warning_hunter_apply_button'),
-              onPressed:
-                  (_applying || _selected.isEmpty) ? null : _apply,
+              onPressed: (_applying || _selected.isEmpty) ? null : _apply,
               icon: Icon(
                 _applying
                     ? Icons.hourglass_top_rounded
@@ -162,7 +161,8 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
               label: Text(
                 _applying
                     ? tr('Aplicando...', 'Applying...')
-                    : tr('Aplicar ${_selected.length} correção(ões) revisada(s)',
+                    : tr(
+                        'Aplicar ${_selected.length} correção(ões) revisada(s)',
                         'Apply ${_selected.length} reviewed fix(es)'),
               ),
             )

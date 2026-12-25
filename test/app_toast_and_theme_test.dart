@@ -32,11 +32,16 @@ ThemeData _testDarkTheme() => ThemeData.dark(useMaterial3: true).copyWith(
 
 void main() {
   group('AppTheme SnackBar Contrast', () {
-    test('darkTheme tokens guarantee high-contrast inverseSurface and snackBarTheme', () {
-      expect(AppTheme.darkColorScheme.inverseSurface, AppColors.surfaceSelected);
+    test(
+        'darkTheme tokens guarantee high-contrast inverseSurface and snackBarTheme',
+        () {
+      expect(
+          AppTheme.darkColorScheme.inverseSurface, AppColors.surfaceSelected);
       expect(AppTheme.darkColorScheme.onInverseSurface, AppColors.textPrimary);
-      expect(AppTheme.darkSnackBarTheme.backgroundColor, AppColors.surfaceSelected);
-      expect(AppTheme.darkSnackBarTheme.contentTextStyle?.color, AppColors.textPrimary);
+      expect(AppTheme.darkSnackBarTheme.backgroundColor,
+          AppColors.surfaceSelected);
+      expect(AppTheme.darkSnackBarTheme.contentTextStyle?.color,
+          AppColors.textPrimary);
 
       final themeRatio = _contrastRatio(
         AppTheme.darkColorScheme.onInverseSurface,
@@ -51,7 +56,9 @@ void main() {
       expect(toastCardRatio, greaterThan(13.0));
     });
 
-    testWidgets('plain SnackBar without explicit style inherits high-contrast text color', (tester) async {
+    testWidgets(
+        'plain SnackBar without explicit style inherits high-contrast text color',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: _testDarkTheme(),
@@ -76,14 +83,18 @@ void main() {
       await tester.tap(find.text('Show Raw SnackBar'));
       await tester.pumpAndSettle();
 
-      final snackBarTheme = Theme.of(tester.element(find.text('Mensagem legível padrão'))).snackBarTheme;
+      final snackBarTheme =
+          Theme.of(tester.element(find.text('Mensagem legível padrão')))
+              .snackBarTheme;
       expect(snackBarTheme.contentTextStyle?.color, AppColors.textPrimary);
 
       final richText = tester.widget<RichText>(
         find.descendant(
           of: find.byType(SnackBar),
           matching: find.byWidgetPredicate(
-            (w) => w is RichText && w.text.toPlainText() == 'Mensagem legível padrão',
+            (w) =>
+                w is RichText &&
+                w.text.toPlainText() == 'Mensagem legível padrão',
           ),
         ),
       );
@@ -92,7 +103,8 @@ void main() {
   });
 
   group('AppToast Desktop Notification', () {
-    testWidgets('renders high-contrast card in Scaffold and closes via button', (tester) async {
+    testWidgets('renders high-contrast card in Scaffold and closes via button',
+        (tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -128,7 +140,8 @@ void main() {
       expect(find.byKey(const ValueKey('app_toast_card')), findsOneWidget);
       expect(find.text('Aviso legível para desktop'), findsOneWidget);
 
-      final textWidget = tester.widget<Text>(find.text('Aviso legível para desktop'));
+      final textWidget =
+          tester.widget<Text>(find.text('Aviso legível para desktop'));
       expect(textWidget.style?.color, AppColors.textPrimary);
 
       final cardContainer = tester.widget<Container>(
@@ -138,7 +151,8 @@ void main() {
       expect(decoration.color, const Color(0xFF131B2E));
 
       // Card width is constrained on wide PC screens instead of spanning 1440px.
-      final cardSize = tester.getSize(find.byKey(const ValueKey('app_toast_card')));
+      final cardSize =
+          tester.getSize(find.byKey(const ValueKey('app_toast_card')));
       expect(cardSize.width, lessThanOrEqualTo(560));
 
       // Dismiss manually via close button.
@@ -147,7 +161,9 @@ void main() {
       expect(find.text('Aviso legível para desktop'), findsNothing);
     });
 
-    testWidgets('promotes toast above modal barrier when triggered inside showDialog', (tester) async {
+    testWidgets(
+        'promotes toast above modal barrier when triggered inside showDialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {

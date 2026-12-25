@@ -39,23 +39,43 @@ void main() {
     });
 
     test('Rejects names starting with digit or underscore', () {
-      expect(ProjectNameValidator.validate('123app'), contains('cannot start with a digit'));
-      expect(ProjectNameValidator.validate('_app'), contains('must start with a lowercase letter'));
+      expect(ProjectNameValidator.validate('123app'),
+          contains('cannot start with a digit'));
+      expect(ProjectNameValidator.validate('_app'),
+          contains('must start with a lowercase letter'));
     });
 
     test('Rejects Dart reserved words (keywords)', () {
-      const reserved = ['class', 'void', 'return', 'switch', 'null', 'int', 'assert', 'for', 'is', 'try', 'catch', 'do', 'while'];
+      const reserved = [
+        'class',
+        'void',
+        'return',
+        'switch',
+        'null',
+        'int',
+        'assert',
+        'for',
+        'is',
+        'try',
+        'catch',
+        'do',
+        'while'
+      ];
       for (final word in reserved) {
         final err = ProjectNameValidator.validate(word);
-        expect(err, isNotNull, reason: 'Expected "$word" to be rejected as a Dart keyword');
+        expect(err, isNotNull,
+            reason: 'Expected "$word" to be rejected as a Dart keyword');
         expect(err, contains('is a Dart reserved keyword'));
       }
     });
 
     test('Rejects Flutter framework reserved package names', () {
-      expect(ProjectNameValidator.validate('flutter'), contains('reserved by the Flutter framework'));
-      expect(ProjectNameValidator.validate('flutter_test'), contains('reserved by the Flutter framework'));
-      expect(ProjectNameValidator.validate('sky_engine'), contains('reserved by the Flutter framework'));
+      expect(ProjectNameValidator.validate('flutter'),
+          contains('reserved by the Flutter framework'));
+      expect(ProjectNameValidator.validate('flutter_test'),
+          contains('reserved by the Flutter framework'));
+      expect(ProjectNameValidator.validate('sky_engine'),
+          contains('reserved by the Flutter framework'));
     });
   });
 
@@ -70,17 +90,23 @@ void main() {
     test('Rejects empty or single segment IDs', () {
       expect(OrgIdValidator.validate(''), contains('cannot be empty'));
       expect(OrgIdValidator.validate('com'), contains('at least two segments'));
-      expect(OrgIdValidator.validate('mycompany'), contains('at least two segments'));
+      expect(OrgIdValidator.validate('mycompany'),
+          contains('at least two segments'));
     });
 
     test('Rejects empty segments or double dots', () {
-      expect(OrgIdValidator.validate('com..example'), contains('empty segment'));
-      expect(OrgIdValidator.validate('.com.example'), contains('empty segment'));
+      expect(
+          OrgIdValidator.validate('com..example'), contains('empty segment'));
+      expect(
+          OrgIdValidator.validate('.com.example'), contains('empty segment'));
     });
 
-    test('Rejects segments starting with digits or containing reserved words', () {
-      expect(OrgIdValidator.validate('com.123company.app'), contains('cannot start with a digit'));
-      expect(OrgIdValidator.validate('com.class.app'), contains('cannot be a Dart reserved keyword'));
+    test('Rejects segments starting with digits or containing reserved words',
+        () {
+      expect(OrgIdValidator.validate('com.123company.app'),
+          contains('cannot start with a digit'));
+      expect(OrgIdValidator.validate('com.class.app'),
+          contains('cannot be a Dart reserved keyword'));
     });
   });
 
@@ -97,7 +123,8 @@ void main() {
       }
     });
 
-    test('Injects dependencies cleanly while preserving comments and structure', () async {
+    test('Injects dependencies cleanly while preserving comments and structure',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       await pubspec.writeAsString('''
 name: sample_app
@@ -133,7 +160,8 @@ dependencies:
       expect(content, contains('cupertino_icons: ^1.0.6'));
     });
 
-    test('Handles missing dependencies map and null scalar gracefully', () async {
+    test('Handles missing dependencies map and null scalar gracefully',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       await pubspec.writeAsString('''
 name: minimal_app
@@ -152,10 +180,12 @@ version: 1.0.0
       expect(content, contains('dio: ^5.4.0'));
     });
 
-    test('Handles Windows CRLF line endings without corrupting AST offsets', () async {
+    test('Handles Windows CRLF line endings without corrupting AST offsets',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       // Intentionally using Windows CRLF
-      await pubspec.writeAsString("name: crlf_app\r\nversion: 1.0.0\r\ndependencies:\r\n  flutter:\r\n    sdk: flutter\r\n");
+      await pubspec.writeAsString(
+          "name: crlf_app\r\nversion: 1.0.0\r\ndependencies:\r\n  flutter:\r\n    sdk: flutter\r\n");
 
       final success = await PubspecInjector.injectDependencies(
         projectRoot: tempDir.path,
@@ -167,7 +197,8 @@ version: 1.0.0
       expect(content, contains('go_router: ^13.0.0'));
     });
 
-    test('Injects assets under flutter: assets node and avoids duplicates', () async {
+    test('Injects assets under flutter: assets node and avoids duplicates',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       await pubspec.writeAsString('''
 name: assets_app
@@ -199,7 +230,8 @@ flutter:
       expect(matches.length, 1);
     });
 
-    test('Handles missing pubspec.yaml gracefully without unhandled exception', () async {
+    test('Handles missing pubspec.yaml gracefully without unhandled exception',
+        () async {
       final success = await PubspecInjector.injectDependencies(
         projectRoot: p.join(tempDir.path, 'non_existent_folder'),
         dependencies: {'dio': '^5.0.0'},
@@ -221,11 +253,16 @@ flutter:
       }
     });
 
-    test('AndroidManifestInjector safely normalizes paths with mixed or Windows separators', () async {
-      final manifestDir = Directory(p.join(tempDir.path, 'android', 'app', 'src', 'main'));
+    test(
+        'AndroidManifestInjector safely normalizes paths with mixed or Windows separators',
+        () async {
+      final manifestDir =
+          Directory(p.join(tempDir.path, 'android', 'app', 'src', 'main'));
       await manifestDir.create(recursive: true);
-      final manifestFile = File(p.join(manifestDir.path, 'AndroidManifest.xml'));
-      await manifestFile.writeAsString('''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+      final manifestFile =
+          File(p.join(manifestDir.path, 'AndroidManifest.xml'));
+      await manifestFile.writeAsString(
+          '''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="test_app"></application>
 </manifest>''');
 
@@ -242,7 +279,9 @@ flutter:
       expect(content, contains('android.permission.USE_BIOMETRIC'));
     });
 
-    test('IosPlistInjector safely normalizes paths with mixed or Windows separators', () async {
+    test(
+        'IosPlistInjector safely normalizes paths with mixed or Windows separators',
+        () async {
       final iosDir = Directory(p.join(tempDir.path, 'ios', 'Runner'));
       await iosDir.create(recursive: true);
       final plistFile = File(p.join(iosDir.path, 'Info.plist'));
@@ -266,21 +305,26 @@ flutter:
       expect(content, contains('NSPhotoLibraryUsageDescription'));
     });
 
-    test('PresetFileHelper writes files with path normalization and directory auto-creation', () async {
+    test(
+        'PresetFileHelper writes files with path normalization and directory auto-creation',
+        () async {
       await PresetFileHelper.writeFile(
         projectRoot: tempDir.path,
         relativePath: 'lib/core/theme/test_theme.dart',
         content: '// Theme file content',
       );
 
-      final writtenFile = File(p.join(tempDir.path, 'lib', 'core', 'theme', 'test_theme.dart'));
+      final writtenFile =
+          File(p.join(tempDir.path, 'lib', 'core', 'theme', 'test_theme.dart'));
       expect(await writtenFile.exists(), isTrue);
       expect(await writtenFile.readAsString(), '// Theme file content');
     });
   });
 
   group('ProjectGenerator Preflight Validation Guard Tests', () {
-    test('execute() halts immediately with false when project name is a reserved keyword', () async {
+    test(
+        'execute() halts immediately with false when project name is a reserved keyword',
+        () async {
       final logs = <String>[];
       final generator = ProjectGenerator(
         config: const ProjectConfig(projectName: 'class'),
@@ -289,10 +333,16 @@ flutter:
 
       final success = await generator.execute();
       expect(success, isFalse);
-      expect(logs.any((l) => l.contains('Invalid project name') && l.contains('reserved keyword')), isTrue);
+      expect(
+          logs.any((l) =>
+              l.contains('Invalid project name') &&
+              l.contains('reserved keyword')),
+          isTrue);
     });
 
-    test('execute() halts immediately with false when org ID is single-segment or invalid', () async {
+    test(
+        'execute() halts immediately with false when org ID is single-segment or invalid',
+        () async {
       final logs = <String>[];
       final generator = ProjectGenerator(
         config: const ProjectConfig(orgId: 'invalidorg'),
@@ -301,7 +351,11 @@ flutter:
 
       final success = await generator.execute();
       expect(success, isFalse);
-      expect(logs.any((l) => l.contains('Invalid organization ID') && l.contains('at least two segments')), isTrue);
+      expect(
+          logs.any((l) =>
+              l.contains('Invalid organization ID') &&
+              l.contains('at least two segments')),
+          isTrue);
     });
   });
 }

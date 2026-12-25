@@ -20,7 +20,7 @@ class NavigationTab extends ConsumerWidget {
         children: [
           Text(
             tr('Etapa 3 • Navegação do Aplicativo', 'Step 3 • App Navigation'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -28,20 +28,21 @@ class NavigationTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Escolha como o usuário troca de tela entre as principais seções do aplicativo.', 'Choose how the user moves between the main sections of the app.'),
-            style: TextStyle(
+            tr('Escolha como o usuário troca de tela entre as principais seções do aplicativo.',
+                'Choose how the user moves between the main sections of the app.'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
           ),
           const SizedBox(height: 28),
-
           ...NavigationStyle.values.map((nav) {
             final isSelected = state.config.navigationStyle == nav;
             return _NavigationOptionCard(
               navStyle: nav,
               isSelected: isSelected,
-              onSelect: () => notifier.updateConfig((c) => c.copyWith(navigationStyle: nav)),
+              onSelect: () => notifier
+                  .updateConfig((c) => c.copyWith(navigationStyle: nav)),
             );
           }),
         ],
@@ -83,7 +84,11 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(height: 6, decoration: BoxDecoration(color: AppColors.surfaceHover, borderRadius: BorderRadius.circular(2))),
+              Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                      color: AppColors.surfaceHover,
+                      borderRadius: BorderRadius.circular(2))),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(
@@ -92,7 +97,8 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                     width: 14,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: i == 0 ? AppColors.secondary : AppColors.surfaceHover,
+                      color:
+                          i == 0 ? AppColors.secondary : AppColors.surfaceHover,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -119,20 +125,27 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceSelected,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.5)),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: List.generate(
                     3,
-                    (i) => Container(width: 10, height: 3, color: i == 0 ? AppColors.secondary : AppColors.textMuted),
+                    (i) => Container(
+                        width: 10,
+                        height: 3,
+                        color:
+                            i == 0 ? AppColors.secondary : AppColors.textMuted),
                   ),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Container(
-                  decoration: BoxDecoration(color: AppColors.surfaceHover, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(
+                      color: AppColors.surfaceHover,
+                      borderRadius: BorderRadius.circular(4)),
                 ),
               ),
             ],
@@ -153,10 +166,19 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
             children: [
               Container(
                 width: 12,
-                decoration: BoxDecoration(color: AppColors.surfaceSelected, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                    color: AppColors.surfaceSelected,
+                    borderRadius: BorderRadius.circular(2)),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(3, (i) => Container(width: 6, height: 4, color: i == 0 ? AppColors.secondary : AppColors.textMuted)),
+                  children: List.generate(
+                      3,
+                      (i) => Container(
+                          width: 6,
+                          height: 4,
+                          color: i == 0
+                              ? AppColors.secondary
+                              : AppColors.textMuted)),
                 ),
               ),
               const SizedBox(width: 4),
@@ -217,7 +239,8 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                     const SizedBox(height: 3),
                     Text(
                       widget.navStyle.useCaseHint,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 12),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -237,13 +260,18 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: widget.isSelected ? AppColors.primary : AppColors.textMuted,
+                    color: widget.isSelected
+                        ? AppColors.primary
+                        : AppColors.textMuted,
                     width: 2,
                   ),
-                  color: widget.isSelected ? AppColors.primary : Colors.transparent,
+                  color: widget.isSelected
+                      ? AppColors.primary
+                      : Colors.transparent,
                 ),
                 child: widget.isSelected
-                    ? const Center(child: Icon(Icons.circle, size: 8, color: Colors.white))
+                    ? const Center(
+                        child: Icon(Icons.circle, size: 8, color: Colors.white))
                     : null,
               ),
             ],

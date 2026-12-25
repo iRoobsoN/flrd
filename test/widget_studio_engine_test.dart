@@ -105,7 +105,8 @@ class DashboardScreen extends StatelessWidget {
 ''';
 
   group('WidgetVariation Domain Model', () {
-    test('instantiates with all fields and supports copyWith and serialization', () {
+    test('instantiates with all fields and supports copyWith and serialization',
+        () {
       const variation = WidgetVariation(
         id: 'var_test_1',
         title: 'Glass Card',
@@ -132,7 +133,8 @@ class DashboardScreen extends StatelessWidget {
       expect(json['id'], 'var_test_1');
       expect(json['styleTag'], 'Glassmorphism Oval');
 
-      final fromJson = WidgetVariation.fromJson(json, icon: Icons.account_circle_rounded);
+      final fromJson =
+          WidgetVariation.fromJson(json, icon: Icons.account_circle_rounded);
       expect(fromJson, equals(variation));
       expect(fromJson.hashCode, equals(variation.hashCode));
       expect(variation.toString(), contains('var_test_1'));
@@ -140,13 +142,16 @@ class DashboardScreen extends StatelessWidget {
   });
 
   group('ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode', () {
-    test('inserts widget snippet into screen children list with proper formatting', () {
+    test(
+        'inserts widget snippet into screen children list with proper formatting',
+        () {
       const snippet = '''Container(
   padding: const EdgeInsets.all(16),
   child: const Text('Widget Inserido'),
 )''';
 
-      final updated = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+      final updated =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         sampleScreenCode,
         snippet,
       );
@@ -160,7 +165,8 @@ class DashboardScreen extends StatelessWidget {
 
     test('handles empty screen code by generating fallback scaffold', () {
       const snippet = 'const Text("Auto Generated")';
-      final generated = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+      final generated =
+          ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
         '',
         snippet,
       );
@@ -179,7 +185,8 @@ class DashboardScreen extends StatelessWidget {
     });
   });
 
-  group('GeminiAiService.generateWidgetVariations & synthesizeWidgetVariations', () {
+  group('GeminiAiService.generateWidgetVariations & synthesizeWidgetVariations',
+      () {
     test('synthesizes 3 variations for profile/photo prompt', () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'caixinha com foto de perfil do usuário logado e um bem vindo',
@@ -212,12 +219,15 @@ class DashboardScreen extends StatelessWidget {
       );
 
       expect(variations.length, 3);
-      expect(variations.any((v) => v.styleTag.contains('Glassmorphism')), isTrue);
+      expect(
+          variations.any((v) => v.styleTag.contains('Glassmorphism')), isTrue);
       expect(variations.any((v) => v.styleTag.contains('Bento Grid')), isTrue);
       expect(variations.any((v) => v.styleTag.contains('Hero')), isTrue);
     });
 
-    test('synthesizes 3 distinct variations for metrics prompt with extracted user terms (Faturamento Mensal, Lucro)', () {
+    test(
+        'synthesizes 3 distinct variations for metrics prompt with extracted user terms (Faturamento Mensal, Lucro)',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Card de métricas com faturamento mensal e lucro',
         preset: PresetType.cleanLite,
@@ -246,7 +256,9 @@ class DashboardScreen extends StatelessWidget {
       expect(variations.any((v) => v.dartCode.contains('TextField')), isTrue);
     });
 
-    test('synthesizes 3 distinct variations for bouncing physics ball prompt asserting animation, Curves.bounceOut, and spherical decorations', () {
+    test(
+        'synthesizes 3 distinct variations for bouncing physics ball prompt asserting animation, Curves.bounceOut, and spherical decorations',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Uma bola que fica pingando',
         preset: PresetType.cleanLite,
@@ -256,7 +268,8 @@ class DashboardScreen extends StatelessWidget {
 
       // Var 1: Bouncing Physics Ball with Curves.bounceOut and spherical decorations
       expect(variations[0].title, contains('Bouncing Physics Ball'));
-      expect(variations[0].techApproach, contains('CurvedAnimation(curve: Curves.bounceOut)'));
+      expect(variations[0].techApproach,
+          contains('CurvedAnimation(curve: Curves.bounceOut)'));
       expect(variations[0].dartCode, contains('TweenAnimationBuilder'));
       expect(variations[0].dartCode, contains('Curves.bounceOut'));
       expect(variations[0].dartCode, contains('BoxShape.circle'));
@@ -265,7 +278,8 @@ class DashboardScreen extends StatelessWidget {
 
       // Var 2: Glowing Pulse Sphere
       expect(variations[1].title, contains('Glowing Pulse Sphere'));
-      expect(variations[1].techApproach, contains('TweenAnimationBuilder + Scale & Neon Aura'));
+      expect(variations[1].techApproach,
+          contains('TweenAnimationBuilder + Scale & Neon Aura'));
       expect(variations[1].dartCode, contains('TweenAnimationBuilder'));
       expect(variations[1].dartCode, contains('BoxShape.circle'));
       expect(variations[1].dartCode, contains('RadialGradient'));
@@ -290,7 +304,9 @@ class DashboardScreen extends StatelessWidget {
       expect(variations[2].title, contains('Counter Banner'));
     });
 
-    test('synthesizes 3 distinct variations for custom prompt extracting keywords', () {
+    test(
+        'synthesizes 3 distinct variations for custom prompt extracting keywords',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'painel solar inteligente com telemetria de voltagem',
         preset: PresetType.cleanLite,
@@ -303,7 +319,8 @@ class DashboardScreen extends StatelessWidget {
       expect(variations[2].styleTag, contains('Hero'));
     });
 
-    test('generateWidgetVariations falls back to synthesis when apiKey is null', () async {
+    test('generateWidgetVariations falls back to synthesis when apiKey is null',
+        () async {
       final variations = await GeminiAiService.generateWidgetVariations(
         prompt: 'avatar do usuário',
         preset: PresetType.cleanLite,
@@ -313,7 +330,9 @@ class DashboardScreen extends StatelessWidget {
       expect(variations[0].techApproach, contains('CircleAvatar'));
     });
 
-    test('generateWidgetVariations calls Gemini 2.5 Flash API when apiKey is provided', () async {
+    test(
+        'generateWidgetVariations calls Gemini 2.5 Flash API when apiKey is provided',
+        () async {
       final mockClient = _MockHttpClient((request) async {
         expect(request.url.toString(), contains('gemini-2.5-flash'));
         expect(request.url.queryParameters['key'], 'AIzaFakeKey123');
@@ -357,7 +376,8 @@ class DashboardScreen extends StatelessWidget {
           ]
         };
 
-        return http.Response(jsonEncode(fakeResponse), 200, headers: {'content-type': 'application/json'});
+        return http.Response(jsonEncode(fakeResponse), 200,
+            headers: {'content-type': 'application/json'});
       });
 
       final variations = await GeminiAiService.generateWidgetVariations(
@@ -375,7 +395,9 @@ class DashboardScreen extends StatelessWidget {
   });
 
   group('ScreenMaterialsBuilder Criador de Widgets com IA Widget Tests', () {
-    testWidgets('renders creator header, prompt input, placement input, honest BYOK controls, inspiration chips, and Plan button', (tester) async {
+    testWidgets(
+        'renders creator header, prompt input, placement input, honest BYOK controls, inspiration chips, and Plan button',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -402,12 +424,17 @@ class DashboardScreen extends StatelessWidget {
       // Check Criador Header & Plan-First controls
       expect(find.text('AI Widget Creator'), findsOneWidget);
       expect(find.text('Gemini 2.5 · Plan-First'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_prompt_input')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_placement_prompt_input')),
+          findsOneWidget);
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_model_flash')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_model_pro')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_model_flash')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_model_pro')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')),
+          findsNothing);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
       expect(find.text('🟢 Gemini 1.5 Flash Ativo'), findsNothing);
 
@@ -419,16 +446,19 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('🔍 Search with Filter'), findsOneWidget);
 
       // Check Plan Button
-      expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('generate_widget_variations_button')),
+          findsOneWidget);
       expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Screen Materials Stack still rendered below
       expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
-      expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ai_enhance_materials_button')),
+          findsOneWidget);
       expect(find.text('✨ Refine Entire Screen with AI'), findsOneWidget);
     });
 
-    testWidgets('clicking inspiration chip fills the prompt input field', (tester) async {
+    testWidgets('clicking inspiration chip fills the prompt input field',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -456,17 +486,21 @@ class DashboardScreen extends StatelessWidget {
       await tester.tap(find.text('👤 Profile Photo & Welcome'));
       await tester.pumpAndSettle();
 
-      final input = tester.widget<TextField>(find.byKey(const ValueKey('widget_creator_prompt_input')));
+      final input = tester.widget<TextField>(
+          find.byKey(const ValueKey('widget_creator_prompt_input')));
       expect(input.controller?.text, contains('foto de perfil'));
     });
 
-    testWidgets('Plan -> Preview -> Execute with mocked Gemini 2.5 HTTP client shows plan, code preview, and creates extracted widget + updates screen', (tester) async {
+    testWidgets(
+        'Plan -> Preview -> Execute with mocked Gemini 2.5 HTTP client shows plan, code preview, and creates extracted widget + updates screen',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 1400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final tempDir = Directory.systemTemp.createTempSync('flrd_engine_plan_test_');
+      final tempDir =
+          Directory.systemTemp.createTempSync('flrd_engine_plan_test_');
       addTearDown(() {
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
       });
@@ -566,16 +600,22 @@ class _DigitalClockState extends State<DigitalClock> {
                     'parts': [
                       {
                         'text': jsonEncode({
-                          'goalSummary': 'Relógio digital interativo que muda estilo ao toque.',
+                          'goalSummary':
+                              'Relógio digital interativo que muda estilo ao toque.',
                           'widgetName': 'DigitalClock',
                           'architectureType': 'statefulWidgetClass',
                           'stateFields': ['Timer? _timer', 'int _styleIndex'],
                           'interactions': ['onTap alterna estilos'],
-                          'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                          'requiredImports': [
+                            'dart:async',
+                            'package:flutter/material.dart'
+                          ],
                           'requiredPackages': [],
                           'placementStrategy': 'separateWidgetFile',
-                          'extractedWidgetFilePath': 'lib/features/dashboard/widgets/digital_clock.dart',
-                          'visualAnchorDescription': 'Logo abaixo do card Welcome',
+                          'extractedWidgetFilePath':
+                              'lib/features/dashboard/widgets/digital_clock.dart',
+                          'visualAnchorDescription':
+                              'Logo abaixo do card Welcome',
                           'insertionAnchorHint': 'after_text:Welcome',
                         }),
                       }
@@ -599,9 +639,13 @@ class _DigitalClockState extends State<DigitalClock> {
                         'id': 'clock_var_1',
                         'title': 'Digital Clock Stateful',
                         'styleTag': 'Material 3 Clock',
-                        'description': 'Relógio com Timer.periodic e _styleIndex.',
+                        'description':
+                            'Relógio com Timer.periodic e _styleIndex.',
                         'techApproach': 'StatefulWidget + Timer.periodic',
-                        'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                        'requiredImports': [
+                          'dart:async',
+                          'package:flutter/material.dart'
+                        ],
                         'extractedWidgetCode': clockWidgetCode,
                         'callSiteSnippet': 'const DigitalClock()',
                         'dartCode': clockWidgetCode,
@@ -669,7 +713,8 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       await _pumpThroughRealAsync(tester);
 
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsOneWidget);
       expect(find.text('Logo abaixo do card Welcome'), findsOneWidget);
       expect(find.text('Timer? _timer'), findsOneWidget);
 
@@ -707,7 +752,9 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(codeChanged, isTrue);
       expect(code, contains('const DigitalClock()'));
       expect(
-        File(p.join(tempDir.path, 'lib/features/dashboard/widgets/digital_clock.dart')).existsSync(),
+        File(p.join(tempDir.path,
+                'lib/features/dashboard/widgets/digital_clock.dart'))
+            .existsSync(),
         isTrue,
       );
       expect(
@@ -717,7 +764,9 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(find.byType(SnackBar), findsOneWidget);
     });
 
-    testWidgets('asserts legacy palette chips are COMPLETELY GONE from ScreenMaterialsBuilder', (tester) async {
+    testWidgets(
+        'asserts legacy palette chips are COMPLETELY GONE from ScreenMaterialsBuilder',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -740,7 +789,8 @@ class _DigitalClockState extends State<DigitalClock> {
       await tester.pumpAndSettle();
 
       // Assert legacy chips, drag target, and palette scroll are completely gone
-      expect(find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
+      expect(
+          find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
       expect(find.text('+ AppBar'), findsNothing);
       expect(find.text('+ Título'), findsNothing);
       expect(find.text('+ Subtítulo'), findsNothing);
@@ -752,11 +802,15 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(find.text('+ Switch'), findsNothing);
       expect(find.text('+ Checkbox'), findsNothing);
       expect(find.text('+ Ícone'), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_drop_target')), findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_drop_target')),
+          findsNothing);
     });
 
-    testWidgets('tests honest BYOK Gemini 2.5 controls, unconfigured blocking, inline save/edit/clear, and Flash/Pro toggle', (tester) async {
+    testWidgets(
+        'tests honest BYOK Gemini 2.5 controls, unconfigured blocking, inline save/edit/clear, and Flash/Pro toggle',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -785,19 +839,24 @@ class _DigitalClockState extends State<DigitalClock> {
       await tester.pumpAndSettle();
 
       // Unconfigured BYOK state
-      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
-      expect(find.byKey(const ValueKey('widget_creator_provider_byok')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_provider_byok')),
+          findsNothing);
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_input')),
+          findsOneWidget);
 
       // Plan without key blocks and shows error banner
       await tester.enterText(
         find.byKey(const ValueKey('widget_creator_prompt_input')),
         'Um relogio digital muito bonito',
       );
-      await tester.tap(find.byKey(const ValueKey('generate_widget_variations_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('generate_widget_variations_button')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
       expect(find.textContaining('Relogio Digital Muito'), findsNothing);
 
       // Enter key and Save
@@ -805,7 +864,8 @@ class _DigitalClockState extends State<DigitalClock> {
         find.byKey(const ValueKey('widget_creator_api_key_input')),
         'AIzaEngineTestKey888',
       );
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_save_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_save_button')));
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaEngineTestKey888');
@@ -814,17 +874,21 @@ class _DigitalClockState extends State<DigitalClock> {
       // Switch to Pro
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_pro')));
       await tester.pumpAndSettle();
-      expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
+      expect(container.read(aiSettingsProvider).selectedModel,
+          AiSettingsState.geminiProModel);
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Clear key
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_clear_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_clear_button')));
       await tester.pumpAndSettle();
       expect(container.read(aiSettingsProvider).apiKey, isNull);
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
     });
 
-    testWidgets('does not overwrite live code or show false success toast when injection fails on invalid screen', (tester) async {
+    testWidgets(
+        'does not overwrite live code or show false success toast when injection fails on invalid screen',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -972,7 +1036,8 @@ class _DigitalClockState extends State<DigitalClock> {
 
       expect(codeChangedCalled, isFalse);
       expect(liveCode, equals(brokenCode));
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

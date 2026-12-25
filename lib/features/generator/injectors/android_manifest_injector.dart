@@ -11,9 +11,8 @@ class AndroidManifestInjector {
     required String projectRoot,
     required Set<DevicePermission> permissions,
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
     final manifestPath = p.normalize(
       p.join(
         normalizedRoot,
@@ -62,7 +61,8 @@ class AndroidManifestInjector {
         }
       }
 
-      await manifestFile.writeAsString(document.toXmlString(pretty: true, indent: '    '));
+      await manifestFile
+          .writeAsString(document.toXmlString(pretty: true, indent: '    '));
       return true;
     } on FileSystemException {
       return false;
@@ -88,9 +88,8 @@ class AndroidManifestInjector {
     required String projectRoot,
     String channelId = 'high_importance_bookings',
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
     final manifestPath = p.normalize(
       p.join(
         normalizedRoot,

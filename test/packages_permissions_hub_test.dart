@@ -16,7 +16,16 @@ import 'package:flrd/features/studio/services/pub_dev_and_dependencies_service.d
 import 'package:flrd/features/wizard/models/project_config.dart';
 
 http.Client _createFakePubDevClient({
-  Map<String, ({String version, String desc, int points, int likes, bool favorite, String? publisher})>?
+  Map<
+          String,
+          ({
+            String version,
+            String desc,
+            int points,
+            int likes,
+            bool favorite,
+            String? publisher
+          })>?
       catalog,
   void Function(Uri uri)? onRequest,
 }) {
@@ -53,16 +62,20 @@ http.Client _createFakePubDevClient({
     onRequest?.call(uri);
     if (uri.path == '/api/search') {
       final q = (uri.queryParameters['q'] ?? '').toLowerCase();
-      final matches = db.keys.where((name) {
-        if (q.isEmpty || q == 'sdk:flutter') return true;
-        if (q == 'is:flutter-favorite') return db[name]!.favorite;
-        return name.contains(q) || db[name]!.desc.toLowerCase().contains(q);
-      }).map((name) => {'package': name}).toList();
+      final matches = db.keys
+          .where((name) {
+            if (q.isEmpty || q == 'sdk:flutter') return true;
+            if (q == 'is:flutter-favorite') return db[name]!.favorite;
+            return name.contains(q) || db[name]!.desc.toLowerCase().contains(q);
+          })
+          .map((name) => {'package': name})
+          .toList();
 
       return http.Response(jsonEncode({'packages': matches}), 200);
     }
 
-    final scoreMatch = RegExp(r'^/api/packages/([^/]+)/score$').firstMatch(uri.path);
+    final scoreMatch =
+        RegExp(r'^/api/packages/([^/]+)/score$').firstMatch(uri.path);
     if (scoreMatch != null) {
       final name = Uri.decodeComponent(scoreMatch.group(1)!);
       final entry = db[name];
@@ -109,7 +122,8 @@ Directory _createTempFlutterProject(
   Directory root, {
   String name = 'sample_real_app',
 }) {
-  final projDir = Directory(p.join(root.path, name))..createSync(recursive: true);
+  final projDir = Directory(p.join(root.path, name))
+    ..createSync(recursive: true);
 
   File(p.join(projDir.path, 'pubspec.yaml')).writeAsStringSync('''
 name: $name
@@ -183,7 +197,9 @@ void main() {
   });
 
   group('PubDevService & PubspecDependenciesService Unit Tests', () {
-    test('searchPackages enriches results from pub.dev API and filters well-rated packages', () async {
+    test(
+        'searchPackages enriches results from pub.dev API and filters well-rated packages',
+        () async {
       final client = _createFakePubDevClient();
 
       final highRated = await PubDevService.searchPackages(
@@ -194,8 +210,10 @@ void main() {
       );
 
       expect(highRated.fromOfflineFallback, isFalse);
-      expect(highRated.packages.map((p) => p.name), containsAll(['dio', 'go_router']));
-      expect(highRated.packages.map((p) => p.name), isNot(contains('obscure_low_score')));
+      expect(highRated.packages.map((p) => p.name),
+          containsAll(['dio', 'go_router']));
+      expect(highRated.packages.map((p) => p.name),
+          isNot(contains('obscure_low_score')));
 
       final dio = highRated.packages.firstWhere((p) => p.name == 'dio');
       expect(dio.latestVersion, '5.7.0');
@@ -213,7 +231,9 @@ void main() {
       expect(favorites.packages.every((p) => p.isFlutterFavorite), isTrue);
     });
 
-    test('searchPackages falls back gracefully to curated list when pub.dev fails', () async {
+    test(
+        'searchPackages falls back gracefully to curated list when pub.dev fails',
+        () async {
       final failingClient = MockClient(
         (_) async => http.Response('Service Unavailable', 503),
       );
@@ -228,12 +248,15 @@ void main() {
       expect(result.errorMessage, contains('503'));
     });
 
-    test('PubspecDependenciesService reads, adds, updates and removes deps preserving comments', () async {
+    test(
+        'PubspecDependenciesService reads, adds, updates and removes deps preserving comments',
+        () async {
       final projDir = _createTempFlutterProject(tempDir);
 
       final initial = PubspecDependenciesService.readDependencies(projDir.path);
       expect(initial.exists, isTrue);
-      expect(initial.dependencies.map((d) => d.name), containsAll(['flutter', 'flutter_riverpod']));
+      expect(initial.dependencies.map((d) => d.name),
+          containsAll(['flutter', 'flutter_riverpod']));
       expect(
         initial.dependencies.firstWhere((d) => d.name == 'flutter').sourceType,
         'sdk',
@@ -264,7 +287,8 @@ void main() {
       );
       expect(updated, isTrue);
 
-      final afterEdit = PubspecDependenciesService.readDependencies(projDir.path);
+      final afterEdit =
+          PubspecDependenciesService.readDependencies(projDir.path);
       expect(
         afterEdit.dependencies.firstWhere((d) => d.name == 'dio').constraint,
         '^5.8.0',
@@ -275,7 +299,8 @@ void main() {
       );
 
       // Verify existing YAML comment is still intact
-      final rawYaml = File(p.join(projDir.path, 'pubspec.yaml')).readAsStringSync();
+      final rawYaml =
+          File(p.join(projDir.path, 'pubspec.yaml')).readAsStringSync();
       expect(rawYaml, contains('# Existing comment should be preserved'));
 
       // Protected SDK dependency cannot be removed
@@ -292,13 +317,17 @@ void main() {
       );
       expect(removed, isTrue);
 
-      final afterRemove = PubspecDependenciesService.readDependencies(projDir.path);
-      expect(afterRemove.dependencies.map((d) => d.name), isNot(contains('dio')));
+      final afterRemove =
+          PubspecDependenciesService.readDependencies(projDir.path);
+      expect(
+          afterRemove.dependencies.map((d) => d.name), isNot(contains('dio')));
     });
   });
 
   group('NativePermissionsService Unit Tests', () {
-    test('reads, toggles across Android & iOS XML, adds custom and removes cleanly', () async {
+    test(
+        'reads, toggles across Android & iOS XML, adds custom and removes cleanly',
+        () async {
       final projDir = _createTempFlutterProject(tempDir);
 
       final initial = NativePermissionsService.readPermissions(projDir.path);
@@ -333,8 +362,10 @@ void main() {
       expect(enabledCamera, isTrue);
 
       var afterCam = NativePermissionsService.readPermissions(projDir.path);
-      expect(afterCam.androidPermissions, contains('android.permission.CAMERA'));
-      expect(afterCam.iosUsageDescriptions, contains('NSCameraUsageDescription'));
+      expect(
+          afterCam.androidPermissions, contains('android.permission.CAMERA'));
+      expect(
+          afterCam.iosUsageDescriptions, contains('NSCameraUsageDescription'));
       expect(
         NativePermissionsService.computeDetectedDevicePermissions(afterCam),
         contains(DevicePermission.camera),
@@ -358,7 +389,8 @@ void main() {
       );
 
       afterCam = NativePermissionsService.readPermissions(projDir.path);
-      expect(afterCam.androidPermissions, contains('android.permission.WAKE_LOCK'));
+      expect(afterCam.androidPermissions,
+          contains('android.permission.WAKE_LOCK'));
       expect(
         afterCam.iosUsageDescriptions['NSMicrophoneUsageDescription'],
         'Gravar áudios na conversa.',
@@ -373,9 +405,12 @@ void main() {
         ),
         isTrue,
       );
-      final afterDisable = NativePermissionsService.readPermissions(projDir.path);
-      expect(afterDisable.androidPermissions, isNot(contains('android.permission.CAMERA')));
-      expect(afterDisable.iosUsageDescriptions, isNot(contains('NSCameraUsageDescription')));
+      final afterDisable =
+          NativePermissionsService.readPermissions(projDir.path);
+      expect(afterDisable.androidPermissions,
+          isNot(contains('android.permission.CAMERA')));
+      expect(afterDisable.iosUsageDescriptions,
+          isNot(contains('NSCameraUsageDescription')));
       expect(
         afterDisable.androidPermissions,
         containsAll([
@@ -387,7 +422,9 @@ void main() {
   });
 
   group('Unified Packages & Permissions Hub Widget Tests', () {
-    testWidgets('AppStudioScreen unifies Permissions & Architecture into one Packages & Permissions tab', (tester) async {
+    testWidgets(
+        'AppStudioScreen unifies Permissions & Architecture into one Packages & Permissions tab',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -440,12 +477,15 @@ void main() {
         find.byKey(const ValueKey('packages_permissions_unified_hub')),
         findsOneWidget,
       );
-      expect(find.text('Dependencies (pub.dev & pubspec.yaml)'), findsOneWidget);
+      expect(
+          find.text('Dependencies (pub.dev & pubspec.yaml)'), findsOneWidget);
       expect(find.text('Native Permissions (Android & iOS)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Hub supports pub.dev search + install, manual add/edit/remove, pub get, and native permission manipulation', (tester) async {
+    testWidgets(
+        'Hub supports pub.dev search + install, manual add/edit/remove, pub get, and native permission manipulation',
+        (tester) async {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -499,12 +539,15 @@ void main() {
       // 0. Verify installed dependencies appear FIRST and pub.dev is NOT fetched on mount
       expect(networkRequests, 0);
       expect(find.byKey(const ValueKey('pubdev_add_dio')), findsNothing);
-      final exploreBtnFinder = find.byKey(const ValueKey('pubdev_explore_button'));
+      final exploreBtnFinder =
+          find.byKey(const ValueKey('pubdev_explore_button'));
       expect(exploreBtnFinder, findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Current Dependencies in pubspec.yaml')).dy,
         lessThan(
-          tester.getTopLeft(find.byKey(const ValueKey('pubdev_search_input'))).dy,
+          tester
+              .getTopLeft(find.byKey(const ValueKey('pubdev_search_input')))
+              .dy,
         ),
       );
 
@@ -520,7 +563,8 @@ void main() {
       await tester.tap(exploreBtnFinder);
       await tester.pumpAndSettle();
       expect(networkRequests, greaterThan(0));
-      expect(find.byKey(const ValueKey('pubdev_add_go_router')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('pubdev_add_go_router')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('pubdev_clear_button')));
       await tester.pumpAndSettle();
@@ -548,14 +592,16 @@ void main() {
       );
 
       // 2. Manual package add
-      final manualNameFinder = find.byKey(const ValueKey('manual_pkg_name_input'));
+      final manualNameFinder =
+          find.byKey(const ValueKey('manual_pkg_name_input'));
       await tester.ensureVisible(manualNameFinder);
       await tester.enterText(manualNameFinder, 'equatable');
       await tester.enterText(
         find.byKey(const ValueKey('manual_pkg_version_input')),
         '^2.0.7',
       );
-      final manualAddFinder = find.byKey(const ValueKey('manual_pkg_add_button'));
+      final manualAddFinder =
+          find.byKey(const ValueKey('manual_pkg_add_button'));
       await tester.ensureVisible(manualAddFinder);
       await tester.tap(manualAddFinder);
       await tester.pumpAndSettle();
@@ -567,7 +613,8 @@ void main() {
       );
 
       // 3. Edit dependency version via dialog
-      final editEquatableFinder = find.byKey(const ValueKey('edit_dep_equatable'));
+      final editEquatableFinder =
+          find.byKey(const ValueKey('edit_dep_equatable'));
       await tester.ensureVisible(editEquatableFinder);
       await tester.tap(editEquatableFinder);
       await tester.pumpAndSettle();
@@ -594,7 +641,8 @@ void main() {
       await tester.pumpAndSettle();
 
       deps = PubspecDependenciesService.readDependencies(projDir.path);
-      expect(deps.dependencies.map((d) => d.name), isNot(contains('equatable')));
+      expect(
+          deps.dependencies.map((d) => d.name), isNot(contains('equatable')));
 
       // 5. Run flutter pub get hook
       await tester.tap(find.byKey(const ValueKey('hub_run_pub_get_button')));
@@ -602,7 +650,8 @@ void main() {
       expect(pubGetCalledPath, projDir.path);
 
       // 6. Toggle Camera permission -> updates AndroidManifest.xml + Info.plist + RegisteredProject
-      final cameraToggleFinder = find.byKey(const ValueKey('perm_toggle_camera'));
+      final cameraToggleFinder =
+          find.byKey(const ValueKey('perm_toggle_camera'));
       await tester.ensureVisible(cameraToggleFinder);
       await tester.tap(cameraToggleFinder);
       await tester.pumpAndSettle();
@@ -624,7 +673,8 @@ void main() {
       await tester.pumpAndSettle();
 
       perms = NativePermissionsService.readPermissions(projDir.path);
-      expect(perms.androidPermissions, contains('android.permission.WAKE_LOCK'));
+      expect(
+          perms.androidPermissions, contains('android.permission.WAKE_LOCK'));
 
       final removeWakeLockFinder = find.byKey(
         const ValueKey('remove_android_perm_android.permission.WAKE_LOCK'),
@@ -641,7 +691,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Hub renders stacked layout cleanly on narrow viewport without overflow', (tester) async {
+    testWidgets(
+        'Hub renders stacked layout cleanly on narrow viewport without overflow',
+        (tester) async {
       tester.view.physicalSize = const Size(760, 820);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);

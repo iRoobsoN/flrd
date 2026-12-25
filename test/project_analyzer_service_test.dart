@@ -100,7 +100,8 @@ dependencies:
       expect(result.project.preset, PresetType.saas);
     });
 
-    test('Detects permissions from AndroidManifest.xml and Info.plist', () async {
+    test('Detects permissions from AndroidManifest.xml and Info.plist',
+        () async {
       final pubspec = File('${tempDir.path}/pubspec.yaml');
       await pubspec.writeAsString('''
 name: perm_app
@@ -136,13 +137,19 @@ dependencies:
 ''');
 
       final result = await ProjectAnalyzerService.analyzeProject(tempDir.path);
-      expect(result.project.permissions.contains(DevicePermission.camera), isTrue);
-      expect(result.project.permissions.contains(DevicePermission.notifications), isTrue);
-      expect(result.project.permissions.contains(DevicePermission.location), isTrue);
-      expect(result.project.permissions.contains(DevicePermission.biometrics), isFalse);
+      expect(
+          result.project.permissions.contains(DevicePermission.camera), isTrue);
+      expect(
+          result.project.permissions.contains(DevicePermission.notifications),
+          isTrue);
+      expect(result.project.permissions.contains(DevicePermission.location),
+          isTrue);
+      expect(result.project.permissions.contains(DevicePermission.biometrics),
+          isFalse);
     });
 
-    test('Scans lib/ recursively for screens, pages, views and links to root', () async {
+    test('Scans lib/ recursively for screens, pages, views and links to root',
+        () async {
       final pubspec = File('${tempDir.path}/pubspec.yaml');
       await pubspec.writeAsString('''
 name: screen_app
@@ -231,7 +238,8 @@ dependencies:
       final libDir = Directory('${tempDir.path}/lib');
       await libDir.create(recursive: true);
       final screenFile = File('${libDir.path}/home_screen.dart');
-      await screenFile.writeAsString('class HomeScreen extends StatelessWidget {}');
+      await screenFile
+          .writeAsString('class HomeScreen extends StatelessWidget {}');
 
       final result = await ProjectAnalyzerService.analyzeProject(tempDir.path);
       expect(result.project.name, 'manifest_test_app');
@@ -247,8 +255,11 @@ dependencies:
       expect(jsonContent['routes'], isNotEmpty);
     });
 
-    test('Discovers multiple screens in lib/screens.dart, MainScreen tabs, and excludes helper widgets', () async {
-      final tempDir = await Directory.systemTemp.createTemp('flrd_snapia_layout_');
+    test(
+        'Discovers multiple screens in lib/screens.dart, MainScreen tabs, and excludes helper widgets',
+        () async {
+      final tempDir =
+          await Directory.systemTemp.createTemp('flrd_snapia_layout_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
 
       await File('${tempDir.path}/pubspec.yaml').writeAsString('''
@@ -408,7 +419,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       expect(titles, isNot(contains('GestureCanvas')));
       expect(titles, isNot(contains('AiService')));
 
-      final mainNode = result.routeNodes.firstWhere((n) => n.title == 'MainScreen');
+      final mainNode =
+          result.routeNodes.firstWhere((n) => n.title == 'MainScreen');
       expect(mainNode.filePath, 'lib/main.dart');
       expect(mainNode.parentRouteId, 'root');
       expect(mainNode.position.dx, greaterThanOrEqualTo(380));
@@ -422,7 +434,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ];
       final tabPositions = <Offset>{};
       for (final tabTitle in tabTitles) {
-        final tabNode = result.routeNodes.firstWhere((n) => n.title == tabTitle);
+        final tabNode =
+            result.routeNodes.firstWhere((n) => n.title == tabTitle);
         expect(tabNode.filePath, 'lib/screens.dart');
         expect(tabNode.parentRouteId, mainNode.id);
         expect(tabNode.position.dx, greaterThanOrEqualTo(710));

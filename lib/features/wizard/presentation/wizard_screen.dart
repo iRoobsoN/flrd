@@ -58,7 +58,8 @@ class WizardScreen extends ConsumerWidget {
       AppToast.error(
         context,
         validationErr ??
-            tr('Conclua todas as etapas (pendente: ${firstPending.localizedTitle}) antes de criar o projeto.', 'Complete all steps (pending: ${firstPending.localizedTitle}) before creating the project.'),
+            tr('Conclua todas as etapas (pendente: ${firstPending.localizedTitle}) antes de criar o projeto.',
+                'Complete all steps (pending: ${firstPending.localizedTitle}) before creating the project.'),
       );
       return;
     }
@@ -66,14 +67,18 @@ class WizardScreen extends ConsumerWidget {
     final nameError = ProjectNameValidator.validate(config.projectName);
     if (nameError != null) {
       ref.read(wizardProvider.notifier).setStep(WizardStep.project);
-      AppToast.error(context, tr('Nome inválido: $nameError', 'Invalid name: $nameError'));
+      AppToast.error(
+          context, tr('Nome inválido: $nameError', 'Invalid name: $nameError'));
       return;
     }
 
     final orgError = OrgIdValidator.validate(config.orgId);
     if (orgError != null) {
       ref.read(wizardProvider.notifier).setStep(WizardStep.project);
-      AppToast.error(context, tr('Organization ID inválido: $orgError', 'Invalid Organization ID: $orgError'));
+      AppToast.error(
+          context,
+          tr('Organization ID inválido: $orgError',
+              'Invalid Organization ID: $orgError'));
       return;
     }
 
@@ -167,10 +172,12 @@ class WizardScreen extends ConsumerWidget {
 
 class _GenerationProgressDialog extends ConsumerStatefulWidget {
   @override
-  ConsumerState<_GenerationProgressDialog> createState() => _GenerationProgressDialogState();
+  ConsumerState<_GenerationProgressDialog> createState() =>
+      _GenerationProgressDialogState();
 }
 
-class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDialog> {
+class _GenerationProgressDialogState
+    extends ConsumerState<_GenerationProgressDialog> {
   final List<String> _logs = [];
   bool _isComplete = false;
   bool _isSuccess = true;
@@ -188,12 +195,18 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
     // If no path was selected, provide a friendly dry-run simulation
     if (config.outputPath.isEmpty) {
       final simSteps = [
-        tr('⚡ [MODO DRY-RUN] Validando configuração...', '⚡ [DRY-RUN MODE] Validating configuration...'),
-        tr('📦 Simulando flutter create para "${config.projectName}" (${config.orgId})...', '📦 Simulating flutter create for "${config.projectName}" (${config.orgId})...'),
-        tr('🛡️ Permissões injetadas: ${config.permissions.map((p) => p.localizedName).join(", ")}', '🛡️ Injected permissions: ${config.permissions.map((p) => p.localizedName).join(", ")}'),
-        tr('🎨 Cor principal configurada: #${config.seedColor.value.toRadixString(16).substring(2)} (Contraste AAA)', '🎨 Seed Color configured: #${config.seedColor.value.toRadixString(16).substring(2)} (AAA Contrast)'),
-        tr('🧭 Layout de navegação: ${config.navigationStyle.localizedLabel}', '🧭 Navigation layout: ${config.navigationStyle.localizedLabel}'),
-        tr('🚀 Geração validada! Selecione uma pasta de destino para gravar os arquivos no disco.', '🚀 Generation validated! Select a target folder to write files to disk.'),
+        tr('⚡ [MODO DRY-RUN] Validando configuração...',
+            '⚡ [DRY-RUN MODE] Validating configuration...'),
+        tr('📦 Simulando flutter create para "${config.projectName}" (${config.orgId})...',
+            '📦 Simulating flutter create for "${config.projectName}" (${config.orgId})...'),
+        tr('🛡️ Permissões injetadas: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+            '🛡️ Injected permissions: ${config.permissions.map((p) => p.localizedName).join(", ")}'),
+        tr('🎨 Cor principal configurada: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (Contraste AAA)',
+            '🎨 Seed Color configured: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (AAA Contrast)'),
+        tr('🧭 Layout de navegação: ${config.navigationStyle.localizedLabel}',
+            '🧭 Navigation layout: ${config.navigationStyle.localizedLabel}'),
+        tr('🚀 Geração validada! Selecione uma pasta de destino para gravar os arquivos no disco.',
+            '🚀 Generation validated! Select a target folder to write files to disk.'),
       ];
 
       for (final step in simSteps) {
@@ -233,7 +246,9 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
               await ProjectAnalyzerService.analyzeProject(targetPath);
           generatedProject = analyzed.project;
           if (mounted) {
-            ref.read(projectsProvider.notifier).registerProject(analyzed.project);
+            ref
+                .read(projectsProvider.notifier)
+                .registerProject(analyzed.project);
             ref.read(studioProvider.notifier).setNodes(analyzed.routeNodes);
           }
         } catch (_) {}
@@ -259,7 +274,8 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderActive.withValues(alpha: 0.4)),
+          border:
+              Border.all(color: AppColors.borderActive.withValues(alpha: 0.4)),
           boxShadow: [
             BoxShadow(
               color: AppColors.primary.withValues(alpha: 0.2),
@@ -278,13 +294,17 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: _isComplete
-                        ? (_isSuccess ? AppColors.success.withValues(alpha: 0.15) : AppColors.danger.withValues(alpha: 0.15))
+                        ? (_isSuccess
+                            ? AppColors.success.withValues(alpha: 0.15)
+                            : AppColors.danger.withValues(alpha: 0.15))
                         : AppColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     _isComplete
-                        ? (_isSuccess ? Icons.check_circle_rounded : Icons.error_outline_rounded)
+                        ? (_isSuccess
+                            ? Icons.check_circle_rounded
+                            : Icons.error_outline_rounded)
                         : Icons.bolt_rounded,
                     color: _isComplete
                         ? (_isSuccess ? AppColors.success : AppColors.danger)
@@ -299,8 +319,13 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                     children: [
                       Text(
                         _isComplete
-                            ? (_isSuccess ? tr('Projeto Gerado com Sucesso!', 'Project Successfully Generated!') : tr('A Geração Encontrou Erros', 'Generation Encountered Errors'))
-                            : tr('Gerando Projeto Flutter...', 'Generating Flutter Project...'),
+                            ? (_isSuccess
+                                ? tr('Projeto Gerado com Sucesso!',
+                                    'Project Successfully Generated!')
+                                : tr('A Geração Encontrou Erros',
+                                    'Generation Encountered Errors'))
+                            : tr('Gerando Projeto Flutter...',
+                                'Generating Flutter Project...'),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 16,
@@ -311,10 +336,16 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                       Text(
                         _isComplete
                             ? (_isSuccess
-                                ? tr('Todos os templates, permissões e configurações foram aplicados.', 'All templates, permissions and configs have been applied.')
-                                : tr('Revise os logs de erro abaixo.', 'Please review the error logs below.'))
-                            : tr('Aguarde enquanto o FLRD cria a estrutura do seu aplicativo.', 'Please wait while FLRD scaffolds your application.'),
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                ? tr(
+                                    'Todos os templates, permissões e configurações foram aplicados.',
+                                    'All templates, permissions and configs have been applied.')
+                                : tr('Revise os logs de erro abaixo.',
+                                    'Please review the error logs below.'))
+                            : tr(
+                                'Aguarde enquanto o FLRD cria a estrutura do seu aplicativo.',
+                                'Please wait while FLRD scaffolds your application.'),
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
@@ -337,15 +368,18 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: AppColors.primary),
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
-                            tr('Preparando pipeline de criação...', 'Preparing scaffolding pipeline...'),
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                            tr('Preparando pipeline de criação...',
+                                'Preparing scaffolding pipeline...'),
+                            style: const TextStyle(
+                                color: AppColors.textMuted, fontSize: 12),
                           ),
                         ],
                       ),
@@ -376,7 +410,8 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                 if (_isComplete) ...[
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                    style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary),
                     child: Text(tr('Fechar', 'Close')),
                   ),
                   if (_isSuccess && _generatedProject != null) ...[
@@ -423,7 +458,8 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                       } else {
                         AppToast.info(
                           context,
-                          tr('Abrir projeto no terminal: code $targetPath', 'Open project in terminal: code $targetPath'),
+                          tr('Abrir projeto no terminal: code $targetPath',
+                              'Open project in terminal: code $targetPath'),
                         );
                       }
                     },
@@ -432,8 +468,10 @@ class _GenerationProgressDialogState extends ConsumerState<_GenerationProgressDi
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                   ),
                 ],

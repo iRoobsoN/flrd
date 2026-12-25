@@ -7,7 +7,8 @@ class OfflinePreset {
   OfflinePreset._();
 
   static File _resolveFile(String targetPath, String relativePath) {
-    return File(p.normalize(p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
+    return File(p.normalize(
+        p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
   }
 
   static Future<void> _writeFile(File file, String content) async {
@@ -23,7 +24,8 @@ class OfflinePreset {
     }
   }
 
-  static Future<void> synthesize(String targetPath, ProjectConfig config) async {
+  static Future<void> synthesize(
+      String targetPath, ProjectConfig config) async {
     await _writeTheme(targetPath, config);
     await _writeDatabaseHelper(targetPath);
     await _writeItemFeature(targetPath);
@@ -38,7 +40,8 @@ class OfflinePreset {
     );
   }
 
-  static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeTheme(
+      String targetPath, ProjectConfig config) async {
     await PresetFileHelper.writeAppTheme(
       targetPath: targetPath,
       config: config,
@@ -46,7 +49,8 @@ class OfflinePreset {
   }
 
   static Future<void> _writeDatabaseHelper(String targetPath) async {
-    final file = _resolveFile(targetPath, 'lib/core/database/database_helper.dart');
+    final file =
+        _resolveFile(targetPath, 'lib/core/database/database_helper.dart');
 
     await _writeFile(file, '''
 import 'package:sqflite/sqflite.dart';
@@ -130,7 +134,8 @@ class DatabaseHelper {
 
   static Future<void> _writeItemFeature(String targetPath) async {
     // 1. Model
-    final modelFile = _resolveFile(targetPath, 'lib/features/items/models/item_model.dart');
+    final modelFile =
+        _resolveFile(targetPath, 'lib/features/items/models/item_model.dart');
     await _writeFile(modelFile, '''
 class ItemModel {
   final int? id;
@@ -186,7 +191,8 @@ class ItemModel {
 ''');
 
     // 2. Provider (State Manager with Provider)
-    final providerFile = _resolveFile(targetPath, 'lib/features/items/providers/item_provider.dart');
+    final providerFile = _resolveFile(
+        targetPath, 'lib/features/items/providers/item_provider.dart');
     await _writeFile(providerFile, '''
 import 'package:flutter/material.dart';
 import '../../../core/database/database_helper.dart';
@@ -266,7 +272,8 @@ class ItemProvider extends ChangeNotifier {
   }
 
   static Future<void> _writeSettingsFeature(String targetPath) async {
-    final file = _resolveFile(targetPath, 'lib/features/settings/providers/settings_provider.dart');
+    final file = _resolveFile(
+        targetPath, 'lib/features/settings/providers/settings_provider.dart');
 
     await _writeFile(file, '''
 import 'package:flutter/material.dart';
@@ -300,9 +307,11 @@ class SettingsProvider extends ChangeNotifier {
 ''');
   }
 
-  static Future<void> _writeScreens(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeScreens(
+      String targetPath, ProjectConfig config) async {
     // 1. Items Screen (Home Screen)
-    final itemsFile = _resolveFile(targetPath, 'lib/features/items/presentation/items_screen.dart');
+    final itemsFile = _resolveFile(
+        targetPath, 'lib/features/items/presentation/items_screen.dart');
     await _writeFile(itemsFile, '''
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -432,7 +441,8 @@ class ItemsScreen extends StatelessWidget {
 ''');
 
     // 2. Settings Screen
-    final settingsFile = _resolveFile(targetPath, 'lib/features/settings/presentation/settings_screen.dart');
+    final settingsFile = _resolveFile(
+        targetPath, 'lib/features/settings/presentation/settings_screen.dart');
     await _writeFile(settingsFile, '''
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -526,7 +536,8 @@ class SettingsScreen extends StatelessWidget {
 ''');
 
     // 3. Shell Screen (Tabs, Drawer, or AdaptiveRail)
-    final shellFile = _resolveFile(targetPath, 'lib/features/home/presentation/shell_screen.dart');
+    final shellFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/shell_screen.dart');
     await _writeFile(shellFile, _generateShellCode(config));
   }
 
@@ -648,7 +659,8 @@ class ShellScreen extends StatelessWidget {
     }
   }
 
-  static Future<void> _writeRouter(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeRouter(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/core/router/app_router.dart');
 
     await _writeFile(file, '''
@@ -692,7 +704,8 @@ final appRouter = GoRouter(
 ''');
   }
 
-  static Future<void> _writeMain(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeMain(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/main.dart');
 
     await _writeFile(file, '''

@@ -34,9 +34,8 @@ class NativeGradleAndIosInjector {
     required String projectRoot,
     required ProjectConfig config,
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
 
     final detectedCompileSdk = await detectMaxPluginCompileSdk(normalizedRoot);
     final androidUpdated = await _patchAndroidGradle(
@@ -100,7 +99,9 @@ class NativeGradleAndIosInjector {
           for (final pattern in sdkPatterns) {
             for (final match in pattern.allMatches(content)) {
               final parsed = int.tryParse(match.group(1) ?? '');
-              if (parsed != null && parsed >= _minSupportedCompileSdkFloor && parsed <= 45) {
+              if (parsed != null &&
+                  parsed >= _minSupportedCompileSdkFloor &&
+                  parsed <= 45) {
                 if (maxSdk == null || parsed > maxSdk) {
                   maxSdk = parsed;
                 }
@@ -177,7 +178,8 @@ class NativeGradleAndIosInjector {
           RegExp(r'(\bminSdk\s*=\s*)(flutter\.minSdkVersion|\d+)');
       final minMatch = minSdkPattern.firstMatch(content);
       if (minMatch != null) {
-        content = content.replaceFirst(minSdkPattern, '${minMatch.group(1)}$minSdk');
+        content =
+            content.replaceFirst(minSdkPattern, '${minMatch.group(1)}$minSdk');
         changed = true;
       }
 
@@ -243,7 +245,8 @@ class NativeGradleAndIosInjector {
       );
       final minMatch = minPattern.firstMatch(content);
       if (minMatch != null) {
-        content = content.replaceFirst(minPattern, '${minMatch.group(1)}$minSdk');
+        content =
+            content.replaceFirst(minPattern, '${minMatch.group(1)}$minSdk');
         changed = true;
       }
 
@@ -290,9 +293,11 @@ class NativeGradleAndIosInjector {
     if (await podfile.exists()) {
       try {
         var content = await podfile.readAsString();
-        final podPattern = RegExp(r"^\s*#?\s*platform\s+:ios,\s*'[^']+'", multiLine: true);
+        final podPattern =
+            RegExp(r"^\s*#?\s*platform\s+:ios,\s*'[^']+'", multiLine: true);
         if (podPattern.hasMatch(content)) {
-          content = content.replaceFirst(podPattern, "platform :ios, '$cleanTarget'");
+          content =
+              content.replaceFirst(podPattern, "platform :ios, '$cleanTarget'");
           await podfile.writeAsString(content);
           updatedAny = true;
         }
@@ -309,7 +314,8 @@ class NativeGradleAndIosInjector {
     if (await pbxproj.exists()) {
       try {
         var content = await pbxproj.readAsString();
-        final pbxPattern = RegExp(r'IPHONEOS_DEPLOYMENT_TARGET\s*=\s*\d+\.\d+;');
+        final pbxPattern =
+            RegExp(r'IPHONEOS_DEPLOYMENT_TARGET\s*=\s*\d+\.\d+;');
         if (pbxPattern.hasMatch(content)) {
           content = content.replaceAll(
             pbxPattern,

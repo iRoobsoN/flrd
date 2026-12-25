@@ -149,7 +149,8 @@ dependencies:
     );
   }
 
-  group('DartWidgetInjectorService separate widget file & anchor resolution', () {
+  group('DartWidgetInjectorService separate widget file & anchor resolution',
+      () {
     test(
       'injects StatefulWidget Digital Clock at top_of_body, strips children: const [, creates separate widget file with dart:async, adds package import, and creates backup',
       () async {
@@ -200,7 +201,8 @@ dependencies:
           p.join(result.backupDir!, 'lib/features/home/home_screen.dart'),
         );
         expect(backupScreenFile.existsSync(), isTrue);
-        expect(backupScreenFile.readAsStringSync(), equals(screenWithConstChildren));
+        expect(backupScreenFile.readAsStringSync(),
+            equals(screenWithConstChildren));
 
         // Verify created widget file contains dart:async, Timer.periodic, _styleIndex without duplicate imports.
         final widgetFile = File(
@@ -491,7 +493,8 @@ class MinimalCenterScreen extends StatelessWidget {
 
         expect(result.success, isTrue);
         expect(result.createdFiles, isEmpty);
-        expect(result.modifiedFiles, equals(['lib/features/home/home_screen.dart']));
+        expect(result.modifiedFiles,
+            equals(['lib/features/home/home_screen.dart']));
 
         final updated = result.updatedScreenCode!;
         // Import hoisted to top and deduplicated.
@@ -514,7 +517,10 @@ class MinimalCenterScreen extends StatelessWidget {
         final callSiteIdx = updated.indexOf('const DigitalClockWidget(),');
         expect(callSiteIdx, greaterThan(childrenIdx));
         expect(callSiteIdx, lessThan(homeScreenClose));
-        expect(updated, contains('class _DigitalClockWidgetState extends State<DigitalClockWidget>'));
+        expect(
+            updated,
+            contains(
+                'class _DigitalClockWidgetState extends State<DigitalClockWidget>'));
         // No stray `import` inside the middle/bottom of the file.
         expect(
           updated.indexOf("import 'dart:async';"),
@@ -569,7 +575,8 @@ class MinimalCenterScreen extends StatelessWidget {
       );
     });
 
-    test('refuses extractedWidgetFilePath traversal outside projectPath', () async {
+    test('refuses extractedWidgetFilePath traversal outside projectPath',
+        () async {
       final projectDir = createTempFlutterProject(
         projectName: 'sec_app',
         screenRelPath: 'lib/home_screen.dart',
@@ -596,7 +603,8 @@ class MinimalCenterScreen extends StatelessWidget {
       expect(result.backupDir, isNull);
       // Original screen remains completely untouched.
       expect(
-        File(p.join(projectDir.path, 'lib/home_screen.dart')).readAsStringSync(),
+        File(p.join(projectDir.path, 'lib/home_screen.dart'))
+            .readAsStringSync(),
         equals(screenWithConstChildren),
       );
     });
@@ -674,7 +682,8 @@ class BrokenBrackets extends StatelessWidget {
     test(
       'insertWidgetSnippetIntoScreenCode strips const from children: const [ before inserting snippet',
       () {
-        final updated = ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
+        final updated =
+            ScreenMaterialCodeUpdater.insertWidgetSnippetIntoScreenCode(
           screenWithConstChildren,
           'DigitalClockWidget()',
         );
@@ -736,7 +745,8 @@ class BrokenBrackets extends StatelessWidget {
           isTrue,
         );
 
-        final headerItem = extracted.firstWhere((m) => m.label == 'Welcome, dev!');
+        final headerItem =
+            extracted.firstWhere((m) => m.label == 'Welcome, dev!');
 
         // 2. Roundtrip updateMaterialNoteInCode: must preserve imports, custom call site, and inline class.
         final withNote = ScreenMaterialCodeUpdater.updateMaterialNoteInCode(
@@ -745,7 +755,8 @@ class BrokenBrackets extends StatelessWidget {
           note: 'Display greeting with live status badge',
           routeTitle: 'HomeScreen',
         );
-        expect(withNote, contains('/// Note: Display greeting with live status badge'));
+        expect(withNote,
+            contains('/// Note: Display greeting with live status badge'));
         expect(withNote, contains("import 'dart:async';"));
         expect(
           withNote,
@@ -755,11 +766,13 @@ class BrokenBrackets extends StatelessWidget {
         );
         expect(withNote, contains('// FLRD:CUSTOM_WIDGET_START'));
         expect(withNote, contains('const DigitalClockWidget(),'));
-        expect(withNote, contains('class DigitalClockWidget extends StatefulWidget'));
+        expect(withNote,
+            contains('class DigitalClockWidget extends StatefulWidget'));
         expect(withNote, contains('Timer.periodic'));
 
         // 3. Roundtrip reorderMaterialsInCode: swap Welcome header and Continue button.
-        final materialsBeforeReorder = ScreenMaterialParser.extractMaterialsFromCode(
+        final materialsBeforeReorder =
+            ScreenMaterialParser.extractMaterialsFromCode(
           withNote,
           'HomeScreen',
         );
@@ -788,7 +801,8 @@ class BrokenBrackets extends StatelessWidget {
         );
         expect(reordered, contains('// FLRD:CUSTOM_WIDGET_START'));
         expect(reordered, contains('const DigitalClockWidget(),'));
-        expect(reordered, contains('class DigitalClockWidget extends StatefulWidget'));
+        expect(reordered,
+            contains('class DigitalClockWidget extends StatefulWidget'));
 
         final afterReorder = ScreenMaterialParser.extractMaterialsFromCode(
           reordered,
@@ -799,7 +813,8 @@ class BrokenBrackets extends StatelessWidget {
         final newWelcomeIdx =
             afterReorder.indexWhere((m) => m.label == 'Welcome, dev!');
         expect(newContinueIdx, lessThan(newWelcomeIdx));
-        expect(afterReorder[newWelcomeIdx].note, equals('Display greeting with live status badge'));
+        expect(afterReorder[newWelcomeIdx].note,
+            equals('Display greeting with live status badge'));
       },
     );
   });

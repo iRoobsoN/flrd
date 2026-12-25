@@ -61,9 +61,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     if (trimmed.isEmpty) return;
 
     final updated = state.tabs
-        .map((tab) => tab.isPinned
-            ? tab.copyWith(workingDirectory: trimmed)
-            : tab)
+        .map((tab) =>
+            tab.isPinned ? tab.copyWith(workingDirectory: trimmed) : tab)
         .toList(growable: false);
     state = state.copyWith(tabs: updated);
   }
@@ -116,8 +115,7 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       lines: [
         TerminalLine(
           timestamp: DateTime.now(),
-          text:
-              'Terminal ${effectiveProfile.label} iniciado em: $effectiveDir',
+          text: 'Terminal ${effectiveProfile.label} iniciado em: $effectiveDir',
           isSystem: true,
         ),
       ],
@@ -319,7 +317,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     final index = state.tabs.indexWhere((t) => t.id == tabId);
     if (index == -1) return;
 
-    final remaining = List<TerminalTabSession>.from(state.tabs)..removeAt(index);
+    final remaining = List<TerminalTabSession>.from(state.tabs)
+      ..removeAt(index);
     var nextActive = state.activeTabId;
     if (nextActive == tabId) {
       final fallbackIndex = (index - 1).clamp(0, remaining.length - 1);
@@ -362,7 +361,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     _updateTab(
       tabId,
       (t) => t.copyWith(
-        diagnostic: diagnostic.copyWith(isGeneratingAiFix: true, aiFixError: null),
+        diagnostic:
+            diagnostic.copyWith(isGeneratingAiFix: true, aiFixError: null),
       ),
     );
 
@@ -507,7 +507,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       isSystem: true,
       isResolution: true,
     );
-    final reEnriched = DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
+    final reEnriched =
+        DiagnosticCodeFixService.enrichDiagnosticWithLocalAnalysis(
       tab.diagnostic!.copyWith(
         lastAppliedBackupDir: null,
         appliedFixSummary: null,
@@ -575,14 +576,16 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       projectPath: tab.workingDirectory,
       crashLogs: rawLines,
     );
-    final sig = '${enriched.issueType.name}::${enriched.affectedLocation ?? ""}';
+    final sig =
+        '${enriched.issueType.name}::${enriched.affectedLocation ?? ""}';
     if (_lastDiagnosedSignature[tabId] == sig && tab.diagnostic != null) {
       return;
     }
     _lastDiagnosedSignature[tabId] = sig;
 
     _updateTab(tabId, (t) => t.copyWith(diagnostic: enriched));
-    for (final line in DiagnosticCodeFixService.formatTerminalResolutionLines(enriched)) {
+    for (final line
+        in DiagnosticCodeFixService.formatTerminalResolutionLines(enriched)) {
       _appendLine(tabId, line, isSystem: true, isResolution: true);
     }
   }
@@ -648,7 +651,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     _flushTimer = null;
     if (_disposed || _pendingLinesByTab.isEmpty) return;
 
-    final pendingSnapshot = Map<String, List<TerminalLine>>.from(_pendingLinesByTab);
+    final pendingSnapshot =
+        Map<String, List<TerminalLine>>.from(_pendingLinesByTab);
     _pendingLinesByTab.clear();
 
     var changed = false;
@@ -656,7 +660,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     for (var i = 0; i < updatedTabs.length; i++) {
       final batch = pendingSnapshot[updatedTabs[i].id];
       if (batch == null || batch.isEmpty) continue;
-      final merged = List<TerminalLine>.from(updatedTabs[i].lines)..addAll(batch);
+      final merged = List<TerminalLine>.from(updatedTabs[i].lines)
+        ..addAll(batch);
       if (merged.length > _maxLinesPerTab) {
         merged.removeRange(0, merged.length - _maxLinesPerTab);
       }
@@ -691,9 +696,8 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
 
 final terminalShellServiceProvider = Provider<TerminalShellService>((ref) {
   return TerminalShellService(
-    buildEnvironmentResolver: () => ref
-        .read(androidDeviceRunnerServiceProvider)
-        .buildBuildEnvironment(),
+    buildEnvironmentResolver: () =>
+        ref.read(androidDeviceRunnerServiceProvider).buildBuildEnvironment(),
   );
 });
 

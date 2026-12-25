@@ -130,7 +130,8 @@ class FirebaseFunctionsScaffoldInjector {
 
   static String _buildEnvExample(BillingGateway gateway) {
     final buffer = StringBuffer()
-      ..writeln('# Configure these values via Firebase Secret Manager (never commit real secrets):')
+      ..writeln(
+          '# Configure these values via Firebase Secret Manager (never commit real secrets):')
       ..writeln('#   firebase functions:secrets:set GEMINI_API_KEY')
       ..writeln('GEMINI_API_KEY=REPLACE_WITH_GEMINI_SECRET')
       ..writeln('GEMINI_MODEL=gemini-2.5-flash');

@@ -279,8 +279,9 @@ class _AiScreenGeneratorDialogState
       byokInputKey: _apiKeyController.text,
     );
     if (resolved == null || resolved.isEmpty) {
-      final msg =
-          tr('Chave Gemini (BYOK) necessária. Configure e salve sua chave API antes de continuar.', 'Gemini (BYOK) key required. Set up and save your API key before continuing.');
+      final msg = tr(
+          'Chave Gemini (BYOK) necessária. Configure e salve sua chave API antes de continuar.',
+          'Gemini (BYOK) key required. Set up and save your API key before continuing.');
       setState(() {
         _isEditingApiKey = true;
         _errorBannerMessage = msg;
@@ -297,7 +298,9 @@ class _AiScreenGeneratorDialogState
     final trimmed = _apiKeyController.text.trim();
     if (trimmed.isEmpty) {
       ref.read(aiSettingsProvider.notifier).clearApiKey();
-      final msg = tr('Informe uma chave Gemini API válida para ativar o modo BYOK.', 'Enter a valid Gemini API key to enable BYOK mode.');
+      final msg = tr(
+          'Informe uma chave Gemini API válida para ativar o modo BYOK.',
+          'Enter a valid Gemini API key to enable BYOK mode.');
       setState(() {
         _isEditingApiKey = true;
         _errorBannerMessage = msg;
@@ -316,7 +319,10 @@ class _AiScreenGeneratorDialogState
         _errorIsKeyWarning = false;
       }
     });
-    AppToast.success(context, tr('Chave Gemini (BYOK) salva com sucesso.', 'Gemini (BYOK) key saved successfully.'));
+    AppToast.success(
+        context,
+        tr('Chave Gemini (BYOK) salva com sucesso.',
+            'Gemini (BYOK) key saved successfully.'));
   }
 
   void _clearInlineApiKey() {
@@ -371,7 +377,8 @@ class _AiScreenGeneratorDialogState
 
     final promptText = _promptController.text.trim();
     if (promptText.isEmpty) {
-      final msg = tr('Descreva o refinamento do widget antes de continuar.', 'Describe the widget refinement before continuing.');
+      final msg = tr('Descreva o refinamento do widget antes de continuar.',
+          'Describe the widget refinement before continuing.');
       setState(() {
         _errorBannerMessage = msg;
         _errorIsKeyWarning = false;
@@ -428,7 +435,8 @@ class _AiScreenGeneratorDialogState
     if (!planOutcome.isSuccess || planOutcome.data == null) {
       final isKeyMissing = planOutcome.source == AiResultSource.unconfiguredKey;
       final message = planOutcome.errorMessage ??
-          tr('Não foi possível gerar o plano de refinamento com Gemini.', 'Could not generate the refinement plan with Gemini.');
+          tr('Não foi possível gerar o plano de refinamento com Gemini.',
+              'Could not generate the refinement plan with Gemini.');
       setState(() {
         _isGenerating = false;
         _isEditingApiKey = isKeyMissing ? true : _isEditingApiKey;
@@ -466,9 +474,11 @@ class _AiScreenGeneratorDialogState
     if (!mounted) return false;
 
     if (!widgetOutcome.isSuccess || widgetOutcome.data == null) {
-      final isKeyMissing = widgetOutcome.source == AiResultSource.unconfiguredKey;
+      final isKeyMissing =
+          widgetOutcome.source == AiResultSource.unconfiguredKey;
       final message = widgetOutcome.errorMessage ??
-          tr('Falha ao gerar o widget refinado pelo plano.', 'Failed to generate the refined widget from the plan.');
+          tr('Falha ao gerar o widget refinado pelo plano.',
+              'Failed to generate the refined widget from the plan.');
       setState(() {
         _isGenerating = false;
         _capturedContext = snapshot;
@@ -482,11 +492,12 @@ class _AiScreenGeneratorDialogState
       return false;
     }
 
-    final generatedSnippet = widgetOutcome.data!.extractedWidgetCode ??
-        widgetOutcome.data!.dartCode;
+    final generatedSnippet =
+        widgetOutcome.data!.extractedWidgetCode ?? widgetOutcome.data!.dartCode;
     if (RegExp(r'\bScaffold\s*\(').hasMatch(generatedSnippet)) {
-      final msg =
-          tr('O refinamento gerou um Scaffold completo em vez de um widget componente. Tente ajustar o prompt e replanejar.', 'The refinement generated a full Scaffold instead of a component widget. Try adjusting the prompt and replanning.');
+      final msg = tr(
+          'O refinamento gerou um Scaffold completo em vez de um widget componente. Tente ajustar o prompt e replanejar.',
+          'The refinement generated a full Scaffold instead of a component widget. Try adjusting the prompt and replanning.');
       setState(() {
         _isGenerating = false;
         _capturedContext = snapshot;
@@ -503,8 +514,9 @@ class _AiScreenGeneratorDialogState
       _capturedContext = snapshot;
       _executionPlan = effectivePlan;
       _refinedVariation = widgetOutcome.data!;
-      _modelUsed =
-          widgetOutcome.modelUsed ?? planOutcome.modelUsed ?? aiSettings.selectedModel;
+      _modelUsed = widgetOutcome.modelUsed ??
+          planOutcome.modelUsed ??
+          aiSettings.selectedModel;
       _plannedTargetRelativePath = targetScreenRel;
       _errorBannerMessage = null;
       _errorIsKeyWarning = false;
@@ -523,8 +535,9 @@ class _AiScreenGeneratorDialogState
     final targetScreenPath =
         _plannedTargetRelativePath ?? _resolveTargetScreenRelativePath() ?? '';
     if (targetScreenPath.isEmpty) {
-      final msg =
-          tr('Arquivo da tela alvo não encontrado para injeção do widget refinado.', 'Target screen file not found for injecting the refined widget.');
+      final msg = tr(
+          'Arquivo da tela alvo não encontrado para injeção do widget refinado.',
+          'Target screen file not found for injecting the refined widget.');
       setState(() {
         _errorBannerMessage = msg;
         _errorIsKeyWarning = false;
@@ -552,7 +565,8 @@ class _AiScreenGeneratorDialogState
 
     if (!injectResult.success || injectResult.updatedScreenCode == null) {
       final errMsg = injectResult.errorMessage ??
-          tr('Não foi possível injetar o widget refinado na tela.', 'Could not inject the refined widget into the screen.');
+          tr('Não foi possível injetar o widget refinado na tela.',
+              'Could not inject the refined widget into the screen.');
       setState(() {
         _isApplying = false;
         _errorBannerMessage = errMsg;
@@ -594,8 +608,8 @@ class _AiScreenGeneratorDialogState
 
     if (!mounted) return;
 
-    final latestCode = _readFileIfExists(targetScreenPath) ??
-        injectResult.updatedScreenCode!;
+    final latestCode =
+        _readFileIfExists(targetScreenPath) ?? injectResult.updatedScreenCode!;
     widget.onCodeChanged?.call(latestCode);
 
     final verificationClean =
@@ -609,7 +623,8 @@ class _AiScreenGeneratorDialogState
       Navigator.of(context).pop();
       AppToast.success(
         context,
-        tr('Widget "$materialName" refinado com IA e injetado com sucesso! ($targetScreenPath)', 'Widget "$materialName" refined with AI and injected successfully! ($targetScreenPath)'),
+        tr('Widget "$materialName" refinado com IA e injetado com sucesso! ($targetScreenPath)',
+            'Widget "$materialName" refined with AI and injected successfully! ($targetScreenPath)'),
         duration: const Duration(seconds: 4),
       );
       return;
@@ -627,7 +642,8 @@ class _AiScreenGeneratorDialogState
         : 1;
     AppToast.warning(
       context,
-      tr('Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.', 'Analyzer found $errCount error(s). Use "Revert Changes" if needed.'),
+      tr('Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.',
+          'Analyzer found $errCount error(s). Use "Revert Changes" if needed.'),
       duration: const Duration(seconds: 4),
     );
   }
@@ -638,7 +654,8 @@ class _AiScreenGeneratorDialogState
 
     final promptText = _promptController.text.trim();
     if (promptText.isEmpty) {
-      final msg = tr('Descreva a tela antes de gerar código com IA.', 'Describe the screen before generating code with AI.');
+      final msg = tr('Descreva a tela antes de gerar código com IA.',
+          'Describe the screen before generating code with AI.');
       setState(() {
         _errorBannerMessage = msg;
         _errorIsKeyWarning = false;
@@ -711,7 +728,8 @@ class _AiScreenGeneratorDialogState
     if (!outcome.isSuccess || outcome.data == null) {
       final isKeyMissing = outcome.source == AiResultSource.unconfiguredKey;
       final message = outcome.errorMessage ??
-          tr('Não foi possível gerar a tela com Gemini.', 'Could not generate the screen with Gemini.');
+          tr('Não foi possível gerar a tela com Gemini.',
+              'Could not generate the screen with Gemini.');
       setState(() {
         _isGenerating = false;
         _isEditingApiKey = isKeyMissing ? true : _isEditingApiKey;
@@ -745,7 +763,8 @@ class _AiScreenGeneratorDialogState
 
     final cleanRoot = widget.project.path.trim();
     if (cleanRoot.isEmpty) {
-      final msg = tr('Caminho do projeto não informado.', 'Project path not provided.');
+      final msg =
+          tr('Caminho do projeto não informado.', 'Project path not provided.');
       setState(() => _errorBannerMessage = msg);
       AppToast.error(context, msg);
       return;
@@ -764,7 +783,8 @@ class _AiScreenGeneratorDialogState
       ),
     );
     if (!p.isWithin(canonicalRoot, targetAbsPath)) {
-      final msg = tr('Caminho de saída fora do projeto: $relativeFilePath', 'Output path outside the project: $relativeFilePath');
+      final msg = tr('Caminho de saída fora do projeto: $relativeFilePath',
+          'Output path outside the project: $relativeFilePath');
       setState(() => _errorBannerMessage = msg);
       AppToast.error(context, msg);
       return;
@@ -778,7 +798,8 @@ class _AiScreenGeneratorDialogState
     });
 
     final stamp = _nextBackupStamp();
-    final backupDir = p.join(canonicalRoot, '.flrd', 'backups', 'screen_$stamp');
+    final backupDir =
+        p.join(canonicalRoot, '.flrd', 'backups', 'screen_$stamp');
     final targetFile = File(targetAbsPath);
     final existedBefore = targetFile.existsSync();
 
@@ -787,7 +808,8 @@ class _AiScreenGeneratorDialogState
       if (existedBefore) {
         final backupFile = File(p.join(backupDir, relativeFilePath));
         backupFile.parent.createSync(recursive: true);
-        backupFile.writeAsStringSync(targetFile.readAsStringSync(), flush: true);
+        backupFile.writeAsStringSync(targetFile.readAsStringSync(),
+            flush: true);
       }
 
       if (!targetFile.parent.existsSync()) {
@@ -796,7 +818,8 @@ class _AiScreenGeneratorDialogState
       _atomicWriteFile(targetFile, code);
     } catch (e) {
       if (!mounted) return;
-      final msg = tr('Erro ao gravar arquivo gerado com backup: $e', 'Error writing generated file with backup: $e');
+      final msg = tr('Erro ao gravar arquivo gerado com backup: $e',
+          'Error writing generated file with backup: $e');
       setState(() {
         _isApplying = false;
         _errorBannerMessage = msg;
@@ -886,7 +909,8 @@ class _AiScreenGeneratorDialogState
       Navigator.of(context).pop();
       AppToast.success(
         context,
-        tr('Tela "$cleanTitle" gerada via IA e injetada no Fluxograma! ($relativeFilePath)', 'Screen "$cleanTitle" generated with AI and injected into the Flowchart! ($relativeFilePath)'),
+        tr('Tela "$cleanTitle" gerada via IA e injetada no Fluxograma! ($relativeFilePath)',
+            'Screen "$cleanTitle" generated with AI and injected into the Flowchart! ($relativeFilePath)'),
         duration: const Duration(seconds: 4),
       );
       return;
@@ -906,7 +930,8 @@ class _AiScreenGeneratorDialogState
         : 1;
     AppToast.warning(
       context,
-      tr('Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.', 'Analyzer found $errCount error(s). Use "Revert Changes" if needed.'),
+      tr('Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.',
+          'Analyzer found $errCount error(s). Use "Revert Changes" if needed.'),
       duration: const Duration(seconds: 4),
     );
   }
@@ -925,8 +950,9 @@ class _AiScreenGeneratorDialogState
       backupDir: backupDir,
     );
 
-    final restoredNormalized =
-        restored.map((item) => item.replaceAll('\\', '/').toLowerCase()).toSet();
+    final restoredNormalized = restored
+        .map((item) => item.replaceAll('\\', '/').toLowerCase())
+        .toSet();
     for (final rawRel in _createdFilesForRollback) {
       final relPosix = rawRel.replaceAll('\\', '/').trim();
       if (relPosix.isEmpty ||
@@ -947,8 +973,9 @@ class _AiScreenGeneratorDialogState
     if (!mounted) return;
 
     if (_isWidgetRefinement && widget.onCodeChanged != null) {
-      final targetScreenPath =
-          _plannedTargetRelativePath ?? _resolveTargetScreenRelativePath() ?? '';
+      final targetScreenPath = _plannedTargetRelativePath ??
+          _resolveTargetScreenRelativePath() ??
+          '';
       final restoredScreen = _readFileIfExists(targetScreenPath);
       if (restoredScreen != null) {
         widget.onCodeChanged!(restoredScreen);
@@ -963,7 +990,8 @@ class _AiScreenGeneratorDialogState
 
     AppToast.info(
       context,
-      tr('Alterações revertidas a partir do backup em .flrd/backups/.', 'Changes reverted from the backup in .flrd/backups/.'),
+      tr('Alterações revertidas a partir do backup em .flrd/backups/.',
+          'Changes reverted from the backup in .flrd/backups/.'),
       duration: const Duration(seconds: 3),
     );
   }
@@ -971,10 +999,8 @@ class _AiScreenGeneratorDialogState
   String _nextBackupStamp() {
     _backupCounter++;
     final now = DateTime.now().toUtc();
-    final base = now
-        .toIso8601String()
-        .replaceAll(':', '-')
-        .replaceAll('.', '-');
+    final base =
+        now.toIso8601String().replaceAll(':', '-').replaceAll('.', '-');
     return '${base}_$_backupCounter';
   }
 
@@ -1049,7 +1075,9 @@ class _AiScreenGeneratorDialogState
               children: [
                 Text(
                   _isWidgetRefinement
-                      ? tr('Refinar Widget com IA: ${widget.targetMaterial!.displayName}', 'Refine Widget with AI: ${widget.targetMaterial!.displayName}')
+                      ? tr(
+                          'Refinar Widget com IA: ${widget.targetMaterial!.displayName}',
+                          'Refine Widget with AI: ${widget.targetMaterial!.displayName}')
                       : tr('Gerador de Telas com IA', 'AI Screen Generator'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
@@ -1059,8 +1087,12 @@ class _AiScreenGeneratorDialogState
                 ),
                 Text(
                   _isWidgetRefinement
-                      ? tr('Estúdio de Widgets FLRD • Plan-First Gemini 2.5 (BYOK)', 'FLRD Widget Studio • Plan-First Gemini 2.5 (BYOK)')
-                      : tr('Estúdio de Telas com IA FLRD • Plan-First Gemini 2.5 (BYOK)', 'FLRD AI Screen Studio • Plan-First Gemini 2.5 (BYOK)'),
+                      ? tr(
+                          'Estúdio de Widgets FLRD • Plan-First Gemini 2.5 (BYOK)',
+                          'FLRD Widget Studio • Plan-First Gemini 2.5 (BYOK)')
+                      : tr(
+                          'Estúdio de Telas com IA FLRD • Plan-First Gemini 2.5 (BYOK)',
+                          'FLRD AI Screen Studio • Plan-First Gemini 2.5 (BYOK)'),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -1101,8 +1133,8 @@ class _AiScreenGeneratorDialogState
                           decoration: BoxDecoration(
                             color: planColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
-                            border:
-                                Border.all(color: planColor.withValues(alpha: 0.35)),
+                            border: Border.all(
+                                color: planColor.withValues(alpha: 0.35)),
                           ),
                           child: Text(
                             planBadge,
@@ -1128,15 +1160,18 @@ class _AiScreenGeneratorDialogState
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.secondary.withValues(alpha: 0.12),
+                              color:
+                                  AppColors.secondary.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: AppColors.secondary.withValues(alpha: 0.3),
+                                color:
+                                    AppColors.secondary.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Text(
-                              tr('⚡ Gerenciar Plano / Inscrição', '⚡ Manage Plan / Subscription'),
-                              style: TextStyle(
+                              tr('⚡ Gerenciar Plano / Inscrição',
+                                  '⚡ Manage Plan / Subscription'),
+                              style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -1148,8 +1183,9 @@ class _AiScreenGeneratorDialogState
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      tr('Cota Ilimitada / BYOK Livre', 'Unlimited Quota / Free BYOK'),
-                      style: TextStyle(
+                      tr('Cota Ilimitada / BYOK Livre',
+                          'Unlimited Quota / Free BYOK'),
+                      style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -1158,7 +1194,8 @@ class _AiScreenGeneratorDialogState
                     if (auth.user != null) ...[
                       const SizedBox(height: 2),
                       Text(
-                        tr('Créditos FLRD preservados (${auth.creditsRemaining} / ${auth.creditsTotal}) — execução direta via sua chave Gemini.', 'FLRD credits preserved (${auth.creditsRemaining} / ${auth.creditsTotal}) — runs directly through your Gemini key.'),
+                        tr('Créditos FLRD preservados (${auth.creditsRemaining} / ${auth.creditsTotal}) — execução direta via sua chave Gemini.',
+                            'FLRD credits preserved (${auth.creditsRemaining} / ${auth.creditsTotal}) — runs directly through your Gemini key.'),
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 10,
@@ -1191,8 +1228,12 @@ class _AiScreenGeneratorDialogState
                     Expanded(
                       child: Text(
                         _isWidgetRefinement
-                            ? tr('Foco no Widget: ${widget.targetMaterial!.displayName} (${widget.targetMaterial!.type.shortChipLabel})${targetScreenRel != null ? ' • Tela: $targetScreenRel' : ''}', 'Widget Focus: ${widget.targetMaterial!.displayName} (${widget.targetMaterial!.type.shortChipLabel})${targetScreenRel != null ? ' • Screen: $targetScreenRel' : ''}')
-                            : tr('Contexto do Projeto: ${widget.project.preset.name.toUpperCase()} • Plan-First e Verificação', 'Project Context: ${widget.project.preset.name.toUpperCase()} • Plan-First & Verify'),
+                            ? tr(
+                                'Foco no Widget: ${widget.targetMaterial!.displayName} (${widget.targetMaterial!.type.shortChipLabel})${targetScreenRel != null ? ' • Tela: $targetScreenRel' : ''}',
+                                'Widget Focus: ${widget.targetMaterial!.displayName} (${widget.targetMaterial!.type.shortChipLabel})${targetScreenRel != null ? ' • Screen: $targetScreenRel' : ''}')
+                            : tr(
+                                'Contexto do Projeto: ${widget.project.preset.name.toUpperCase()} • Plan-First e Verificação',
+                                'Project Context: ${widget.project.preset.name.toUpperCase()} • Plan-First & Verify'),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
@@ -1216,7 +1257,7 @@ class _AiScreenGeneratorDialogState
                         children: [
                           Text(
                             tr('Caminho da Rota', 'Route Path'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1257,7 +1298,7 @@ class _AiScreenGeneratorDialogState
                         children: [
                           Text(
                             tr('Nome da Classe Widget', 'Widget Class Name'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1294,8 +1335,9 @@ class _AiScreenGeneratorDialogState
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  tr('Conectar a partir de qual Rota (Pai no Fluxograma)', 'Connect from which Route (Parent in the Flowchart)'),
-                  style: TextStyle(
+                  tr('Conectar a partir de qual Rota (Pai no Fluxograma)',
+                      'Connect from which Route (Parent in the Flowchart)'),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -1322,7 +1364,8 @@ class _AiScreenGeneratorDialogState
                           ? [
                               DropdownMenuItem<String>(
                                 value: null,
-                                child: Text(tr('Nenhuma rota existente', 'No existing routes')),
+                                child: Text(tr('Nenhuma rota existente',
+                                    'No existing routes')),
                               ),
                             ]
                           : nodes.map((node) {
@@ -1343,8 +1386,10 @@ class _AiScreenGeneratorDialogState
               // 4. AI Prompt
               Text(
                 _isWidgetRefinement
-                    ? tr('Prompt do Widget (Instruções detalhadas para a IA)', 'Widget Prompt (Detailed instructions for the AI)')
-                    : tr('Prompt da Tela (Descreva o que a IA deve gerar)', 'Screen Prompt (Describe what the AI should generate)'),
+                    ? tr('Prompt do Widget (Instruções detalhadas para a IA)',
+                        'Widget Prompt (Detailed instructions for the AI)')
+                    : tr('Prompt da Tela (Descreva o que a IA deve gerar)',
+                        'Screen Prompt (Describe what the AI should generate)'),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12,
@@ -1361,8 +1406,11 @@ class _AiScreenGeneratorDialogState
                 ),
                 decoration: InputDecoration(
                   hintText: _isWidgetRefinement
-                      ? tr('Ex: Botão com estado reativo, borda arredondada e microinterações Obsidian', 'E.g.: Button with reactive state, rounded border, and Obsidian micro-interactions')
-                      : tr('Ex: Tela de perfil com avatar, bio e estatísticas', 'E.g.: Profile screen with avatar, bio, and stats'),
+                      ? tr(
+                          'Ex: Botão com estado reativo, borda arredondada e microinterações Obsidian',
+                          'E.g.: Button with reactive state, rounded border, and Obsidian micro-interactions')
+                      : tr('Ex: Tela de perfil com avatar, bio e estatísticas',
+                          'E.g.: Profile screen with avatar, bio, and stats'),
                   hintStyle: const TextStyle(color: AppColors.textMuted),
                   filled: true,
                   fillColor: AppColors.surfaceCard,
@@ -1418,7 +1466,7 @@ class _AiScreenGeneratorDialogState
           onPressed: busy ? null : () => Navigator.of(context).pop(),
           child: Text(
             tr('Cancelar', 'Cancel'),
-            style: TextStyle(color: AppColors.textMuted),
+            style: const TextStyle(color: AppColors.textMuted),
           ),
         ),
         OutlinedButton.icon(
@@ -1435,7 +1483,7 @@ class _AiScreenGeneratorDialogState
           icon: const Icon(Icons.architecture_rounded, size: 15),
           label: Text(
             tr('📋 Ver Plano', '📋 View Plan'),
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
         ElevatedButton.icon(
@@ -1463,8 +1511,10 @@ class _AiScreenGeneratorDialogState
             _isGenerating
                 ? tr('Planejando Widget...', 'Planning Widget...')
                 : _isApplying
-                    ? tr('Injetando & Verificando...', 'Injecting & Verifying...')
-                    : tr('✨ Refinar e Injetar Widget', '✨ Refine and Inject Widget'),
+                    ? tr('Injetando & Verificando...',
+                        'Injecting & Verifying...')
+                    : tr('✨ Refinar e Injetar Widget',
+                        '✨ Refine and Inject Widget'),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -1477,7 +1527,7 @@ class _AiScreenGeneratorDialogState
         onPressed: busy ? null : () => Navigator.of(context).pop(),
         child: Text(
           tr('Cancelar', 'Cancel'),
-          style: TextStyle(color: AppColors.textMuted),
+          style: const TextStyle(color: AppColors.textMuted),
         ),
       ),
       if (hasScreenPreview) ...[
@@ -1495,7 +1545,7 @@ class _AiScreenGeneratorDialogState
           icon: const Icon(Icons.refresh_rounded, size: 15),
           label: Text(
             tr('Gerar Novamente', 'Generate Again'),
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
         ElevatedButton.icon(
@@ -1522,7 +1572,8 @@ class _AiScreenGeneratorDialogState
           label: Text(
             _isApplying
                 ? tr('Salvando & Verificando...', 'Saving & Verifying...')
-                : tr('✅ Salvar, Injetar e Verificar', '✅ Save, Inject, and Verify'),
+                : tr('✅ Salvar, Injetar e Verificar',
+                    '✅ Save, Inject, and Verify'),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -1550,7 +1601,8 @@ class _AiScreenGeneratorDialogState
               : const Icon(Icons.auto_awesome_rounded, size: 16),
           label: Text(
             _isGenerating
-                ? tr('Gerando com Gemini 2.5...', 'Generating with Gemini 2.5...')
+                ? tr('Gerando com Gemini 2.5...',
+                    'Generating with Gemini 2.5...')
                 : tr('Gerar e Injetar Tela', 'Generate and Inject Screen'),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
@@ -1561,12 +1613,15 @@ class _AiScreenGeneratorDialogState
   Widget _buildHonestByokControl(AiSettingsState settings) {
     final hasKey = settings.hasApiKey;
     final showInlineInput = !hasKey || _isEditingApiKey;
-    final selectedModel = AiSettingsState.normalizeModel(settings.selectedModel);
+    final selectedModel =
+        AiSettingsState.normalizeModel(settings.selectedModel);
     final statusColor =
         hasKey ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
     final statusText = hasKey
-        ? tr('⚡ BYOK Ativo · ${_modelDisplayLabel(selectedModel)}', '⚡ BYOK Active · ${_modelDisplayLabel(selectedModel)}')
-        : tr('🔑 Chave Gemini (BYOK) necessária', '🔑 Gemini (BYOK) key required');
+        ? tr('⚡ BYOK Ativo · ${_modelDisplayLabel(selectedModel)}',
+            '⚡ BYOK Active · ${_modelDisplayLabel(selectedModel)}')
+        : tr('🔑 Chave Gemini (BYOK) necessária',
+            '🔑 Gemini (BYOK) key required');
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -1594,7 +1649,8 @@ class _AiScreenGeneratorDialogState
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: statusColor.withValues(alpha: 0.35)),
+                  border:
+                      Border.all(color: statusColor.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   statusText,
@@ -1634,7 +1690,8 @@ class _AiScreenGeneratorDialogState
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  tr('Chave salva: ${_maskApiKey(settings.apiKey!)}', 'Saved key: ${_maskApiKey(settings.apiKey!)}'),
+                  tr('Chave salva: ${_maskApiKey(settings.apiKey!)}',
+                      'Saved key: ${_maskApiKey(settings.apiKey!)}'),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 10.5,
@@ -1663,7 +1720,7 @@ class _AiScreenGeneratorDialogState
                   ),
                   label: Text(
                     tr('Alterar Chave', 'Change Key'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
@@ -1686,7 +1743,7 @@ class _AiScreenGeneratorDialogState
                   ),
                   label: Text(
                     tr('Remover', 'Remove'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.danger,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
@@ -1710,12 +1767,14 @@ class _AiScreenGeneratorDialogState
                 color: AppColors.textPrimary,
               ),
               decoration: InputDecoration(
-                labelText: tr('Chave de API Google Gemini (BYOK)', 'Google Gemini API Key (BYOK)'),
+                labelText: tr('Chave de API Google Gemini (BYOK)',
+                    'Google Gemini API Key (BYOK)'),
                 labelStyle: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                 ),
-                hintText: tr('Cole sua Gemini API Key (ex: AIzaSy...)', 'Paste your Gemini API Key (e.g.: AIzaSy...)'),
+                hintText: tr('Cole sua Gemini API Key (ex: AIzaSy...)',
+                    'Paste your Gemini API Key (e.g.: AIzaSy...)'),
                 hintStyle: const TextStyle(color: AppColors.textMuted),
                 prefixIcon: const Icon(
                   Icons.key_rounded,
@@ -1767,7 +1826,8 @@ class _AiScreenGeneratorDialogState
                   icon: const Icon(Icons.save_rounded, size: 13),
                   label: Text(
                     tr('Salvar Chave', 'Save Key'),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
                 if (hasKey) ...[
@@ -1787,7 +1847,7 @@ class _AiScreenGeneratorDialogState
                     },
                     child: Text(
                       tr('Cancelar', 'Cancel'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11,
                       ),
@@ -1916,7 +1976,7 @@ class _AiScreenGeneratorDialogState
                 ),
                 child: Text(
                   tr('📋 Plano de Refinamento', '📋 Refinement Plan'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.secondary,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -1990,7 +2050,7 @@ class _AiScreenGeneratorDialogState
                 ),
                 child: Text(
                   tr('📋 Plano e Prévia da Tela', '📋 Screen Plan and Preview'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.secondary,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -2010,14 +2070,17 @@ class _AiScreenGeneratorDialogState
               const Spacer(),
               TextButton(
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () =>
                     setState(() => _showCodePreview = !_showCodePreview),
                 child: Text(
-                  _showCodePreview ? tr('👁️ Ocultar Código', '👁️ Hide Code') : tr('👁️ Ver Código', '👁️ View Code'),
+                  _showCodePreview
+                      ? tr('👁️ Ocultar Código', '👁️ Hide Code')
+                      : tr('👁️ Ver Código', '👁️ View Code'),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,
@@ -2038,7 +2101,8 @@ class _AiScreenGeneratorDialogState
           if (snapshot != null) ...[
             const SizedBox(height: 4),
             Text(
-              tr("Contexto: ${snapshot.hasAppColors ? 'AppColors ativo' : 'Theme.of(context)'} · ${snapshot.hasGoRouter ? 'go_router' : 'Navigator'} · ${snapshot.dependencies.length} pacote(s)", "Context: ${snapshot.hasAppColors ? 'AppColors active' : 'Theme.of(context)'} · ${snapshot.hasGoRouter ? 'go_router' : 'Navigator'} · ${snapshot.dependencies.length} package(s)"),
+              tr("Contexto: ${snapshot.hasAppColors ? 'AppColors ativo' : 'Theme.of(context)'} · ${snapshot.hasGoRouter ? 'go_router' : 'Navigator'} · ${snapshot.dependencies.length} pacote(s)",
+                  "Context: ${snapshot.hasAppColors ? 'AppColors active' : 'Theme.of(context)'} · ${snapshot.hasGoRouter ? 'go_router' : 'Navigator'} · ${snapshot.dependencies.length} package(s)"),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10.5,
@@ -2121,10 +2185,13 @@ class _AiScreenGeneratorDialogState
             ),
             child: Text(
               isReverted
-                  ? tr('↩️ Alterações revertidas via backup', '↩️ Changes reverted from backup')
+                  ? tr('↩️ Alterações revertidas via backup',
+                      '↩️ Changes reverted from backup')
                   : hasFailure
-                      ? tr('⚠️ Analyzer encontrou $errCount erro(s)', '⚠️ Analyzer found $errCount error(s)')
-                      : tr('✅ Verificado (flutter analyze)', '✅ Verified (flutter analyze)'),
+                      ? tr('⚠️ Analyzer encontrou $errCount erro(s)',
+                          '⚠️ Analyzer found $errCount error(s)')
+                      : tr('✅ Verificado (flutter analyze)',
+                          '✅ Verified (flutter analyze)'),
               style: TextStyle(
                 color: color,
                 fontSize: 10.5,
@@ -2169,7 +2236,8 @@ class _AiScreenGeneratorDialogState
               key: const ValueKey('dialog_rollback_button'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.warning,
-                side: BorderSide(color: AppColors.warning.withValues(alpha: 0.6)),
+                side:
+                    BorderSide(color: AppColors.warning.withValues(alpha: 0.6)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 minimumSize: Size.zero,
@@ -2190,7 +2258,9 @@ class _AiScreenGeneratorDialogState
                     )
                   : const Icon(Icons.undo_rounded, size: 13),
               label: Text(
-                _isRevertingBackup ? tr('Revertendo...', 'Reverting...') : tr('↩️ Reverter Alterações', '↩️ Revert Changes'),
+                _isRevertingBackup
+                    ? tr('Revertendo...', 'Reverting...')
+                    : tr('↩️ Reverter Alterações', '↩️ Revert Changes'),
                 style: const TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,

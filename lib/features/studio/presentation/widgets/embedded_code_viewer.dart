@@ -159,7 +159,8 @@ class EmbeddedCodeViewer extends ConsumerStatefulWidget {
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.border),
           ),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
           child: SizedBox(
             width: 1000,
             height: 700,
@@ -262,10 +263,13 @@ class $className extends StatelessWidget {
 
   static String _toPascalCase(String input) {
     final clean = input.replaceAll(RegExp(r'[^a-zA-Z0-9\s_]'), ' ').trim();
-    final words = clean.split(RegExp(r'[\s_]+')).where((w) => w.isNotEmpty).toList();
+    final words =
+        clean.split(RegExp(r'[\s_]+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty) return 'GeneratedScreen';
     final result = words.map((w) => w[0].toUpperCase() + w.substring(1)).join();
-    if (result.endsWith('Screen') || result.endsWith('Page') || result.endsWith('View')) {
+    if (result.endsWith('Screen') ||
+        result.endsWith('Page') ||
+        result.endsWith('View')) {
       return result;
     }
     return '${result}Screen';
@@ -291,7 +295,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
 
   static const double _fontSize = 12.0;
   static const double _lineHeightMultiplier = 1.5;
-  static const double _lineBoxHeight = _fontSize * _lineHeightMultiplier; // 18.0
+  static const double _lineBoxHeight =
+      _fontSize * _lineHeightMultiplier; // 18.0
 
   String get _resolvedFilePath {
     if (p.isAbsolute(widget.node.filePath)) {
@@ -313,7 +318,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
   }
 
   void _syncGutterScroll() {
-    if (_gutterScrollController.hasClients && _verticalScrollController.hasClients) {
+    if (_gutterScrollController.hasClients &&
+        _verticalScrollController.hasClients) {
       final targetOffset = _verticalScrollController.offset.clamp(
         0.0,
         _gutterScrollController.position.maxScrollExtent,
@@ -366,11 +372,13 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
         _codeController.text = file.readAsStringSync();
         _isTemplate = false;
       } else {
-        _codeController.text = EmbeddedCodeViewer.generateTemplateCode(widget.node);
+        _codeController.text =
+            EmbeddedCodeViewer.generateTemplateCode(widget.node);
         _isTemplate = true;
       }
     } catch (_) {
-      _codeController.text = EmbeddedCodeViewer.generateTemplateCode(widget.node);
+      _codeController.text =
+          EmbeddedCodeViewer.generateTemplateCode(widget.node);
       _isTemplate = true;
     } finally {
       _suppressDirtyNotification = false;
@@ -406,7 +414,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
 
         AppToast.success(
           context,
-          tr('Arquivo salvo com sucesso em ${widget.node.filePath}', 'File saved successfully to ${widget.node.filePath}'),
+          tr('Arquivo salvo com sucesso em ${widget.node.filePath}',
+              'File saved successfully to ${widget.node.filePath}'),
           duration: const Duration(seconds: 3),
         );
       }
@@ -414,7 +423,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
       if (mounted) {
         AppToast.error(
           context,
-          tr('Erro ao salvar arquivo no disco: $e', 'Error saving file to disk: $e'),
+          tr('Erro ao salvar arquivo no disco: $e',
+              'Error saving file to disk: $e'),
           duration: const Duration(seconds: 4),
         );
       }
@@ -430,7 +440,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
     if (mounted) {
       AppToast.info(
         context,
-        tr('Código copiado para a área de transferência!', 'Code copied to clipboard!'),
+        tr('Código copiado para a área de transferência!',
+            'Code copied to clipboard!'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -518,7 +529,8 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
               if (_isDirty) ...[
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: tr('Alterações não salvas no disco', 'Unsaved changes on disk'),
+                  message: tr('Alterações não salvas no disco',
+                      'Unsaved changes on disk'),
                   child: Container(
                     width: 7,
                     height: 7,
@@ -545,7 +557,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
                   ),
                   child: Text(
                     tr('Modelo', 'Template'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
@@ -585,7 +597,9 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
                 icon: widget.isExpanded
                     ? Icons.fullscreen_exit_rounded
                     : Icons.fullscreen_rounded,
-                label: widget.isExpanded ? tr('Recolher', 'Collapse') : tr('Expandir', 'Expand'),
+                label: widget.isExpanded
+                    ? tr('Recolher', 'Collapse')
+                    : tr('Expandir', 'Expand'),
                 color: AppColors.secondary,
                 onPressed: widget.onToggleExpand!,
               ),
@@ -686,8 +700,7 @@ class _EmbeddedCodeViewerState extends ConsumerState<EmbeddedCodeViewer> {
       builder: (context, constraints) {
         final availableWidth =
             math.max(constraints.maxWidth, gutterWidth + 40.0);
-        final codeViewportWidth =
-            math.max(availableWidth - gutterWidth, 100.0);
+        final codeViewportWidth = math.max(availableWidth - gutterWidth, 100.0);
         final minContentWidth =
             math.max(_maxLineLength * 7.8 + 40.0, codeViewportWidth);
 

@@ -128,7 +128,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('NichePack & ProjectConfig contracts', () {
-    test('Ships 6 curated built-in packs with valid hex palettes and WCAG contrast >= 4.5', () {
+    test(
+        'Ships 6 curated built-in packs with valid hex palettes and WCAG contrast >= 4.5',
+        () {
       expect(NichePack.builtInPacks.length, 6);
       for (final pack in NichePack.builtInPacks) {
         expect(pack.seedCatalog.length, 6);
@@ -148,7 +150,9 @@ void main() {
       expect(NichePack.byId('pet').nicheId, 'petshop');
     });
 
-    test('plannedDependencies for boutiqueService omits go_router/supabase and keeps Firebase optional', () {
+    test(
+        'plannedDependencies for boutiqueService omits go_router/supabase and keeps Firebase optional',
+        () {
       const cfg = ProjectConfig(
         projectName: 'lumiere_studio',
         preset: PresetType.boutiqueService,
@@ -170,7 +174,11 @@ void main() {
       expect(cfg.boutiqueUsesFirebase, isTrue);
 
       final offlineOnly = cfg.copyWith(
-        excludedPackages: const {'firebase_core', 'cloud_firestore', 'google_fonts'},
+        excludedPackages: const {
+          'firebase_core',
+          'cloud_firestore',
+          'google_fonts'
+        },
       );
       expect(offlineOnly.shouldSynthesizeMinimalApp, isFalse);
       expect(offlineOnly.boutiqueUsesFirebase, isFalse);
@@ -178,9 +186,12 @@ void main() {
   });
 
   group('BoutiqueServicePreset synthesis & injectors', () {
-    test('Generates Estética & Barbearia projects with Firebase, Android Kotlin, Web bridge, and .flrd/manifest.json', () async {
+    test(
+        'Generates Estética & Barbearia projects with Firebase, Android Kotlin, Web bridge, and .flrd/manifest.json',
+        () async {
       final esteticaDir = Directory.systemTemp.createTempSync('flrd_estetica_');
-      final barbeariaDir = Directory.systemTemp.createTempSync('flrd_barbearia_');
+      final barbeariaDir =
+          Directory.systemTemp.createTempSync('flrd_barbearia_');
       addTearDown(() {
         if (esteticaDir.existsSync()) esteticaDir.deleteSync(recursive: true);
         if (barbeariaDir.existsSync()) barbeariaDir.deleteSync(recursive: true);
@@ -205,7 +216,8 @@ void main() {
           authMode: FirebaseAuthMode.demoSingleTenant,
         ),
       );
-      await ProjectGenerator.synthesizeProjectCode(esteticaDir.path, esteticaConfig);
+      await ProjectGenerator.synthesizeProjectCode(
+          esteticaDir.path, esteticaConfig);
 
       // Verify Firebase scaffolding
       final firebaseJson = jsonDecode(
@@ -213,12 +225,17 @@ void main() {
       ) as Map<String, dynamic>;
       expect(firebaseJson['firestore']['location'], 'southamerica-east1');
       expect(firebaseJson['hosting']['public'], 'build/web');
-      expect(firebaseJson['hosting']['rewrites'][0]['destination'], '/index.html');
+      expect(
+          firebaseJson['hosting']['rewrites'][0]['destination'], '/index.html');
 
-      expect(File(p.join(esteticaDir.path, 'firestore.indexes.json')).existsSync(), isTrue);
-      expect(File(p.join(esteticaDir.path, '.firebaserc')).readAsStringSync(), contains('lumiere-prod-sp'));
+      expect(
+          File(p.join(esteticaDir.path, 'firestore.indexes.json')).existsSync(),
+          isTrue);
+      expect(File(p.join(esteticaDir.path, '.firebaserc')).readAsStringSync(),
+          contains('lumiere-prod-sp'));
 
-      final demoRules = File(p.join(esteticaDir.path, 'firestore.rules')).readAsStringSync();
+      final demoRules =
+          File(p.join(esteticaDir.path, 'firestore.rules')).readAsStringSync();
       expect(demoRules, contains("'elda_studio'"));
       expect(demoRules, isNot(contains('{{TENANT_ID}}')));
       expect(demoRules, contains('geminiApiKey'));
@@ -227,7 +244,8 @@ void main() {
 
       // Verify Android Manifest XML permissions + FCM default channel
       final androidManifest = File(
-        p.join(esteticaDir.path, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
+        p.join(esteticaDir.path, 'android', 'app', 'src', 'main',
+            'AndroidManifest.xml'),
       ).readAsStringSync();
       for (final perm in [
         'android.permission.INTERNET',
@@ -240,7 +258,8 @@ void main() {
       }
       expect(
         androidManifest,
-        contains('com.google.firebase.messaging.default_notification_channel_id'),
+        contains(
+            'com.google.firebase.messaging.default_notification_channel_id'),
       );
       expect(androidManifest, contains('high_importance_bookings'));
 
@@ -265,7 +284,8 @@ void main() {
       expect(mainActivity, contains('MediaPlayer'));
 
       // Verify Web JS bridges + manifest.json
-      final webHtml = File(p.join(esteticaDir.path, 'web', 'index.html')).readAsStringSync();
+      final webHtml = File(p.join(esteticaDir.path, 'web', 'index.html'))
+          .readAsStringSync();
       for (final fn in [
         'window.lumiereEsteticaPlayChime',
         'window.lumiereEsteticaPlayVoice',
@@ -280,17 +300,28 @@ void main() {
       expect(webHtml, contains('#734A3D'));
 
       final webManifest = jsonDecode(
-        File(p.join(esteticaDir.path, 'web', 'manifest.json')).readAsStringSync(),
+        File(p.join(esteticaDir.path, 'web', 'manifest.json'))
+            .readAsStringSync(),
       ) as Map<String, dynamic>;
       expect(webManifest['name'], 'Lumière Estética');
       expect(webManifest['background_color'], '#FAF6F2');
 
       // Verify voice assets registered in pubspec.yaml & default widget_test cleaned up
-      final pubspecYaml = File(p.join(esteticaDir.path, 'pubspec.yaml')).readAsStringSync();
+      final pubspecYaml =
+          File(p.join(esteticaDir.path, 'pubspec.yaml')).readAsStringSync();
       expect(pubspecYaml, contains('assets/audio/voice/'));
-      expect(File(p.join(esteticaDir.path, 'assets', 'audio', 'voice', 'README.md')).existsSync(), isTrue);
-      expect(File(p.join(esteticaDir.path, 'test', 'widget_test.dart')).existsSync(), isFalse);
-      expect(File(p.join(esteticaDir.path, 'test', 'app_test.dart')).existsSync(), isTrue);
+      expect(
+          File(p.join(
+                  esteticaDir.path, 'assets', 'audio', 'voice', 'README.md'))
+              .existsSync(),
+          isTrue);
+      expect(
+          File(p.join(esteticaDir.path, 'test', 'widget_test.dart'))
+              .existsSync(),
+          isFalse);
+      expect(
+          File(p.join(esteticaDir.path, 'test', 'app_test.dart')).existsSync(),
+          isTrue);
 
       // Verify NO leftover {{TOKEN}} placeholders, NO deprecated .withOpacity(, NO dart:html
       final libDir = Directory(p.join(esteticaDir.path, 'lib'));
@@ -337,7 +368,8 @@ void main() {
           authMode: FirebaseAuthMode.productionMultiTenant,
         ),
       );
-      await ProjectGenerator.synthesizeProjectCode(barbeariaDir.path, barbeariaConfig);
+      await ProjectGenerator.synthesizeProjectCode(
+          barbeariaDir.path, barbeariaConfig);
 
       final barbeariaConfigDart = File(
         p.join(barbeariaDir.path, 'lib', 'config', 'niche_config.dart'),
@@ -346,14 +378,16 @@ void main() {
       expect(barbeariaConfigDart, contains('barbearia_premium'));
       expect(barbeariaConfigDart, contains('Icons.content_cut_rounded'));
 
-      final prodRules = File(p.join(barbeariaDir.path, 'firestore.rules')).readAsStringSync();
+      final prodRules =
+          File(p.join(barbeariaDir.path, 'firestore.rules')).readAsStringSync();
       expect(prodRules, contains('request.auth.token.tenantId == tenantId'));
       expect(prodRules, contains('public_slots'));
       expect(prodRules, contains('booking_requests'));
       expect(prodRules, contains('geminiApiKey'));
 
       // 3. ProjectAnalyzerService detection & Studio route discovery
-      final analyzed = await ProjectAnalyzerService.analyzeProject(esteticaDir.path);
+      final analyzed =
+          await ProjectAnalyzerService.analyzeProject(esteticaDir.path);
       expect(analyzed.project.preset, PresetType.boutiqueService);
       expect(analyzed.project.navigationStyle, NavigationStyle.adaptiveRail);
       final titles = analyzed.routeNodes.map((n) => n.title).toSet();
@@ -380,7 +414,9 @@ void main() {
       expect(snapshot.toPromptSummary(), contains('showAdaptiveLuxuryModal()'));
     });
 
-    test('Supports 100% offline-only & no-google-fonts mode without forbidden imports', () async {
+    test(
+        'Supports 100% offline-only & no-google-fonts mode without forbidden imports',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_boutique_offline_');
       addTearDown(() {
         if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -393,18 +429,19 @@ void main() {
         includeFirebaseDeps: false,
       );
 
-      final cfg = ProjectConfig(
+      const cfg = ProjectConfig(
         projectName: 'studio_local',
         orgId: 'com.local',
         preset: PresetType.boutiqueService,
-        firebaseConfig: const FirebaseBlueprintConfig(enabled: false),
-        excludedPackages: const {'google_fonts'},
+        firebaseConfig: FirebaseBlueprintConfig(enabled: false),
+        excludedPackages: {'google_fonts'},
         includeOfflineVoicePack: false,
       );
 
       await ProjectGenerator.synthesizeProjectCode(dir.path, cfg);
 
-      final mainDart = File(p.join(dir.path, 'lib', 'main.dart')).readAsStringSync();
+      final mainDart =
+          File(p.join(dir.path, 'lib', 'main.dart')).readAsStringSync();
       final syncDart = File(
         p.join(dir.path, 'lib', 'services', 'firestore_sync_service.dart'),
       ).readAsStringSync();
@@ -415,10 +452,14 @@ void main() {
       expect(mainDart, isNot(contains('firebase_core')));
       expect(syncDart, isNot(contains('cloud_firestore')));
       expect(themeDart, isNot(contains('google_fonts')));
-      expect(File(p.join(dir.path, 'lib', 'firebase_options.dart')).existsSync(), isFalse);
+      expect(
+          File(p.join(dir.path, 'lib', 'firebase_options.dart')).existsSync(),
+          isFalse);
     });
 
-    test('ProjectAnalyzerService detects boutiqueService from pubspec dependencies even without manifest', () async {
+    test(
+        'ProjectAnalyzerService detects boutiqueService from pubspec dependencies even without manifest',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_boutique_detect_');
       addTearDown(() {
         if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -438,7 +479,8 @@ dependencies:
   });
 
   group('GeminiAiService.generateNichePack', () {
-    test('Falls back deterministically offline when API key is missing', () async {
+    test('Falls back deterministically offline when API key is missing',
+        () async {
       final outcome = await GeminiAiService.generateNichePack(
         nicheDescription: 'Estúdio de Tatuagem em SP',
         apiKey: null,
@@ -451,7 +493,8 @@ dependencies:
       expect(outcome.data!.seedCustomers.length, 4);
     });
 
-    test('Parses live Gemini JSON NichePack and normalizes palette safely', () async {
+    test('Parses live Gemini JSON NichePack and normalizes palette safely',
+        () async {
       final mockClient = MockClient((request) async {
         final fakeNicheJson = jsonEncode({
           'nicheId': 'tattoo_atelier',
@@ -529,13 +572,16 @@ dependencies:
 
       expect(outcome.source, AiResultSource.liveAi);
       expect(outcome.data?.nicheId, 'tattoo_atelier');
-      expect(outcome.data?.branding.defaultBusinessName, 'Ink & Bronze Atelier');
+      expect(
+          outcome.data?.branding.defaultBusinessName, 'Ink & Bronze Atelier');
       expect(outcome.data?.seedCatalog.first.price, 350.0);
     });
   });
 
   group('Wizard UI & Marketplace integration', () {
-    testWidgets('PresetTab opens BoutiqueNicheConfigPanel, switches niches, and generates offline niche without overflow', (tester) async {
+    testWidgets(
+        'PresetTab opens BoutiqueNicheConfigPanel, switches niches, and generates offline niche without overflow',
+        (tester) async {
       tester.view.physicalSize = const Size(1100, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -554,16 +600,21 @@ dependencies:
       );
       await tester.pumpAndSettle();
 
-      final boutiqueCard = find.byKey(const ValueKey('preset_card_boutique_service'));
+      final boutiqueCard =
+          find.byKey(const ValueKey('preset_card_boutique_service'));
       await tester.ensureVisible(boutiqueCard);
       await tester.tap(boutiqueCard);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('boutique_niche_config_panel')), findsOneWidget);
-      expect(container.read(wizardProvider).config.preset, PresetType.boutiqueService);
-      expect(container.read(wizardProvider).config.navigationStyle, NavigationStyle.adaptiveRail);
+      expect(find.byKey(const ValueKey('boutique_niche_config_panel')),
+          findsOneWidget);
+      expect(container.read(wizardProvider).config.preset,
+          PresetType.boutiqueService);
+      expect(container.read(wizardProvider).config.navigationStyle,
+          NavigationStyle.adaptiveRail);
 
-      final barbeariaChip = find.byKey(const ValueKey('niche_chip_barbearia_premium'));
+      final barbeariaChip =
+          find.byKey(const ValueKey('niche_chip_barbearia_premium'));
       await tester.ensureVisible(barbeariaChip);
       await tester.tap(barbeariaChip);
       await tester.pumpAndSettle();
@@ -572,10 +623,12 @@ dependencies:
         'barbearia_premium',
       );
 
-      final promptField = find.byKey(const ValueKey('custom_niche_prompt_input'));
+      final promptField =
+          find.byKey(const ValueKey('custom_niche_prompt_input'));
       await tester.ensureVisible(promptField);
       await tester.enterText(promptField, 'Estética Automotiva');
-      await tester.tap(find.byKey(const ValueKey('generate_custom_niche_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('generate_custom_niche_button')));
       await tester.pumpAndSettle();
 
       expect(
@@ -585,12 +638,15 @@ dependencies:
       expect(tester.takeException(), isNull);
     });
 
-    test('Marketplace registers official Boutique Service OS template with NichePack', () {
+    test(
+        'Marketplace registers official Boutique Service OS template with NichePack',
+        () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final templates = container.read(marketplaceProvider).templates;
-      final boutique = templates.firstWhere((t) => t.id == 'boutique-service-os');
+      final boutique =
+          templates.firstWhere((t) => t.id == 'boutique-service-os');
       expect(boutique.preset, PresetType.boutiqueService);
       expect(boutique.navigationStyle, NavigationStyle.adaptiveRail);
       expect(boutique.isLocked, isTrue);
@@ -599,7 +655,9 @@ dependencies:
       expect(boutique.manifest.screenNames.length, 6);
     });
 
-    testWidgets('TemplateDetailsModal never leaks prior minimalScaffold or excludedPackages', (tester) async {
+    testWidgets(
+        'TemplateDetailsModal never leaks prior minimalScaffold or excludedPackages',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -631,7 +689,8 @@ dependencies:
               builder: (context) => Scaffold(
                 body: Center(
                   child: ElevatedButton(
-                    onPressed: () => TemplateDetailsModal.show(context, boutique),
+                    onPressed: () =>
+                        TemplateDetailsModal.show(context, boutique),
                     child: const Text('OpenModal'),
                   ),
                 ),
@@ -659,7 +718,9 @@ dependencies:
       expect(nextCfg.preset, PresetType.boutiqueService);
     });
 
-    testWidgets('ThemeTab computes real WCAG contrast badge and toggles dark mode', (tester) async {
+    testWidgets(
+        'ThemeTab computes real WCAG contrast badge and toggles dark mode',
+        (tester) async {
       tester.view.physicalSize = const Size(1100, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -697,7 +758,9 @@ dependencies:
   });
 
   group('Phase 1-4 SaaS, Minimal Shell & Native Injectors', () {
-    test('Multi-Tenant SaaS honors custom seedColor, NavigationStyle, SeedMode, Dark Theme, Cloud Functions & bootstrap scripts', () async {
+    test(
+        'Multi-Tenant SaaS honors custom seedColor, NavigationStyle, SeedMode, Dark Theme, Cloud Functions & bootstrap scripts',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_mt_saas_');
       addTearDown(() {
         if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -737,7 +800,8 @@ dependencies:
       await ProjectGenerator.synthesizeProjectCode(dir.path, cfg);
 
       final nicheDart =
-          File(p.join(dir.path, 'lib', 'config', 'niche_config.dart')).readAsStringSync();
+          File(p.join(dir.path, 'lib', 'config', 'niche_config.dart'))
+              .readAsStringSync();
       expect(nicheDart, contains("navigationStyle = 'drawer'"));
       expect(nicheDart, contains('enableDarkTheme = true'));
       expect(nicheDart, contains("seedMode = 'catalog_only'"));
@@ -745,12 +809,13 @@ dependencies:
       expect(nicheDart, contains('includeSuperAdmin = true'));
       expect(nicheDart, contains("billingGateway = 'both'"));
 
-      final themeDart =
-          File(p.join(dir.path, 'lib', 'theme', 'app_theme.dart')).readAsStringSync();
+      final themeDart = File(p.join(dir.path, 'lib', 'theme', 'app_theme.dart'))
+          .readAsStringSync();
       expect(themeDart.toUpperCase(), contains('FF0EA5E9'));
       expect(themeDart, contains('buildDarkTheme'));
 
-      final webHtml = File(p.join(dir.path, 'web', 'index.html')).readAsStringSync();
+      final webHtml =
+          File(p.join(dir.path, 'web', 'index.html')).readAsStringSync();
       expect(webHtml, isNot(contains('#734A3D')));
 
       // All 6 SaaS screens + TenantSessionStore + live TenantAuthService
@@ -774,19 +839,23 @@ dependencies:
       final authServiceDart = File(
         p.join(dir.path, 'lib', 'services', 'tenant_auth_service.dart'),
       ).readAsStringSync();
-      expect(authServiceDart, contains("package:firebase_auth/firebase_auth.dart"));
+      expect(authServiceDart,
+          contains("package:firebase_auth/firebase_auth.dart"));
 
       // Cloud Functions v2 starter & bootstrap scripts
       final firebaseJson = jsonDecode(
         File(p.join(dir.path, 'firebase.json')).readAsStringSync(),
       ) as Map<String, dynamic>;
       expect(firebaseJson['functions'], isA<List>());
-      expect(File(p.join(dir.path, 'functions', 'package.json')).existsSync(), isTrue);
-      expect(File(p.join(dir.path, 'functions', 'tsconfig.json')).existsSync(), isTrue);
-      expect(File(p.join(dir.path, 'functions', '.env.example')).existsSync(), isTrue);
+      expect(File(p.join(dir.path, 'functions', 'package.json')).existsSync(),
+          isTrue);
+      expect(File(p.join(dir.path, 'functions', 'tsconfig.json')).existsSync(),
+          isTrue);
+      expect(File(p.join(dir.path, 'functions', '.env.example')).existsSync(),
+          isTrue);
 
-      final fnIndex =
-          File(p.join(dir.path, 'functions', 'src', 'index.ts')).readAsStringSync();
+      final fnIndex = File(p.join(dir.path, 'functions', 'src', 'index.ts'))
+          .readAsStringSync();
       for (final symbol in const [
         'export const createTenant',
         'export const inviteMember',
@@ -803,16 +872,17 @@ dependencies:
         expect(fnIndex, contains(symbol));
       }
 
-      final ps1 =
-          File(p.join(dir.path, 'scripts', 'bootstrap_saas.ps1')).readAsStringSync();
-      final sh =
-          File(p.join(dir.path, 'scripts', 'bootstrap_saas.sh')).readAsStringSync();
+      final ps1 = File(p.join(dir.path, 'scripts', 'bootstrap_saas.ps1'))
+          .readAsStringSync();
+      final sh = File(p.join(dir.path, 'scripts', 'bootstrap_saas.sh'))
+          .readAsStringSync();
       expect(ps1, contains('washpro-cloud'));
       expect(ps1, contains('android,web'));
       expect(sh, contains('firestore:rules --dry-run'));
 
       // Hardened Multi-Tenant Firestore rules checks
-      final rules = File(p.join(dir.path, 'firestore.rules')).readAsStringSync();
+      final rules =
+          File(p.join(dir.path, 'firestore.rules')).readAsStringSync();
       expect(rules, contains('match /users/{uid}'));
       expect(rules, contains('match /slugs/{tenantSlug}'));
       expect(rules, contains('match /members/{memberUid}'));
@@ -829,7 +899,9 @@ dependencies:
       expect(manifest['screenNames'], contains('SuperAdminScreen'));
     });
 
-    test('Minimal scaffold honors NavigationStyle, drops unused domain packages, and keeps PermissionService', () async {
+    test(
+        'Minimal scaffold honors NavigationStyle, drops unused domain packages, and keeps PermissionService',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_min_shell_');
       addTearDown(() {
         if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -848,13 +920,15 @@ dependencies:
       );
 
       final genPkgs = cfg.resolvedPackagesForGenerator;
-      expect(genPkgs, containsAll(['google_fonts', 'permission_handler', 'intl']));
+      expect(
+          genPkgs, containsAll(['google_fonts', 'permission_handler', 'intl']));
       expect(genPkgs, isNot(contains('cloud_firestore')));
       expect(genPkgs, isNot(contains('firebase_auth')));
 
       await ProjectGenerator.synthesizeProjectCode(dir.path, cfg);
 
-      final mainDart = File(p.join(dir.path, 'lib', 'main.dart')).readAsStringSync();
+      final mainDart =
+          File(p.join(dir.path, 'lib', 'main.dart')).readAsStringSync();
       final themeDart = File(
         p.join(dir.path, 'lib', 'core', 'theme', 'app_theme.dart'),
       ).readAsStringSync();
@@ -862,20 +936,23 @@ dependencies:
       expect(themeDart.toUpperCase(), contains('FF10B981'));
       expect(mainDart, contains('ThemeMode.dark'));
       expect(
-        File(p.join(dir.path, 'lib', 'core', 'services', 'permission_service.dart'))
+        File(p.join(
+                dir.path, 'lib', 'core', 'services', 'permission_service.dart'))
             .existsSync(),
         isTrue,
       );
     });
 
-    test('AndroidManifestInjector inserts uses-permission BEFORE <application>', () async {
+    test('AndroidManifestInjector inserts uses-permission BEFORE <application>',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_manifest_order_');
       addTearDown(() {
         if (dir.existsSync()) dir.deleteSync(recursive: true);
       });
 
       final manifestFile = File(
-        p.join(dir.path, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
+        p.join(
+            dir.path, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
       );
       await manifestFile.parent.create(recursive: true);
       await manifestFile.writeAsString('''
@@ -888,20 +965,26 @@ dependencies:
 
       await AndroidManifestInjector.injectPermissions(
         projectRoot: dir.path,
-        permissions: const {DevicePermission.camera, DevicePermission.notifications},
+        permissions: const {
+          DevicePermission.camera,
+          DevicePermission.notifications
+        },
       );
 
       final updated = manifestFile.readAsStringSync();
       final appIndex = updated.indexOf('<application');
       final cameraIndex = updated.indexOf('android.permission.CAMERA');
-      final notifIndex = updated.indexOf('android.permission.POST_NOTIFICATIONS');
+      final notifIndex =
+          updated.indexOf('android.permission.POST_NOTIFICATIONS');
       expect(cameraIndex, greaterThan(-1));
       expect(notifIndex, greaterThan(-1));
       expect(cameraIndex, lessThan(appIndex));
       expect(notifIndex, lessThan(appIndex));
     });
 
-    test('NativeGradleAndIosInjector patches build.gradle.kts, Groovy build.gradle, Podfile, and pbxproj with plugin compileSdk', () async {
+    test(
+        'NativeGradleAndIosInjector patches build.gradle.kts, Groovy build.gradle, Podfile, and pbxproj with plugin compileSdk',
+        () async {
       final dir = Directory.systemTemp.createTempSync('flrd_native_inj_');
       final fakePluginDir = Directory(p.join(dir.path, 'fake_plugin'))
         ..createSync(recursive: true);
@@ -910,21 +993,27 @@ dependencies:
       });
 
       // Fake resolved Android plugin requiring compileSdk = 37
-      final pluginGradle = File(p.join(fakePluginDir.path, 'android', 'build.gradle'));
+      final pluginGradle =
+          File(p.join(fakePluginDir.path, 'android', 'build.gradle'));
       await pluginGradle.parent.create(recursive: true);
       await pluginGradle.writeAsString('android {\n  compileSdk = 37\n}\n');
 
-      await File(p.join(dir.path, '.flutter-plugins-dependencies')).writeAsString(
+      await File(p.join(dir.path, '.flutter-plugins-dependencies'))
+          .writeAsString(
         jsonEncode({
           'plugins': {
             'android': [
-              {'name': 'permission_handler_android', 'path': fakePluginDir.path},
+              {
+                'name': 'permission_handler_android',
+                'path': fakePluginDir.path
+              },
             ],
           },
         }),
       );
 
-      final gradleKts = File(p.join(dir.path, 'android', 'app', 'build.gradle.kts'));
+      final gradleKts =
+          File(p.join(dir.path, 'android', 'app', 'build.gradle.kts'));
       await gradleKts.parent.create(recursive: true);
       await gradleKts.writeAsString('''
 android {
@@ -979,7 +1068,8 @@ android {
 
       // Verify legacy Groovy build.gradle support too
       await gradleKts.delete();
-      final gradleGroovy = File(p.join(dir.path, 'android', 'app', 'build.gradle'));
+      final gradleGroovy =
+          File(p.join(dir.path, 'android', 'app', 'build.gradle'));
       await gradleGroovy.writeAsString('''
 android {
     compileSdk flutter.compileSdkVersion

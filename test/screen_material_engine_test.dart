@@ -168,7 +168,9 @@ class TestLoginScreen extends StatelessWidget {
       expect(materials[11].type, ScreenMaterialType.checkboxTile);
     });
 
-    test('buildDartCodeFromMaterials generates valid Flutter code and roundtrips', () {
+    test(
+        'buildDartCodeFromMaterials generates valid Flutter code and roundtrips',
+        () {
       final initialMaterials = [
         const ScreenMaterialItem(
           id: 'appBar_0',
@@ -187,19 +189,22 @@ class TestLoginScreen extends StatelessWidget {
         ),
       ];
 
-      final generatedCode = ScreenMaterialCodeUpdater.buildDartCodeFromMaterials(
+      final generatedCode =
+          ScreenMaterialCodeUpdater.buildDartCodeFromMaterials(
         screenClassName: 'CheckoutScreen',
         routePath: '/checkout',
         materials: initialMaterials,
         isProtected: true,
       );
 
-      expect(generatedCode, contains('class CheckoutScreen extends StatefulWidget'));
+      expect(generatedCode,
+          contains('class CheckoutScreen extends StatefulWidget'));
       expect(generatedCode, contains('class AppColors'));
       expect(generatedCode, contains('Pagamento Seguro'));
       expect(generatedCode, contains('Pagar Agora'));
 
-      final reParsed = ScreenMaterialParser.extractMaterialsFromCode(generatedCode);
+      final reParsed =
+          ScreenMaterialParser.extractMaterialsFromCode(generatedCode);
       expect(reParsed.length, 3);
       expect(reParsed[0].type, ScreenMaterialType.appBar);
       expect(reParsed[0].label, 'Checkout');
@@ -232,7 +237,8 @@ class TestLoginScreen extends StatelessWidget {
         ),
       );
 
-      final materials = ScreenMaterialParser.extractMaterialsFromCode(withInput);
+      final materials =
+          ScreenMaterialParser.extractMaterialsFromCode(withInput);
       expect(materials.length, 2);
       expect(materials[0].type, ScreenMaterialType.appBar);
       expect(materials[1].type, ScreenMaterialType.textInput);
@@ -267,9 +273,11 @@ class TestLoginScreen extends StatelessWidget {
         materialId: 'switchTile_1',
       );
 
-      final materials = ScreenMaterialParser.extractMaterialsFromCode(withoutSwitch);
+      final materials =
+          ScreenMaterialParser.extractMaterialsFromCode(withoutSwitch);
       expect(materials.length, 2);
-      expect(materials.any((m) => m.type == ScreenMaterialType.switchTile), isFalse);
+      expect(materials.any((m) => m.type == ScreenMaterialType.switchTile),
+          isFalse);
       expect(materials[0].type, ScreenMaterialType.appBar);
       expect(materials[1].type, ScreenMaterialType.primaryButton);
     });
@@ -304,7 +312,8 @@ class TestLoginScreen extends StatelessWidget {
         newIndex: 0,
       );
 
-      final materials = ScreenMaterialParser.extractMaterialsFromCode(reordered);
+      final materials =
+          ScreenMaterialParser.extractMaterialsFromCode(reordered);
       expect(materials.length, 3);
       expect(materials[0].type, ScreenMaterialType.primaryButton);
       expect(materials[0].label, 'Fim');
@@ -324,7 +333,10 @@ class TestLoginScreen extends StatelessWidget {
         position: Offset.zero,
         filePath: 'lib/screens/checkout.dart',
         isProtected: true,
-        requiredPermissions: [DevicePermission.camera, DevicePermission.notifications],
+        requiredPermissions: [
+          DevicePermission.camera,
+          DevicePermission.notifications
+        ],
       );
 
       final materials = [
@@ -345,7 +357,8 @@ class TestLoginScreen extends StatelessWidget {
         ),
       ];
 
-      final prompt = ScreenMaterialCodeUpdater.generateAiEnhancePrompt(node, materials);
+      final prompt =
+          ScreenMaterialCodeUpdater.generateAiEnhancePrompt(node, materials);
       expect(prompt, contains('/checkout'));
       expect(prompt, contains('Finalizar Pedido'));
       expect(prompt, contains('AuthGuard ativado'));
@@ -366,7 +379,8 @@ class TestLoginScreen extends StatelessWidget {
         iconName: 'smart_button_rounded',
       );
 
-      expect(item.note, 'Botão pulsante com efeito de brilho e feedback sonoro');
+      expect(
+          item.note, 'Botão pulsante com efeito de brilho e feedback sonoro');
       expect(item.displayName, 'Finalizar Compra');
 
       final copied = item.copyWith(note: 'Nova nota de comportamento');
@@ -378,7 +392,8 @@ class TestLoginScreen extends StatelessWidget {
       expect(cleared.note, isNull);
 
       final json = item.toJson();
-      expect(json['note'], 'Botão pulsante com efeito de brilho e feedback sonoro');
+      expect(json['note'],
+          'Botão pulsante com efeito de brilho e feedback sonoro');
       expect(json['type'], 'primaryButton');
 
       final fromJson = ScreenMaterialItem.fromJson(json);
@@ -393,7 +408,9 @@ class TestLoginScreen extends StatelessWidget {
       }
     });
 
-    test('extractMaterialsFromCode and buildDartCodeFromMaterials roundtrip with notes', () {
+    test(
+        'extractMaterialsFromCode and buildDartCodeFromMaterials roundtrip with notes',
+        () {
       final materials = [
         const ScreenMaterialItem(
           id: 'appBar_0',
@@ -415,8 +432,10 @@ class TestLoginScreen extends StatelessWidget {
         materials: materials,
       );
 
-      expect(code, contains('/// Note: Barra translúcida com contador de itens'));
-      expect(code, contains('/// Note: Botão que valida o carrinho antes de navegar'));
+      expect(
+          code, contains('/// Note: Barra translúcida com contador de itens'));
+      expect(code,
+          contains('/// Note: Botão que valida o carrinho antes de navegar'));
 
       final parsed = ScreenMaterialParser.extractMaterialsFromCode(code);
       expect(parsed.length, 2);
@@ -424,7 +443,8 @@ class TestLoginScreen extends StatelessWidget {
       expect(parsed[1].note, 'Botão que valida o carrinho antes de navegar');
     });
 
-    test('updateMaterialNoteInCode updates material note and regenerates code', () {
+    test('updateMaterialNoteInCode updates material note and regenerates code',
+        () {
       final baseCode = ScreenMaterialCodeUpdater.buildDartCodeFromMaterials(
         screenClassName: 'ProfileScreen',
         routePath: '/profile',
@@ -447,7 +467,9 @@ class TestLoginScreen extends StatelessWidget {
       expect(parsed.first.note, 'Exibir loader durante requisição HTTP');
     });
 
-    test('generateAiEnhancePrompt includes app navigation graph and per-component notes', () {
+    test(
+        'generateAiEnhancePrompt includes app navigation graph and per-component notes',
+        () {
       const node = RouteNode(
         id: 'dashboard',
         path: '/dashboard',
@@ -500,11 +522,17 @@ class TestLoginScreen extends StatelessWidget {
       expect(prompt, contains('Configurações ("/settings")'));
       expect(prompt, contains('Faturamento ("/billing") [Protegida]'));
       expect(prompt, contains('Preset de Arquitetura: SaaS / Indie Hacker'));
-      expect(prompt, contains('### User Component Notes & Behavioral Prompts:'));
-      expect(prompt, contains("Component: Gerenciar Assinatura -> User Note: 'Navegar para a tela de faturamento ao clicar'"));
+      expect(
+          prompt, contains('### User Component Notes & Behavioral Prompts:'));
+      expect(
+          prompt,
+          contains(
+              "Component: Gerenciar Assinatura -> User Note: 'Navegar para a tela de faturamento ao clicar'"));
     });
 
-    test('generateWidgetSpecificPrompt produces focused prompt for single component', () {
+    test(
+        'generateWidgetSpecificPrompt produces focused prompt for single component',
+        () {
       const material = ScreenMaterialItem(
         id: 'sw_1',
         type: ScreenMaterialType.switchTile,
@@ -528,11 +556,20 @@ class TestLoginScreen extends StatelessWidget {
         preset: PresetType.cleanLite,
       );
 
-      expect(prompt, contains('Gere um widget Flutter completo, reativo e elegante para o componente "Notificações Push"'));
+      expect(
+          prompt,
+          contains(
+              'Gere um widget Flutter completo, reativo e elegante para o componente "Notificações Push"'));
       expect(prompt, contains('Contexto da Tela: Rota "/settings"'));
       expect(prompt, contains('Clean-Lite Scalable'));
-      expect(prompt, contains('### Instrução Comportamental do Usuário (Nota Específica):'));
-      expect(prompt, contains('Solicitar permissão no sistema operacional quando ativado'));
+      expect(
+          prompt,
+          contains(
+              '### Instrução Comportamental do Usuário (Nota Específica):'));
+      expect(
+          prompt,
+          contains(
+              'Solicitar permissão no sistema operacional quando ativado'));
       expect(prompt, contains('Obsidian Glass Design System'));
     });
   });

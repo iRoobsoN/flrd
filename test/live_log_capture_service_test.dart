@@ -21,7 +21,8 @@ void main() {
       final capture = LiveLogCaptureService();
       capture.ingest('FLUTTER ERROR: Null check operator used on a null value');
       capture.ingest('#0 WidgetInspectorService (widget_inspector.dart:884)');
-      capture.ingest('#1 BindingBase.registerServiceExtension (binding.dart:961)');
+      capture
+          .ingest('#1 BindingBase.registerServiceExtension (binding.dart:961)');
       expect(capture.summary.first.context, hasLength(2));
     });
 

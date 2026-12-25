@@ -7,7 +7,8 @@ class CleanLitePreset {
   CleanLitePreset._();
 
   static File _resolveFile(String targetPath, String relativePath) {
-    return File(p.normalize(p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
+    return File(p.normalize(
+        p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
   }
 
   static Future<void> _writeFile(File file, String content) async {
@@ -23,7 +24,8 @@ class CleanLitePreset {
     }
   }
 
-  static Future<void> synthesize(String targetPath, ProjectConfig config) async {
+  static Future<void> synthesize(
+      String targetPath, ProjectConfig config) async {
     await _writeTheme(targetPath, config);
     await _writeErrors(targetPath);
     await _writeNetwork(targetPath);
@@ -39,7 +41,8 @@ class CleanLitePreset {
     );
   }
 
-  static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeTheme(
+      String targetPath, ProjectConfig config) async {
     await PresetFileHelper.writeAppTheme(
       targetPath: targetPath,
       config: config,
@@ -136,7 +139,8 @@ class DioClient {
 
   static Future<void> _writeAuthFeature(String targetPath) async {
     // 1. Model
-    final modelFile = _resolveFile(targetPath, 'lib/features/auth/data/models/user_model.dart');
+    final modelFile = _resolveFile(
+        targetPath, 'lib/features/auth/data/models/user_model.dart');
     await _writeFile(modelFile, '''
 class UserModel {
   final String id;
@@ -158,7 +162,8 @@ class UserModel {
 ''');
 
     // 2. Repository
-    final repoFile = _resolveFile(targetPath, 'lib/features/auth/data/repositories/auth_repository.dart');
+    final repoFile = _resolveFile(
+        targetPath, 'lib/features/auth/data/repositories/auth_repository.dart');
     await _writeFile(repoFile, '''
 import '../../../../core/network/dio_client.dart';
 import '../models/user_model.dart';
@@ -206,7 +211,8 @@ class AuthRepositoryImpl implements AuthRepository {
 ''');
 
     // 3. BLoC (Event, State, Bloc)
-    final eventFile = _resolveFile(targetPath, 'lib/features/auth/bloc/auth_event.dart');
+    final eventFile =
+        _resolveFile(targetPath, 'lib/features/auth/bloc/auth_event.dart');
     await _writeFile(eventFile, '''
 import 'package:flutter/foundation.dart';
 
@@ -224,7 +230,8 @@ class AuthLoginSubmitted extends AuthEvent {
 class AuthLogoutRequested extends AuthEvent {}
 ''');
 
-    final stateFile = _resolveFile(targetPath, 'lib/features/auth/bloc/auth_state.dart');
+    final stateFile =
+        _resolveFile(targetPath, 'lib/features/auth/bloc/auth_state.dart');
     await _writeFile(stateFile, '''
 import 'package:flutter/foundation.dart';
 import '../data/models/user_model.dart';
@@ -251,7 +258,8 @@ class AuthFailureState extends AuthState {
 }
 ''');
 
-    final blocFile = _resolveFile(targetPath, 'lib/features/auth/bloc/auth_bloc.dart');
+    final blocFile =
+        _resolveFile(targetPath, 'lib/features/auth/bloc/auth_bloc.dart');
     await _writeFile(blocFile, '''
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/repositories/auth_repository.dart';
@@ -327,9 +335,11 @@ Future<void> setupLocator() async {
 ''');
   }
 
-  static Future<void> _writeScreens(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeScreens(
+      String targetPath, ProjectConfig config) async {
     // 1. Splash Screen
-    final splashFile = _resolveFile(targetPath, 'lib/features/splash/presentation/splash_screen.dart');
+    final splashFile = _resolveFile(
+        targetPath, 'lib/features/splash/presentation/splash_screen.dart');
     await _writeFile(splashFile, '''
 import 'package:flutter/material.dart';
 
@@ -368,7 +378,8 @@ class SplashScreen extends StatelessWidget {
 ''');
 
     // 2. Login Page with BlocConsumer
-    final loginFile = _resolveFile(targetPath, 'lib/features/auth/presentation/login_page.dart');
+    final loginFile = _resolveFile(
+        targetPath, 'lib/features/auth/presentation/login_page.dart');
     await _writeFile(loginFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -506,11 +517,13 @@ class _LoginPageState extends State<LoginPage> {
 ''');
 
     // 3. Shell Screen (Tabs, Drawer, or AdaptiveRail)
-    final shellFile = _resolveFile(targetPath, 'lib/features/home/presentation/shell_screen.dart');
+    final shellFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/shell_screen.dart');
     await _writeFile(shellFile, _generateShellCode(config));
 
     // 4. Home Page
-    final homeFile = _resolveFile(targetPath, 'lib/features/home/presentation/home_page.dart');
+    final homeFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/home_page.dart');
     await _writeFile(homeFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -606,7 +619,8 @@ class HomePage extends StatelessWidget {
 }
 ''');
 
-    final settingsFile = _resolveFile(targetPath, 'lib/features/home/presentation/settings_page.dart');
+    final settingsFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/settings_page.dart');
     await _writeFile(settingsFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -759,7 +773,8 @@ class ShellScreen extends StatelessWidget {
     }
   }
 
-  static Future<void> _writeRouter(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeRouter(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/core/router/app_router.dart');
 
     await _writeFile(file, '''
@@ -813,7 +828,8 @@ final appRouter = GoRouter(
 ''');
   }
 
-  static Future<void> _writeMain(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeMain(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/main.dart');
 
     await _writeFile(file, '''

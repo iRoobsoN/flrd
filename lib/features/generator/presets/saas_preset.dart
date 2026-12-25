@@ -7,7 +7,8 @@ class SaasPreset {
   SaasPreset._();
 
   static File _resolveFile(String targetPath, String relativePath) {
-    return File(p.normalize(p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
+    return File(p.normalize(
+        p.join(targetPath.isEmpty ? '.' : targetPath, relativePath)));
   }
 
   static Future<void> _writeFile(File file, String content) async {
@@ -23,7 +24,8 @@ class SaasPreset {
     }
   }
 
-  static Future<void> synthesize(String targetPath, ProjectConfig config) async {
+  static Future<void> synthesize(
+      String targetPath, ProjectConfig config) async {
     await _writeTheme(targetPath, config);
     await _writeAuthModels(targetPath);
     await _writeAuthProvider(targetPath);
@@ -39,7 +41,8 @@ class SaasPreset {
     );
   }
 
-  static Future<void> _writeTheme(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeTheme(
+      String targetPath, ProjectConfig config) async {
     await PresetFileHelper.writeAppTheme(
       targetPath: targetPath,
       config: config,
@@ -47,7 +50,8 @@ class SaasPreset {
   }
 
   static Future<void> _writeAuthModels(String targetPath) async {
-    final file = _resolveFile(targetPath, 'lib/features/auth/models/user_model.dart');
+    final file =
+        _resolveFile(targetPath, 'lib/features/auth/models/user_model.dart');
 
     await _writeFile(file, '''
 class AppUser {
@@ -75,7 +79,8 @@ class AppUser {
   }
 
   static Future<void> _writeAuthProvider(String targetPath) async {
-    final file = _resolveFile(targetPath, 'lib/features/auth/providers/auth_provider.dart');
+    final file = _resolveFile(
+        targetPath, 'lib/features/auth/providers/auth_provider.dart');
 
     await _writeFile(file, '''
 import 'package:flutter/foundation.dart';
@@ -165,9 +170,11 @@ final authNotifierProvider = ChangeNotifierProvider<AuthNotifier>((ref) {
 ''');
   }
 
-  static Future<void> _writeScreens(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeScreens(
+      String targetPath, ProjectConfig config) async {
     // 1. Splash Screen
-    final splashFile = _resolveFile(targetPath, 'lib/features/splash/presentation/splash_screen.dart');
+    final splashFile = _resolveFile(
+        targetPath, 'lib/features/splash/presentation/splash_screen.dart');
     await _writeFile(splashFile, '''
 import 'package:flutter/material.dart';
 
@@ -210,7 +217,8 @@ class SplashScreen extends StatelessWidget {
 ''');
 
     // 2. Login Screen
-    final loginFile = _resolveFile(targetPath, 'lib/features/auth/presentation/login_screen.dart');
+    final loginFile = _resolveFile(
+        targetPath, 'lib/features/auth/presentation/login_screen.dart');
     await _writeFile(loginFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -352,7 +360,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 ''');
 
     // 3. Register Screen
-    final registerFile = _resolveFile(targetPath, 'lib/features/auth/presentation/register_screen.dart');
+    final registerFile = _resolveFile(
+        targetPath, 'lib/features/auth/presentation/register_screen.dart');
     await _writeFile(registerFile, '''
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -386,11 +395,13 @@ class RegisterScreen extends StatelessWidget {
 ''');
 
     // 4. Shell Screen (Implements the Navigation style: Tabs, Drawer, AdaptiveRail)
-    final shellFile = _resolveFile(targetPath, 'lib/features/home/presentation/shell_screen.dart');
+    final shellFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/shell_screen.dart');
     await _writeFile(shellFile, _generateShellCode(config));
 
     // 5. Home, Explore, and Profile Screens
-    final homeFile = _resolveFile(targetPath, 'lib/features/home/presentation/home_screen.dart');
+    final homeFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/home_screen.dart');
     await _writeFile(homeFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -472,7 +483,8 @@ class HomeScreen extends ConsumerWidget {
 }
 ''');
 
-    final exploreFile = _resolveFile(targetPath, 'lib/features/home/presentation/explore_screen.dart');
+    final exploreFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/explore_screen.dart');
     await _writeFile(exploreFile, '''
 import 'package:flutter/material.dart';
 
@@ -491,7 +503,8 @@ class ExploreScreen extends StatelessWidget {
 }
 ''');
 
-    final profileFile = _resolveFile(targetPath, 'lib/features/home/presentation/profile_screen.dart');
+    final profileFile = _resolveFile(
+        targetPath, 'lib/features/home/presentation/profile_screen.dart');
     await _writeFile(profileFile, '''
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -651,7 +664,8 @@ class ShellScreen extends StatelessWidget {
     }
   }
 
-  static Future<void> _writeRouter(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeRouter(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/core/router/app_router.dart');
 
     await _writeFile(file, '''
@@ -764,7 +778,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 ''');
   }
 
-  static Future<void> _writeMain(String targetPath, ProjectConfig config) async {
+  static Future<void> _writeMain(
+      String targetPath, ProjectConfig config) async {
     final file = _resolveFile(targetPath, 'lib/main.dart');
 
     await _writeFile(file, '''
@@ -801,6 +816,7 @@ class AppRoot extends ConsumerWidget {
 }
 ''');
   }
+
   static const String _supabaseReadmeSection = '''
 ## Supabase
 
@@ -840,5 +856,4 @@ class SupabaseConfig {
       'SUPABASE_URL=https://your-project.supabase.co\nSUPABASE_ANON_KEY=your-anon-key\n',
     );
   }
-
 }

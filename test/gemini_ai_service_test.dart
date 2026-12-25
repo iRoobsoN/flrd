@@ -54,7 +54,9 @@ void main() {
       expect(container.read(aiSettingsProvider).hasApiKey, isTrue);
 
       // Trims whitespace
-      container.read(aiSettingsProvider.notifier).setApiKey('   AIzaTrimmed   ');
+      container
+          .read(aiSettingsProvider.notifier)
+          .setApiKey('   AIzaTrimmed   ');
       expect(container.read(aiSettingsProvider).apiKey, 'AIzaTrimmed');
 
       // Empty string becomes null
@@ -95,7 +97,8 @@ void main() {
 
       expect(state2.apiKey, 'keyB');
       expect(state2.isProActive, isTrue);
-      expect(state1 == const AiSettingsState(apiKey: 'keyA', isProActive: true), isTrue);
+      expect(state1 == const AiSettingsState(apiKey: 'keyA', isProActive: true),
+          isTrue);
     });
   });
 
@@ -118,11 +121,15 @@ You can now import it in your router!
 
       final extracted = GeminiAiService.extractDartCode(markdown);
       expect(extracted, startsWith("import 'package:flutter/material.dart';"));
-      expect(extracted, endsWith("Widget build(BuildContext context) => const Placeholder();\n}"));
+      expect(
+          extracted,
+          endsWith(
+              "Widget build(BuildContext context) => const Placeholder();\n}"));
       expect(extracted, isNot(contains('```')));
     });
 
-    test('extractDartCode extracts code enclosed in generic ``` ... ``` fences', () {
+    test('extractDartCode extracts code enclosed in generic ``` ... ``` fences',
+        () {
       const raw = '''
 ```
 class SimpleScreen extends StatelessWidget {}
@@ -153,7 +160,9 @@ class SimpleScreen extends StatelessWidget {}
       expect(code, contains("import 'package:flutter/material.dart';"));
     });
 
-    test('synthesizeScreenCode handles complex multi-line prompt without syntax leakage and extracts clean description', () {
+    test(
+        'synthesizeScreenCode handles complex multi-line prompt without syntax leakage and extracts clean description',
+        () {
       const complexPrompt = '''
 Crie uma tela Flutter profissional e completa para a rota "/dashboard" (Painel).
 Descrição do fluxo: Visão geral financeira com métricas em tempo real.
@@ -175,16 +184,23 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
       );
 
       expect(code, contains('class DashboardScreen extends StatefulWidget'));
-      expect(code, contains('class _DashboardScreenState extends State<DashboardScreen>'));
+      expect(
+          code,
+          contains(
+              'class _DashboardScreenState extends State<DashboardScreen>'));
       expect(code, contains('/// Crie uma tela Flutter profissional'));
-      expect(code, contains('/// ### App Navigation Graph & Available Routes:'));
+      expect(
+          code, contains('/// ### App Navigation Graph & Available Routes:'));
       expect(code, isNot(contains("Text('$complexPrompt'")));
       expect(code, isNot(contains('Text(\'$complexPrompt\'')));
       expect(code, isNot(contains('Text("""$complexPrompt')));
-      expect(code, contains('Visão geral financeira com métricas em tempo real.'));
+      expect(
+          code, contains('Visão geral financeira com métricas em tempo real.'));
     });
 
-    test('synthesizeScreenCode honors dynamic title cycling directive from prompt or notes', () {
+    test(
+        'synthesizeScreenCode honors dynamic title cycling directive from prompt or notes',
+        () {
       final code = GeminiAiService.synthesizeScreenCode(
         screenClassName: 'ExploreScreen',
         routePath: '/explore',
@@ -199,14 +215,16 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
       expect(code, contains("'Novidades',"));
       expect(code, contains("'Destaques',"));
       expect(code, contains('Icons.shuffle_rounded'));
-      expect(code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
+      expect(
+          code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
     });
 
     test('synthesizeScreenCode honors centered alignment directive', () {
       final code = GeminiAiService.synthesizeScreenCode(
         screenClassName: 'CenterScreen',
         routePath: '/center',
-        prompt: 'Tela de boas vindas com conteúdo centralizado no meio da tela.',
+        prompt:
+            'Tela de boas vindas com conteúdo centralizado no meio da tela.',
         preset: PresetType.saas,
       );
 
@@ -219,15 +237,21 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
       final code = GeminiAiService.synthesizeScreenCode(
         screenClassName: 'ActionScreen',
         routePath: '/action',
-        prompt: 'Botão de confirmação que deve trocar de cor quando pressionado.',
+        prompt:
+            'Botão de confirmação que deve trocar de cor quando pressionado.',
         preset: PresetType.saas,
       );
 
       expect(code, contains('Color _buttonColor = AppColors.primary;'));
-      expect(code, contains('_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
+      expect(
+          code,
+          contains(
+              '_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
     });
 
-    test('synthesizeScreenCode synthesizes Obsidian cards for supplied materials', () {
+    test(
+        'synthesizeScreenCode synthesizes Obsidian cards for supplied materials',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_h1',
@@ -279,7 +303,9 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
       }
     });
 
-    test('generateScreen falls back to synthesis and creates file on disk when apiKey is null', () async {
+    test(
+        'generateScreen falls back to synthesis and creates file on disk when apiKey is null',
+        () async {
       final result = await GeminiAiService.generateScreen(
         projectPath: tempDir.path,
         screenClassName: 'CheckoutScreen',
@@ -289,12 +315,16 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
         apiKey: null,
       );
 
-      expect(result.filePath, 'lib/features/checkout/presentation/checkoutscreen.dart');
-      expect(result.code, contains('class CheckoutScreen extends StatefulWidget'));
-      expect(result.code, contains('Carrinho de compras e métodos de pagamento.'));
+      expect(result.filePath,
+          'lib/features/checkout/presentation/checkoutscreen.dart');
+      expect(
+          result.code, contains('class CheckoutScreen extends StatefulWidget'));
+      expect(
+          result.code, contains('Carrinho de compras e métodos de pagamento.'));
 
       // Validate physical file creation on disk
-      final expectedFile = File(p.join(tempDir.path, 'lib/features/checkout/presentation/checkoutscreen.dart'));
+      final expectedFile = File(p.join(tempDir.path,
+          'lib/features/checkout/presentation/checkoutscreen.dart'));
       expect(await expectedFile.exists(), isTrue);
 
       final diskContent = await expectedFile.readAsString();
@@ -302,8 +332,10 @@ A tela deve conter e organizar harmonicamente os seguintes materiais e component
       expect(result.absolutePath, expectedFile.absolute.path);
     });
 
-    test('generateScreen calls Gemini API when apiKey is provided and extracts code', () async {
-      final mockResponseDartCode = '''
+    test(
+        'generateScreen calls Gemini API when apiKey is provided and extracts code',
+        () async {
+      const mockResponseDartCode = '''
 import 'package:flutter/material.dart';
 
 class OrderScreen extends StatelessWidget {
@@ -317,7 +349,8 @@ class OrderScreen extends StatelessWidget {
 ''';
 
       final mockClient = MockHttpClient((request) async {
-        expect(request.url.toString(), contains('generativelanguage.googleapis.com'));
+        expect(request.url.toString(),
+            contains('generativelanguage.googleapis.com'));
         expect(request.url.queryParameters['key'], 'test-gemini-key');
         expect(request.headers['content-type'], 'application/json');
 
@@ -351,15 +384,19 @@ class OrderScreen extends StatelessWidget {
         httpClient: mockClient,
       );
 
-      expect(result.filePath, 'lib/features/order/presentation/orderscreen.dart');
+      expect(
+          result.filePath, 'lib/features/order/presentation/orderscreen.dart');
       expect(result.code, mockResponseDartCode.trim());
 
-      final writtenFile = File(p.join(tempDir.path, 'lib/features/order/presentation/orderscreen.dart'));
+      final writtenFile = File(p.join(
+          tempDir.path, 'lib/features/order/presentation/orderscreen.dart'));
       expect(await writtenFile.exists(), isTrue);
       expect(await writtenFile.readAsString(), mockResponseDartCode.trim());
     });
 
-    test('generateScreen falls back cleanly when Gemini API responds with 500 or throws', () async {
+    test(
+        'generateScreen falls back cleanly when Gemini API responds with 500 or throws',
+        () async {
       final mockFailingClient = MockHttpClient((request) async {
         return http.Response('Internal Server Error', 500);
       });
@@ -374,14 +411,19 @@ class OrderScreen extends StatelessWidget {
         httpClient: mockFailingClient,
       );
 
-      expect(result.filePath, 'lib/features/profile/presentation/profilescreen.dart');
-      expect(result.code, contains('class ProfileScreen extends StatefulWidget'));
+      expect(result.filePath,
+          'lib/features/profile/presentation/profilescreen.dart');
+      expect(
+          result.code, contains('class ProfileScreen extends StatefulWidget'));
 
-      final writtenFile = File(p.join(tempDir.path, 'lib/features/profile/presentation/profilescreen.dart'));
+      final writtenFile = File(p.join(tempDir.path,
+          'lib/features/profile/presentation/profilescreen.dart'));
       expect(await writtenFile.exists(), isTrue);
     });
 
-    test('generateScreen handles empty, whitespace, null strings, and network exceptions cleanly', () async {
+    test(
+        'generateScreen handles empty, whitespace, null strings, and network exceptions cleanly',
+        () async {
       // 1. Whitespace / empty string / 'null'
       final emptyKeyResult = await GeminiAiService.generateScreen(
         projectPath: tempDir.path,
@@ -391,7 +433,8 @@ class OrderScreen extends StatelessWidget {
         preset: PresetType.saas,
         apiKey: '   ',
       );
-      expect(emptyKeyResult.code, contains('class FeedScreen extends StatefulWidget'));
+      expect(emptyKeyResult.code,
+          contains('class FeedScreen extends StatefulWidget'));
 
       final literalNullResult = await GeminiAiService.generateScreen(
         projectPath: tempDir.path,
@@ -401,11 +444,13 @@ class OrderScreen extends StatelessWidget {
         preset: PresetType.saas,
         apiKey: 'null',
       );
-      expect(literalNullResult.code, contains('class FeedScreen extends StatefulWidget'));
+      expect(literalNullResult.code,
+          contains('class FeedScreen extends StatefulWidget'));
 
       // 2. Client throwing SocketException / network disconnection
       final throwingClient = MockHttpClient((request) async {
-        throw const SocketException('Failed host lookup: generativelanguage.googleapis.com');
+        throw const SocketException(
+            'Failed host lookup: generativelanguage.googleapis.com');
       });
 
       final networkFailResult = await GeminiAiService.generateScreen(
@@ -417,10 +462,13 @@ class OrderScreen extends StatelessWidget {
         apiKey: 'valid-format-key',
         httpClient: throwingClient,
       );
-      expect(networkFailResult.code, contains('class SearchScreen extends StatefulWidget'));
+      expect(networkFailResult.code,
+          contains('class SearchScreen extends StatefulWidget'));
     });
 
-    test('generateScreen includes existingRoutes in system prompt and fallback comments', () async {
+    test(
+        'generateScreen includes existingRoutes in system prompt and fallback comments',
+        () async {
       final existingRoutes = [
         const RouteNode(
           id: 'home',
@@ -451,10 +499,13 @@ class OrderScreen extends StatelessWidget {
         existingRoutes: existingRoutes,
       );
 
-      expect(result.code, contains('App Navigation Routes: Início (/home), Carrinho (/cart)'));
+      expect(result.code,
+          contains('App Navigation Routes: Início (/home), Carrinho (/cart)'));
     });
 
-    test('generateWidgetSnippet generates standalone focused widget with fallback and API mock', () async {
+    test(
+        'generateWidgetSnippet generates standalone focused widget with fallback and API mock',
+        () async {
       const material = ScreenMaterialItem(
         id: 'mat_counter_1',
         type: ScreenMaterialType.primaryButton,
@@ -468,8 +519,12 @@ class OrderScreen extends StatelessWidget {
         preset: PresetType.saas,
       );
 
-      expect(fallbackSnippet, contains('class ContadorAnimadoWidget extends StatefulWidget'));
-      expect(fallbackSnippet, contains('User Note: Botão que incrementa contador com efeito haptics'));
+      expect(fallbackSnippet,
+          contains('class ContadorAnimadoWidget extends StatefulWidget'));
+      expect(
+          fallbackSnippet,
+          contains(
+              'User Note: Botão que incrementa contador com efeito haptics'));
       expect(fallbackSnippet, contains('Obsidian Glass Focused Component'));
 
       // 2. Gemini API Mock
@@ -484,7 +539,8 @@ class ContadorAnimadoWidget extends StatelessWidget {
 ''';
 
       final mockClient = MockHttpClient((request) async {
-        expect(request.url.toString(), contains('generativelanguage.googleapis.com'));
+        expect(request.url.toString(),
+            contains('generativelanguage.googleapis.com'));
         final payload = jsonDecode(request.body) as Map<String, dynamic>;
         expect(payload['contents'], isNotEmpty);
 
@@ -511,7 +567,8 @@ class ContadorAnimadoWidget extends StatelessWidget {
         httpClient: mockClient,
       );
 
-      expect(apiSnippet, contains('class ContadorAnimadoWidget extends StatelessWidget'));
+      expect(apiSnippet,
+          contains('class ContadorAnimadoWidget extends StatelessWidget'));
       expect(apiSnippet, contains('Mocked Widget'));
     });
   });
@@ -529,7 +586,9 @@ class ContadorAnimadoWidget extends StatelessWidget {
       }
     });
 
-    testWidgets('Renders AiScreenGeneratorDialog with honest BYOK Gemini 2.5 controls and allows configuration', (tester) async {
+    testWidgets(
+        'Renders AiScreenGeneratorDialog with honest BYOK Gemini 2.5 controls and allows configuration',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -564,39 +623,48 @@ class ContadorAnimadoWidget extends StatelessWidget {
 
       // Verify Dialog header, honest BYOK state (NO FLRD Pro Cloud), and inputs
       expect(find.text('AI Screen Generator'), findsOneWidget);
-      expect(find.textContaining('FLRD Pro Cloud', skipOffstage: false), findsNothing);
+      expect(find.textContaining('FLRD Pro Cloud', skipOffstage: false),
+          findsNothing);
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
       expect(find.text('Gemini 2.5 Flash'), findsOneWidget);
       expect(find.text('Gemini 2.5 Pro'), findsOneWidget);
-      expect(find.byType(TextField), findsNWidgets(4)); // path, title, prompt, BYOK key
+      expect(find.byType(TextField),
+          findsNWidgets(4)); // path, title, prompt, BYOK key
 
       // Verify default values
       expect(find.text('/checkout/payment'), findsOneWidget);
-      final initialFields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+      final initialFields =
+          tester.widgetList<TextField>(find.byType(TextField)).toList();
       expect(initialFields[0].controller?.text, '/checkout/payment');
       expect(initialFields[1].controller?.text, 'PaymentScreen');
 
       // Tapping generate without API key blocks and shows error banner (no dummy template)
-      await tester.ensureVisible(find.byKey(const Key('generate_screen_button')));
+      await tester
+          .ensureVisible(find.byKey(const Key('generate_screen_button')));
       await tester.tap(find.byKey(const Key('generate_screen_button')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
 
       // Enter API key in BYOK input and click Save
       final keyFinder = find.byKey(const ValueKey('dialog_api_key_input'));
       expect(keyFinder, findsOneWidget);
       await tester.enterText(keyFinder, 'AIzaSyTestUserCustomKey');
-      await tester.ensureVisible(find.byKey(const ValueKey('dialog_api_key_save_button')));
-      await tester.tap(find.byKey(const ValueKey('dialog_api_key_save_button')));
+      await tester.ensureVisible(
+          find.byKey(const ValueKey('dialog_api_key_save_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('dialog_api_key_save_button')));
       await tester.pumpAndSettle();
 
       // Verify aiSettingsProvider updated and model toggle works
-      expect(container.read(aiSettingsProvider).apiKey, 'AIzaSyTestUserCustomKey');
+      expect(
+          container.read(aiSettingsProvider).apiKey, 'AIzaSyTestUserCustomKey');
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dialog_model_pro')));
       await tester.pumpAndSettle();
-      expect(container.read(aiSettingsProvider).selectedModel, AiSettingsState.geminiProModel);
+      expect(container.read(aiSettingsProvider).selectedModel,
+          AiSettingsState.geminiProModel);
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Verify action buttons
@@ -604,7 +672,9 @@ class ContadorAnimadoWidget extends StatelessWidget {
       expect(find.text('Generate and Inject Screen'), findsOneWidget);
     });
 
-    testWidgets('AiScreenGeneratorDialog accepts initialMaterials and preserves stored BYOK apiKey', (tester) async {
+    testWidgets(
+        'AiScreenGeneratorDialog accepts initialMaterials and preserves stored BYOK apiKey',
+        (tester) async {
       final testProject = RegisteredProject(
         id: 'proj_materials_test',
         name: 'FLRD BYOK Demo Materials',
@@ -619,7 +689,9 @@ class ContadorAnimadoWidget extends StatelessWidget {
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
-      container.read(aiSettingsProvider.notifier).setApiKey('AIzaSyDeviceSavedKey');
+      container
+          .read(aiSettingsProvider.notifier)
+          .setApiKey('AIzaSyDeviceSavedKey');
 
       const initialMaterials = [
         ScreenMaterialItem(
@@ -661,7 +733,9 @@ class ContadorAnimadoWidget extends StatelessWidget {
       expect(activeKey, equals('AIzaSyDeviceSavedKey'));
     });
 
-    test('generateScreen passes materials to fallback and synthesizes dynamic title from notes', () async {
+    test(
+        'generateScreen passes materials to fallback and synthesizes dynamic title from notes',
+        () async {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_appbar_1',
@@ -686,8 +760,11 @@ class ContadorAnimadoWidget extends StatelessWidget {
     });
   });
 
-  group('AI Screen Synthesis Bug Fixes and Note-Driven Synthesis Verification', () {
-    test('synthesizeScreenCode produces valid Dart code without syntax errors when given a complex multi-line prompt containing "###", "Descrição do fluxo:", etc.', () {
+  group('AI Screen Synthesis Bug Fixes and Note-Driven Synthesis Verification',
+      () {
+    test(
+        'synthesizeScreenCode produces valid Dart code without syntax errors when given a complex multi-line prompt containing "###", "Descrição do fluxo:", etc.',
+        () {
       const complexPrompt = '''
 Crie uma tela Flutter profissional e completa para a rota "/orders/tracking" (Rastreio).
 Descrição do fluxo: Rastreamento detalhado de entrega em tempo real com mapa e timeline.
@@ -710,28 +787,39 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
 
       // Verify valid structure
       expect(code, contains("import 'package:flutter/material.dart';"));
-      expect(code, contains('class OrderTrackingScreen extends StatefulWidget'));
-      expect(code, contains('class _OrderTrackingScreenState extends State<OrderTrackingScreen>'));
+      expect(
+          code, contains('class OrderTrackingScreen extends StatefulWidget'));
+      expect(
+          code,
+          contains(
+              'class _OrderTrackingScreenState extends State<OrderTrackingScreen>'));
       expect(code, contains('class AppColors'));
 
       // Verify that every line of the complex prompt is safely placed in comments
-      expect(code, contains('/// Crie uma tela Flutter profissional e completa'));
+      expect(
+          code, contains('/// Crie uma tela Flutter profissional e completa'));
       expect(code, contains('/// Descrição do fluxo: Rastreamento detalhado'));
-      expect(code, contains('/// ### App Navigation Graph & Available Routes:'));
+      expect(
+          code, contains('/// ### App Navigation Graph & Available Routes:'));
       expect(code, contains('/// - Início ("/home"): Feed principal'));
-      expect(code, contains('/// ### User Component Notes & Behavioral Prompts:'));
+      expect(
+          code, contains('/// ### User Component Notes & Behavioral Prompts:'));
 
       // Verify balanced curly braces and parentheses
       final openBraces = RegExp(r'\{').allMatches(code).length;
       final closeBraces = RegExp(r'\}').allMatches(code).length;
-      expect(openBraces, equals(closeBraces), reason: 'Braces must be perfectly balanced');
+      expect(openBraces, equals(closeBraces),
+          reason: 'Braces must be perfectly balanced');
 
       final openParens = RegExp(r'\(').allMatches(code).length;
       final closeParens = RegExp(r'\)').allMatches(code).length;
-      expect(openParens, equals(closeParens), reason: 'Parentheses must be perfectly balanced');
+      expect(openParens, equals(closeParens),
+          reason: 'Parentheses must be perfectly balanced');
     });
 
-    test('synthesizeScreenCode NEVER contains the full raw prompt in any Text(...) widget', () {
+    test(
+        'synthesizeScreenCode NEVER contains the full raw prompt in any Text(...) widget',
+        () {
       const complexRawPrompt = '''
 Crie uma tela Flutter profissional e completa para a rota "/finance/insights" (Insights).
 Descrição do fluxo: Análise preditiva financeira com gráficos de barras e exportação CSV.
@@ -756,17 +844,26 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(code.contains("Text('''$complexRawPrompt''')"), isFalse);
 
       // Regex check: No Text widget should have multiline prompt content or markdown headings
-      final leakedTextMatches = RegExp(r'Text\s*\([^)]*###[^)]*\)').allMatches(code);
-      expect(leakedTextMatches, isEmpty, reason: 'Text widgets must not contain raw markdown headers');
+      final leakedTextMatches =
+          RegExp(r'Text\s*\([^)]*###[^)]*\)').allMatches(code);
+      expect(leakedTextMatches, isEmpty,
+          reason: 'Text widgets must not contain raw markdown headers');
 
-      final leakedFluxoMatches = RegExp(r'Text\s*\([^)]*Descrição do fluxo:[^)]*\)').allMatches(code);
-      expect(leakedFluxoMatches, isEmpty, reason: 'Text widgets must not contain "Descrição do fluxo:" prefix');
+      final leakedFluxoMatches =
+          RegExp(r'Text\s*\([^)]*Descrição do fluxo:[^)]*\)').allMatches(code);
+      expect(leakedFluxoMatches, isEmpty,
+          reason: 'Text widgets must not contain "Descrição do fluxo:" prefix');
 
       // Instead, verify that a clean description is extracted and rendered
-      expect(code, contains('Análise preditiva financeira com gráficos de barras e exportação CSV.'));
+      expect(
+          code,
+          contains(
+              'Análise preditiva financeira com gráficos de barras e exportação CSV.'));
     });
 
-    test('synthesizeScreenCode respects user notes: dynamic title cycling ("trocando de nome aleatoriamente")', () {
+    test(
+        'synthesizeScreenCode respects user notes: dynamic title cycling ("trocando de nome aleatoriamente")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_appbar_cycle',
@@ -790,11 +887,14 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(code, contains("'Explorar',"));
       expect(code, contains("'Novidades',"));
       expect(code, contains("'Destaques',"));
-      expect(code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
+      expect(
+          code, contains('_titleIndex = (_titleIndex + 1) % _titles.length;'));
       expect(code, contains('Icons.shuffle_rounded'));
     });
 
-    test('synthesizeScreenCode respects user notes: centered alignment ("centralizado no meio da tela")', () {
+    test(
+        'synthesizeScreenCode respects user notes: centered alignment ("centralizado no meio da tela")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_center_card',
@@ -817,7 +917,9 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(code, contains('Center(child:'));
     });
 
-    test('synthesizeScreenCode respects user notes: color switching state ("trocar de cor")', () {
+    test(
+        'synthesizeScreenCode respects user notes: color switching state ("trocar de cor")',
+        () {
       const materials = [
         ScreenMaterialItem(
           id: 'mat_color_btn',
@@ -836,13 +938,19 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       );
 
       expect(code, contains('Color _buttonColor = AppColors.primary;'));
-      expect(code, contains('_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
+      expect(
+          code,
+          contains(
+              '_buttonColor = _buttonColor == AppColors.primary ? AppColors.secondary : AppColors.primary;'));
       expect(code, contains('backgroundColor: _buttonColor'));
     });
 
-    test('AiScreenGeneratorDialog.resolveActiveApiKey resolves BYOK input or stored aiSettings.apiKey cleanly', () {
+    test(
+        'AiScreenGeneratorDialog.resolveActiveApiKey resolves BYOK input or stored aiSettings.apiKey cleanly',
+        () {
       // 1. Stored key without typed input -> returns stored key
-      const settingsWithKey = AiSettingsState(apiKey: 'AIzaSyStoredByokKey_987', isProActive: true);
+      const settingsWithKey =
+          AiSettingsState(apiKey: 'AIzaSyStoredByokKey_987', isProActive: true);
       final activeStored = AiScreenGeneratorDialog.resolveActiveApiKey(
         aiSettings: settingsWithKey,
         byokInputKey: '',
@@ -850,7 +958,8 @@ Preset de Arquitetura: saas (SaaS Full-Stack).
       expect(activeStored, equals('AIzaSyStoredByokKey_987'));
 
       // 2. Unconfigured stored key and empty input -> returns null
-      const settingsWithoutKey = AiSettingsState(apiKey: null, isProActive: true);
+      const settingsWithoutKey =
+          AiSettingsState(apiKey: null, isProActive: true);
       final activeMissing = AiScreenGeneratorDialog.resolveActiveApiKey(
         aiSettings: settingsWithoutKey,
         byokInputKey: '',

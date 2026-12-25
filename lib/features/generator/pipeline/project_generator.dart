@@ -55,24 +55,31 @@ class ProjectGenerator {
     if (_kIsWeb) {
       onLog('🌐 [Web Preview Mode]: Sandboxed browser environment detected.');
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog('🔒 Browser security prevents direct host shell execution (flutter create).');
+      onLog(
+          '🔒 Browser security prevents direct host shell execution (flutter create).');
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog('⚡ Validating recipe for: "${config.projectName}" (${config.orgId})');
+      onLog(
+          '⚡ Validating recipe for: "${config.projectName}" (${config.orgId})');
       await Future.delayed(const Duration(milliseconds: 500));
       onLog('📦 Preset Stack: ${config.preset.name}');
       onLog('🧭 Navigation Shell: ${config.navigationStyle.title}');
-      onLog('🛡️ Permissions: ${config.permissions.map((p) => p.name).join(", ")}');
+      onLog(
+          '🛡️ Permissions: ${config.permissions.map((p) => p.name).join(", ")}');
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog('🎨 Dynamic Theme: #${config.seedColor.value.toRadixString(16).padLeft(8, "0")} (WCAG AAA)');
+      onLog(
+          '🎨 Dynamic Theme: #${config.seedColor.toARGB32().toRadixString(16).padLeft(8, "0")} (WCAG AAA)');
       await Future.delayed(const Duration(milliseconds: 500));
       onLog('✅ Configuration validated successfully!');
       onLog('');
-      onLog('💻 To scaffold this project directly onto your disk, run in terminal:');
-      onLog('   dart run bin/flrd.dart create ${config.projectName} --preset=${_getPresetFlag(config.preset)}');
+      onLog(
+          '💻 To scaffold this project directly onto your disk, run in terminal:');
+      onLog(
+          '   dart run bin/flrd.dart create ${config.projectName} --preset=${_getPresetFlag(config.preset)}');
       return true;
     }
 
-    final parentDir = Directory(config.outputPath.isEmpty ? '.' : config.outputPath);
+    final parentDir =
+        Directory(config.outputPath.isEmpty ? '.' : config.outputPath);
     final targetPath = p.normalize(
       p.join(
         config.outputPath.isEmpty ? '.' : config.outputPath,
@@ -86,9 +93,11 @@ class ProjectGenerator {
         await parentDir.create(recursive: true);
         onLog('📁 Created parent directory: ${parentDir.path}');
       } on FileSystemException catch (e) {
-        onLog('❌ Failed to create parent directory "${parentDir.path}": ${e.message}');
+        onLog(
+            '❌ Failed to create parent directory "${parentDir.path}": ${e.message}');
         if (e.osError != null) {
-          onLog('   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
+          onLog(
+              '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
         }
         return false;
       }
@@ -100,7 +109,8 @@ class ProjectGenerator {
       try {
         final entries = await targetDir.list().toList();
         if (entries.isNotEmpty) {
-          onLog('⚠️ Target directory already exists and contains files: $targetPath');
+          onLog(
+              '⚠️ Target directory already exists and contains files: $targetPath');
         }
       } on FileSystemException catch (e) {
         onLog('⚠️ Directory inspection notice: ${e.message}');
@@ -111,7 +121,14 @@ class ProjectGenerator {
       // Step 1: Base Flutter Scaffold (honoring selected targetPlatforms!)
       final platforms = config.targetPlatforms
           .map((e) => e.trim().toLowerCase())
-          .where((e) => const {'android', 'ios', 'web', 'windows', 'macos', 'linux'}.contains(e))
+          .where((e) => const {
+                'android',
+                'ios',
+                'web',
+                'windows',
+                'macos',
+                'linux'
+              }.contains(e))
           .toList()
         ..sort();
       final createArgs = <String>[
@@ -131,14 +148,16 @@ class ProjectGenerator {
 
       if (createRes.exitCode != 0) {
         final err = createRes.stderr.toString().trim();
-        onLog('❌ flutter create failed: ${err.isNotEmpty ? err : createRes.stdout}');
+        onLog(
+            '❌ flutter create failed: ${err.isNotEmpty ? err : createRes.stdout}');
         return false;
       }
       onLog('✅ Base Flutter project generated successfully.');
 
       // Step 2: Injecting Native Permissions
       if (config.permissions.isNotEmpty) {
-        onLog('🛡️ Step 2/5: Injecting native permissions (AndroidManifest & Info.plist)...');
+        onLog(
+            '🛡️ Step 2/5: Injecting native permissions (AndroidManifest & Info.plist)...');
         await AndroidManifestInjector.injectPermissions(
           projectRoot: targetPath,
           permissions: config.permissions,
@@ -153,9 +172,11 @@ class ProjectGenerator {
       // Step 3: Resolving Dynamic Dependencies & Pubspec
       final packagesToAdd = config.resolvedPackagesForGenerator;
       if (packagesToAdd.isEmpty) {
-        onLog('📦 Step 3/5: Nenhuma dependência externa selecionada (esqueleto mínimo limpo).');
+        onLog(
+            '📦 Step 3/5: Nenhuma dependência externa selecionada (esqueleto mínimo limpo).');
       } else {
-        onLog('📦 Step 3/5: Instalando dependências selecionadas (${packagesToAdd.join(", ")})...');
+        onLog(
+            '📦 Step 3/5: Instalando dependências selecionadas (${packagesToAdd.join(", ")})...');
         bool pubSuccess = false;
         try {
           final pubRes = await runExecutableArguments(
@@ -167,10 +188,12 @@ class ProjectGenerator {
             pubSuccess = true;
             onLog('✅ Dependencies resolved and added.');
           } else {
-            onLog('⚠️ flutter pub add exited with code ${pubRes.exitCode}. Falling back to PubspecInjector...');
+            onLog(
+                '⚠️ flutter pub add exited with code ${pubRes.exitCode}. Falling back to PubspecInjector...');
           }
         } catch (e) {
-          onLog('⚠️ flutter pub add unavailable: $e. Falling back to PubspecInjector...');
+          onLog(
+              '⚠️ flutter pub add unavailable: $e. Falling back to PubspecInjector...');
         }
 
         // Semantic YAML injection fallback
@@ -181,7 +204,8 @@ class ProjectGenerator {
             dependencies: depMap,
           );
           if (injected) {
-            onLog('✅ Dependencies injected into pubspec.yaml via semantic PubspecInjector.');
+            onLog(
+                '✅ Dependencies injected into pubspec.yaml via semantic PubspecInjector.');
           } else {
             onLog('⚠️ Semantic PubspecInjector could not modify pubspec.yaml.');
           }
@@ -217,22 +241,28 @@ class ProjectGenerator {
       onLog('❌ File system error during scaffolding: ${e.message}');
       if (e.path != null) onLog('   Path: ${e.path}');
       if (e.osError != null) {
-        onLog('   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
+        onLog(
+            '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
       }
       onLog('💡 Verify disk write permissions and path availability.');
       return false;
     } on ProcessException catch (e) {
-      if (e.message.contains('cannot find') || e.message.contains('not found')) {
-        onLog('⚠️ Flutter executable not found in system PATH: ${e.executable}');
-        onLog('💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
+      if (e.message.contains('cannot find') ||
+          e.message.contains('not found')) {
+        onLog(
+            '⚠️ Flutter executable not found in system PATH: ${e.executable}');
+        onLog(
+            '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
       } else {
         onLog('❌ Process error (${e.executable}): ${e.message}');
       }
       return false;
     } catch (e) {
-      if (e.toString().contains('cannot find') || e.toString().contains('not found')) {
+      if (e.toString().contains('cannot find') ||
+          e.toString().contains('not found')) {
         onLog('⚠️ Flutter executable not found in system PATH.');
-        onLog('💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
+        onLog(
+            '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
       } else {
         onLog('❌ Unexpected error: $e');
       }

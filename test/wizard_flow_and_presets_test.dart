@@ -14,7 +14,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('WizardController & PresetType Unit Tests', () {
-    test('Every PresetType provides plain explanations, real packages, and concrete app examples', () {
+    test(
+        'Every PresetType provides plain explanations, real packages, and concrete app examples',
+        () {
       for (final preset in PresetType.values) {
         expect(preset.friendlySubtitle.trim(), isNotEmpty);
         expect(preset.plainExplanation.trim(), isNotEmpty);
@@ -32,12 +34,15 @@ void main() {
         isTrue,
       );
       expect(
-        PresetType.cleanLite.appExamples.any((e) => e.contains('Fintech') || e.contains('fintech')),
+        PresetType.cleanLite.appExamples
+            .any((e) => e.contains('Fintech') || e.contains('fintech')),
         isTrue,
       );
     });
 
-    test('WizardNotifier enables Fast-Track once Step 1 identity and folder are valid', () {
+    test(
+        'WizardNotifier enables Fast-Track once Step 1 identity and folder are valid',
+        () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final notifier = container.read(wizardProvider.notifier);
@@ -96,7 +101,9 @@ void main() {
   });
 
   group('WizardScreen Widget Flow & Presets UX Tests', () {
-    testWidgets('Unlocks Fast-Track after Step 1 and displays clear app examples on Stack Presets', (tester) async {
+    testWidgets(
+        'Unlocks Fast-Track after Step 1 and displays clear app examples on Stack Presets',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -122,7 +129,8 @@ void main() {
       expect(find.text('Generating Flutter Project...'), findsNothing);
 
       // Trying to click locked Step 2 on sidebar does NOT switch tabs
-      await tester.tap(find.byKey(const ValueKey('wizard_sidebar_step_preset')));
+      await tester
+          .tap(find.byKey(const ValueKey('wizard_sidebar_step_preset')));
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).currentStep, WizardStep.project);
 
@@ -163,13 +171,16 @@ void main() {
       expect(find.text('Expense tracking or personal finance'), findsOneWidget);
 
       // Select Clean-Lite preset
-      await tester.ensureVisible(find.byKey(const ValueKey('preset_card_clean_lite')));
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('preset_card_clean_lite')));
       await tester.tap(find.byKey(const ValueKey('preset_card_clean_lite')));
       await tester.pumpAndSettle();
-      expect(container.read(wizardProvider).config.preset, PresetType.cleanLite);
+      expect(
+          container.read(wizardProvider).config.preset, PresetType.cleanLite);
 
       // Fast-Track keeps Generate unlocked & lets user jump directly to Step 6
-      await tester.tap(find.byKey(const ValueKey('wizard_sidebar_step_native')));
+      await tester
+          .tap(find.byKey(const ValueKey('wizard_sidebar_step_native')));
       await tester.pumpAndSettle();
       expect(container.read(wizardProvider).currentStep, WizardStep.native);
       expect(container.read(wizardProvider).canGenerateProject, isTrue);
@@ -183,7 +194,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('All 6 wizard steps render cleanly without overflow on compact desktop viewport', (tester) async {
+    testWidgets(
+        'All 6 wizard steps render cleanly without overflow on compact desktop viewport',
+        (tester) async {
       tester.view.physicalSize = const Size(900, 700);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -220,8 +233,11 @@ void main() {
   });
 
   group('Advanced Optional Dependencies Review Tests', () {
-    test('ProjectConfig & ProjectGenerator adapt code safely when optional or template deps are excluded', () async {
-      final tempDir = Directory.systemTemp.createTempSync('flrd_adv_deps_test_');
+    test(
+        'ProjectConfig & ProjectGenerator adapt code safely when optional or template deps are excluded',
+        () async {
+      final tempDir =
+          Directory.systemTemp.createTempSync('flrd_adv_deps_test_');
       try {
         // 1. Exclude optional deps: supabase_flutter, google_fonts, permission_handler
         const customSaas = ProjectConfig(
@@ -259,9 +275,11 @@ void main() {
         final themeCode = File(
           p.join(saasOut.path, 'lib', 'core', 'theme', 'app_theme.dart'),
         ).readAsStringSync();
-        expect(themeCode, isNot(contains('package:google_fonts/google_fonts.dart')));
+        expect(themeCode,
+            isNot(contains('package:google_fonts/google_fonts.dart')));
         expect(
-          File(p.join(saasOut.path, 'lib', 'core', 'services', 'permission_service.dart'))
+          File(p.join(saasOut.path, 'lib', 'core', 'services',
+                  'permission_service.dart'))
               .existsSync(),
           isFalse,
         );
@@ -278,14 +296,16 @@ void main() {
 
         final cleanOut = Directory(p.join(tempDir.path, 'clean_minimal'))
           ..createSync(recursive: true);
-        await ProjectGenerator.synthesizeProjectCode(cleanOut.path, minimalClean);
+        await ProjectGenerator.synthesizeProjectCode(
+            cleanOut.path, minimalClean);
 
         final mainCode =
             File(p.join(cleanOut.path, 'lib', 'main.dart')).readAsStringSync();
         expect(mainCode, contains('MaterialApp'));
         expect(mainCode, isNot(contains('package:dio/dio.dart')));
         expect(
-          File(p.join(cleanOut.path, 'lib', 'core', 'network', 'dio_client.dart'))
+          File(p.join(
+                  cleanOut.path, 'lib', 'core', 'network', 'dio_client.dart'))
               .existsSync(),
           isFalse,
         );
@@ -296,7 +316,9 @@ void main() {
       }
     });
 
-    testWidgets('Step 6 offers optional dependencies review panel & dialog before creation', (tester) async {
+    testWidgets(
+        'Step 6 offers optional dependencies review panel & dialog before creation',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 920);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -332,7 +354,8 @@ void main() {
         find.byKey(const ValueKey('toggle_advanced_options_button')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('review_dep_toggle_supabase_flutter')), findsNothing);
+      expect(find.byKey(const ValueKey('review_dep_toggle_supabase_flutter')),
+          findsNothing);
 
       // Open full dependencies review dialog before clicking Create
       final openReviewBtn =
@@ -378,8 +401,10 @@ void main() {
       final customized = container.read(wizardProvider).config;
       expect(customized.hasCustomDependencies, isTrue);
       expect(customized.minimalScaffold, isTrue);
-      expect(find.byKey(const ValueKey('bottom_bar_minimal_warning_badge')), findsOneWidget);
-      expect(find.byKey(const ValueKey('summary_minimal_scaffold_warning')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bottom_bar_minimal_warning_badge')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('summary_minimal_scaffold_warning')),
+          findsOneWidget);
       expect(customized.resolvedPackagesToInstall, contains('equatable'));
       expect(
         customized.resolvedPackagesToInstall,
@@ -391,9 +416,11 @@ void main() {
       );
 
       // Re-open via BottomActionBar Deps badge and restore defaults cleanly
-      await tester.tap(find.byKey(const ValueKey('bottom_bar_deps_review_badge')));
+      await tester
+          .tap(find.byKey(const ValueKey('bottom_bar_deps_review_badge')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('reset_advanced_deps_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('reset_advanced_deps_button')));
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('close_dependencies_review_dialog_button')),

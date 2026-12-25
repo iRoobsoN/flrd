@@ -35,7 +35,9 @@ void main() {
   });
 
   group('StudioProvider & Route Selection Desync Fix Tests', () {
-    test('selectNode(null) successfully deselects node and sets selectedNodeId to null', () {
+    test(
+        'selectNode(null) successfully deselects node and sets selectedNodeId to null',
+        () {
       final container = ProviderContainer();
       final notifier = container.read(studioProvider.notifier);
 
@@ -52,7 +54,9 @@ void main() {
       expect(container.read(studioProvider).selectedNode, isNull);
     });
 
-    test('removeNode clears selectedNodeId if deleted node was currently selected', () {
+    test(
+        'removeNode clears selectedNodeId if deleted node was currently selected',
+        () {
       final container = ProviderContainer();
       final notifier = container.read(studioProvider.notifier);
 
@@ -65,7 +69,8 @@ void main() {
       expect(container.read(studioProvider).selectedNode, isNull);
     });
 
-    test('removeNode preserves selectedNodeId if a different node is removed', () {
+    test('removeNode preserves selectedNodeId if a different node is removed',
+        () {
       final container = ProviderContainer();
       final notifier = container.read(studioProvider.notifier);
 
@@ -114,7 +119,9 @@ void main() {
   });
 
   group('ProjectsProvider State Selection & Desync Tests', () {
-    test('starts empty without mockup projects and selectProject(null) clears selectedProjectId', () {
+    test(
+        'starts empty without mockup projects and selectProject(null) clears selectedProjectId',
+        () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final notifier = container.read(projectsProvider.notifier);
@@ -131,13 +138,15 @@ void main() {
       );
 
       notifier.selectProject('real_workspace_app');
-      expect(container.read(projectsProvider).selectedProjectId, 'real_workspace_app');
+      expect(container.read(projectsProvider).selectedProjectId,
+          'real_workspace_app');
 
       notifier.selectProject(null);
       expect(container.read(projectsProvider).selectedProjectId, isNull);
     });
 
-    test('removeProject clears selectedProjectId if active project is deleted', () {
+    test('removeProject clears selectedProjectId if active project is deleted',
+        () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final notifier = container.read(projectsProvider.notifier);
@@ -152,7 +161,8 @@ void main() {
       );
 
       notifier.selectProject('real_workspace_app');
-      expect(container.read(projectsProvider).selectedProjectId, 'real_workspace_app');
+      expect(container.read(projectsProvider).selectedProjectId,
+          'real_workspace_app');
 
       notifier.removeProject('real_workspace_app');
       expect(container.read(projectsProvider).selectedProjectId, isNull);
@@ -160,8 +170,11 @@ void main() {
     });
   });
 
-  group('ImportProjectDialog & ProjectAnalyzerService Path Validation Tests', () {
-    test('ProjectAnalyzerService sanitizes paths with quotes and resolves pubspec.yaml file', () async {
+  group('ImportProjectDialog & ProjectAnalyzerService Path Validation Tests',
+      () {
+    test(
+        'ProjectAnalyzerService sanitizes paths with quotes and resolves pubspec.yaml file',
+        () async {
       final projectDir = Directory(p.join(tempDir.path, 'quoted_app'));
       await projectDir.create(recursive: true);
       final pubspec = File(p.join(projectDir.path, 'pubspec.yaml'));
@@ -180,11 +193,13 @@ dependencies:
 
       // Test path directly to pubspec.yaml file
       final directFilePath = pubspec.path;
-      final result2 = await ProjectAnalyzerService.analyzeProject(directFilePath);
+      final result2 =
+          await ProjectAnalyzerService.analyzeProject(directFilePath);
       expect(result2.project.name, 'quoted_app');
     });
 
-    testWidgets('ImportProjectDialog shows validation error when directory does not exist',
+    testWidgets(
+        'ImportProjectDialog shows validation error when directory does not exist',
         (tester) async {
       await tester.pumpWidget(
         const ProviderScope(
@@ -210,12 +225,15 @@ dependencies:
       await tester.pump(const Duration(milliseconds: 100));
 
       // Error message should appear
-      expect(find.textContaining('The specified directory was not found'), findsOneWidget);
+      expect(find.textContaining('The specified directory was not found'),
+          findsOneWidget);
     });
 
-    testWidgets('ImportProjectDialog shows validation error when pubspec.yaml is missing',
+    testWidgets(
+        'ImportProjectDialog shows validation error when pubspec.yaml is missing',
         (tester) async {
-      final emptyDir = Directory(p.join(tempDir.path, 'empty_dir'))..createSync(recursive: true);
+      final emptyDir = Directory(p.join(tempDir.path, 'empty_dir'))
+        ..createSync(recursive: true);
 
       await tester.pumpWidget(
         const ProviderScope(
@@ -243,19 +261,25 @@ dependencies:
   });
 
   group('Narrow Screen & Responsive Layout Tests', () {
-    testWidgets('RouteNodeCard renders without overflow when path is extremely long',
+    testWidgets(
+        'RouteNodeCard renders without overflow when path is extremely long',
         (tester) async {
       const node = RouteNode(
         id: 'long_route',
-        path: '/organization/departments/engineering/projects/mobile/features/checkout/details/v2',
+        path:
+            '/organization/departments/engineering/projects/mobile/features/checkout/details/v2',
         title: 'Very Long Route Title That Could Overflow',
         subtitle: 'Sub-route with extensive description',
         icon: Icons.alt_route,
         isProtected: true,
         isAIGenerated: true,
-        requiredPermissions: [DevicePermission.camera, DevicePermission.location],
+        requiredPermissions: [
+          DevicePermission.camera,
+          DevicePermission.location
+        ],
         position: Offset.zero,
-        filePath: 'lib/features/very/deeply/nested/path/to/some/long_screen.dart',
+        filePath:
+            'lib/features/very/deeply/nested/path/to/some/long_screen.dart',
       );
 
       await tester.pumpWidget(
@@ -289,7 +313,8 @@ dependencies:
       expect(find.text(node.title), findsOneWidget);
     });
 
-    testWidgets('EmbeddedCodeViewer top bar renders without overflow on 360px narrow screens',
+    testWidgets(
+        'EmbeddedCodeViewer top bar renders without overflow on 360px narrow screens',
         (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
@@ -379,7 +404,8 @@ dependencies:
       expect(find.text('Routes Flowchart'), findsOneWidget);
     });
 
-    testWidgets('AppStudioScreen inspector switcher displays 2 tabs and hides removed fake preview pane',
+    testWidgets(
+        'AppStudioScreen inspector switcher displays 2 tabs and hides removed fake preview pane',
         (tester) async {
       tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -423,8 +449,10 @@ dependencies:
       expect(find.text('GoRouter Route Path'), findsOneWidget);
 
       // Verify fake live preview pane and toggle buttons are removed
-      expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
-      expect(find.byKey(const ValueKey('toggle_live_preview_button')), findsNothing);
+      expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('toggle_live_preview_button')),
+          findsNothing);
       expect(find.text('Live Screen Preview'), findsNothing);
 
       // Switch to tab 1 (Code)
@@ -432,15 +460,18 @@ dependencies:
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(EmbeddedCodeViewer), findsOneWidget);
-      expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
-      expect(find.byKey(const ValueKey('inspector_toggle_preview_button')), findsNothing);
+      expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('inspector_toggle_preview_button')),
+          findsNothing);
 
       // Verify no RenderFlex overflow
       final err = tester.takeException();
       expect(err, isNull);
     });
 
-    testWidgets('Switching selected route node updates inspector details cleanly',
+    testWidgets(
+        'Switching selected route node updates inspector details cleanly',
         (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -495,7 +526,8 @@ dependencies:
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AppStudioScreen inspector panel widens to 500px on desktop when in code mode',
+    testWidgets(
+        'AppStudioScreen inspector panel widens to 500px on desktop when in code mode',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -536,8 +568,10 @@ dependencies:
             widget is Container &&
             widget.decoration is BoxDecoration &&
             (widget.decoration as BoxDecoration).border is Border &&
-            ((widget.decoration as BoxDecoration).border as Border).top == BorderSide.none &&
-            ((widget.decoration as BoxDecoration).border as Border).left != BorderSide.none,
+            ((widget.decoration as BoxDecoration).border as Border).top ==
+                BorderSide.none &&
+            ((widget.decoration as BoxDecoration).border as Border).left !=
+                BorderSide.none,
       );
       expect(sidebarFinder, findsOneWidget);
       RenderBox sidebarBox = tester.renderObject(sidebarFinder);
@@ -783,7 +817,8 @@ dependencies:
         File(p.join(hiddenApp.path, 'pubspec.yaml'))
             .writeAsStringSync('name: hidden_app\n');
 
-        final storageFile = p.join(tempDir.path, 'config', 'registered_projects.json');
+        final storageFile =
+            p.join(tempDir.path, 'config', 'registered_projects.json');
         await WorkspaceProjectsService.savePersistedProjectPaths(
           [
             realApp.path,
@@ -796,7 +831,8 @@ dependencies:
           storageFilePath: storageFile,
         );
         expect(loaded.hasStorageFile, isTrue);
-        expect(loaded.paths, [WorkspaceProjectsService.normalizeProjectPath(realApp.path)]);
+        expect(loaded.paths,
+            [WorkspaceProjectsService.normalizeProjectPath(realApp.path)]);
 
         final notifier = ProjectsNotifier(
           storageFilePath: storageFile,
@@ -850,13 +886,13 @@ dependencies:
         );
 
         container.read(projectsProvider.notifier).addProject(
-              name: 'real_card_app',
-              orgId: 'com.example.realcard',
-              path: realDir.path,
-              preset: PresetType.saas,
-              navigationStyle: NavigationStyle.tabs,
-              permissions: const {},
-            );
+          name: 'real_card_app',
+          orgId: 'com.example.realcard',
+          path: realDir.path,
+          preset: PresetType.saas,
+          navigationStyle: NavigationStyle.tabs,
+          permissions: const {},
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('real_card_app'), findsOneWidget);

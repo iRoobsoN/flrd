@@ -40,7 +40,8 @@ class PresetFileHelper {
     required String targetPath,
     required ProjectConfig config,
   }) async {
-    final seedHex = config.seedColor.value.toRadixString(16).padLeft(8, '0');
+    final seedHex =
+        config.seedColor.toARGB32().toRadixString(16).padLeft(8, '0');
     final useGoogleFonts =
         config.resolvedPackagesToInstall.contains('google_fonts');
 
@@ -106,7 +107,6 @@ $darkFontFamily      appBarTheme: AppBarTheme(
 ''',
     );
   }
-
 
   /// Human-readable app title from a snake_case package name
   /// (my_awesome_app -> My Awesome App).

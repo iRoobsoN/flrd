@@ -225,7 +225,8 @@ android {
         expect(enriched.suggestedPatches.length, 3);
         expect(
           enriched.suggestedPatches
-              .where((patch) => patch.relativePath == 'lib/core/theme/app_theme.dart')
+              .where((patch) =>
+                  patch.relativePath == 'lib/core/theme/app_theme.dart')
               .length,
           2,
         );
@@ -365,7 +366,8 @@ class AppTheme {
     test(
       'classifies standalone Groovy compileSdkVersion mismatch and generates patch',
       () async {
-        final tempProj = Directory.systemTemp.createTempSync('flrd_groovy_sdk_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_groovy_sdk_');
         addTearDown(() {
           if (tempProj.existsSync()) {
             tempProj.deleteSync(recursive: true);
@@ -445,7 +447,8 @@ android {
     test(
       'PresetFileHelper.writeAppTheme emits fontFamily without GoogleFonts TextTheme helper',
       () async {
-        final tempProj = Directory.systemTemp.createTempSync('flrd_preset_theme_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_preset_theme_');
         addTearDown(() {
           if (tempProj.existsSync()) {
             tempProj.deleteSync(recursive: true);
@@ -478,7 +481,8 @@ android {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final tempProj = Directory.systemTemp.createTempSync('flrd_widget_diag_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_widget_diag_');
         addTearDown(() {
           if (tempProj.existsSync()) {
             tempProj.deleteSync(recursive: true);
@@ -511,8 +515,8 @@ android {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final container = ProviderContainer(
@@ -568,7 +572,8 @@ android {
         expect(debugState.buildDiagnostic!.suggestedPatches.length, 3);
         expect(
           debugState.logs.any(
-            (l) => l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO'),
+            (l) =>
+                l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO'),
           ),
           isTrue,
         );

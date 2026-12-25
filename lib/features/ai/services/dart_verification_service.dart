@@ -132,7 +132,8 @@ class DartVerificationResult {
   bool get hasWarnings => warnings.isNotEmpty;
 
   List<DartVerificationIssue> get allIssues =>
-      List<DartVerificationIssue>.unmodifiable([...errors, ...warnings, ...infos]);
+      List<DartVerificationIssue>.unmodifiable(
+          [...errors, ...warnings, ...infos]);
 
   DartVerificationResult copyWith({
     bool? passed,
@@ -153,10 +154,9 @@ class DartVerificationResult {
       warnings: warnings ?? this.warnings,
       infos: infos ?? this.infos,
       rawOutput: rawOutput ?? this.rawOutput,
-      repairPatchesApplied:
-          identical(repairPatchesApplied, _verificationUnset)
-              ? this.repairPatchesApplied
-              : repairPatchesApplied as int?,
+      repairPatchesApplied: identical(repairPatchesApplied, _verificationUnset)
+          ? this.repairPatchesApplied
+          : repairPatchesApplied as int?,
       rolledBack: rolledBack ?? this.rolledBack,
       errorSummary: identical(errorSummary, _verificationUnset)
           ? this.errorSummary
@@ -398,8 +398,9 @@ class DartVerificationService {
         if (!resolvedTarget.toLowerCase().endsWith('.dart')) continue;
         if (!File(resolvedTarget).existsSync()) continue;
 
-        final relPosix =
-            p.relative(resolvedTarget, from: canonicalRoot).replaceAll('\\', '/');
+        final relPosix = p
+            .relative(resolvedTarget, from: canonicalRoot)
+            .replaceAll('\\', '/');
         if (seenTargets.add(relPosix.toLowerCase())) {
           relativeTargets.add(relPosix);
         }
@@ -449,7 +450,8 @@ class DartVerificationService {
       return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'Falha ao executar Flutter SDK ($executable): ${e.message}',
+        errorSummary:
+            'Falha ao executar Flutter SDK ($executable): ${e.message}',
       );
     } catch (e) {
       return DartVerificationResult(
@@ -831,7 +833,9 @@ class DartVerificationService {
     if (canonicalRoot != null && p.isAbsolute(trimmed)) {
       final normalizedAbs = p.normalize(p.absolute(trimmed));
       if (p.isWithin(canonicalRoot, normalizedAbs)) {
-        return p.relative(normalizedAbs, from: canonicalRoot).replaceAll('\\', '/');
+        return p
+            .relative(normalizedAbs, from: canonicalRoot)
+            .replaceAll('\\', '/');
       }
     }
     return trimmed.replaceAll('\\', '/');
@@ -853,8 +857,9 @@ class DartVerificationService {
     }
 
     final rawLines = result.rawOutput.split(RegExp(r'\r?\n'));
-    final cappedRaw =
-        rawLines.length > 80 ? rawLines.sublist(rawLines.length - 80) : rawLines;
+    final cappedRaw = rawLines.length > 80
+        ? rawLines.sublist(rawLines.length - 80)
+        : rawLines;
     for (final line in cappedRaw) {
       addLine(line);
     }
@@ -929,13 +934,15 @@ class DartVerificationService {
 
   static bool _looksLikeMissingCommandOutput(String output) {
     final lower = output.toLowerCase();
-    return lower.contains('is not recognized as an internal or external command') ||
+    return lower
+            .contains('is not recognized as an internal or external command') ||
         lower.contains('não é reconhecido como um comando interno') ||
         lower.contains('command not found') ||
         lower.contains('no such file or directory');
   }
 
-  static List<String> _splitPathEnv(String? pathEnv, {required bool isWindows}) {
+  static List<String> _splitPathEnv(String? pathEnv,
+      {required bool isWindows}) {
     if (pathEnv == null || pathEnv.trim().isEmpty) return const [];
     final separator = isWindows ? ';' : ':';
     return pathEnv

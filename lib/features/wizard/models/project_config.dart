@@ -7,17 +7,20 @@ export 'project_name_validator.dart';
 enum NavigationStyle {
   tabs(
     title: 'Modern Tabs (Bottom Bar)',
-    description: 'Bottom navigation bar with animated floating pill indicators. Ideal for mobile-first MVPs.',
+    description:
+        'Bottom navigation bar with animated floating pill indicators. Ideal for mobile-first MVPs.',
     icon: Icons.tab_rounded,
   ),
   drawer(
     title: 'Navigation Drawer & Dropdown',
-    description: 'Collapsible side drawer menu with clean hierarchy. Perfect for multi-feature utilities.',
+    description:
+        'Collapsible side drawer menu with clean hierarchy. Perfect for multi-feature utilities.',
     icon: Icons.menu_open_rounded,
   ),
   adaptiveRail(
     title: 'Adaptive Shell (Tabs + Rail)',
-    description: 'Auto-adapts: Bottom tabs on mobile screens, elegant Navigation Rail on Desktop & Tablets.',
+    description:
+        'Auto-adapts: Bottom tabs on mobile screens, elegant Navigation Rail on Desktop & Tablets.',
     icon: Icons.splitscreen_rounded,
   );
 
@@ -64,29 +67,30 @@ enum NavigationStyle {
 
   /// Rótulo no idioma selecionado (equivalente localizado de [ptLabel]/[title]).
   String get localizedLabel => switch (this) {
-    NavigationStyle.tabs =>
-      tr('Abas na Base (Bottom Bar)', 'Modern Tabs (Bottom Bar)'),
-    NavigationStyle.drawer =>
-      tr('Menu Lateral Retrátil (Drawer)', 'Navigation Drawer & Dropdown'),
-    NavigationStyle.adaptiveRail =>
-      tr('Shell Adaptativo (Celular + Desktop)', 'Adaptive Shell (Tabs + Rail)'),
-  };
+        NavigationStyle.tabs =>
+          tr('Abas na Base (Bottom Bar)', 'Modern Tabs (Bottom Bar)'),
+        NavigationStyle.drawer =>
+          tr('Menu Lateral Retrátil (Drawer)', 'Navigation Drawer & Dropdown'),
+        NavigationStyle.adaptiveRail => tr(
+            'Shell Adaptativo (Celular + Desktop)',
+            'Adaptive Shell (Tabs + Rail)'),
+      };
 
   /// Descrição no idioma selecionado (o campo const [description] é só EN).
   String get localizedDescription => switch (this) {
-    NavigationStyle.tabs => tr(
-      'Barra de navegação inferior com indicadores flutuantes animados. Ideal para MVPs mobile-first.',
-      'Bottom navigation bar with animated floating pill indicators. Ideal for mobile-first MVPs.',
-    ),
-    NavigationStyle.drawer => tr(
-      'Menu lateral retrátil com hierarquia limpa. Perfeito para utilitários com muitas funcionalidades.',
-      'Collapsible side drawer menu with clean hierarchy. Perfect for multi-feature utilities.',
-    ),
-    NavigationStyle.adaptiveRail => tr(
-      'Adapta-se automaticamente: abas inferiores no celular, Navigation Rail elegante no Desktop e em tablets.',
-      'Auto-adapts: Bottom tabs on mobile screens, elegant Navigation Rail on Desktop & Tablets.',
-    ),
-  };
+        NavigationStyle.tabs => tr(
+            'Barra de navegação inferior com indicadores flutuantes animados. Ideal para MVPs mobile-first.',
+            'Bottom navigation bar with animated floating pill indicators. Ideal for mobile-first MVPs.',
+          ),
+        NavigationStyle.drawer => tr(
+            'Menu lateral retrátil com hierarquia limpa. Perfeito para utilitários com muitas funcionalidades.',
+            'Collapsible side drawer menu with clean hierarchy. Perfect for multi-feature utilities.',
+          ),
+        NavigationStyle.adaptiveRail => tr(
+            'Adapta-se automaticamente: abas inferiores no celular, Navigation Rail elegante no Desktop e em tablets.',
+            'Auto-adapts: Bottom tabs on mobile screens, elegant Navigation Rail on Desktop & Tablets.',
+          ),
+      };
 }
 
 enum PresetType {
@@ -243,145 +247,175 @@ enum PresetType {
   // técnico do preset (vai pra código gerado/prompts) e não é traduzido.
 
   String get localizedTagline => switch (this) {
-    PresetType.saas => tr(
-      'Riverpod + GoRouter + Supabase + UI Moderna',
-      'Riverpod + GoRouter + Supabase + Modern UI',
-    ),
-    PresetType.cleanLite => tr(
-      'BLoC + Dio + GetIt + Pastas por Funcionalidade',
-      'BLoC + Dio + GetIt + Feature-First Folders',
-    ),
-    PresetType.offline => tr(
-      'SQLite (sqflite) + Provider + SharedPreferences + Material 3',
-      'SQLite (sqflite) + Provider + SharedPreferences + Material 3',
-    ),
-    PresetType.boutiqueService => tr(
-      'Firestore Realtime + Offline Cache + Link /#/agendar + IA Gestora',
-      'Firestore Realtime + Offline Cache + /#/agendar Link + Manager AI',
-    ),
-  };
+        PresetType.saas => tr(
+            'Riverpod + GoRouter + Supabase + UI Moderna',
+            'Riverpod + GoRouter + Supabase + Modern UI',
+          ),
+        PresetType.cleanLite => tr(
+            'BLoC + Dio + GetIt + Pastas por Funcionalidade',
+            'BLoC + Dio + GetIt + Feature-First Folders',
+          ),
+        PresetType.offline => tr(
+            'SQLite (sqflite) + Provider + SharedPreferences + Material 3',
+            'SQLite (sqflite) + Provider + SharedPreferences + Material 3',
+          ),
+        PresetType.boutiqueService => tr(
+            'Firestore Realtime + Offline Cache + Link /#/agendar + IA Gestora',
+            'Firestore Realtime + Offline Cache + /#/agendar Link + Manager AI',
+          ),
+      };
 
   String get localizedFriendlySubtitle => switch (this) {
-    PresetType.saas => tr(
-      'Apps Conectados na Nuvem, Login & Assinaturas',
-      'Cloud-Connected Apps, Login & Subscriptions',
-    ),
-    PresetType.cleanLite => tr(
-      'Apps Corporativos, Fintechs & APIs Próprias',
-      'Corporate Apps, Fintechs & Custom APIs',
-    ),
-    PresetType.offline => tr(
-      'Apps Locais, Rápidos & Sem Depender de Internet',
-      'Local, Fast Apps That Do Not Depend on the Internet',
-    ),
-    PresetType.boutiqueService => tr(
-      'Negócios de Serviço, Agendamento, Retorno & Caixa',
-      'Service Businesses, Scheduling, Win-Back & Cash Register',
-    ),
-  };
+        PresetType.saas => tr(
+            'Apps Conectados na Nuvem, Login & Assinaturas',
+            'Cloud-Connected Apps, Login & Subscriptions',
+          ),
+        PresetType.cleanLite => tr(
+            'Apps Corporativos, Fintechs & APIs Próprias',
+            'Corporate Apps, Fintechs & Custom APIs',
+          ),
+        PresetType.offline => tr(
+            'Apps Locais, Rápidos & Sem Depender de Internet',
+            'Local, Fast Apps That Do Not Depend on the Internet',
+          ),
+        PresetType.boutiqueService => tr(
+            'Negócios de Serviço, Agendamento, Retorno & Caixa',
+            'Service Businesses, Scheduling, Win-Back & Cash Register',
+          ),
+      };
 
   String get localizedBadgeLabel => switch (this) {
-    PresetType.saas =>
-      tr('Mais Popular • Nuvem & Auth', 'Most Popular • Cloud & Auth'),
-    PresetType.cleanLite =>
-      tr('Escalável • API REST Própria', 'Scalable • Custom REST API'),
-    PresetType.offline =>
-      tr('100% Local • Zero Latência', '100% Local • Zero Latency'),
-    PresetType.boutiqueService =>
-      tr('Whitelabel • Multi-Nicho', 'Whitelabel • Multi-Niche'),
-  };
+        PresetType.saas =>
+          tr('Mais Popular • Nuvem & Auth', 'Most Popular • Cloud & Auth'),
+        PresetType.cleanLite =>
+          tr('Escalável • API REST Própria', 'Scalable • Custom REST API'),
+        PresetType.offline =>
+          tr('100% Local • Zero Latência', '100% Local • Zero Latency'),
+        PresetType.boutiqueService =>
+          tr('Whitelabel • Multi-Nicho', 'Whitelabel • Multi-Niche'),
+      };
 
   String get localizedPlainExplanation => switch (this) {
-    PresetType.saas => tr(
-      'Estrutura pronta para aplicativos online com cadastro/login de usuários, banco de dados na nuvem (Supabase) e atualização reativa de telas.',
-      'Ready-made structure for online apps with user sign-up/login, cloud database (Supabase) and reactive screen updates.',
-    ),
-    PresetType.cleanLite => tr(
-      'Arquitetura em camadas separadas (feature-first), cliente HTTP profissional (Dio) e BLoC. Ideal quando o app cresce em time ou consome um backend próprio.',
-      'Layered architecture (feature-first), professional HTTP client (Dio) and BLoC. Ideal when the app grows with a team or consumes a custom backend.',
-    ),
-    PresetType.offline => tr(
-      'Salva dados diretamente no aparelho em banco SQLite local e preferências nativas. Abre instantaneamente até no modo avião e sem custo de servidor.',
-      'Saves data directly on the device in a local SQLite database and native preferences. Opens instantly even in airplane mode, with no server cost.',
-    ),
-    PresetType.boutiqueService => tr(
-      'Motor whitelabel completo e auditado (6 telas + 9 modais) com estética editorial, link público determinístico /#/agendar (0 créditos IA), radar de retorno no WhatsApp, voz offline e sync Firestore.',
-      'Complete, audited whitelabel engine (6 screens + 9 modals) with editorial aesthetics, deterministic public /#/agendar link (0 AI credits), WhatsApp win-back radar, offline voice and Firestore sync.',
-    ),
-  };
+        PresetType.saas => tr(
+            'Estrutura pronta para aplicativos online com cadastro/login de usuários, banco de dados na nuvem (Supabase) e atualização reativa de telas.',
+            'Ready-made structure for online apps with user sign-up/login, cloud database (Supabase) and reactive screen updates.',
+          ),
+        PresetType.cleanLite => tr(
+            'Arquitetura em camadas separadas (feature-first), cliente HTTP profissional (Dio) e BLoC. Ideal quando o app cresce em time ou consome um backend próprio.',
+            'Layered architecture (feature-first), professional HTTP client (Dio) and BLoC. Ideal when the app grows with a team or consumes a custom backend.',
+          ),
+        PresetType.offline => tr(
+            'Salva dados diretamente no aparelho em banco SQLite local e preferências nativas. Abre instantaneamente até no modo avião e sem custo de servidor.',
+            'Saves data directly on the device in a local SQLite database and native preferences. Opens instantly even in airplane mode, with no server cost.',
+          ),
+        PresetType.boutiqueService => tr(
+            'Motor whitelabel completo e auditado (6 telas + 9 modais) com estética editorial, link público determinístico /#/agendar (0 créditos IA), radar de retorno no WhatsApp, voz offline e sync Firestore.',
+            'Complete, audited whitelabel engine (6 screens + 9 modals) with editorial aesthetics, deterministic public /#/agendar link (0 AI credits), WhatsApp win-back radar, offline voice and Firestore sync.',
+          ),
+      };
 
   String get localizedIdealFor => switch (this) {
-    PresetType.saas => tr(
-      'Quem quer lançar um produto digital rápido sem precisar construir servidor próprio do zero.',
-      'Anyone who wants to launch a digital product fast without building their own server from scratch.',
-    ),
-    PresetType.cleanLite => tr(
-      'Projetos médios/grandes ou empresas com API REST própria (Node, Java, Python, Go, .NET).',
-      'Medium/large projects or companies with their own REST API (Node, Java, Python, Go, .NET).',
-    ),
-    PresetType.offline => tr(
-      'Utilitários pessoais, ferramentas de produtividade e apps que precisam funcionar sem sinal.',
-      'Personal utilities, productivity tools and apps that need to work with no signal.',
-    ),
-    PresetType.boutiqueService => tr(
-      'Estética, barbearia, odontologia, pet shop, pilates, psicologia ou qualquer negócio de serviço recorrente.',
-      'Aesthetics, barbershop, dentistry, pet shop, pilates, psychology or any recurring service business.',
-    ),
-  };
+        PresetType.saas => tr(
+            'Quem quer lançar um produto digital rápido sem precisar construir servidor próprio do zero.',
+            'Anyone who wants to launch a digital product fast without building their own server from scratch.',
+          ),
+        PresetType.cleanLite => tr(
+            'Projetos médios/grandes ou empresas com API REST própria (Node, Java, Python, Go, .NET).',
+            'Medium/large projects or companies with their own REST API (Node, Java, Python, Go, .NET).',
+          ),
+        PresetType.offline => tr(
+            'Utilitários pessoais, ferramentas de produtividade e apps que precisam funcionar sem sinal.',
+            'Personal utilities, productivity tools and apps that need to work with no signal.',
+          ),
+        PresetType.boutiqueService => tr(
+            'Estética, barbearia, odontologia, pet shop, pilates, psicologia ou qualquer negócio de serviço recorrente.',
+            'Aesthetics, barbershop, dentistry, pet shop, pilates, psychology or any recurring service business.',
+          ),
+      };
 
   List<String> get localizedAppExamples => switch (this) {
-    PresetType.saas => [
-      tr('Delivery, loja ou marketplace local', 'Delivery, store or local marketplace'),
-      tr('SaaS de gestão, CRM ou agendamentos', 'Management SaaS, CRM or scheduling'),
-      tr('Comunidade, cursos ou área de membros', 'Community, courses or members area'),
-      tr('App por assinatura com perfil e painel online', 'Subscription app with profile and online dashboard'),
-    ],
-    PresetType.cleanLite => [
-      tr('Banco digital, fintech ou carteira Pix', 'Digital bank, fintech or Pix wallet'),
-      tr('E-commerce ligado a sistema/API própria', 'E-commerce connected to a custom system/API'),
-      tr('Portal corporativo, ERP móvel ou logística', 'Corporate portal, mobile ERP or logistics'),
-      tr('App médico, telemedicina ou atendimento', 'Medical, telemedicine or care app'),
-    ],
-    PresetType.offline => [
-      tr('Controle de gastos ou finanças pessoais', 'Expense tracking or personal finance'),
-      tr('Notas, lista de compras, diário ou tarefas', 'Notes, shopping list, journal or tasks'),
-      tr('App de treinos, receitas, hábitos ou estudos', 'Workout, recipe, habit or study app'),
-      tr('Coletor de estoque / checklist em campo', 'Stock collector / field checklist'),
-    ],
-    PresetType.boutiqueService => [
-      tr('Clínica de estética, spa ou sobrancelhas', 'Aesthetics clinic, spa or eyebrows'),
-      tr('Barbearia boutique & visagismo', 'Boutique barbershop & visagism'),
-      tr('Odontologia, psicologia ou pet shop', 'Dentistry, psychology or pet shop'),
-      tr('Personal trainer, pilates ou tatuagem', 'Personal trainer, pilates or tattoo'),
-    ],
-  };
+        PresetType.saas => [
+            tr('Delivery, loja ou marketplace local',
+                'Delivery, store or local marketplace'),
+            tr('SaaS de gestão, CRM ou agendamentos',
+                'Management SaaS, CRM or scheduling'),
+            tr('Comunidade, cursos ou área de membros',
+                'Community, courses or members area'),
+            tr('App por assinatura com perfil e painel online',
+                'Subscription app with profile and online dashboard'),
+          ],
+        PresetType.cleanLite => [
+            tr('Banco digital, fintech ou carteira Pix',
+                'Digital bank, fintech or Pix wallet'),
+            tr('E-commerce ligado a sistema/API própria',
+                'E-commerce connected to a custom system/API'),
+            tr('Portal corporativo, ERP móvel ou logística',
+                'Corporate portal, mobile ERP or logistics'),
+            tr('App médico, telemedicina ou atendimento',
+                'Medical, telemedicine or care app'),
+          ],
+        PresetType.offline => [
+            tr('Controle de gastos ou finanças pessoais',
+                'Expense tracking or personal finance'),
+            tr('Notas, lista de compras, diário ou tarefas',
+                'Notes, shopping list, journal or tasks'),
+            tr('App de treinos, receitas, hábitos ou estudos',
+                'Workout, recipe, habit or study app'),
+            tr('Coletor de estoque / checklist em campo',
+                'Stock collector / field checklist'),
+          ],
+        PresetType.boutiqueService => [
+            tr('Clínica de estética, spa ou sobrancelhas',
+                'Aesthetics clinic, spa or eyebrows'),
+            tr('Barbearia boutique & visagismo',
+                'Boutique barbershop & visagism'),
+            tr('Odontologia, psicologia ou pet shop',
+                'Dentistry, psychology or pet shop'),
+            tr('Personal trainer, pilates ou tatuagem',
+                'Personal trainer, pilates or tattoo'),
+          ],
+      };
 
   List<String> get localizedTechnicalHighlights => switch (this) {
-    PresetType.saas => [
-      tr('Gerenciamento reativo com Riverpod', 'Reactive state management with Riverpod'),
-      tr('Rotas protegidas por login (Auth Guards)', 'Login-protected routes (Auth Guards)'),
-      tr('Integração pronta com Supabase Auth/DB', 'Ready integration with Supabase Auth/DB'),
-      tr('Tema claro e escuro configurado', 'Light and dark theme configured'),
-    ],
-    PresetType.cleanLite => [
-      tr('BLoC / Cubit para estados previsíveis', 'BLoC / Cubit for predictable states'),
-      tr('Cliente HTTP Dio preparado para APIs', 'Dio HTTP client ready for APIs'),
-      tr('Injeção de dependências com GetIt', 'Dependency injection with GetIt'),
-      tr('Organização limpa por funcionalidade', 'Clean organization by feature'),
-    ],
-    PresetType.offline => [
-      tr('Banco relacional SQLite local (sqflite)', 'Local relational SQLite database (sqflite)'),
-      tr('Persistência simples de ajustes do usuário', 'Simple persistence of user settings'),
-      tr('Estado leve com Provider', 'Lightweight state with Provider'),
-      tr('Funciona integralmente offline', 'Works fully offline'),
-    ],
-    PresetType.boutiqueService => [
-      tr('6 telas + 9 modais responsivos (mobile + desktop)', '6 screens + 9 responsive modals (mobile + desktop)'),
-      tr('Link público /#/agendar com aprovação anti-spam', 'Public /#/agendar link with anti-spam approval'),
-      tr('Radar de retorno no WhatsApp + caixa completo', 'WhatsApp win-back radar + full cash register'),
-      tr('Offline-first + Cloud Firestore realtime + zero segredos', 'Offline-first + Cloud Firestore realtime + zero secrets'),
-    ],
-  };
+        PresetType.saas => [
+            tr('Gerenciamento reativo com Riverpod',
+                'Reactive state management with Riverpod'),
+            tr('Rotas protegidas por login (Auth Guards)',
+                'Login-protected routes (Auth Guards)'),
+            tr('Integração pronta com Supabase Auth/DB',
+                'Ready integration with Supabase Auth/DB'),
+            tr('Tema claro e escuro configurado',
+                'Light and dark theme configured'),
+          ],
+        PresetType.cleanLite => [
+            tr('BLoC / Cubit para estados previsíveis',
+                'BLoC / Cubit for predictable states'),
+            tr('Cliente HTTP Dio preparado para APIs',
+                'Dio HTTP client ready for APIs'),
+            tr('Injeção de dependências com GetIt',
+                'Dependency injection with GetIt'),
+            tr('Organização limpa por funcionalidade',
+                'Clean organization by feature'),
+          ],
+        PresetType.offline => [
+            tr('Banco relacional SQLite local (sqflite)',
+                'Local relational SQLite database (sqflite)'),
+            tr('Persistência simples de ajustes do usuário',
+                'Simple persistence of user settings'),
+            tr('Estado leve com Provider', 'Lightweight state with Provider'),
+            tr('Funciona integralmente offline', 'Works fully offline'),
+          ],
+        PresetType.boutiqueService => [
+            tr('6 telas + 9 modais responsivos (mobile + desktop)',
+                '6 screens + 9 responsive modals (mobile + desktop)'),
+            tr('Link público /#/agendar com aprovação anti-spam',
+                'Public /#/agendar link with anti-spam approval'),
+            tr('Radar de retorno no WhatsApp + caixa completo',
+                'WhatsApp win-back radar + full cash register'),
+            tr('Offline-first + Cloud Firestore realtime + zero segredos',
+                'Offline-first + Cloud Firestore realtime + zero secrets'),
+          ],
+      };
 }
 
 enum DevicePermission {
@@ -390,7 +424,8 @@ enum DevicePermission {
     description: 'Capturing photos, video recording, or scanning QR codes.',
     androidTag: 'android.permission.CAMERA',
     iosKey: 'NSCameraUsageDescription',
-    iosDefaultReason: 'This app requires camera access to scan documents or take photos.',
+    iosDefaultReason:
+        'This app requires camera access to scan documents or take photos.',
     icon: Icons.camera_alt_rounded,
   ),
   location(
@@ -398,7 +433,8 @@ enum DevicePermission {
     description: 'Access precise device location in foreground.',
     androidTag: 'android.permission.ACCESS_FINE_LOCATION',
     iosKey: 'NSLocationWhenInUseUsageDescription',
-    iosDefaultReason: 'This app needs access to your location to provide personalized local services.',
+    iosDefaultReason:
+        'This app needs access to your location to provide personalized local services.',
     icon: Icons.location_on_rounded,
   ),
   notifications(
@@ -406,7 +442,8 @@ enum DevicePermission {
     description: 'Send engagement notifications and transaction alerts.',
     androidTag: 'android.permission.POST_NOTIFICATIONS',
     iosKey: 'NSPushNotificationUsageDescription',
-    iosDefaultReason: 'We need permission to send you critical updates and reminders.',
+    iosDefaultReason:
+        'We need permission to send you critical updates and reminders.',
     icon: Icons.notifications_active_rounded,
   ),
   photoLibrary(
@@ -414,7 +451,8 @@ enum DevicePermission {
     description: 'Select existing photos and media from the user device.',
     androidTag: 'android.permission.READ_MEDIA_IMAGES',
     iosKey: 'NSPhotoLibraryUsageDescription',
-    iosDefaultReason: 'This app requires access to your photo library to upload profile pictures or media.',
+    iosDefaultReason:
+        'This app requires access to your photo library to upload profile pictures or media.',
     icon: Icons.photo_library_rounded,
   ),
   biometrics(
@@ -422,7 +460,8 @@ enum DevicePermission {
     description: 'Secure authentication using hardware fingerprint or Face ID.',
     androidTag: 'android.permission.USE_BIOMETRIC',
     iosKey: 'NSFaceIDUsageDescription',
-    iosDefaultReason: 'We use Face ID / Touch ID to securely authenticate you without typing a password.',
+    iosDefaultReason:
+        'We use Face ID / Touch ID to securely authenticate you without typing a password.',
     icon: Icons.fingerprint_rounded,
   );
 
@@ -445,40 +484,40 @@ enum DevicePermission {
   /// Nome no idioma selecionado. O campo const [name] (EN) continua sendo
   /// usado no código gerado (PermissionService) e não muda.
   String get localizedName => switch (this) {
-    DevicePermission.camera => tr('Câmera', 'Camera'),
-    DevicePermission.location => tr('Localização (GPS)', 'Location (GPS)'),
-    DevicePermission.notifications =>
-      tr('Notificações Push', 'Push Notifications'),
-    DevicePermission.photoLibrary =>
-      tr('Galeria de Fotos', 'Photo Gallery'),
-    DevicePermission.biometrics =>
-      tr('Biometria (Face ID / Touch ID)', 'Biometrics (Face ID / Touch ID)'),
-  };
+        DevicePermission.camera => tr('Câmera', 'Camera'),
+        DevicePermission.location => tr('Localização (GPS)', 'Location (GPS)'),
+        DevicePermission.notifications =>
+          tr('Notificações Push', 'Push Notifications'),
+        DevicePermission.photoLibrary =>
+          tr('Galeria de Fotos', 'Photo Gallery'),
+        DevicePermission.biometrics => tr('Biometria (Face ID / Touch ID)',
+            'Biometrics (Face ID / Touch ID)'),
+      };
 
   /// Descrição no idioma selecionado (o campo const [description] é só EN
   /// e vai para o código gerado).
   String get localizedDescription => switch (this) {
-    DevicePermission.camera => tr(
-      'Capturar fotos, gravar vídeo ou escanear QR codes.',
-      'Capturing photos, video recording, or scanning QR codes.',
-    ),
-    DevicePermission.location => tr(
-      'Acessar a localização precisa do aparelho em primeiro plano.',
-      'Access precise device location in foreground.',
-    ),
-    DevicePermission.notifications => tr(
-      'Enviar notificações de engajamento e alertas de transações.',
-      'Send engagement notifications and transaction alerts.',
-    ),
-    DevicePermission.photoLibrary => tr(
-      'Selecionar fotos e mídias existentes do aparelho do usuário.',
-      'Select existing photos and media from the user device.',
-    ),
-    DevicePermission.biometrics => tr(
-      'Autenticação segura com impressão digital ou Face ID.',
-      'Secure authentication using hardware fingerprint or Face ID.',
-    ),
-  };
+        DevicePermission.camera => tr(
+            'Capturar fotos, gravar vídeo ou escanear QR codes.',
+            'Capturing photos, video recording, or scanning QR codes.',
+          ),
+        DevicePermission.location => tr(
+            'Acessar a localização precisa do aparelho em primeiro plano.',
+            'Access precise device location in foreground.',
+          ),
+        DevicePermission.notifications => tr(
+            'Enviar notificações de engajamento e alertas de transações.',
+            'Send engagement notifications and transaction alerts.',
+          ),
+        DevicePermission.photoLibrary => tr(
+            'Selecionar fotos e mídias existentes do aparelho do usuário.',
+            'Select existing photos and media from the user device.',
+          ),
+        DevicePermission.biometrics => tr(
+            'Autenticação segura com impressão digital ou Face ID.',
+            'Secure authentication using hardware fingerprint or Face ID.',
+          ),
+      };
 }
 
 class PlannedDependency {
@@ -574,79 +613,115 @@ class ProjectConfig {
   // Getter (não const) para os motivos acompanharem o idioma via tr().
   static Map<String, ({String reason, bool requiredByFullTemplate})>
       get _packageCatalog => {
-    'flutter_riverpod': (
-      reason: tr('Estado reativo e AuthNotifier nos arquivos iniciais do SaaS.', 'Reactive state and AuthNotifier in the SaaS starter files.'),
-      requiredByFullTemplate: true,
-    ),
-    'go_router': (
-      reason: tr('Rotas declarativas e proteção de páginas geradas em app_router.dart.', 'Declarative routes and page protection generated in app_router.dart.'),
-      requiredByFullTemplate: true,
-    ),
-    'supabase_flutter': (
-      reason: tr('SDK Supabase Auth/Database (opcional se preferir Firebase ou API própria).', 'Supabase Auth/Database SDK (optional if you prefer Firebase or a custom API).'),
-      requiredByFullTemplate: false,
-    ),
-    'google_fonts': (
-      reason: tr('Tipografia PlusJakartaSans no AppTheme (se removida, usa fonte nativa M3).', 'PlusJakartaSans typography in AppTheme (if removed, uses the native M3 font).'),
-      requiredByFullTemplate: false,
-    ),
-    'flutter_bloc': (
-      reason: tr('Cubits/BLoCs gerados para autenticação no preset Clean-Lite.', 'Cubits/BLoCs generated for authentication in the Clean-Lite preset.'),
-      requiredByFullTemplate: true,
-    ),
-    'dio': (
-      reason: tr('Cliente HTTP pré-configurado em core/network/dio_client.dart.', 'Pre-configured HTTP client in core/network/dio_client.dart.'),
-      requiredByFullTemplate: true,
-    ),
-    'get_it': (
-      reason: tr('Localizador de serviços / DI em core/di/injection.dart.', 'Service locator / DI in core/di/injection.dart.'),
-      requiredByFullTemplate: true,
-    ),
-    'sqflite': (
-      reason: tr('Banco SQLite local em core/database/database_helper.dart.', 'Local SQLite database in core/database/database_helper.dart.'),
-      requiredByFullTemplate: true,
-    ),
-    'path': (
-      reason: tr('Resolução segura do arquivo .db no armazenamento do aparelho.', 'Safe resolution of the .db file in device storage.'),
-      requiredByFullTemplate: true,
-    ),
-    'provider': (
-      reason: tr('ChangeNotifier para gerenciar lista local e tema no preset Offline.', 'ChangeNotifier to manage the local list and theme in the Offline preset.'),
-      requiredByFullTemplate: true,
-    ),
-    'shared_preferences': (
-      reason: tr('Cache offline-first e persistência local de preferências e API Key.', 'Offline-first cache and local persistence of preferences and API Key.'),
-      requiredByFullTemplate: true,
-    ),
-    'http': (
-      reason: tr('Chamadas REST para Gemini API (Assistente IA opcional no Boutique OS).', 'REST calls to the Gemini API (optional AI Assistant in Boutique OS).'),
-      requiredByFullTemplate: true,
-    ),
-    'url_launcher': (
-      reason: tr('Deep links 1-clique para WhatsApp (wa.me/55...) e abertura do link público.', '1-click deep links to WhatsApp (wa.me/55...) and opening the public link.'),
-      requiredByFullTemplate: true,
-    ),
-    'firebase_core': (
-      reason: tr('Inicialização Firebase (opcional: desmarque para rodar 100% offline).', 'Firebase initialization (optional: uncheck to run 100% offline).'),
-      requiredByFullTemplate: false,
-    ),
-    'cloud_firestore': (
-      reason: tr('Sync em tempo real multi-dispositivo APK <-> Web (opcional).', 'Real-time multi-device sync APK <-> Web (optional).'),
-      requiredByFullTemplate: false,
-    ),
-    'firebase_auth': (
-      reason: tr('Login, cadastro e Custom Claims tenantId/role no modo Multi-Tenant SaaS.', 'Login, sign-up and tenantId/role Custom Claims in Multi-Tenant SaaS mode.'),
-      requiredByFullTemplate: false,
-    ),
-    'material_ui': (
-      reason: tr('Pacote Material UI separado (apenas para Flutter SDK >= 3.50).', 'Separate Material UI package (only for Flutter SDK >= 3.50).'),
-      requiredByFullTemplate: false,
-    ),
-    'permission_handler': (
-      reason: tr('Wrapper PermissionService em Dart (AndroidManifest e Info.plist continuam injetados).', 'Dart PermissionService wrapper (AndroidManifest and Info.plist are still injected).'),
-      requiredByFullTemplate: false,
-    ),
-  };
+            'flutter_riverpod': (
+              reason: tr(
+                  'Estado reativo e AuthNotifier nos arquivos iniciais do SaaS.',
+                  'Reactive state and AuthNotifier in the SaaS starter files.'),
+              requiredByFullTemplate: true,
+            ),
+            'go_router': (
+              reason: tr(
+                  'Rotas declarativas e proteção de páginas geradas em app_router.dart.',
+                  'Declarative routes and page protection generated in app_router.dart.'),
+              requiredByFullTemplate: true,
+            ),
+            'supabase_flutter': (
+              reason: tr(
+                  'SDK Supabase Auth/Database (opcional se preferir Firebase ou API própria).',
+                  'Supabase Auth/Database SDK (optional if you prefer Firebase or a custom API).'),
+              requiredByFullTemplate: false,
+            ),
+            'google_fonts': (
+              reason: tr(
+                  'Tipografia PlusJakartaSans no AppTheme (se removida, usa fonte nativa M3).',
+                  'PlusJakartaSans typography in AppTheme (if removed, uses the native M3 font).'),
+              requiredByFullTemplate: false,
+            ),
+            'flutter_bloc': (
+              reason: tr(
+                  'Cubits/BLoCs gerados para autenticação no preset Clean-Lite.',
+                  'Cubits/BLoCs generated for authentication in the Clean-Lite preset.'),
+              requiredByFullTemplate: true,
+            ),
+            'dio': (
+              reason: tr(
+                  'Cliente HTTP pré-configurado em core/network/dio_client.dart.',
+                  'Pre-configured HTTP client in core/network/dio_client.dart.'),
+              requiredByFullTemplate: true,
+            ),
+            'get_it': (
+              reason: tr(
+                  'Localizador de serviços / DI em core/di/injection.dart.',
+                  'Service locator / DI in core/di/injection.dart.'),
+              requiredByFullTemplate: true,
+            ),
+            'sqflite': (
+              reason: tr(
+                  'Banco SQLite local em core/database/database_helper.dart.',
+                  'Local SQLite database in core/database/database_helper.dart.'),
+              requiredByFullTemplate: true,
+            ),
+            'path': (
+              reason: tr(
+                  'Resolução segura do arquivo .db no armazenamento do aparelho.',
+                  'Safe resolution of the .db file in device storage.'),
+              requiredByFullTemplate: true,
+            ),
+            'provider': (
+              reason: tr(
+                  'ChangeNotifier para gerenciar lista local e tema no preset Offline.',
+                  'ChangeNotifier to manage the local list and theme in the Offline preset.'),
+              requiredByFullTemplate: true,
+            ),
+            'shared_preferences': (
+              reason: tr(
+                  'Cache offline-first e persistência local de preferências e API Key.',
+                  'Offline-first cache and local persistence of preferences and API Key.'),
+              requiredByFullTemplate: true,
+            ),
+            'http': (
+              reason: tr(
+                  'Chamadas REST para Gemini API (Assistente IA opcional no Boutique OS).',
+                  'REST calls to the Gemini API (optional AI Assistant in Boutique OS).'),
+              requiredByFullTemplate: true,
+            ),
+            'url_launcher': (
+              reason: tr(
+                  'Deep links 1-clique para WhatsApp (wa.me/55...) e abertura do link público.',
+                  '1-click deep links to WhatsApp (wa.me/55...) and opening the public link.'),
+              requiredByFullTemplate: true,
+            ),
+            'firebase_core': (
+              reason: tr(
+                  'Inicialização Firebase (opcional: desmarque para rodar 100% offline).',
+                  'Firebase initialization (optional: uncheck to run 100% offline).'),
+              requiredByFullTemplate: false,
+            ),
+            'cloud_firestore': (
+              reason: tr(
+                  'Sync em tempo real multi-dispositivo APK <-> Web (opcional).',
+                  'Real-time multi-device sync APK <-> Web (optional).'),
+              requiredByFullTemplate: false,
+            ),
+            'firebase_auth': (
+              reason: tr(
+                  'Login, cadastro e Custom Claims tenantId/role no modo Multi-Tenant SaaS.',
+                  'Login, sign-up and tenantId/role Custom Claims in Multi-Tenant SaaS mode.'),
+              requiredByFullTemplate: false,
+            ),
+            'material_ui': (
+              reason: tr(
+                  'Pacote Material UI separado (apenas para Flutter SDK >= 3.50).',
+                  'Separate Material UI package (only for Flutter SDK >= 3.50).'),
+              requiredByFullTemplate: false,
+            ),
+            'permission_handler': (
+              reason: tr(
+                  'Wrapper PermissionService em Dart (AndroidManifest e Info.plist continuam injetados).',
+                  'Dart PermissionService wrapper (AndroidManifest and Info.plist are still injected).'),
+              requiredByFullTemplate: false,
+            ),
+          };
 
   /// Complete list of dependencies planned for `pubspec.yaml`, annotated with
   /// their origin, role, and whether the user opted to include/exclude each one.
@@ -698,7 +773,8 @@ class ProjectConfig {
           name: name,
           originLabel: originLabel,
           reason: meta?.reason ??
-              tr('Dependência adicional solicitada manualmente antes da criação.', 'Additional dependency requested manually before creation.'),
+              tr('Dependência adicional solicitada manualmente antes da criação.',
+                  'Additional dependency requested manually before creation.'),
           requiredByFullTemplate: meta?.requiredByFullTemplate ?? false,
           isIncluded: isExtra || !excludedPackages.contains(name),
           isExtra: isExtra,
@@ -710,7 +786,8 @@ class ProjectConfig {
       addEntry(pkg, tr('Preset ${preset.name}', 'Preset ${preset.name}'));
     }
     if (permissions.isNotEmpty) {
-      addEntry('permission_handler', tr('Permissões Nativas', 'Native Permissions'));
+      addEntry(
+          'permission_handler', tr('Permissões Nativas', 'Native Permissions'));
     }
     for (final extra in extraPackages) {
       final clean = extra.trim().toLowerCase();
@@ -752,7 +829,9 @@ class ProjectConfig {
       minimalScaffold || hasMissingTemplatePackages;
 
   bool get hasCustomDependencies =>
-      excludedPackages.isNotEmpty || extraPackages.isNotEmpty || minimalScaffold;
+      excludedPackages.isNotEmpty ||
+      extraPackages.isNotEmpty ||
+      minimalScaffold;
 
   ProjectConfig copyWith({
     String? projectName,

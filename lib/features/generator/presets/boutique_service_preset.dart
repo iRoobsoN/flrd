@@ -192,7 +192,7 @@ class BoutiqueServicePreset {
     final usesFirebase = config.boutiqueUsesFirebase;
 
     final uiImport = config.useMaterialUiPackage
-        ? "import 'package:material_ui/material_ui.dart';"
+        ? "import 'package:flutter/material.dart';"
         : "import 'package:flutter/material.dart';";
 
     final googleFontsImport = useGoogleFonts
@@ -258,8 +258,8 @@ class BoutiqueServicePreset {
 
     return {
       'PROJECT_NAME': _escapeDart(config.projectName),
-      'TENANT_ID':
-          _escapeDart(config.firebaseConfig.resolvedTenantId(config.projectName)),
+      'TENANT_ID': _escapeDart(
+          config.firebaseConfig.resolvedTenantId(config.projectName)),
       'WEB_JS_PREFIX': WebBridgeInjector.jsPrefix(config.projectName),
       'UI_IMPORT': uiImport,
       'GOOGLE_FONTS_IMPORT': googleFontsImport,
@@ -273,13 +273,14 @@ class BoutiqueServicePreset {
       'NAVIGATION_STYLE': config.navigationStyle.name,
       'ENABLE_DARK_THEME': config.enableDarkTheme ? 'true' : 'false',
       'SEED_MODE': config.seedMode.id,
-      'IS_MULTI_TENANT': config.firebaseConfig.isMultiTenantSaas ? 'true' : 'false',
+      'IS_MULTI_TENANT':
+          config.firebaseConfig.isMultiTenantSaas ? 'true' : 'false',
       'INCLUDE_SUPER_ADMIN': (config.firebaseConfig.isMultiTenantSaas &&
               config.firebaseConfig.includeSuperAdmin)
           ? 'true'
           : 'false',
-      'TENANT_SLUG':
-          _escapeDart(config.firebaseConfig.resolvedTenantSlug(config.projectName)),
+      'TENANT_SLUG': _escapeDart(
+          config.firebaseConfig.resolvedTenantSlug(config.projectName)),
       'BILLING_GATEWAY': config.firebaseConfig.billingGateway.id,
       'NICHE_ID': _escapeDart(niche.nicheId),
       'NICHE_LABEL': _escapeDart(niche.nicheLabel),
@@ -292,7 +293,8 @@ class BoutiqueServicePreset {
       'BRAND_ICON': niche.branding.safeBrandIconCode,
       'DISPLAY_FONT': _escapeDart(niche.branding.displayFont),
       'BODY_FONT': _escapeDart(niche.branding.bodyFont),
-      'PALETTE_BACKGROUND': NichePalette.toArgbHex(palette.background, '#FAF6F2'),
+      'PALETTE_BACKGROUND':
+          NichePalette.toArgbHex(palette.background, '#FAF6F2'),
       'PALETTE_SURFACE': NichePalette.toArgbHex(palette.surface, '#FFFFFF'),
       'PALETTE_SURFACE_WARM':
           NichePalette.toArgbHex(palette.surfaceWarm, '#F3ECE5'),
@@ -436,11 +438,13 @@ class BoutiqueServicePreset {
   }
 
   static Future<void> _cleanupDefaultWidgetTest(String targetPath) async {
-    final defaultTest = File(p.normalize(p.join(targetPath, 'test', 'widget_test.dart')));
+    final defaultTest =
+        File(p.normalize(p.join(targetPath, 'test', 'widget_test.dart')));
     if (!await defaultTest.exists()) return;
     try {
       final content = await defaultTest.readAsString();
-      if (content.contains('MyApp()') && content.contains('Counter increments smoke test')) {
+      if (content.contains('MyApp()') &&
+          content.contains('Counter increments smoke test')) {
         await defaultTest.delete();
       }
     } on FileSystemException {
@@ -478,7 +482,8 @@ class BoutiqueServicePreset {
       'nicheId': niche.nicheId,
       'nicheLabel': niche.nicheLabel,
       'tenantId': config.firebaseConfig.resolvedTenantId(config.projectName),
-      'tenantSlug': config.firebaseConfig.resolvedTenantSlug(config.projectName),
+      'tenantSlug':
+          config.firebaseConfig.resolvedTenantSlug(config.projectName),
       'tenancyModel': config.firebaseConfig.tenancyModel.id,
       'seedMode': config.seedMode.id,
       'enableDarkTheme': config.enableDarkTheme,

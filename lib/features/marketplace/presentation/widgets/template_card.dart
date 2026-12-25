@@ -109,7 +109,8 @@ class _TemplateCardState extends State<TemplateCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (t.isLocked) ...[
-                          const Icon(Icons.lock_rounded, size: 12, color: Colors.white),
+                          const Icon(Icons.lock_rounded,
+                              size: 12, color: Colors.white),
                           const SizedBox(width: 4),
                         ],
                         Text(

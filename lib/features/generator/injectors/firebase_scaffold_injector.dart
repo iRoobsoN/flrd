@@ -19,7 +19,8 @@ class FirebaseScaffoldInjector {
     final fb = config.firebaseConfig;
     final tenantId = fb.resolvedTenantId(config.projectName);
     final hostingUrl = fb.publicHostingUrl(config.projectName);
-    final region = fb.region.trim().isEmpty ? 'southamerica-east1' : fb.region.trim();
+    final region =
+        fb.region.trim().isEmpty ? 'southamerica-east1' : fb.region.trim();
 
     const encoder = JsonEncoder.withIndent('  ');
 
@@ -65,7 +66,10 @@ class FirebaseScaffoldInjector {
     await PresetFileHelper.writeFile(
       projectRoot: projectRoot,
       relativePath: 'firestore.indexes.json',
-      content: '${encoder.convert({'indexes': <dynamic>[], 'fieldOverrides': <dynamic>[]})}\n',
+      content: '${encoder.convert({
+            'indexes': <dynamic>[],
+            'fieldOverrides': <dynamic>[]
+          })}\n',
     );
 
     // 3. firestore.rules (loaded from specialist-authored decoupled template)
@@ -90,14 +94,16 @@ class FirebaseScaffoldInjector {
         projectRoot: projectRoot,
         relativePath: '.firebaserc',
         content: '${encoder.convert({
-          'projects': {'default': cleanProjectId},
-        })}\n',
+              'projects': {'default': cleanProjectId},
+            })}\n',
       );
     }
 
     // 5. lib/config/firebase_tenant_config.dart (survives `flutterfire configure` overwrites)
     final escapedProjectId = _escapeDartString(
-      cleanProjectId.isNotEmpty ? cleanProjectId : tenantId.replaceAll('_', '-'),
+      cleanProjectId.isNotEmpty
+          ? cleanProjectId
+          : tenantId.replaceAll('_', '-'),
     );
     final escapedTenantId = _escapeDartString(tenantId);
     final escapedTenantSlug =

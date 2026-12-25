@@ -62,8 +62,10 @@ class _FakeSink implements IOSink {
 }
 
 class _FakeProc implements Process {
-  final StreamController<List<int>> out = StreamController<List<int>>.broadcast();
-  final StreamController<List<int>> err = StreamController<List<int>>.broadcast();
+  final StreamController<List<int>> out =
+      StreamController<List<int>>.broadcast();
+  final StreamController<List<int>> err =
+      StreamController<List<int>>.broadcast();
   final _FakeSink sink = _FakeSink();
   final Completer<int> _exit = Completer<int>();
   bool killed = false;
@@ -110,7 +112,8 @@ void main() {
         const expectedCmakePath =
             '/tmp/flrd_linux_ci_proj/android/app/src/main/cpp/CMakeLists.txt';
         const expectedCxxPath = '/tmp/flrd_linux_ci_proj/android/app/.cxx';
-        const expectedGradlewPath = '/tmp/flrd_linux_ci_proj/android/gradlew.bat';
+        const expectedGradlewPath =
+            '/tmp/flrd_linux_ci_proj/android/gradlew.bat';
         const clExe =
             r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe';
         const sdkPath = r'C:\FakeLocal\Android\Sdk';
@@ -160,7 +163,8 @@ void main() {
             deletedCxxPath = path;
             return true;
           },
-          processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exec, args,
+              {workingDirectory, runInShell = true}) async {
             if (exec == 'flutter') return ProcessResult(1, 0, '[]', '');
             if (exec == 'java') return ProcessResult(2, 0, 'openjdk 17', '');
             if (exec == adbPath) {
@@ -186,7 +190,8 @@ void main() {
             await service.applyWindowsHostToolchainCmakeFix(fakePosixProject);
         expect(patched, isTrue);
         expect(writtenCmakePath, expectedCmakePath);
-        expect(writtenCmakeContent, contains('FLRD_WINDOWS_HOST_TOOLCHAIN_FIX'));
+        expect(
+            writtenCmakeContent, contains('FLRD_WINDOWS_HOST_TOOLCHAIN_FIX'));
 
         final cleared = await service.clearAndroidCxxCache(fakePosixProject);
         expect(cleared, isTrue);
@@ -211,7 +216,8 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final tempDir = Directory.systemTemp.createTempSync('flrd_linux_studio_');
+        final tempDir =
+            Directory.systemTemp.createTempSync('flrd_linux_studio_');
         File(p.join(tempDir.path, 'pubspec.yaml'))
             .writeAsStringSync('name: linux_app\nversion: 1.0.0\n');
         final fakeProc = _FakeProc();
@@ -222,8 +228,11 @@ void main() {
 
         final fakeService = AndroidDeviceRunnerService(
           isWindowsOverride: false,
-          processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
-            if (exec == 'flutter' && args.isNotEmpty && args.first == 'devices') {
+          processRunner: (exec, args,
+              {workingDirectory, runInShell = true}) async {
+            if (exec == 'flutter' &&
+                args.isNotEmpty &&
+                args.first == 'devices') {
               return ProcessResult(
                 1,
                 0,
@@ -242,7 +251,8 @@ void main() {
             }
             return ProcessResult(2, 0, '', '');
           },
-          processStarter: (exec, args, {workingDirectory, runInShell = true}) async =>
+          processStarter: (exec, args,
+                  {workingDirectory, runInShell = true}) async =>
               fakeProc,
         );
 

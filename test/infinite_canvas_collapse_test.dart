@@ -74,7 +74,8 @@ void main() {
       expect(collapsedNode.isCollapsed, isTrue);
     });
 
-    test('copyWith toggles isCollapsed while preserving all other properties', () {
+    test('copyWith toggles isCollapsed while preserving all other properties',
+        () {
       final node = testParentNode.copyWith(isCollapsed: true);
       expect(node.isCollapsed, isTrue);
       expect(node.id, testParentNode.id);
@@ -100,7 +101,9 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      container.read(studioProvider.notifier).setNodes([testParentNode, testChildNode]);
+      container
+          .read(studioProvider.notifier)
+          .setNodes([testParentNode, testChildNode]);
 
       var nodes = container.read(studioProvider).nodes;
       expect(nodes[0].isCollapsed, isFalse);
@@ -125,7 +128,9 @@ void main() {
       expect(nodes[1].isCollapsed, isTrue);
 
       // Toggling unknown ID has no effect
-      container.read(studioProvider.notifier).toggleNodeCollapse('non_existent_id');
+      container
+          .read(studioProvider.notifier)
+          .toggleNodeCollapse('non_existent_id');
       nodes = container.read(studioProvider).nodes;
       expect(nodes[0].isCollapsed, isFalse);
       expect(nodes[1].isCollapsed, isTrue);
@@ -135,7 +140,9 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      container.read(studioProvider.notifier).setNodes([testParentNode, testChildNode]);
+      container
+          .read(studioProvider.notifier)
+          .setNodes([testParentNode, testChildNode]);
 
       // Bulk collapse
       container.read(studioProvider.notifier).setAllNodesCollapsed(true);
@@ -154,14 +161,14 @@ void main() {
       addTearDown(container.dispose);
 
       container.read(studioProvider.notifier).addRouteNode(
-        path: '/custom',
-        title: 'CustomScreen',
-        subtitle: 'Custom subtitle',
-        icon: Icons.star,
-        position: const Offset(300, 300),
-        filePath: 'lib/custom.dart',
-        isCollapsed: true,
-      );
+            path: '/custom',
+            title: 'CustomScreen',
+            subtitle: 'Custom subtitle',
+            icon: Icons.star,
+            position: const Offset(300, 300),
+            filePath: 'lib/custom.dart',
+            isCollapsed: true,
+          );
 
       final added = container.read(studioProvider).nodes.last;
       expect(added.title, 'CustomScreen');
@@ -170,7 +177,8 @@ void main() {
   });
 
   group('3. RouteNodeCard Collapsed vs Expanded Rendering Tests', () {
-    testWidgets('Expanded state renders 110px height with collapse icon button and subtitle',
+    testWidgets(
+        'Expanded state renders 110px height with collapse icon button and subtitle',
         (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -200,7 +208,8 @@ void main() {
       expect(find.text('Root landing view'), findsOneWidget);
     });
 
-    testWidgets('Collapsed state renders 38px compact single-row capsule with expand icon button',
+    testWidgets(
+        'Collapsed state renders 38px compact single-row capsule with expand icon button',
         (tester) async {
       final collapsedNode = testParentNode.copyWith(isCollapsed: true);
 
@@ -232,7 +241,8 @@ void main() {
       expect(find.text('Root landing view'), findsNothing);
     });
 
-    testWidgets('Tapping collapse button in header fires onToggleCollapse callback',
+    testWidgets(
+        'Tapping collapse button in header fires onToggleCollapse callback',
         (tester) async {
       bool toggleFired = false;
 
@@ -250,7 +260,8 @@ void main() {
       );
       await tester.pump();
 
-      final buttonFinder = find.byKey(ValueKey('collapse_btn_${testParentNode.id}'));
+      final buttonFinder =
+          find.byKey(ValueKey('collapse_btn_${testParentNode.id}'));
       expect(buttonFinder, findsOneWidget);
 
       await tester.tap(buttonFinder);
@@ -259,7 +270,8 @@ void main() {
       expect(toggleFired, isTrue);
     });
 
-    testWidgets('Tapping expand button in collapsed capsule fires onToggleCollapse callback',
+    testWidgets(
+        'Tapping expand button in collapsed capsule fires onToggleCollapse callback',
         (tester) async {
       bool toggleFired = false;
       final collapsedNode = testParentNode.copyWith(isCollapsed: true);
@@ -278,7 +290,8 @@ void main() {
       );
       await tester.pump();
 
-      final buttonFinder = find.byKey(ValueKey('expand_btn_${collapsedNode.id}'));
+      final buttonFinder =
+          find.byKey(ValueKey('expand_btn_${collapsedNode.id}'));
       expect(buttonFinder, findsOneWidget);
 
       await tester.tap(buttonFinder);
@@ -287,7 +300,8 @@ void main() {
       expect(toggleFired, isTrue);
     });
 
-    testWidgets('Double-tapping RouteNodeCard toggles collapse state', (tester) async {
+    testWidgets('Double-tapping RouteNodeCard toggles collapse state',
+        (tester) async {
       bool toggleFired = false;
 
       await tester.pumpWidget(
@@ -315,7 +329,9 @@ void main() {
   });
 
   group('4. RouteConnectorPainter Dynamic Connection Heights Tests', () {
-    test('Calculates dynamic vertical connection heights based on isCollapsed states', () {
+    test(
+        'Calculates dynamic vertical connection heights based on isCollapsed states',
+        () {
       const cardWidth = 260.0;
 
       // 1. Both expanded (parentHeight = 110.0, childHeight = 110.0)
@@ -391,7 +407,8 @@ void main() {
       expect(end4, const Offset(500, 300 + 19)); // (500, 319)
     });
 
-    testWidgets('RouteConnectorPainter renders cleanly on canvas with mixed collapse configurations',
+    testWidgets(
+        'RouteConnectorPainter renders cleanly on canvas with mixed collapse configurations',
         (tester) async {
       final mixedNodes = [
         testParentNode.copyWith(isCollapsed: true),
@@ -416,8 +433,10 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
-    test('RouteConnectorPainter shouldRepaint triggers when node list or selection changes', () {
-      final painter1 = RouteConnectorPainter(
+    test(
+        'RouteConnectorPainter shouldRepaint triggers when node list or selection changes',
+        () {
+      const painter1 = RouteConnectorPainter(
         nodes: [testParentNode, testChildNode],
         selectedNodeId: 'parent_node',
       );
@@ -443,8 +462,11 @@ void main() {
     });
   });
 
-  group('5. Infinite Canvas & Toolbar Fit View / Collapse All Integration Tests', () {
-    testWidgets('Canvas is configured as 10000x6000 with boundaryMargin of 5000',
+  group(
+      '5. Infinite Canvas & Toolbar Fit View / Collapse All Integration Tests',
+      () {
+    testWidgets(
+        'Canvas is configured as 10000x6000 with boundaryMargin of 5000',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -483,7 +505,8 @@ void main() {
       expect(canvasSizedBoxFinder, findsOneWidget);
     });
 
-    testWidgets('Toolbar Collapse All / Expand All button bulk toggles nodes and updates button state',
+    testWidgets(
+        'Toolbar Collapse All / Expand All button bulk toggles nodes and updates button state',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -494,7 +517,9 @@ void main() {
       addTearDown(container.dispose);
 
       // Initialize with test nodes
-      container.read(studioProvider.notifier).setNodes([testParentNode, testChildNode]);
+      container
+          .read(studioProvider.notifier)
+          .setNodes([testParentNode, testChildNode]);
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -507,7 +532,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      final collapseAllBtnFinder = find.byKey(const ValueKey('collapse_all_button'));
+      final collapseAllBtnFinder =
+          find.byKey(const ValueKey('collapse_all_button'));
       expect(collapseAllBtnFinder, findsOneWidget);
 
       // Initial state: not all collapsed, button says "Collapse All"
@@ -541,7 +567,8 @@ void main() {
       expect(find.byIcon(Icons.unfold_less_rounded), findsOneWidget);
     });
 
-    testWidgets('Fit View buttons in toolbar and floating canvas controls frame all nodes',
+    testWidgets(
+        'Fit View buttons in toolbar and floating canvas controls frame all nodes',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -584,20 +611,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Check toolbar Fit View button exists
-      final toolbarFitViewFinder = find.byKey(const ValueKey('toolbar_fit_view_button'));
+      final toolbarFitViewFinder =
+          find.byKey(const ValueKey('toolbar_fit_view_button'));
       expect(toolbarFitViewFinder, findsOneWidget);
 
       // Check floating canvas controls Fit View button exists
-      final floatingFitViewFinder = find.byKey(const ValueKey('fit_view_button'));
+      final floatingFitViewFinder =
+          find.byKey(const ValueKey('fit_view_button'));
       expect(floatingFitViewFinder, findsOneWidget);
 
-      final ivWidget = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+      final ivWidget =
+          tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       final controller = ivWidget.transformationController!;
 
       // Manually set arbitrary zoom/pan
       controller.value = Matrix4.identity()
-        ..translate(500.0, 500.0)
-        ..scale(2.0, 2.0);
+        ..translateByDouble(500.0, 500.0, 0, 1)
+        ..scaleByDouble(2.0, 2.0, 2.0, 1);
       await tester.pump();
 
       expect(controller.value.getMaxScaleOnAxis(), closeTo(2.0, 0.01));
@@ -615,8 +645,8 @@ void main() {
 
       // Perturb matrix again
       controller.value = Matrix4.identity()
-        ..translate(-1000.0, -800.0)
-        ..scale(0.3, 0.3);
+        ..translateByDouble(-1000.0, -800.0, 0, 1)
+        ..scaleByDouble(0.3, 0.3, 0.3, 1);
       await tester.pump();
 
       // Click floating canvas controls Fit View button

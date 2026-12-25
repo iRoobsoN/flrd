@@ -95,29 +95,32 @@ void main() {
     X clang++ not found. Run sudo apt-get install clang
 ''';
 
-  final healthyItem = const DoctorItem(
+  const healthyItem = DoctorItem(
     id: 'flutter',
     title: 'Flutter Engine 3.24.5',
     status: DoctorItemStatus.healthy,
     details: '• Flutter version 3.24.5 on channel stable\n• Up to date',
   );
 
-  final warningItem = const DoctorItem(
+  const warningItem = DoctorItem(
     id: 'android_toolchain',
     title: 'Android Toolchain',
     status: DoctorItemStatus.warning,
-    details: '! Some Android licenses not accepted.\nRun: flutter doctor --android-licenses',
+    details:
+        '! Some Android licenses not accepted.\nRun: flutter doctor --android-licenses',
     solutionGuidance: 'Accept licenses by running the command.',
     actionCommand: 'flutter doctor --android-licenses',
     actionUrl: 'https://flutter.dev/to/windows-android-setup',
   );
 
-  final missingItem = const DoctorItem(
+  const missingItem = DoctorItem(
     id: 'visual_studio',
     title: 'Visual Studio 2022',
     status: DoctorItemStatus.missing,
-    details: 'X Visual Studio missing Desktop development with C++ workload.\n• Second detail line here',
-    solutionGuidance: 'Install Visual Studio Community 2022 with C++ build tools.',
+    details:
+        'X Visual Studio missing Desktop development with C++ workload.\n• Second detail line here',
+    solutionGuidance:
+        'Install Visual Studio Community 2022 with C++ build tools.',
     actionCommand: 'winget install Microsoft.VisualStudio.2022.BuildTools',
     actionUrl: 'https://visualstudio.microsoft.com/downloads/',
   );
@@ -165,12 +168,16 @@ void main() {
       expect(report.items[0].id, equals('flutter'));
       expect(
         report.items[0].title,
-        equals('Flutter (Channel stable, 3.24.5, on Microsoft Windows [Version 10.0.22631.4317], locale en-US)'),
+        equals(
+            'Flutter (Channel stable, 3.24.5, on Microsoft Windows [Version 10.0.22631.4317], locale en-US)'),
       );
       expect(report.items[0].status, equals(DoctorItemStatus.healthy));
 
       expect(report.items[1].id, equals('windows_version'));
-      expect(report.items[1].title, equals('Windows Version (Installed version of Windows is version 10 or higher)'));
+      expect(
+          report.items[1].title,
+          equals(
+              'Windows Version (Installed version of Windows is version 10 or higher)'));
       expect(report.items[1].status, equals(DoctorItemStatus.healthy));
 
       expect(report.items[2].id, equals('android_toolchain'));
@@ -199,12 +206,14 @@ void main() {
       final android = report.items[1];
       expect(android.id, equals('android_toolchain'));
       expect(android.status, equals(DoctorItemStatus.warning));
-      expect(android.actionCommand, equals('flutter doctor --android-licenses'));
+      expect(
+          android.actionCommand, equals('flutter doctor --android-licenses'));
 
       final vs = report.items[2];
       expect(vs.id, equals('visual_studio'));
       expect(vs.status, equals(DoctorItemStatus.missing));
-      expect(vs.actionUrl, equals('https://visualstudio.microsoft.com/downloads/'));
+      expect(vs.actionUrl,
+          equals('https://visualstudio.microsoft.com/downloads/'));
 
       final device = report.items[3];
       expect(device.id, equals('connected_device'));
@@ -212,7 +221,8 @@ void main() {
     });
 
     test('Handles alternate status symbols ([+], [-], [✗], [x]) correctly', () {
-      final report = FlutterDoctorService.parseDoctorOutput(alternateSymbolsOutput);
+      final report =
+          FlutterDoctorService.parseDoctorOutput(alternateSymbolsOutput);
 
       expect(report.totalCount, equals(4));
       expect(report.items[0].status, equals(DoctorItemStatus.healthy)); // [+]
@@ -237,8 +247,10 @@ void main() {
       expect(scanning.items, isEmpty);
     });
 
-    test('DoctorReport.missingSdk provides actionable missing Flutter item', () {
-      final missing = DoctorReport.missingSdk(error: 'Flutter binary not found in PATH');
+    test('DoctorReport.missingSdk provides actionable missing Flutter item',
+        () {
+      final missing =
+          DoctorReport.missingSdk(error: 'Flutter binary not found in PATH');
       expect(missing.isScanning, isFalse);
       expect(missing.totalCount, equals(1));
       expect(missing.healthyCount, equals(0));
@@ -248,7 +260,8 @@ void main() {
       final item = missing.items.first;
       expect(item.id, equals('flutter_sdk'));
       expect(item.status, equals(DoctorItemStatus.missing));
-      expect(item.actionUrl, equals('https://docs.flutter.dev/get-started/install'));
+      expect(item.actionUrl,
+          equals('https://docs.flutter.dev/get-started/install'));
       expect(item.solutionGuidance, isNotNull);
     });
 
@@ -262,12 +275,14 @@ void main() {
       expect(sandbox.items[1].id, equals('browser_engine'));
     });
 
-    test('Returns DoctorReport.initial when parsing empty or whitespace string', () {
+    test('Returns DoctorReport.initial when parsing empty or whitespace string',
+        () {
       final emptyReport = FlutterDoctorService.parseDoctorOutput('');
       expect(emptyReport.totalCount, equals(0));
       expect(emptyReport.items, isEmpty);
 
-      final whitespaceReport = FlutterDoctorService.parseDoctorOutput('   \n  \t  \n');
+      final whitespaceReport =
+          FlutterDoctorService.parseDoctorOutput('   \n  \t  \n');
       expect(whitespaceReport.totalCount, equals(0));
       expect(whitespaceReport.items, isEmpty);
     });
@@ -315,12 +330,15 @@ void main() {
         id: 'android_toolchain',
         title: 'Android toolchain - develop for Android devices',
         status: DoctorItemStatus.warning,
-        details: '! Some Android licenses not accepted. Run `flutter doctor --android-licenses`',
+        details:
+            '! Some Android licenses not accepted. Run `flutter doctor --android-licenses`',
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
-      expect(enriched.actionCommand, equals('flutter doctor --android-licenses'));
+      expect(
+          enriched.actionCommand, equals('flutter doctor --android-licenses'));
       expect(enriched.actionUrl, isNotNull);
-      expect(enriched.solutionGuidance, contains('Android SDK platform licenses'));
+      expect(
+          enriched.solutionGuidance, contains('Android SDK platform licenses'));
     });
 
     test('Enriches Android Studio missing with download URL', () {
@@ -331,7 +349,8 @@ void main() {
         details: 'X Android Studio not installed',
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
-      expect(enriched.actionUrl, equals('https://developer.android.com/studio'));
+      expect(
+          enriched.actionUrl, equals('https://developer.android.com/studio'));
       expect(enriched.solutionGuidance, contains('Install Android Studio'));
     });
 
@@ -343,11 +362,14 @@ void main() {
         details: 'X cmdline-tools component is missing',
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
-      expect(enriched.actionUrl, equals('https://developer.android.com/studio'));
+      expect(
+          enriched.actionUrl, equals('https://developer.android.com/studio'));
       expect(enriched.solutionGuidance, contains('Command-line Tools'));
     });
 
-    test('Enriches Visual Studio missing with download URL and build tools guidance', () {
+    test(
+        'Enriches Visual Studio missing with download URL and build tools guidance',
+        () {
       const item = DoctorItem(
         id: 'visual_studio',
         title: 'Visual Studio - develop Windows apps',
@@ -355,8 +377,10 @@ void main() {
         details: 'X Visual Studio not installed',
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
-      expect(enriched.actionUrl, equals('https://visualstudio.microsoft.com/downloads/'));
-      expect(enriched.solutionGuidance, contains('Desktop development with C++'));
+      expect(enriched.actionUrl,
+          equals('https://visualstudio.microsoft.com/downloads/'));
+      expect(
+          enriched.solutionGuidance, contains('Desktop development with C++'));
     });
 
     test('Enriches Google Chrome missing with Chrome URL', () {
@@ -371,7 +395,8 @@ void main() {
       expect(enriched.solutionGuidance, contains('Install Google Chrome'));
     });
 
-    test('Enriches CocoaPods missing with gem install command and guide URL', () {
+    test('Enriches CocoaPods missing with gem install command and guide URL',
+        () {
       const item = DoctorItem(
         id: 'cocoapods',
         title: 'CocoaPods',
@@ -380,10 +405,13 @@ void main() {
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
       expect(enriched.actionCommand, equals('sudo gem install cocoapods'));
-      expect(enriched.actionUrl, equals('https://guides.cocoapods.org/using/getting-started.html'));
+      expect(enriched.actionUrl,
+          equals('https://guides.cocoapods.org/using/getting-started.html'));
     });
 
-    test('Enriches Xcode missing with developer URL and xcode-select setup command', () {
+    test(
+        'Enriches Xcode missing with developer URL and xcode-select setup command',
+        () {
       const item = DoctorItem(
         id: 'xcode',
         title: 'Xcode - develop for iOS and macOS',
@@ -395,7 +423,8 @@ void main() {
       expect(enriched.actionCommand, contains('xcode-select'));
     });
 
-    test('Enriches Linux toolchain with apt-get command and linux desktop URL', () {
+    test('Enriches Linux toolchain with apt-get command and linux desktop URL',
+        () {
       const item = DoctorItem(
         id: 'linux_toolchain',
         title: 'Linux toolchain',
@@ -407,12 +436,14 @@ void main() {
       expect(enriched.actionUrl, contains('desktop'));
     });
 
-    test('Dynamic fallback regex extracts embedded URLs and backtick commands', () {
+    test('Dynamic fallback regex extracts embedded URLs and backtick commands',
+        () {
       const item = DoctorItem(
         id: 'custom_service',
         title: 'Custom SDK Component',
         status: DoctorItemStatus.warning,
-        details: 'Please visit https://flrd.dev/troubleshoot and run `flutter pub get` in terminal.',
+        details:
+            'Please visit https://flrd.dev/troubleshoot and run `flutter pub get` in terminal.',
       );
       final enriched = FlutterDoctorService.enrichDoctorItem(item);
       expect(enriched.actionUrl, equals('https://flrd.dev/troubleshoot'));
@@ -424,12 +455,13 @@ void main() {
   // SECTION 3: FLUTTER DOCTOR DIALOG RENDERING TESTS
   // ===========================================================================
   group('3. FlutterDoctorDialog Rendering Tests', () {
-    testWidgets('Renders header, health score fraction and progress bar in EN', (tester) async {
+    testWidgets('Renders header, health score fraction and progress bar in EN',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 3,
@@ -437,7 +469,8 @@ void main() {
         rawOutput: '[√] Flutter\n[!] Android\n[X] VS',
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       // Title
@@ -462,11 +495,15 @@ void main() {
         isScanning: false,
         healthyCount: 2,
         totalCount: 2,
-        items: [healthyItem, healthyItem.copyWith(id: 'windows', title: 'Windows Version')],
+        items: [
+          healthyItem,
+          healthyItem.copyWith(id: 'windows', title: 'Windows Version')
+        ],
         rawOutput: '[√] Flutter\n[√] Windows',
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.pt));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.pt));
       await tester.pumpAndSettle();
 
       // Title in PT
@@ -484,18 +521,20 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 2,
         items: [healthyItem, missingItem],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.es));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.es));
       await tester.pumpAndSettle();
 
       // Title in ES
-      expect(find.text('FLRD Doctor - Diagnóstico del Sistema'), findsOneWidget);
+      expect(
+          find.text('FLRD Doctor - Diagnóstico del Sistema'), findsOneWidget);
       expect(find.text('1/2 Componentes Listos - 50%'), findsOneWidget);
       expect(find.text('Listo'), findsOneWidget);
       expect(find.text('Faltante'), findsOneWidget);
@@ -506,14 +545,15 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 3,
         items: [healthyItem, warningItem, missingItem],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       // Initially all 3 items are present
@@ -553,19 +593,21 @@ void main() {
       expect(find.text('Visual Studio 2022'), findsOneWidget);
     });
 
-    testWidgets('Scanning state renders progress indicator on rescan button', (tester) async {
+    testWidgets('Scanning state renders progress indicator on rescan button',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = const DoctorReport(
+      const report = DoctorReport(
         isScanning: true,
         healthyCount: 0,
         totalCount: 0,
         items: [],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pump();
 
       // Scanning text and circular indicator
@@ -573,7 +615,8 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsWidgets);
     });
 
-    testWidgets('Expand All and Collapse All buttons manipulate item expansion', (tester) async {
+    testWidgets('Expand All and Collapse All buttons manipulate item expansion',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -592,7 +635,8 @@ void main() {
         ],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       // Since all are healthy, initial state has only first item expanded
@@ -619,7 +663,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 1,
@@ -627,10 +671,12 @@ void main() {
         rawOutput: 'RAW_DOCTOR_TERMINAL_OUTPUT_TEST_LINE',
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('RAW_DOCTOR_TERMINAL_OUTPUT_TEST_LINE'), findsNothing);
+      expect(find.textContaining('RAW_DOCTOR_TERMINAL_OUTPUT_TEST_LINE'),
+          findsNothing);
 
       // Toggle raw output using 'flutter doctor Output'
       final viewLogBtn = find.text('flutter doctor Output');
@@ -638,7 +684,8 @@ void main() {
       await tester.tap(viewLogBtn);
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('RAW_DOCTOR_TERMINAL_OUTPUT_TEST_LINE'), findsOneWidget);
+      expect(find.textContaining('RAW_DOCTOR_TERMINAL_OUTPUT_TEST_LINE'),
+          findsOneWidget);
       expect(find.text('Copy Log'), findsOneWidget);
     });
   });
@@ -647,13 +694,14 @@ void main() {
   // SECTION 4: ACTIONS & INTERACTION TESTS
   // ===========================================================================
   group('4. FlutterDoctorDialog Actions & Interactivity Tests', () {
-    testWidgets('Rescan button triggers runDoctor() on FlutterDoctorService', (tester) async {
+    testWidgets('Rescan button triggers runDoctor() on FlutterDoctorService',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
       final service = TestDoctorService(
-        DoctorReport(
+        const DoctorReport(
           isScanning: false,
           healthyCount: 1,
           totalCount: 1,
@@ -679,7 +727,9 @@ void main() {
       expect(service.rescanCallCount, equals(1));
     });
 
-    testWidgets('Copy command button copies command to clipboard and shows SnackBar', (tester) async {
+    testWidgets(
+        'Copy command button copies command to clipboard and shows SnackBar',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -696,14 +746,15 @@ void main() {
         },
       );
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 0,
         totalCount: 1,
         items: [warningItem],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       final copyCmdBtn = find.text('Copy Command');
@@ -719,7 +770,9 @@ void main() {
       expect(find.text('Command copied to clipboard!'), findsOneWidget);
     });
 
-    testWidgets('Copy raw log button copies output to clipboard and shows SnackBar', (tester) async {
+    testWidgets(
+        'Copy raw log button copies output to clipboard and shows SnackBar',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -736,7 +789,7 @@ void main() {
         },
       );
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 1,
@@ -744,7 +797,8 @@ void main() {
         rawOutput: 'RAW_DIAGNOSTIC_LOG_CONTENT',
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       // Open raw terminal viewer
@@ -762,19 +816,21 @@ void main() {
       expect(find.text('Terminal log copied!'), findsOneWidget);
     });
 
-    testWidgets('Download / Docs action button renders and responds to tap', (tester) async {
+    testWidgets('Download / Docs action button renders and responds to tap',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 0,
         totalCount: 1,
         items: [missingItem],
       );
 
-      await tester.pumpWidget(createDialogWrapper(report: report, language: AppLanguage.en));
+      await tester.pumpWidget(
+          createDialogWrapper(report: report, language: AppLanguage.en));
       await tester.pumpAndSettle();
 
       final downloadBtn = find.text('Download / Docs');
@@ -785,12 +841,13 @@ void main() {
       // Verifies no exception thrown when tapping URL action
     });
 
-    testWidgets('FlutterDoctorDialog.show static method displays modal dialog', (tester) async {
+    testWidgets('FlutterDoctorDialog.show static method displays modal dialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final report = DoctorReport(
+      const report = DoctorReport(
         isScanning: false,
         healthyCount: 1,
         totalCount: 1,

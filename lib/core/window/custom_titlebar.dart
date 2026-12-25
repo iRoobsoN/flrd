@@ -115,7 +115,7 @@ class CustomTitleBar extends ConsumerWidget {
               ),
               child: Text(
                 AppVersion.display,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
@@ -306,15 +306,15 @@ class CustomTitleBar extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.person_outline_rounded,
                     size: 13,
                     color: AppColors.secondary,
                   ),
-                  SizedBox(width: 5),
+                  const SizedBox(width: 5),
                   Text(
                     tr('Entrar', 'Sign In'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -379,7 +379,7 @@ class CustomTitleBar extends ConsumerWidget {
                   ),
                   child: Text(
                     user.effectiveName,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: badgeColor,
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,

@@ -225,8 +225,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final verifyCalls = <_RecordedVerifyCall>[];
@@ -249,6 +249,7 @@ void main() {
             '',
           );
         }
+
         final VerificationProcessRunner typedRunner = mockRunner;
         final notifier = AndroidDebugNotifier(
           service,
@@ -306,8 +307,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final notifier = AndroidDebugNotifier(
@@ -376,8 +377,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final verifyCalls = <_RecordedVerifyCall>[];
@@ -446,8 +447,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         var verifyInvoked = false;
@@ -492,8 +493,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         // Default verificationProcessRunner is null
@@ -528,8 +529,8 @@ void main() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final container = ProviderContainer(

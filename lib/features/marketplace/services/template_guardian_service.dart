@@ -3,11 +3,13 @@ import 'package:path/path.dart' as p;
 import '../models/template_submission.dart';
 
 class TemplateGuardianService {
-  static const double maxAllowedSimilarity = 0.70; // 70% max similarity to prevent clones
+  static const double maxAllowedSimilarity =
+      0.70; // 70% max similarity to prevent clones
 
   /// Validates that the requested price meets or exceeds the mandatory category floor.
   /// Rejects zero, negative values, NaN, and infinity to prevent floor price bypasses.
-  bool isPriceFloorValid({required TemplateTier tier, required double priceUsd}) {
+  bool isPriceFloorValid(
+      {required TemplateTier tier, required double priceUsd}) {
     if (priceUsd.isNaN || priceUsd.isInfinite || priceUsd <= 0.0) {
       return false;
     }
@@ -47,7 +49,8 @@ class TemplateGuardianService {
     ];
 
     try {
-      await for (final entity in projectDir.list(recursive: true, followLinks: false)) {
+      await for (final entity
+          in projectDir.list(recursive: true, followLinks: false)) {
         final path = entity.path;
         if (path.contains('.dart_tool') ||
             path.contains('.git') ||
@@ -60,9 +63,11 @@ class TemplateGuardianService {
           final filename = p.basename(entity.path).toLowerCase();
           final ext = p.extension(entity.path).toLowerCase();
 
-          if (forbiddenFilenames.contains(filename) || forbiddenExtensions.contains(ext)) {
+          if (forbiddenFilenames.contains(filename) ||
+              forbiddenExtensions.contains(ext)) {
             flaggedFiles.add(p.relative(entity.path, from: projectDir.path));
-            findings.add('Arquivo sensível não permitido encontrado: $filename');
+            findings
+                .add('Arquivo sensível não permitido encontrado: $filename');
           }
 
           // Scan Dart and Yaml files for hardcoded secrets
@@ -75,7 +80,8 @@ class TemplateGuardianService {
                   if (!flaggedFiles.contains(rel)) {
                     flaggedFiles.add(rel);
                   }
-                  findings.add('Potencial chave privada ou token detectado em: $rel');
+                  findings.add(
+                      'Potencial chave privada ou token detectado em: $rel');
                   break;
                 }
               }
@@ -117,12 +123,15 @@ class TemplateGuardianService {
       );
     }
 
-    final classRegex = RegExp(r'class\s+([A-Za-z0-9_]+)\s*(?:extends|implements|with)?');
-    final widgetRegex = RegExp(r'class\s+([A-Za-z0-9_]+)\s+extends\s+(?:StatelessWidget|StatefulWidget|ConsumerWidget|ConsumerStatefulWidget)');
+    final classRegex =
+        RegExp(r'class\s+([A-Za-z0-9_]+)\s*(?:extends|implements|with)?');
+    final widgetRegex = RegExp(
+        r'class\s+([A-Za-z0-9_]+)\s+extends\s+(?:StatelessWidget|StatefulWidget|ConsumerWidget|ConsumerStatefulWidget)');
     final routeRegex = RegExp(r"path:\s*['\x22](/[A-Za-z0-9_\-/]*)['\x22]");
 
     try {
-      await for (final entity in libDir.list(recursive: true, followLinks: false)) {
+      await for (final entity
+          in libDir.list(recursive: true, followLinks: false)) {
         if (entity is File && entity.path.endsWith('.dart')) {
           final relPath = p.relative(entity.path, from: projectDir.path);
           relativePaths.add(relPath);
@@ -158,7 +167,8 @@ class TemplateGuardianService {
   }
 
   /// Checks candidate fingerprint against known catalog templates for unauthorized clone attempts
-  ({bool isOriginal, double highestSimilarity, String? matchedTemplateId}) checkOriginality({
+  ({bool isOriginal, double highestSimilarity, String? matchedTemplateId})
+      checkOriginality({
     required TemplateFingerprint candidate,
     required List<TemplateFingerprint> knownTemplates,
     double threshold = maxAllowedSimilarity,
@@ -199,9 +209,10 @@ class TemplateGuardianService {
     );
 
     if (!isPriceFloorMet) {
-      final formattedPrice = (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
-          ? 'inválido'
-          : '\$${submission.priceUsd.toStringAsFixed(2)}';
+      final formattedPrice =
+          (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
+              ? 'inválido'
+              : '\$${submission.priceUsd.toStringAsFixed(2)}';
       errors.add(
         'O preço ($formattedPrice) é inferior ao piso mínimo da categoria "${submission.tier.label}" (\$${submission.tier.minimumPriceUsd.toStringAsFixed(2)}). Para manter a integridade e evitar prostituição de mercado, ajuste o valor.',
       );
@@ -213,13 +224,15 @@ class TemplateGuardianService {
       final security = await auditSecurity(projectDir);
       if (!security.isClean) {
         securityPassed = false;
-        errors.add('Foram encontrados arquivos ou segredos sensíveis no projeto:');
+        errors.add(
+            'Foram encontrados arquivos ou segredos sensíveis no projeto:');
         for (final finding in security.findings) {
           errors.add(' • $finding');
         }
       }
     } else {
-      warnings.add('Diretório do projeto não informado para auditoria de arquivos sensíveis.');
+      warnings.add(
+          'Diretório do projeto não informado para auditoria de arquivos sensíveis.');
     }
 
     // 3. Originality & Anti-Plagiarism AST Check
@@ -228,7 +241,8 @@ class TemplateGuardianService {
     String? matchedTitle;
 
     if (projectDir != null && await projectDir.exists()) {
-      final fingerprint = await generateFingerprint(projectDir, templateId: submission.title);
+      final fingerprint =
+          await generateFingerprint(projectDir, templateId: submission.title);
       final check = checkOriginality(
         candidate: fingerprint,
         knownTemplates: knownTemplates,
@@ -268,7 +282,8 @@ class TemplateGuardianService {
   }) {
     return {
       'format_version': '1.0',
-      'template_id': submission.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_'),
+      'template_id':
+          submission.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_'),
       'name': submission.title,
       'tier': submission.tier.name,
       'tier_label': submission.tier.label,
@@ -280,13 +295,15 @@ class TemplateGuardianService {
         'platform_split': 0.25,
       },
       'commercial': {
-        'price_usd': (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
-            ? 0.0
-            : submission.priceUsd,
+        'price_usd':
+            (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
+                ? 0.0
+                : submission.priceUsd,
         'currency': 'USD',
-        'creator_earnings_usd': (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
-            ? 0.0
-            : submission.creatorEarningsUsd,
+        'creator_earnings_usd':
+            (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
+                ? 0.0
+                : submission.creatorEarningsUsd,
         'license_type': 'FLRD_COMMERCIAL_LICENSE_V1',
         'no_resale_clause': true,
       },

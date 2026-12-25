@@ -17,9 +17,8 @@ class AndroidVoiceChannelInjector {
     required String projectRoot,
     required ProjectConfig config,
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
     final androidDir = Directory(p.join(normalizedRoot, 'android'));
     if (!await androidDir.exists()) {
       return false;

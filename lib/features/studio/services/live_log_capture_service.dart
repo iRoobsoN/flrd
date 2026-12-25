@@ -68,7 +68,8 @@ class LiveLogCaptureService {
     r'(W/|warning|Warning|deprecated|misconfiguration|'
     r'RenderFlex overflowed|overflowed by|setState\(\) called after dispose)',
   );
-  static final _stackLine = RegExp(r'^\s*#\d+\s|^\s*at\s|package:|\(.*\.dart:\d+');
+  static final _stackLine =
+      RegExp(r'^\s*#\d+\s|^\s*at\s|package:|\(.*\.dart:\d+');
 
   /// Ruído do sistema Android (codecs, mídia, classloader) que não é do
   /// app nem acionável pelo dev — fora do resumão pra não enterrar o que
@@ -90,15 +91,12 @@ class LiveLogCaptureService {
         final bySeverity = a.severity.index.compareTo(b.severity.index);
         if (bySeverity != 0) return bySeverity;
         final byCount = b.count.compareTo(a.count);
-        return byCount != 0
-            ? byCount
-            : b.lastSeenAt.compareTo(a.lastSeenAt);
+        return byCount != 0 ? byCount : b.lastSeenAt.compareTo(a.lastSeenAt);
       });
     return List.unmodifiable(list);
   }
 
-  int get totalOccurrences =>
-      _issues.values.fold(0, (sum, i) => sum + i.count);
+  int get totalOccurrences => _issues.values.fold(0, (sum, i) => sum + i.count);
 
   void clear() {
     _issues.clear();

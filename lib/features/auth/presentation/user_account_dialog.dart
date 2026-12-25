@@ -252,8 +252,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 ),
                 Text(
                   user != null
-                      ? tr(
-                          'Identidade na comunidade FLRD (opcional)',
+                      ? tr('Identidade na comunidade FLRD (opcional)',
                           'FLRD community identity (optional)')
                       : tr(
                           'Acesse seus projetos e planos em qualquer dispositivo',
@@ -348,8 +347,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.login_rounded, size: 15),
-                      SizedBox(width: 6),
+                      const Icon(Icons.login_rounded, size: 15),
+                      const SizedBox(width: 6),
                       Text(tr('🔑 Entrar', '🔑 Sign In')),
                     ],
                   ),
@@ -361,8 +360,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.person_add_alt_1_rounded, size: 15),
-                      SizedBox(width: 6),
+                      const Icon(Icons.person_add_alt_1_rounded, size: 15),
+                      const SizedBox(width: 6),
                       Text(tr('✨ Criar Conta', '✨ Sign Up')),
                     ],
                   ),
@@ -425,7 +424,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   fit: BoxFit.scaleDown,
                   child: Text(
                     tr('🌐 Google (em breve)', '🌐 Google (soon)'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -449,7 +449,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   fit: BoxFit.scaleDown,
                   child: Text(
                     tr('🐱 GitHub (em breve)', '🐱 GitHub (soon)'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -510,7 +511,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 )
               : Text(
                   tr('Entrar', 'Sign In'),
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
         ),
       ],
@@ -576,7 +578,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 )
               : Text(
                   tr('Criar Conta', 'Create Account'),
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
         ),
       ],

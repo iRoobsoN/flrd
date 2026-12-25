@@ -74,14 +74,16 @@ class BottomActionBar extends ConsumerWidget {
           // Optional quick access to review/edit planned pubspec.yaml dependencies
           if (state.config.shouldSynthesizeMinimalApp) ...[
             Tooltip(
-              message:
-                  tr('ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.', 'WARNING: Minimal Skeleton active — the preset screens will NOT be generated. Click to review.'),
+              message: tr(
+                  'ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.',
+                  'WARNING: Minimal Skeleton active — the preset screens will NOT be generated. Click to review.'),
               child: InkWell(
                 key: const ValueKey('bottom_bar_minimal_warning_badge'),
                 borderRadius: BorderRadius.circular(6),
                 onTap: () => DependenciesReviewDialog.show(context),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.danger.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(6),
@@ -92,15 +94,15 @@ class BottomActionBar extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.warning_amber_rounded,
                         size: 13,
                         color: AppColors.danger,
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       Text(
                         tr('ESQUELETO MÍNIMO', 'MINIMAL SKELETON'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: AppColors.danger,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -114,8 +116,9 @@ class BottomActionBar extends ConsumerWidget {
             const SizedBox(width: 8),
           ],
           Tooltip(
-            message:
-                tr('Opções Avançadas (Opcional): revisar dependências antes de criar', 'Advanced Options (Optional): review dependencies before creating'),
+            message: tr(
+                'Opções Avançadas (Opcional): revisar dependências antes de criar',
+                'Advanced Options (Optional): review dependencies before creating'),
             child: InkWell(
               key: const ValueKey('bottom_bar_deps_review_badge'),
               borderRadius: BorderRadius.circular(6),
@@ -139,7 +142,8 @@ class BottomActionBar extends ConsumerWidget {
               label: Text(tr('Voltar', 'Back')),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 visualDensity: VisualDensity.compact,
               ),
             ),
@@ -162,7 +166,8 @@ class BottomActionBar extends ConsumerWidget {
                 foregroundColor: AppColors.textPrimary,
                 elevation: 0,
                 side: const BorderSide(color: AppColors.border),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 visualDensity: VisualDensity.compact,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -178,7 +183,8 @@ class BottomActionBar extends ConsumerWidget {
             onPressed: () {
               if (!canGenerate) {
                 final err = state.validateStep(WizardStep.project) ??
-                    tr('Defina nome, org e pasta de destino na Etapa 1 antes de criar.', 'Set the name, org and destination folder in Step 1 before creating.');
+                    tr('Defina nome, org e pasta de destino na Etapa 1 antes de criar.',
+                        'Set the name, org and destination folder in Step 1 before creating.');
                 AppToast.info(context, err);
                 return;
               }
@@ -262,8 +268,12 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
 
     return Tooltip(
       message: widget.enabled
-          ? tr('Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.', 'Fast-Track ready! Click to generate now or customize the other steps.')
-          : tr('Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.', 'Fill in the name, org ID and destination folder in Step 1 to unlock.'),
+          ? tr(
+              'Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.',
+              'Fast-Track ready! Click to generate now or customize the other steps.')
+          : tr(
+              'Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.',
+              'Fill in the name, org ID and destination folder in Step 1 to unlock.'),
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
@@ -280,9 +290,8 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
               gradient: widget.enabled ? AppColors.primaryGradient : null,
               color: widget.enabled ? null : AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(8),
-              border: widget.enabled
-                  ? null
-                  : Border.all(color: AppColors.border),
+              border:
+                  widget.enabled ? null : Border.all(color: AppColors.border),
               boxShadow: widget.enabled
                   ? [
                       BoxShadow(

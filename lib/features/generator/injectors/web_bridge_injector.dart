@@ -44,10 +44,10 @@ class WebBridgeInjector {
     required String projectRoot,
     required ProjectConfig config,
   }) async {
-    final normalizedRoot = projectRoot.isEmpty
-        ? '.'
-        : projectRoot.replaceAll('\\', p.separator);
-    final indexFile = File(p.normalize(p.join(normalizedRoot, 'web', 'index.html')));
+    final normalizedRoot =
+        projectRoot.isEmpty ? '.' : projectRoot.replaceAll('\\', p.separator);
+    final indexFile =
+        File(p.normalize(p.join(normalizedRoot, 'web', 'index.html')));
     if (!await indexFile.exists()) {
       return false;
     }
@@ -82,7 +82,8 @@ class WebBridgeInjector {
 
       final headClose = html.indexOf('</head>');
       if (headClose != -1) {
-        html = '${html.substring(0, headClose)}$bridgeBlock\n</head>${html.substring(headClose + 7)}';
+        html =
+            '${html.substring(0, headClose)}$bridgeBlock\n</head>${html.substring(headClose + 7)}';
       } else {
         html = '$bridgeBlock\n$html';
       }

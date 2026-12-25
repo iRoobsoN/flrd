@@ -23,7 +23,8 @@ class PubspecInjector {
     if (dependencies.isEmpty) return true;
 
     final pubspecFile = File(
-      p.normalize(p.join(projectRoot.isEmpty ? '.' : projectRoot, 'pubspec.yaml')),
+      p.normalize(
+          p.join(projectRoot.isEmpty ? '.' : projectRoot, 'pubspec.yaml')),
     );
 
     if (!await pubspecFile.exists()) {
@@ -35,7 +36,9 @@ class PubspecInjector {
       final normalizedContent = _normalizeLineEndings(rawContent);
 
       final editor = YamlEditor(
-        normalizedContent.trim().isEmpty ? 'name: flrd_project\n' : normalizedContent,
+        normalizedContent.trim().isEmpty
+            ? 'name: flrd_project\n'
+            : normalizedContent,
       );
 
       final rootNode = editor.parseAt([]);
@@ -46,7 +49,8 @@ class PubspecInjector {
 
       // Re-fetch root node after potential structural modification
       final updatedRoot = editor.parseAt([]);
-      final sectionNode = updatedRoot is YamlMap ? updatedRoot[targetKey] : null;
+      final sectionNode =
+          updatedRoot is YamlMap ? updatedRoot[targetKey] : null;
       final existingKeys = sectionNode is YamlMap
           ? sectionNode.nodes.keys.map((k) => k.toString()).toSet()
           : <String>{};
@@ -76,7 +80,8 @@ class PubspecInjector {
     if (assets.isEmpty) return true;
 
     final pubspecFile = File(
-      p.normalize(p.join(projectRoot.isEmpty ? '.' : projectRoot, 'pubspec.yaml')),
+      p.normalize(
+          p.join(projectRoot.isEmpty ? '.' : projectRoot, 'pubspec.yaml')),
     );
 
     if (!await pubspecFile.exists()) {
@@ -88,7 +93,9 @@ class PubspecInjector {
       final normalizedContent = _normalizeLineEndings(rawContent);
 
       final editor = YamlEditor(
-        normalizedContent.trim().isEmpty ? 'name: flrd_project\n' : normalizedContent,
+        normalizedContent.trim().isEmpty
+            ? 'name: flrd_project\n'
+            : normalizedContent,
       );
 
       final rootNode = editor.parseAt([]);
@@ -98,7 +105,8 @@ class PubspecInjector {
 
       // 2. Ensure `assets` list exists under `flutter`
       final updatedRoot = editor.parseAt([]);
-      final flutterNode = updatedRoot is YamlMap ? updatedRoot['flutter'] : null;
+      final flutterNode =
+          updatedRoot is YamlMap ? updatedRoot['flutter'] : null;
 
       final existingAssets = <String>[];
       if (flutterNode is YamlMap && flutterNode['assets'] is YamlList) {
@@ -113,7 +121,8 @@ class PubspecInjector {
       final mergedAssets = [...existingAssets];
       for (final asset in assets) {
         final normalizedAsset = asset.trim();
-        if (normalizedAsset.isNotEmpty && !mergedAssets.contains(normalizedAsset)) {
+        if (normalizedAsset.isNotEmpty &&
+            !mergedAssets.contains(normalizedAsset)) {
           mergedAssets.add(normalizedAsset);
         }
       }

@@ -113,7 +113,8 @@ class FlutterSdkNotifier extends StateNotifier<FlutterSdkStatus> {
       if (versionRes != null && versionRes.exitCode == 0) {
         String version = 'Ready';
         final output = versionRes.stdout.toString();
-        final match = RegExp(r'Flutter\s+(\d+\.\d+(\.\d+)?)').firstMatch(output);
+        final match =
+            RegExp(r'Flutter\s+(\d+\.\d+(\.\d+)?)').firstMatch(output);
         if (match != null) {
           version = 'v${match.group(1)}';
         }

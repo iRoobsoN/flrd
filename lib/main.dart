@@ -99,7 +99,8 @@ class FLRDApp extends ConsumerWidget {
                   const CustomTitleBar(showBackButton: true),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 24),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 1100),
@@ -134,7 +135,8 @@ class _BillingShowcaseWrapper extends StatefulWidget {
   const _BillingShowcaseWrapper();
 
   @override
-  State<_BillingShowcaseWrapper> createState() => _BillingShowcaseWrapperState();
+  State<_BillingShowcaseWrapper> createState() =>
+      _BillingShowcaseWrapperState();
 }
 
 class _BillingShowcaseWrapperState extends State<_BillingShowcaseWrapper> {
@@ -151,4 +153,3 @@ class _BillingShowcaseWrapperState extends State<_BillingShowcaseWrapper> {
     return const HubScreen();
   }
 }
-

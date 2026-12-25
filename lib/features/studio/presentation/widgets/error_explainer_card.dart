@@ -61,8 +61,7 @@ class ErrorExplainerCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(99),
@@ -148,8 +147,8 @@ class ErrorExplainerCard extends StatelessWidget {
                   tooltip: tr('Copiar comando', 'Copy command'),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.copy_rounded, size: 14),
-                  onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: e.comandoSugerido!)),
+                  onPressed: () => Clipboard.setData(
+                      ClipboardData(text: e.comandoSugerido!)),
                 ),
                 if (onRunCommand != null)
                   FilledButton.tonal(
@@ -162,7 +161,8 @@ class ErrorExplainerCard extends StatelessWidget {
           if (e.trechoDoLog != null) ...[
             const SizedBox(height: 6),
             Text(
-              tr('Trecho do log: ${e.trechoDoLog}', 'Log excerpt: ${e.trechoDoLog}'),
+              tr('Trecho do log: ${e.trechoDoLog}',
+                  'Log excerpt: ${e.trechoDoLog}'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

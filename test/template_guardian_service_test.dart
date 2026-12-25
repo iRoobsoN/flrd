@@ -14,32 +14,87 @@ void main() {
       guardian = TemplateGuardianService();
     });
 
-    test('isPriceFloorValid correctly enforces category minimums and rejects bypasses', () {
+    test(
+        'isPriceFloorValid correctly enforces category minimums and rejects bypasses',
+        () {
       // Rejects floor price bypasses: zero, negative zero, negative values, NaN, and Infinity
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.microKit, priceUsd: 0.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: 0.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: -0.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: -10.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: double.nan), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: double.infinity), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: -double.infinity), isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.microKit, priceUsd: 0.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: 0.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: -0.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: -10.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: double.nan),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: double.infinity),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: -double.infinity),
+          isFalse);
 
       // MicroKit (piso: $15)
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.microKit, priceUsd: 14.99), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.microKit, priceUsd: 15.0), isTrue);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.microKit, priceUsd: 25.0), isTrue);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.microKit, priceUsd: 14.99),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.microKit, priceUsd: 15.0),
+          isTrue);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.microKit, priceUsd: 25.0),
+          isTrue);
 
       // StarterKit (piso: $29)
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: 20.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: 28.99), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: 29.0), isTrue);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.starterKit, priceUsd: 39.0), isTrue);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: 20.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: 28.99),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: 29.0),
+          isTrue);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.starterKit, priceUsd: 39.0),
+          isTrue);
 
       // FullApp (piso: $49)
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: 2.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: 48.0), isFalse);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: 49.0), isTrue);
-      expect(guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: 99.0), isTrue);
+      expect(
+          guardian.isPriceFloorValid(tier: TemplateTier.fullApp, priceUsd: 2.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: 48.0),
+          isFalse);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: 49.0),
+          isTrue);
+      expect(
+          guardian.isPriceFloorValid(
+              tier: TemplateTier.fullApp, priceUsd: 99.0),
+          isTrue);
     });
 
     test('auditSecurity catches .env files and hardcoded API keys', () async {
@@ -48,20 +103,23 @@ void main() {
       try {
         // Create an unauthorized .env file
         final envFile = File('${tempDir.path}/.env');
-        await envFile.writeAsString('DATABASE_URL=postgres://user:pass@localhost:5432/db');
+        await envFile.writeAsString(
+            'DATABASE_URL=postgres://user:pass@localhost:5432/db');
 
         // Create a fake dart file with a leaked Google API key
         final libDir = Directory('${tempDir.path}/lib');
         await libDir.create(recursive: true);
         final dartFile = File('${libDir.path}/config.dart');
-        await dartFile.writeAsString("const apiKey = 'AIzaSyD-1234567890abcdefghijklmnopqrst';");
+        await dartFile.writeAsString(
+            "const apiKey = 'AIzaSyD-1234567890abcdefghijklmnopqrst';");
 
         final result = await guardian.auditSecurity(tempDir);
 
         expect(result.isClean, isFalse);
         expect(result.hasLeakedSecrets, isTrue);
         expect(result.flaggedFiles.any((f) => f.contains('.env')), isTrue);
-        expect(result.flaggedFiles.any((f) => f.contains('config.dart')), isTrue);
+        expect(
+            result.flaggedFiles.any((f) => f.contains('config.dart')), isTrue);
       } finally {
         await tempDir.delete(recursive: true);
       }
@@ -85,10 +143,18 @@ void main() {
       }
     });
 
-    test('TemplateFingerprint computes Jaccard similarity and catches clone attempts', () {
+    test(
+        'TemplateFingerprint computes Jaccard similarity and catches clone attempts',
+        () {
       const original = TemplateFingerprint(
         templateId: 'OriginalFintech',
-        classDeclarations: {'App', 'HomeScreen', 'PixScreen', 'CardScreen', 'SecurityHelper'},
+        classDeclarations: {
+          'App',
+          'HomeScreen',
+          'PixScreen',
+          'CardScreen',
+          'SecurityHelper'
+        },
         widgetDeclarations: {'BalanceCard', 'PixGrid', 'CardCarousel'},
         routePaths: {'/home', '/pix', '/cards'},
         relativeFilePaths: {'lib/main.dart', 'lib/home.dart'},
@@ -97,7 +163,13 @@ void main() {
       // Clone with only 1 class renamed (high similarity > 80%)
       const clone = TemplateFingerprint(
         templateId: 'CloneFintech',
-        classDeclarations: {'App', 'HomeScreen', 'PixScreen', 'CardScreen', 'OtherHelper'},
+        classDeclarations: {
+          'App',
+          'HomeScreen',
+          'PixScreen',
+          'CardScreen',
+          'OtherHelper'
+        },
         widgetDeclarations: {'BalanceCard', 'PixGrid', 'CardCarousel'},
         routePaths: {'/home', '/pix', '/cards'},
         relativeFilePaths: {'lib/main.dart', 'lib/home.dart'},
@@ -116,7 +188,9 @@ void main() {
       expect(check.matchedTemplateId, equals('OriginalFintech'));
     });
 
-    test('generateSignedManifest outputs compliant commercial terms with 75/25 split', () {
+    test(
+        'generateSignedManifest outputs compliant commercial terms with 75/25 split',
+        () {
       const submission = TemplateSubmissionData(
         title: 'NovaBank Pro',
         authorName: 'Robson David',
@@ -144,15 +218,18 @@ void main() {
 
       expect(manifest['name'], equals('NovaBank Pro'));
       expect(manifest['commercial']['price_usd'], equals(49.0));
-      expect(manifest['commercial']['creator_earnings_usd'], equals(36.75)); // 75%
+      expect(
+          manifest['commercial']['creator_earnings_usd'], equals(36.75)); // 75%
       expect(manifest['author']['creator_split'], equals(0.75));
       expect(manifest['author']['platform_split'], equals(0.25));
       expect(manifest['commercial']['no_resale_clause'], isTrue);
       expect(manifest['security']['checksum_sha256'], equals('abc123sha256'));
     });
 
-    test('validateSubmission safely handles NaN, Infinity and negative values without crashing', () async {
-      final nanSubmission = TemplateSubmissionData(
+    test(
+        'validateSubmission safely handles NaN, Infinity and negative values without crashing',
+        () async {
+      const nanSubmission = TemplateSubmissionData(
         title: 'Corrupted Pricing Kit',
         tier: TemplateTier.fullApp,
         priceUsd: double.nan,
@@ -170,7 +247,7 @@ void main() {
       expect(resultNan.isValid, isFalse);
       expect(resultNan.errors.any((e) => e.contains('inválido')), isTrue);
 
-      final infSubmission = TemplateSubmissionData(
+      const infSubmission = TemplateSubmissionData(
         title: 'Infinite Pricing Kit',
         tier: TemplateTier.starterKit,
         priceUsd: double.infinity,
@@ -208,7 +285,7 @@ void main() {
     });
 
     test('generateSignedManifest sanitizes NaN and Infinity to 0.0', () {
-      final submission = TemplateSubmissionData(
+      const submission = TemplateSubmissionData(
         title: 'NaN Manifest Kit',
         tier: TemplateTier.microKit,
         priceUsd: double.nan,
@@ -254,35 +331,41 @@ void main() {
       }
     });
 
-    testWidgets('Renders PublishTemplateDialog with pricing and floor calculations', (tester) async {
+    testWidgets(
+        'Renders PublishTemplateDialog with pricing and floor calculations',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
 
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
             home: Scaffold(
-              body: PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
+              body:
+                  PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Publish Template on the FLRD Marketplace'), findsOneWidget);
+      expect(find.text('Publish Template on the FLRD Marketplace'),
+          findsOneWidget);
       expect(find.text('Category & Price Floor Rule'), findsOneWidget);
       expect(find.text('Your Payout (75%)'), findsOneWidget);
       expect(find.text('Required Floor'), findsOneWidget);
       expect(find.text('Run Audit'), findsOneWidget);
     });
 
-    testWidgets('Triggers audit and shows results checklist on click', (tester) async {
+    testWidgets('Triggers audit and shows results checklist on click',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
 
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
             home: Scaffold(
-              body: PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
+              body:
+                  PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
             ),
           ),
         ),
@@ -300,24 +383,28 @@ void main() {
 
       expect(find.text('Price Floor Respected'), findsOneWidget);
       expect(find.text('Security & No Private Keys'), findsOneWidget);
-      expect(find.textContaining('Originality & Anti-Plagiarism'), findsOneWidget);
+      expect(
+          find.textContaining('Originality & Anti-Plagiarism'), findsOneWidget);
     });
 
-    testWidgets('Shows warning when currency input is below floor or zero', (tester) async {
+    testWidgets('Shows warning when currency input is below floor or zero',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
 
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
             home: Scaffold(
-              body: PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
+              body:
+                  PublishTemplateDialog(initialProjectPath: tempCleanDir.path),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      final priceField = find.widgetWithText(TextField, 'Asking Price (\$ USD)');
+      final priceField =
+          find.widgetWithText(TextField, 'Asking Price (\$ USD)');
       expect(priceField, findsOneWidget);
 
       // Enter price below floor

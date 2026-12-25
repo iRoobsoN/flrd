@@ -79,7 +79,8 @@ class WizardSidebar extends ConsumerWidget {
                     if (!moved) {
                       AppToast.info(
                         context,
-                        tr('Conclua a etapa atual (${state.currentStep.localizedTitle}) clicando em Continuar antes de avançar.', 'Complete the current step (${state.currentStep.localizedTitle}) by clicking Continue before moving on.'),
+                        tr('Conclua a etapa atual (${state.currentStep.localizedTitle}) clicando em Continuar antes de avançar.',
+                            'Complete the current step (${state.currentStep.localizedTitle}) by clicking Continue before moving on.'),
                       );
                     }
                   },
@@ -222,7 +223,8 @@ class _AuthorSponsorCard extends ConsumerWidget {
                       vertical: 6,
                       horizontal: 4,
                     ),
-                    side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
+                    side: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.4)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                     ),
@@ -403,8 +405,9 @@ class _SidebarStepItemState extends State<_SidebarStepItem> {
                               ? AppColors.textPrimary
                               : AppColors.textSecondary,
                           fontSize: 12,
-                          fontWeight:
-                              widget.isSelected ? FontWeight.w600 : FontWeight.w500,
+                          fontWeight: widget.isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 2),

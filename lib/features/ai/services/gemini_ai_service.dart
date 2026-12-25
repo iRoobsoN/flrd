@@ -84,9 +84,8 @@ class GeminiAiService {
     if (_hasValidApiKey(apiKey)) {
       var routeContext = '';
       if (existingRoutes != null && existingRoutes.isNotEmpty) {
-        final routesSummary = existingRoutes
-            .map((r) => '${r.title} (${r.path})')
-            .join(', ');
+        final routesSummary =
+            existingRoutes.map((r) => '${r.title} (${r.path})').join(', ');
         routeContext =
             ' Known app navigation routes for context.go / context.push: $routesSummary.';
       }
@@ -244,7 +243,7 @@ class GeminiAiService {
           ? ' Target screen: "${routeNode.title}" (${routeNode.path}).'
           : '';
 
-      final systemPrompt =
+      const systemPrompt =
           'You are an expert Flutter engineer and UI/UX designer. '
           'Given the user widget prompt, generate exactly 3 REAL, DIVERSE, PRODUCTION-GRADE Flutter widget variations in JSON format tailored to the user prompt.\n'
           'Each variation must use a distinct visual design, layout architecture, and Flutter widget composition:\n'
@@ -364,7 +363,8 @@ class GeminiAiService {
           styleTag: 'Physics Animation',
           description:
               'Bola que fica pingando com física vertical Curves.bounceOut e sombra sincronizada no chão.',
-          techApproach: 'CurvedAnimation(curve: Curves.bounceOut) + Ground Shadow',
+          techApproach:
+              'CurvedAnimation(curve: Curves.bounceOut) + Ground Shadow',
           icon: Icons.sports_soccer_rounded,
           dartCode: '''TweenAnimationBuilder<double>(
   tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -1122,7 +1122,9 @@ class GeminiAiService {
 
     if (isMetrics) {
       String metricTitle = 'Faturamento & Lucro';
-      if (lower.contains('faturamento') && lower.contains('mensal') && lower.contains('lucro')) {
+      if (lower.contains('faturamento') &&
+          lower.contains('mensal') &&
+          lower.contains('lucro')) {
         metricTitle = 'Faturamento Mensal & Lucro';
       } else if (lower.contains('faturamento') && lower.contains('lucro')) {
         metricTitle = 'Faturamento & Lucro';
@@ -1669,17 +1671,52 @@ class GeminiAiService {
     // 7. CUSTOM KEYWORD-AWARE PROMPT SYNTHESIS
     // -------------------------------------------------------------------------
     final stopWords = {
-      'um', 'uma', 'uns', 'umas', 'o', 'a', 'os', 'as', 'de', 'do', 'da', 'dos', 'das',
-      'com', 'para', 'em', 'no', 'na', 'nos', 'nas', 'por', 'sem', 'sobre', 'e', 'ou',
-      'que', 'se', 'seu', 'sua', 'meu', 'minha', 'card', 'widget', 'tela', 'caixa', 'caixinha',
+      'um',
+      'uma',
+      'uns',
+      'umas',
+      'o',
+      'a',
+      'os',
+      'as',
+      'de',
+      'do',
+      'da',
+      'dos',
+      'das',
+      'com',
+      'para',
+      'em',
+      'no',
+      'na',
+      'nos',
+      'nas',
+      'por',
+      'sem',
+      'sobre',
+      'e',
+      'ou',
+      'que',
+      'se',
+      'seu',
+      'sua',
+      'meu',
+      'minha',
+      'card',
+      'widget',
+      'tela',
+      'caixa',
+      'caixinha',
     };
     final words = prompt
         .split(RegExp(r'\s+'))
-        .map((w) => w.replaceAll(RegExp(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚãõÃÕâêîôûÂÊÎÔÛçÇ]'), ''))
+        .map((w) =>
+            w.replaceAll(RegExp(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚãõÃÕâêîôûÂÊÎÔÛçÇ]'), ''))
         .where((w) => w.length > 2 && !stopWords.contains(w.toLowerCase()))
         .toList();
 
-    String smartTitle = prompt.length > 24 ? '${prompt.substring(0, 24)}...' : prompt;
+    String smartTitle =
+        prompt.length > 24 ? '${prompt.substring(0, 24)}...' : prompt;
     if (words.isNotEmpty) {
       smartTitle = words.take(3).map((w) {
         if (w.isEmpty) return '';
@@ -1692,7 +1729,8 @@ class GeminiAiService {
         id: 'var_custom_1',
         title: '$smartTitle Glass Card',
         styleTag: 'Glassmorphism Card',
-        description: 'Card translúcido com borda sutil neon e layout refinado para $smartTitle.',
+        description:
+            'Card translúcido com borda sutil neon e layout refinado para $smartTitle.',
         techApproach: 'CircleAvatar + Glow + Row',
         icon: Icons.auto_awesome_rounded,
         dartCode: '''Container(
@@ -1731,7 +1769,8 @@ class GeminiAiService {
         id: 'var_custom_2',
         title: '$smartTitle Bento Tile',
         styleTag: 'Bento Grid Tile',
-        description: 'Layout modular Bento Grid com bordas arredondadas e organização compacta.',
+        description:
+            'Layout modular Bento Grid com bordas arredondadas e organização compacta.',
         techApproach: 'ClipRRect + Bento Grid',
         icon: Icons.grid_view_rounded,
         dartCode: '''Container(
@@ -1755,7 +1794,8 @@ class GeminiAiService {
         id: 'var_custom_3',
         title: '$smartTitle Hero Banner',
         styleTag: 'Hero Action Banner',
-        description: 'Banner imersivo com gradiente de alta energia e botão de ação interativo.',
+        description:
+            'Banner imersivo com gradiente de alta energia e botão de ação interativo.',
         techApproach: 'Gradient Container + Action Button',
         icon: Icons.view_carousel_rounded,
         dartCode: '''Container(
@@ -1789,7 +1829,6 @@ class GeminiAiService {
     ];
   }
 
-
   /// Generates clean, architectural, compilable Dart code adhering to the FLRD Obsidian Glass design
   /// system and the selected project architecture preset.
   static String synthesizeScreenCode({
@@ -1807,13 +1846,10 @@ class GeminiAiService {
         : '';
 
     // Format multi-line prompts so every line starts with '/// ', ensuring valid Dart doc comments
-    final formattedPromptComment = prompt
-        .split('\n')
-        .map((line) {
-          final trimmed = line.trimRight();
-          return trimmed.isEmpty ? '///' : '/// $trimmed';
-        })
-        .join('\n');
+    final formattedPromptComment = prompt.split('\n').map((line) {
+      final trimmed = line.trimRight();
+      return trimmed.isEmpty ? '///' : '/// $trimmed';
+    }).join('\n');
 
     final cleanDescription = _extractCleanDescription(prompt, displayTitle);
     final escapedCleanDesc = _escape(cleanDescription);
@@ -1837,7 +1873,8 @@ class GeminiAiService {
         fullDirectiveContext.contains('mudar nome') ||
         fullDirectiveContext.contains('aleatoriamente') ||
         fullDirectiveContext.contains('random') ||
-        (fullDirectiveContext.contains('troca') && !fullDirectiveContext.contains('cor')) ||
+        (fullDirectiveContext.contains('troca') &&
+            !fullDirectiveContext.contains('cor')) ||
         (fullDirectiveContext.contains('nome') &&
             (fullDirectiveContext.contains('troca') ||
                 fullDirectiveContext.contains('alternar') ||
@@ -2360,7 +2397,8 @@ class _${screenClassName}State extends State<$screenClassName> {
         }
 
         ScreenMaterialType type = ScreenMaterialType.containerCard;
-        if (category.contains('appbar') || category.contains('barra superior')) {
+        if (category.contains('appbar') ||
+            category.contains('barra superior')) {
           type = ScreenMaterialType.appBar;
         } else if (category.contains('header') ||
             category.contains('destaque') ||
@@ -3416,8 +3454,7 @@ $trimmedPrompt
 
           final rawText = _extractGeminiCandidateText(response);
           if (rawText == null || rawText.trim().isEmpty) {
-            lastErrorMessage =
-                'Resposta vazia retornada pelo modelo $modelId.';
+            lastErrorMessage = 'Resposta vazia retornada pelo modelo $modelId.';
             continue;
           }
 
@@ -3455,8 +3492,7 @@ $trimmedPrompt
     try {
       final decoded = jsonDecode(responseBody);
       if (decoded is Map<String, dynamic> && decoded['error'] is Map) {
-        final message =
-            (decoded['error'] as Map)['message']?.toString().trim();
+        final message = (decoded['error'] as Map)['message']?.toString().trim();
         if (message != null && message.isNotEmpty) {
           apiDetail = ': $message';
         }
@@ -3803,10 +3839,9 @@ $trimmedPrompt
       }
     }
 
-    final rawCallSite =
-        (item['callSiteSnippet'] ?? item['call_site_snippet'])
-            ?.toString()
-            .trim();
+    final rawCallSite = (item['callSiteSnippet'] ?? item['call_site_snippet'])
+        ?.toString()
+        .trim();
     final callSiteSnippet = (rawCallSite != null && rawCallSite.isNotEmpty)
         ? rawCallSite
         : (plan.architectureType == 'statefulWidgetClass'
@@ -3896,17 +3931,16 @@ $trimmedPrompt
             '```json\n{"patches":[{"relativePath":"caminho/relativo","description":"resumo curto","searchText":"trecho EXATO existente","replaceText":"novo trecho"}]}\n``` '
             'usando somente `searchText` idêntico ao código enviado.';
 
-        final locationInfo = (affectedLocation != null &&
-                affectedLocation.trim().isNotEmpty)
-            ? '\nLocal / Stack detectado: ${affectedLocation.trim()}'
-            : '';
+        final locationInfo =
+            (affectedLocation != null && affectedLocation.trim().isNotEmpty)
+                ? '\nLocal / Stack detectado: ${affectedLocation.trim()}'
+                : '';
 
         final filesSection = projectContext.formattedContext.isNotEmpty
             ? '\n\nArquivos locais relevantes do projeto:\n${projectContext.formattedContext}'
             : '\n\n(Nenhum arquivo local adicional encontrado no caminho informado.)';
 
-        final userPrompt =
-            'Título do Diagnóstico: $issueTitle$locationInfo\n\n'
+        final userPrompt = 'Título do Diagnóstico: $issueTitle$locationInfo\n\n'
             'Logs capturados:\n```\n$cappedLogs\n```$filesSection';
 
         final requestPayload = {
@@ -3945,7 +3979,8 @@ $trimmedPrompt
               projectPath: projectPath,
               inspectedFiles: projectContext.inspectedFiles,
             );
-            final mergedPatches = DiagnosticCodeFixService.mergeValidatedPatches(
+            final mergedPatches =
+                DiagnosticCodeFixService.mergeValidatedPatches(
               projectPath: projectPath,
               primary: parsedAi.patches,
               secondary: localBaseline.patches,
@@ -3982,7 +4017,8 @@ $trimmedPrompt
         if (candidate is Map<String, dynamic> &&
             candidate['content'] is Map<String, dynamic>) {
           final content = candidate['content'] as Map<String, dynamic>;
-          if (content['parts'] is List && (content['parts'] as List).isNotEmpty) {
+          if (content['parts'] is List &&
+              (content['parts'] as List).isNotEmpty) {
             final part = (content['parts'] as List).first;
             if (part is Map<String, dynamic> && part['text'] is String) {
               final text = (part['text'] as String).trim();
@@ -4235,7 +4271,8 @@ Schema obrigatório:
           nicheLabel: parsed.nicheLabel,
           locale: parsed.locale,
           currencySymbol: parsed.currencySymbol,
-          branding: parsed.branding.copyWith(palette: fallback.branding.palette),
+          branding:
+              parsed.branding.copyWith(palette: fallback.branding.palette),
           vocabulary: parsed.vocabulary,
           publicCopy: parsed.publicCopy,
           seedCatalog: parsed.seedCatalog,
@@ -4244,13 +4281,14 @@ Schema obrigatório:
       }
 
       return parsed.withBrandingOverrides(
-        businessName:
-            (businessNameOverride != null && businessNameOverride.trim().isNotEmpty)
-                ? businessNameOverride.trim()
-                : null,
-        ownerName: (ownerNameOverride != null && ownerNameOverride.trim().isNotEmpty)
-            ? ownerNameOverride.trim()
+        businessName: (businessNameOverride != null &&
+                businessNameOverride.trim().isNotEmpty)
+            ? businessNameOverride.trim()
             : null,
+        ownerName:
+            (ownerNameOverride != null && ownerNameOverride.trim().isNotEmpty)
+                ? ownerNameOverride.trim()
+                : null,
         assistantName: (assistantNameOverride != null &&
                 assistantNameOverride.trim().isNotEmpty)
             ? assistantNameOverride.trim()

@@ -40,7 +40,8 @@ class _ProjectPackagesPermissionsHubState
   // Dependencies state
   late PubspecDependenciesSnapshot _depsSnapshot;
   final TextEditingController _pubSearchController = TextEditingController();
-  final TextEditingController _manualPkgNameController = TextEditingController();
+  final TextEditingController _manualPkgNameController =
+      TextEditingController();
   final TextEditingController _manualPkgVersionController =
       TextEditingController();
   bool _manualIsDev = false;
@@ -100,7 +101,8 @@ class _ProjectPackagesPermissionsHubState
       _reloadDiskSnapshots();
     });
     final syncedPerms =
-        NativePermissionsService.computeDetectedDevicePermissions(_permsSnapshot);
+        NativePermissionsService.computeDetectedDevicePermissions(
+            _permsSnapshot);
     final updatedProject = widget.project.copyWith(permissions: syncedPerms);
     ref.read(projectsProvider.notifier).registerProject(updatedProject);
     widget.onProjectUpdated?.call(updatedProject);
@@ -135,7 +137,8 @@ class _ProjectPackagesPermissionsHubState
     if (!PubspecDependenciesService.validPackageNameRegex.hasMatch(cleanName)) {
       AppToast.error(
         context,
-        tr('Nome de pacote inválido. Use snake_case (ex.: flutter_riverpod).', 'Invalid package name. Use snake_case (e.g.: flutter_riverpod).'),
+        tr('Nome de pacote inválido. Use snake_case (ex.: flutter_riverpod).',
+            'Invalid package name. Use snake_case (e.g.: flutter_riverpod).'),
       );
       return;
     }
@@ -152,12 +155,14 @@ class _ProjectPackagesPermissionsHubState
       _refreshAndSyncProject();
       AppToast.success(
         context,
-        tr('Pacote "$cleanName" (${versionConstraint.isEmpty ? "any" : versionConstraint}) salvo em ${isDev ? "dev_dependencies" : "dependencies"}!', 'Package "$cleanName" (${versionConstraint.isEmpty ? "any" : versionConstraint}) saved to ${isDev ? "dev_dependencies" : "dependencies"}!'),
+        tr('Pacote "$cleanName" (${versionConstraint.isEmpty ? "any" : versionConstraint}) salvo em ${isDev ? "dev_dependencies" : "dependencies"}!',
+            'Package "$cleanName" (${versionConstraint.isEmpty ? "any" : versionConstraint}) saved to ${isDev ? "dev_dependencies" : "dependencies"}!'),
       );
     } else {
       AppToast.error(
         context,
-        tr('Não foi possível gravar "$cleanName" em pubspec.yaml.', 'Could not write "$cleanName" to pubspec.yaml.'),
+        tr('Não foi possível gravar "$cleanName" em pubspec.yaml.',
+            'Could not write "$cleanName" to pubspec.yaml.'),
       );
     }
   }
@@ -171,18 +176,26 @@ class _ProjectPackagesPermissionsHubState
     if (!mounted) return;
     if (ok) {
       _refreshAndSyncProject();
-      AppToast.info(context, tr('Dependência "${entry.name}" removida do pubspec.yaml.', 'Dependency "${entry.name}" removed from pubspec.yaml.'));
+      AppToast.info(
+          context,
+          tr('Dependência "${entry.name}" removida do pubspec.yaml.',
+              'Dependency "${entry.name}" removed from pubspec.yaml.'));
     } else {
-      AppToast.error(context, tr('Não foi possível remover "${entry.name}".', 'Could not remove "${entry.name}".'));
+      AppToast.error(
+          context,
+          tr('Não foi possível remover "${entry.name}".',
+              'Could not remove "${entry.name}".'));
     }
   }
 
-  Future<void> _handleEditDependencyVersion(PubspecDependencyEntry entry) async {
+  Future<void> _handleEditDependencyVersion(
+      PubspecDependencyEntry entry) async {
     final updatedVersion = await showDialog<String>(
       context: context,
       builder: (_) => _EditTextDialog(
         title: tr('Versão de ${entry.name}', 'Version of ${entry.name}'),
-        labelText: tr('Constraint (ex.: ^2.6.1, any)', 'Constraint (e.g.: ^2.6.1, any)'),
+        labelText: tr(
+            'Constraint (ex.: ^2.6.1, any)', 'Constraint (e.g.: ^2.6.1, any)'),
         initialValue: entry.constraint,
         confirmLabel: tr('Salvar', 'Save'),
         monospace: true,
@@ -212,11 +225,15 @@ class _ProjectPackagesPermissionsHubState
     });
 
     if (res.success) {
-      AppToast.success(context, tr('flutter pub get concluído com sucesso!', 'flutter pub get completed successfully!'));
+      AppToast.success(
+          context,
+          tr('flutter pub get concluído com sucesso!',
+              'flutter pub get completed successfully!'));
     } else {
       AppToast.error(
         context,
-        tr('Falha no flutter pub get: ${res.output.split('\n').first}', 'flutter pub get failed: ${res.output.split('\n').first}'),
+        tr('Falha no flutter pub get: ${res.output.split('\n').first}',
+            'flutter pub get failed: ${res.output.split('\n').first}'),
       );
     }
   }
@@ -236,13 +253,16 @@ class _ProjectPackagesPermissionsHubState
       AppToast.success(
         context,
         enabled
-            ? tr('Permissão "${desc.name}" adicionada aos arquivos nativos!', 'Permission "${desc.name}" added to the native files!')
-            : tr('Permissão "${desc.name}" removida dos arquivos nativos.', 'Permission "${desc.name}" removed from the native files.'),
+            ? tr('Permissão "${desc.name}" adicionada aos arquivos nativos!',
+                'Permission "${desc.name}" added to the native files!')
+            : tr('Permissão "${desc.name}" removida dos arquivos nativos.',
+                'Permission "${desc.name}" removed from the native files.'),
       );
     } else {
       AppToast.error(
         context,
-        tr('Nenhum AndroidManifest.xml / Info.plist gravável encontrado neste projeto.', 'No writable AndroidManifest.xml / Info.plist found in this project.'),
+        tr('Nenhum AndroidManifest.xml / Info.plist gravável encontrado neste projeto.',
+            'No writable AndroidManifest.xml / Info.plist found in this project.'),
       );
     }
   }
@@ -257,7 +277,8 @@ class _ProjectPackagesPermissionsHubState
     if (androidTag.isEmpty && iosKey.isEmpty) {
       AppToast.error(
         context,
-        tr('Informe uma permissão Android (ex.: INTERNET) ou chave Info.plist iOS.', 'Enter an Android permission (e.g.: INTERNET) or an iOS Info.plist key.'),
+        tr('Informe uma permissão Android (ex.: INTERNET) ou chave Info.plist iOS.',
+            'Enter an Android permission (e.g.: INTERNET) or an iOS Info.plist key.'),
       );
       return;
     }
@@ -288,11 +309,15 @@ class _ProjectPackagesPermissionsHubState
       _customIosKeyController.clear();
       _customIosReasonController.clear();
       _refreshAndSyncProject();
-      AppToast.success(context, tr('Permissão nativa adicionada ao projeto!', 'Native permission added to the project!'));
+      AppToast.success(
+          context,
+          tr('Permissão nativa adicionada ao projeto!',
+              'Native permission added to the project!'));
     } else {
       AppToast.error(
         context,
-        tr('Verifique se AndroidManifest.xml / Info.plist existem neste projeto.', 'Check whether AndroidManifest.xml / Info.plist exist in this project.'),
+        tr('Verifique se AndroidManifest.xml / Info.plist existem neste projeto.',
+            'Check whether AndroidManifest.xml / Info.plist exist in this project.'),
       );
     }
   }
@@ -307,7 +332,8 @@ class _ProjectPackagesPermissionsHubState
       _refreshAndSyncProject();
       AppToast.info(context, tr('Removida: $tag', 'Removed: $tag'));
     } else {
-      AppToast.error(context, tr('Não foi possível remover $tag.', 'Could not remove $tag.'));
+      AppToast.error(context,
+          tr('Não foi possível remover $tag.', 'Could not remove $tag.'));
     }
   }
 
@@ -316,7 +342,8 @@ class _ProjectPackagesPermissionsHubState
       context: context,
       builder: (_) => _EditTextDialog(
         title: tr('Descrição iOS ($iosKey)', 'iOS Description ($iosKey)'),
-        labelText: tr('Mensagem exibida ao usuário na App Store / iOS', 'Message shown to the user on the App Store / iOS'),
+        labelText: tr('Mensagem exibida ao usuário na App Store / iOS',
+            'Message shown to the user on the App Store / iOS'),
         initialValue: currentReason,
         confirmLabel: tr('Salvar no Info.plist', 'Save to Info.plist'),
         maxLines: 3,
@@ -332,7 +359,10 @@ class _ProjectPackagesPermissionsHubState
     if (!mounted) return;
     if (ok) {
       _refreshAndSyncProject();
-      AppToast.success(context, tr('Chave $iosKey atualizada em Info.plist!', 'Key $iosKey updated in Info.plist!'));
+      AppToast.success(
+          context,
+          tr('Chave $iosKey atualizada em Info.plist!',
+              'Key $iosKey updated in Info.plist!'));
     }
   }
 
@@ -344,7 +374,10 @@ class _ProjectPackagesPermissionsHubState
     if (!mounted) return;
     if (ok) {
       _refreshAndSyncProject();
-      AppToast.info(context, tr('Chave $iosKey removida do Info.plist.', 'Key $iosKey removed from Info.plist.'));
+      AppToast.info(
+          context,
+          tr('Chave $iosKey removida do Info.plist.',
+              'Key $iosKey removed from Info.plist.'));
     }
   }
 
@@ -441,7 +474,8 @@ class _ProjectPackagesPermissionsHubState
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      tr('Hub de Dependências & Permissões — ${widget.project.name}', 'Dependencies & Permissions Hub — ${widget.project.name}'),
+                      tr('Hub de Dependências & Permissões — ${widget.project.name}',
+                          'Dependencies & Permissions Hub — ${widget.project.name}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -490,7 +524,8 @@ class _ProjectPackagesPermissionsHubState
                 key: const ValueKey('hub_refresh_disk_button'),
                 onPressed: _refreshAndSyncProject,
                 icon: const Icon(Icons.refresh_rounded, size: 15),
-                label: Text(tr('Recarregar', 'Reload'), style: TextStyle(fontSize: 12)),
+                label: Text(tr('Recarregar', 'Reload'),
+                    style: const TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),
@@ -514,7 +549,9 @@ class _ProjectPackagesPermissionsHubState
                       )
                     : const Icon(Icons.download_done_rounded, size: 15),
                 label: Text(
-                  _isRunningPubGet ? tr('Rodando pub get...', 'Running pub get...') : tr('Rodar flutter pub get', 'Run flutter pub get'),
+                  _isRunningPubGet
+                      ? tr('Rodando pub get...', 'Running pub get...')
+                      : tr('Rodar flutter pub get', 'Run flutter pub get'),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -567,8 +604,9 @@ class _ProjectPackagesPermissionsHubState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Dependências (pub.dev & pubspec.yaml)', 'Dependencies (pub.dev & pubspec.yaml)'),
-                    style: TextStyle(
+                    tr('Dependências (pub.dev & pubspec.yaml)',
+                        'Dependencies (pub.dev & pubspec.yaml)'),
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
@@ -644,8 +682,9 @@ class _ProjectPackagesPermissionsHubState
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  tr('Buscar Nova Dependência no pub.dev', 'Search for a New Dependency on pub.dev'),
-                  style: TextStyle(
+                  tr('Buscar Nova Dependência no pub.dev',
+                      'Search for a New Dependency on pub.dev'),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -654,10 +693,10 @@ class _ProjectPackagesPermissionsHubState
               ),
               if (_pubSearchResult?.fromOfflineFallback == true)
                 Padding(
-                  padding: EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.only(right: 6),
                   child: Text(
                     tr('Modo Offline Curado', 'Curated Offline Mode'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.warning,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
@@ -684,7 +723,7 @@ class _ProjectPackagesPermissionsHubState
                   ),
                   child: Text(
                     tr('Ocultar', 'Hide'),
-                    style: TextStyle(fontSize: 10.5),
+                    style: const TextStyle(fontSize: 10.5),
                   ),
                 ),
             ],
@@ -703,7 +742,8 @@ class _ProjectPackagesPermissionsHubState
                   ),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: tr('Ex.: dio, riverpod, image_picker, sqflite...', 'E.g.: dio, riverpod, image_picker, sqflite...'),
+                    hintText: tr('Ex.: dio, riverpod, image_picker, sqflite...',
+                        'E.g.: dio, riverpod, image_picker, sqflite...'),
                     hintStyle: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11.5,
@@ -742,7 +782,8 @@ class _ProjectPackagesPermissionsHubState
                         ),
                       )
                     : const Icon(Icons.search_rounded, size: 15),
-                label: Text(tr('Buscar', 'Search'), style: TextStyle(fontSize: 12)),
+                label: Text(tr('Buscar', 'Search'),
+                    style: const TextStyle(fontSize: 12)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                   foregroundColor: AppColors.background,
@@ -764,7 +805,7 @@ class _ProjectPackagesPermissionsHubState
                 key: const ValueKey('pubdev_high_rated_filter'),
                 label: Text(
                   tr('Bem avaliadas (120+ pts)', 'Well rated (120+ pts)'),
-                  style: TextStyle(fontSize: 10.5),
+                  style: const TextStyle(fontSize: 10.5),
                 ),
                 selected: _highRatedOnly,
                 selectedColor: AppColors.success.withValues(alpha: 0.18),
@@ -826,7 +867,8 @@ class _ProjectPackagesPermissionsHubState
                     .map(
                       (s) => DropdownMenuItem(
                         value: s,
-                        child: Text(tr('Ordenar: ${s.label}', 'Sort: ${s.label}')),
+                        child:
+                            Text(tr('Ordenar: ${s.label}', 'Sort: ${s.label}')),
                       ),
                     )
                     .toList(),
@@ -867,12 +909,14 @@ class _ProjectPackagesPermissionsHubState
                   },
                   icon: const Icon(Icons.explore_rounded, size: 13),
                   label: Text(
-                    tr('Explorar populares no pub.dev', 'Explore popular packages on pub.dev'),
-                    style: TextStyle(fontSize: 10.5),
+                    tr('Explorar populares no pub.dev',
+                        'Explore popular packages on pub.dev'),
+                    style: const TextStyle(fontSize: 10.5),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
-                    side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.4)),
+                    side: BorderSide(
+                        color: AppColors.secondary.withValues(alpha: 0.4)),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 5,
@@ -886,15 +930,17 @@ class _ProjectPackagesPermissionsHubState
           if (!hasQueried) ...[
             const SizedBox(height: 8),
             Text(
-              tr('O pub.dev só é consultado quando você pesquisa um pacote ou clica para explorar.', 'pub.dev is only queried when you search for a package or click to explore.'),
-              style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+              tr('O pub.dev só é consultado quando você pesquisa um pacote ou clica para explorar.',
+                  'pub.dev is only queried when you search for a package or click to explore.'),
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
             ),
           ] else ...[
             if (_pubSearchResult?.errorMessage != null) ...[
               const SizedBox(height: 8),
               Text(
                 _pubSearchResult!.errorMessage!,
-                style: const TextStyle(color: AppColors.warning, fontSize: 10.5),
+                style:
+                    const TextStyle(color: AppColors.warning, fontSize: 10.5),
               ),
             ],
             const SizedBox(height: 10),
@@ -907,17 +953,20 @@ class _ProjectPackagesPermissionsHubState
               )
             else if (results.isEmpty)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  tr('Nenhum pacote encontrado para essa busca.', 'No packages found for this search.'),
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  tr('Nenhum pacote encontrado para essa busca.',
+                      'No packages found for this search.'),
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 11.5),
                 ),
               )
             else
               Column(
                 children: [
                   for (final pkg in results.take(8)) ...[
-                    _buildPubDevResultRow(pkg, installedNames.contains(pkg.name)),
+                    _buildPubDevResultRow(
+                        pkg, installedNames.contains(pkg.name)),
                     const SizedBox(height: 6),
                   ],
                 ],
@@ -1015,7 +1064,8 @@ class _ProjectPackagesPermissionsHubState
               if (pkg.publisher != null)
                 Expanded(
                   child: Text(
-                    tr('Publicador: ${pkg.publisher}', 'Publisher: ${pkg.publisher}'),
+                    tr('Publicador: ${pkg.publisher}',
+                        'Publisher: ${pkg.publisher}'),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppColors.textMuted,
@@ -1057,7 +1107,9 @@ class _ProjectPackagesPermissionsHubState
                   size: 13,
                 ),
                 label: Text(
-                  isInstalled ? tr('Atualizar', 'Update') : tr('Adicionar', 'Add'),
+                  isInstalled
+                      ? tr('Atualizar', 'Update')
+                      : tr('Adicionar', 'Add'),
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
@@ -1095,8 +1147,9 @@ class _ProjectPackagesPermissionsHubState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Inclusão Manual Rápida (Offline ou Específica)', 'Quick Manual Addition (Offline or Specific)'),
-            style: TextStyle(
+            tr('Inclusão Manual Rápida (Offline ou Específica)',
+                'Quick Manual Addition (Offline or Specific)'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1186,7 +1239,8 @@ class _ProjectPackagesPermissionsHubState
                     vertical: 10,
                   ),
                 ),
-                child: Text(tr('Incluir', 'Add'), style: TextStyle(fontSize: 11.5)),
+                child: Text(tr('Incluir', 'Add'),
+                    style: const TextStyle(fontSize: 11.5)),
               ),
             ],
           ),
@@ -1214,8 +1268,9 @@ class _ProjectPackagesPermissionsHubState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Dependências Atuais no pubspec.yaml', 'Current Dependencies in pubspec.yaml'),
-            style: TextStyle(
+            tr('Dependências Atuais no pubspec.yaml',
+                'Current Dependencies in pubspec.yaml'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1225,8 +1280,10 @@ class _ProjectPackagesPermissionsHubState
           if (_depsSnapshot.dependencies.isEmpty &&
               _depsSnapshot.devDependencies.isEmpty)
             Text(
-              tr('Nenhuma dependência declarada no momento.', 'No dependencies declared at the moment.'),
-              style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+              tr('Nenhuma dependência declarada no momento.',
+                  'No dependencies declared at the moment.'),
+              style:
+                  const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
             ),
           for (final dep in _depsSnapshot.dependencies)
             _buildInstalledDepTile(dep),
@@ -1298,7 +1355,8 @@ class _ProjectPackagesPermissionsHubState
           if (entry.isRemovable)
             IconButton(
               key: ValueKey('remove_dep_${entry.name}'),
-              tooltip: tr('Remover do pubspec.yaml', 'Remove from pubspec.yaml'),
+              tooltip:
+                  tr('Remover do pubspec.yaml', 'Remove from pubspec.yaml'),
               icon: const Icon(Icons.delete_outline_rounded, size: 14),
               color: AppColors.danger,
               visualDensity: VisualDensity.compact,
@@ -1339,8 +1397,9 @@ class _ProjectPackagesPermissionsHubState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Permissões Nativas (Android & iOS)', 'Native Permissions (Android & iOS)'),
-                    style: TextStyle(
+                    tr('Permissões Nativas (Android & iOS)',
+                        'Native Permissions (Android & iOS)'),
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
@@ -1366,7 +1425,8 @@ class _ProjectPackagesPermissionsHubState
                 if (_permsSnapshot.errorMessage != null) ...[
                   Text(
                     _permsSnapshot.errorMessage!,
-                    style: const TextStyle(color: AppColors.warning, fontSize: 11),
+                    style:
+                        const TextStyle(color: AppColors.warning, fontSize: 11),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -1395,8 +1455,9 @@ class _ProjectPackagesPermissionsHubState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Ativar / Remover Permissões Populares', 'Enable / Remove Popular Permissions'),
-            style: TextStyle(
+            tr('Ativar / Remover Permissões Populares',
+                'Enable / Remove Popular Permissions'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1404,8 +1465,9 @@ class _ProjectPackagesPermissionsHubState
           ),
           const SizedBox(height: 4),
           Text(
-            tr('Edita AndroidManifest.xml e ios/Runner/Info.plist com segurança sem corromper XML.', 'Safely edits AndroidManifest.xml and ios/Runner/Info.plist without corrupting XML.'),
-            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+            tr('Edita AndroidManifest.xml e ios/Runner/Info.plist com segurança sem corromper XML.',
+                'Safely edits AndroidManifest.xml and ios/Runner/Info.plist without corrupting XML.'),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 10),
           for (final desc in NativePermissionsService.commonPermissions) ...[
@@ -1476,7 +1538,8 @@ class _ProjectPackagesPermissionsHubState
           ),
           if (desc.iosKey != null && _permsSnapshot.hasIosPlist && isEnabled)
             IconButton(
-              tooltip: tr('Editar descrição iOS (${desc.iosKey})', 'Edit iOS description (${desc.iosKey})'),
+              tooltip: tr('Editar descrição iOS (${desc.iosKey})',
+                  'Edit iOS description (${desc.iosKey})'),
               icon: const Icon(Icons.edit_note_rounded, size: 16),
               color: AppColors.secondary,
               visualDensity: VisualDensity.compact,
@@ -1488,7 +1551,7 @@ class _ProjectPackagesPermissionsHubState
           Switch.adaptive(
             key: ValueKey('perm_toggle_${desc.id}'),
             value: isEnabled,
-            activeColor: AppColors.success,
+            activeThumbColor: AppColors.success,
             onChanged: (!_permsSnapshot.hasAndroidManifest &&
                     !_permsSnapshot.hasIosPlist)
                 ? null
@@ -1519,7 +1582,7 @@ class _ProjectPackagesPermissionsHubState
         children: [
           Text(
             tr('Adicionar Permissão Personalizada', 'Add Custom Permission'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1536,7 +1599,8 @@ class _ProjectPackagesPermissionsHubState
             ),
             decoration: InputDecoration(
               isDense: true,
-              hintText: tr('Ex.: android.permission.WAKE_LOCK ou VIBRATE', 'E.g.: android.permission.WAKE_LOCK or VIBRATE'),
+              hintText: tr('Ex.: android.permission.WAKE_LOCK ou VIBRATE',
+                  'E.g.: android.permission.WAKE_LOCK or VIBRATE'),
               hintStyle: const TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 11,
@@ -1584,7 +1648,8 @@ class _ProjectPackagesPermissionsHubState
                     ),
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: tr('iOS Info.plist Key (opcional)', 'iOS Info.plist Key (optional)'),
+                      hintText: tr('iOS Info.plist Key (opcional)',
+                          'iOS Info.plist Key (optional)'),
                       hintStyle: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 10.5,
@@ -1609,7 +1674,8 @@ class _ProjectPackagesPermissionsHubState
                     ),
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: tr('Motivo para usuário (opcional)', 'Reason for the user (optional)'),
+                      hintText: tr('Motivo para usuário (opcional)',
+                          'Reason for the user (optional)'),
                       hintStyle: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 10.5,
@@ -1635,7 +1701,8 @@ class _ProjectPackagesPermissionsHubState
               icon: const Icon(Icons.add_moderator_rounded, size: 14),
               label: Text(
                 tr('Adicionar Permissão', 'Add Permission'),
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                    fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -1664,8 +1731,9 @@ class _ProjectPackagesPermissionsHubState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Tags Reais Declaradas no Projeto', 'Actual Tags Declared in the Project'),
-            style: TextStyle(
+            tr('Tags Reais Declaradas no Projeto',
+                'Actual Tags Declared in the Project'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1675,8 +1743,10 @@ class _ProjectPackagesPermissionsHubState
           if (_permsSnapshot.androidPermissions.isEmpty &&
               _permsSnapshot.iosUsageDescriptions.isEmpty)
             Text(
-              tr('Nenhuma permissão nativa declarada no AndroidManifest.xml ou Info.plist.', 'No native permissions declared in AndroidManifest.xml or Info.plist.'),
-              style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+              tr('Nenhuma permissão nativa declarada no AndroidManifest.xml ou Info.plist.',
+                  'No native permissions declared in AndroidManifest.xml or Info.plist.'),
+              style:
+                  const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
             ),
           for (final tag in _permsSnapshot.androidPermissions)
             Container(
@@ -1707,7 +1777,8 @@ class _ProjectPackagesPermissionsHubState
                   ),
                   IconButton(
                     key: ValueKey('remove_android_perm_$tag'),
-                    tooltip: tr('Remover do AndroidManifest.xml', 'Remove from AndroidManifest.xml'),
+                    tooltip: tr('Remover do AndroidManifest.xml',
+                        'Remove from AndroidManifest.xml'),
                     icon: const Icon(Icons.delete_outline_rounded, size: 14),
                     color: AppColors.danger,
                     visualDensity: VisualDensity.compact,
@@ -1763,11 +1834,13 @@ class _ProjectPackagesPermissionsHubState
                     icon: const Icon(Icons.edit_rounded, size: 13),
                     color: AppColors.textSecondary,
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => _handleEditIosReason(entry.key, entry.value),
+                    onPressed: () =>
+                        _handleEditIosReason(entry.key, entry.value),
                   ),
                   IconButton(
                     key: ValueKey('remove_ios_perm_${entry.key}'),
-                    tooltip: tr('Remover do Info.plist', 'Remove from Info.plist'),
+                    tooltip:
+                        tr('Remover do Info.plist', 'Remove from Info.plist'),
                     icon: const Icon(Icons.delete_outline_rounded, size: 14),
                     color: AppColors.danger,
                     visualDensity: VisualDensity.compact,
@@ -1909,7 +1982,8 @@ class _EditTextDialogState extends State<_EditTextDialog> {
         ),
         decoration: InputDecoration(
           labelText: widget.labelText,
-          labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+          labelStyle:
+              const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
           filled: true,
           fillColor: AppColors.surface,
           border: const OutlineInputBorder(),

@@ -28,13 +28,20 @@ void main() {
     });
 
     test('SubscriptionTier.fromString handles variants', () {
-      expect(SubscriptionTier.fromString('studioPro'), equals(SubscriptionTier.studioPro));
-      expect(SubscriptionTier.fromString('pro'), equals(SubscriptionTier.studioPro));
-      expect(SubscriptionTier.fromString('STUDIO_PRO'), equals(SubscriptionTier.studioPro));
-      expect(SubscriptionTier.fromString('starter'), equals(SubscriptionTier.starter));
-      expect(SubscriptionTier.fromString('community'), equals(SubscriptionTier.community));
-      expect(SubscriptionTier.fromString(null), equals(SubscriptionTier.community));
-      expect(SubscriptionTier.fromString('unknown'), equals(SubscriptionTier.community));
+      expect(SubscriptionTier.fromString('studioPro'),
+          equals(SubscriptionTier.studioPro));
+      expect(SubscriptionTier.fromString('pro'),
+          equals(SubscriptionTier.studioPro));
+      expect(SubscriptionTier.fromString('STUDIO_PRO'),
+          equals(SubscriptionTier.studioPro));
+      expect(SubscriptionTier.fromString('starter'),
+          equals(SubscriptionTier.starter));
+      expect(SubscriptionTier.fromString('community'),
+          equals(SubscriptionTier.community));
+      expect(SubscriptionTier.fromString(null),
+          equals(SubscriptionTier.community));
+      expect(SubscriptionTier.fromString('unknown'),
+          equals(SubscriptionTier.community));
     });
   });
 
@@ -141,7 +148,8 @@ void main() {
         mockMode: true,
       );
 
-      final user = await service.signInWithEmailAndPassword('pro_dev@flrd.dev', 'password123');
+      final user = await service.signInWithEmailAndPassword(
+          'pro_dev@flrd.dev', 'password123');
       expect(user.email, equals('pro_dev@flrd.dev'));
       expect(user.isPro, isTrue);
       expect(user.subscriptionTier, equals(SubscriptionTier.studioPro));
@@ -162,7 +170,8 @@ void main() {
       expect(await service.restoreSession(), isNull);
     });
 
-    test('Mock mode signUpWithEmailAndPassword saves session with display name', () async {
+    test('Mock mode signUpWithEmailAndPassword saves session with display name',
+        () async {
       final service = FirebaseAuthService(
         sessionFilePath: tempSessionFile,
         mockMode: true,
@@ -188,7 +197,8 @@ void main() {
         mockMode: true,
       );
 
-      final user = await service.signInWithOAuth('google.com', 'mock_google_token_123');
+      final user =
+          await service.signInWithOAuth('google.com', 'mock_google_token_123');
       expect(user.email, contains('google'));
       expect(user.isPro, isTrue);
       expect(user.subscriptionTier, equals(SubscriptionTier.studioPro));
@@ -219,7 +229,8 @@ void main() {
         mockMode: false,
       );
 
-      final user = await service.signInWithEmailAndPassword('studio_pro@flrd.dev', 'password123');
+      final user = await service.signInWithEmailAndPassword(
+          'studio_pro@flrd.dev', 'password123');
       expect(user.uid, equals('live_uid_999'));
       expect(user.email, equals('studio_pro@flrd.dev'));
       expect(user.isPro, isTrue);
@@ -231,7 +242,8 @@ void main() {
     late String tempSessionFile;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('flrd_auth_provider_test_');
+      tempDir =
+          await Directory.systemTemp.createTemp('flrd_auth_provider_test_');
       tempSessionFile = '${tempDir.path}${Platform.pathSeparator}session.json';
     });
 
@@ -261,7 +273,9 @@ void main() {
       expect(state.tier, equals(SubscriptionTier.community));
     });
 
-    test('Signing in with Pro activates Pro in aiSettingsProvider and sets studioPro plan', () async {
+    test(
+        'Signing in with Pro activates Pro in aiSettingsProvider and sets studioPro plan',
+        () async {
       final container = ProviderContainer(
         overrides: [
           firebaseAuthServiceProvider.overrideWithValue(
@@ -276,10 +290,13 @@ void main() {
 
       // Verify initial AI settings
       expect(container.read(aiSettingsProvider).isProActive, isFalse);
-      expect(container.read(aiSettingsProvider).selectedPlan, equals('community'));
+      expect(
+          container.read(aiSettingsProvider).selectedPlan, equals('community'));
 
       // Sign in with Pro account
-      final success = await container.read(authProvider.notifier).signInWithEmailAndPassword(
+      final success = await container
+          .read(authProvider.notifier)
+          .signInWithEmailAndPassword(
             'pro_architect@flrd.dev',
             'password123',
           );
@@ -287,7 +304,8 @@ void main() {
       expect(success, isTrue);
       expect(container.read(authProvider).isAuthenticated, isTrue);
       expect(container.read(authProvider).isPro, isTrue);
-      expect(container.read(authProvider).tier, equals(SubscriptionTier.studioPro));
+      expect(container.read(authProvider).tier,
+          equals(SubscriptionTier.studioPro));
 
       // Assert automatic synchronization with aiSettingsProvider
       final aiSettings = container.read(aiSettingsProvider);
@@ -304,7 +322,9 @@ void main() {
       expect(aiSettingsAfterLogout.selectedPlan, equals('community'));
     });
 
-    test('Signing in with Starter activates Pro and sets starter plan in aiSettingsProvider', () async {
+    test(
+        'Signing in with Starter activates Pro and sets starter plan in aiSettingsProvider',
+        () async {
       final container = ProviderContainer(
         overrides: [
           firebaseAuthServiceProvider.overrideWithValue(
@@ -317,14 +337,17 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final success = await container.read(authProvider.notifier).signInWithEmailAndPassword(
+      final success = await container
+          .read(authProvider.notifier)
+          .signInWithEmailAndPassword(
             'starter_dev@flrd.dev',
             'password123',
           );
 
       expect(success, isTrue);
       expect(container.read(authProvider).isPro, isTrue);
-      expect(container.read(authProvider).tier, equals(SubscriptionTier.starter));
+      expect(
+          container.read(authProvider).tier, equals(SubscriptionTier.starter));
 
       final aiSettings = container.read(aiSettingsProvider);
       expect(aiSettings.isProActive, isTrue);
@@ -351,13 +374,17 @@ void main() {
 
       final initialCredits = container.read(authProvider).creditsRemaining;
       await container.read(authProvider.notifier).consumeAiCredit(1);
-      expect(container.read(authProvider).creditsRemaining, equals(initialCredits - 1));
+      expect(container.read(authProvider).creditsRemaining,
+          equals(initialCredits - 1));
 
       // Update subscription to Community
-      await container.read(authProvider.notifier).updateSubscription(SubscriptionTier.community);
+      await container
+          .read(authProvider.notifier)
+          .updateSubscription(SubscriptionTier.community);
       expect(container.read(authProvider).isPro, isFalse);
       expect(container.read(aiSettingsProvider).isProActive, isFalse);
-      expect(container.read(aiSettingsProvider).selectedPlan, equals('community'));
+      expect(
+          container.read(aiSettingsProvider).selectedPlan, equals('community'));
     });
   });
 }

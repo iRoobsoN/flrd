@@ -56,13 +56,13 @@ void main() {
     icon: Icons.home_rounded,
   );
 
-  final snapshotWithoutAppColors = ProjectContextSnapshot(
+  const snapshotWithoutAppColors = ProjectContextSnapshot(
     projectPath: '/tmp/sample_app',
     projectName: 'sample_app',
-    dependencies: const {'flutter_riverpod', 'google_fonts'},
+    dependencies: {'flutter_riverpod', 'google_fonts'},
     hasAppColors: false,
     hasGoRouter: false,
-    aiPromptRules: const ['Use Material 3 ColorScheme tokens only.'],
+    aiPromptRules: ['Use Material 3 ColorScheme tokens only.'],
     targetScreenPath: 'lib/features/home/home_screen.dart',
     targetScreenSource: '''
 import 'package:flutter/material.dart';
@@ -195,7 +195,8 @@ class HomeScreen extends StatelessWidget {
         );
 
         expect(requestedModels.length, 2);
-        expect(requestedModels[0], contains('gemini-2.5-flash:generateContent'));
+        expect(
+            requestedModels[0], contains('gemini-2.5-flash:generateContent'));
         expect(requestedModels[1], contains('gemini-2.5-pro:generateContent'));
 
         expect(outcome.source, AiResultSource.error);
@@ -213,7 +214,8 @@ class HomeScreen extends StatelessWidget {
         final requestedModels = <String>[];
         final mock500Client = _MockHttpClient((request) async {
           requestedModels.add(request.url.path);
-          return http.Response('{"error":{"message":"Backend overloaded"}}', 500);
+          return http.Response(
+              '{"error":{"message":"Backend overloaded"}}', 500);
         });
 
         final outcome =
@@ -252,13 +254,22 @@ class HomeScreen extends StatelessWidget {
                   'goalSummary': 'Relógio digital em tempo real',
                   'widgetName': 'DigitalClockWidget',
                   'architectureType': 'statefulWidgetClass',
-                  'stateFields': ['DateTime _now', 'Timer? _timer', 'int _styleIndex'],
+                  'stateFields': [
+                    'DateTime _now',
+                    'Timer? _timer',
+                    'int _styleIndex'
+                  ],
                   'interactions': ['onTap alterna entre 4 estilos'],
-                  'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                  'requiredImports': [
+                    'dart:async',
+                    'package:flutter/material.dart'
+                  ],
                   'requiredPackages': [],
                   'placementStrategy': 'separateWidgetFile',
-                  'extractedWidgetFilePath': 'lib/features/home/widgets/digital_clock_widget.dart',
-                  'visualAnchorDescription': 'No topo da tela logo abaixo do Welcome',
+                  'extractedWidgetFilePath':
+                      'lib/features/home/widgets/digital_clock_widget.dart',
+                  'visualAnchorDescription':
+                      'No topo da tela logo abaixo do Welcome',
                   'insertionAnchorHint': 'after_text:Welcome',
                 }),
               ),
@@ -308,7 +319,8 @@ class HomeScreen extends StatelessWidget {
     );
   });
 
-  group('Plan-First digital clock pipeline & ProjectContextSnapshot grounding', () {
+  group('Plan-First digital clock pipeline & ProjectContextSnapshot grounding',
+      () {
     test(
       'planWidgetCreation injects Theme.of(context) rule when hasAppColors == false and returns structured AiExecutionPlan',
       () async {
@@ -317,7 +329,8 @@ class HomeScreen extends StatelessWidget {
 
         final mockClient = _MockHttpClient((request) async {
           capturedUri = request.url;
-          capturedRequestBody = jsonDecode(request.body) as Map<String, dynamic>;
+          capturedRequestBody =
+              jsonDecode(request.body) as Map<String, dynamic>;
 
           final planJson = {
             'goalSummary':
@@ -363,7 +376,8 @@ class HomeScreen extends StatelessWidget {
           client: mockClient,
         );
 
-        expect(capturedUri.toString(), contains('gemini-2.5-flash:generateContent'));
+        expect(capturedUri.toString(),
+            contains('gemini-2.5-flash:generateContent'));
         final genConfig =
             capturedRequestBody['generationConfig'] as Map<String, dynamic>;
         expect(genConfig['responseMimeType'], 'application/json');
@@ -388,7 +402,8 @@ class HomeScreen extends StatelessWidget {
         expect(plan.stateFields, contains('int _styleIndex'));
         expect(plan.visualAnchorDescription, contains('Welcome'));
         expect(plan.insertionAnchorHint, 'after_text:Welcome');
-        expect(plan.placementStrategy, AiPlanPlacementStrategy.separateWidgetFile);
+        expect(
+            plan.placementStrategy, AiPlanPlacementStrategy.separateWidgetFile);
       },
     );
 
@@ -457,12 +472,20 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
               jsonEncode(
                 _geminiTextResponse(
                   jsonEncode({
-                    'goalSummary': 'Relógio digital em tempo real com 3 estilos',
+                    'goalSummary':
+                        'Relógio digital em tempo real com 3 estilos',
                     'widgetName': 'DigitalClockWidget',
                     'architectureType': 'statefulWidgetClass',
-                    'stateFields': ['DateTime _now', 'Timer? _timer', 'int _styleIndex'],
+                    'stateFields': [
+                      'DateTime _now',
+                      'Timer? _timer',
+                      'int _styleIndex'
+                    ],
                     'interactions': ['onTap cycles styles'],
-                    'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                    'requiredImports': [
+                      'dart:async',
+                      'package:flutter/material.dart'
+                    ],
                     'requiredPackages': [],
                     'placementStrategy': 'separateWidgetFile',
                     'targetFilePath': 'lib/features/home/home_screen.dart',
@@ -485,9 +508,14 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
                     'id': 'clock_var_1',
                     'title': 'Minimal Material Clock',
                     'styleTag': 'Material 3 Surface',
-                    'description': 'Relógio digital minimalista usando ColorScheme.',
-                    'techApproach': 'StatefulWidget + Timer.periodic + GestureDetector',
-                    'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                    'description':
+                        'Relógio digital minimalista usando ColorScheme.',
+                    'techApproach':
+                        'StatefulWidget + Timer.periodic + GestureDetector',
+                    'requiredImports': [
+                      'dart:async',
+                      'package:flutter/material.dart'
+                    ],
                     'extractedWidgetCode': clockCode,
                     'callSiteSnippet': 'const DigitalClockWidget()',
                     'dartCode': clockCode,
@@ -496,9 +524,14 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
                     'id': 'clock_var_2',
                     'title': 'Neon Accent Clock',
                     'styleTag': 'Primary Container Accent',
-                    'description': 'Relógio digital com borda de destaque e toggle de tema.',
-                    'techApproach': 'StatefulWidget + Timer.periodic + AnimatedContainer',
-                    'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                    'description':
+                        'Relógio digital com borda de destaque e toggle de tema.',
+                    'techApproach':
+                        'StatefulWidget + Timer.periodic + AnimatedContainer',
+                    'requiredImports': [
+                      'dart:async',
+                      'package:flutter/material.dart'
+                    ],
                     'extractedWidgetCode': clockCode,
                     'callSiteSnippet': 'const DigitalClockWidget()',
                     'dartCode': clockCode,
@@ -509,7 +542,10 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
                     'styleTag': 'Compact Pill',
                     'description': 'Relógio em pílula compacta com segundos.',
                     'techApproach': 'StatefulWidget + Timer.periodic + InkWell',
-                    'requiredImports': ['dart:async', 'package:flutter/material.dart'],
+                    'requiredImports': [
+                      'dart:async',
+                      'package:flutter/material.dart'
+                    ],
                     'extractedWidgetCode': clockCode,
                     'callSiteSnippet': 'const DigitalClockWidget()',
                     'dartCode': clockCode,
@@ -550,7 +586,8 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
         for (final variation in variations) {
           expect(variation.plan, equals(outcome.plan));
           expect(variation.requiredImports, contains('dart:async'));
-          expect(variation.extractedWidgetCode, contains('class DigitalClockWidget extends StatefulWidget'));
+          expect(variation.extractedWidgetCode,
+              contains('class DigitalClockWidget extends StatefulWidget'));
           expect(variation.extractedWidgetCode, contains('Timer.periodic'));
           expect(variation.callSiteSnippet, 'const DigitalClockWidget()');
           expect(variation.title, isNot(contains('Relogio Digital Muito')));
@@ -582,7 +619,8 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
                   'id': 'single_clock_1',
                   'title': 'Digital Clock Pro',
                   'styleTag': 'Adaptive Theme Clock',
-                  'description': 'Implementação completa com Timer e troca de estilo.',
+                  'description':
+                      'Implementação completa com Timer e troca de estilo.',
                   'techApproach': 'StatefulWidget + Timer.periodic',
                   'extractedWidgetCode':
                       'class DigitalClockWidget extends StatefulWidget { const DigitalClockWidget({super.key}); @override State<DigitalClockWidget> createState() => _DigitalClockWidgetState(); }',
@@ -607,7 +645,8 @@ class _DigitalClockWidgetState extends State<DigitalClockWidget> {
           client: mockClient,
         );
 
-        expect(capturedUri.toString(), contains('gemini-2.5-pro:generateContent'));
+        expect(
+            capturedUri.toString(), contains('gemini-2.5-pro:generateContent'));
         expect(outcome.isSuccess, isTrue);
         expect(outcome.modelUsed, 'gemini-2.5-pro');
         expect(outcome.data?.plan, equals(plan));
@@ -672,7 +711,9 @@ class SettingsOverviewScreen extends StatelessWidget {
   });
 
   group('WidgetVariation extended fields compatibility', () {
-    test('supports requiredImports, extractedWidgetCode, callSiteSnippet, and plan roundtrip', () {
+    test(
+        'supports requiredImports, extractedWidgetCode, callSiteSnippet, and plan roundtrip',
+        () {
       const plan = AiExecutionPlan(
         goalSummary: 'Clock widget',
         widgetName: 'DigitalClockWidget',
@@ -687,7 +728,8 @@ class SettingsOverviewScreen extends StatelessWidget {
         techApproach: 'StatefulWidget',
         icon: Icons.access_time_rounded,
         requiredImports: ['dart:async', 'package:flutter/material.dart'],
-        extractedWidgetCode: 'class DigitalClockWidget extends StatefulWidget {}',
+        extractedWidgetCode:
+            'class DigitalClockWidget extends StatefulWidget {}',
         callSiteSnippet: 'const DigitalClockWidget()',
         plan: plan,
       );

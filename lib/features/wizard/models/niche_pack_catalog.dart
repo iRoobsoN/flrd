@@ -76,7 +76,8 @@ const List<NichePack> kBuiltInNichePacks = [
         returnCycleDays: 30,
         description:
             'Higienização profunda, emoliência suave, extração delicada e máscara calmante.',
-        restrictions: 'Evitar ácidos fortes 48h antes e exposição solar direta.',
+        restrictions:
+            'Evitar ácidos fortes 48h antes e exposição solar direta.',
       ),
       NicheSeedService(
         id: 'srv_drenagem',
@@ -96,7 +97,8 @@ const List<NichePack> kBuiltInNichePacks = [
         returnCycleDays: 30,
         description:
             'Renovação celular controlada com vitamina C e hidratação iluminadora.',
-        restrictions: 'Contraindicado para pele inflamada ou gestantes sem liberação.',
+        restrictions:
+            'Contraindicado para pele inflamada ou gestantes sem liberação.',
       ),
       NicheSeedService(
         id: 'srv_microagulhamento',
@@ -148,7 +150,8 @@ const List<NichePack> kBuiltInNichePacks = [
         profileTag: 'Seca / Delicada',
         criticalAlertText: '',
         specialFlag: true,
-        recordNotes: 'Gestante de 22 semanas — priorizar drenagem liberada pelo médico.',
+        recordNotes:
+            'Gestante de 22 semanas — priorizar drenagem liberada pelo médico.',
         daysSinceLastVisit: 22,
         lastServiceId: 'srv_drenagem',
       ),
@@ -259,7 +262,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 70.0,
         durationMinutes: 40,
         returnCycleDays: 21,
-        description: 'Consultoria rápida de formato de rosto, lavagem e finalização.',
+        description:
+            'Consultoria rápida de formato de rosto, lavagem e finalização.',
         restrictions: 'Nenhuma restrição relevante.',
       ),
       NicheSeedService(
@@ -268,7 +272,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 60.0,
         durationMinutes: 35,
         returnCycleDays: 14,
-        description: 'Alinhamento, esfoliação suave, toalha quente e balm hidratante.',
+        description:
+            'Alinhamento, esfoliação suave, toalha quente e balm hidratante.',
         restrictions: 'Evitar se houver pele irritada por sol.',
       ),
       NicheSeedService(
@@ -277,7 +282,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 85.0,
         durationMinutes: 30,
         returnCycleDays: 28,
-        description: 'Tonalização discreta sem efeito artificial para cabelo ou barba.',
+        description:
+            'Tonalização discreta sem efeito artificial para cabelo ou barba.',
         restrictions: 'Teste prévio em caso de histórico alérgico a pigmentos.',
       ),
       NicheSeedService(
@@ -286,7 +292,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 30.0,
         durationMinutes: 15,
         returnCycleDays: 21,
-        description: 'Limpeza natural na navalha ou pinça preservando o desenho.',
+        description:
+            'Limpeza natural na navalha ou pinça preservando o desenho.',
         restrictions: 'Nenhuma restrição relevante.',
       ),
       NicheSeedService(
@@ -295,7 +302,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 195.0,
         durationMinutes: 90,
         returnCycleDays: 30,
-        description: 'Corte, barba terapia, limpeza facial express e massagem craniana.',
+        description:
+            'Corte, barba terapia, limpeza facial express e massagem craniana.',
         restrictions: 'Chegar 10 min antes para café de boas-vindas.',
       ),
     ],
@@ -407,8 +415,7 @@ const List<NichePack> kBuiltInNichePacks = [
       welcomeGreeting: 'Olá! Bem-vindo(a) à {businessName} 🦷',
       awayWhatsappTemplate:
           'Olá! Nossa equipe da {businessName} está em atendimento clínico agora.\nConsulte nossos procedimentos e solicite seu horário aqui:\n{publicUrl}',
-      instagramBioTemplate:
-          '🦷 Agende sua avaliação online 👇\n{publicUrl}',
+      instagramBioTemplate: '🦷 Agende sua avaliação online 👇\n{publicUrl}',
       returnMessageTemplate:
           'Olá {customerFirstName}! Aqui é a {ownerName} da {businessName}. Já faz {daysAgo} do seu último {lastServiceName} ({price}). {slotHint} Vamos agendar sua revisão preventiva?',
     ),
@@ -419,7 +426,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 260.0,
         durationMinutes: 50,
         returnCycleDays: 180,
-        description: 'Ultrassom, jato de bicarbonato, polimento e avaliação completa.',
+        description:
+            'Ultrassom, jato de bicarbonato, polimento e avaliação completa.',
         restrictions: 'Trazer exames recentes se possuir.',
       ),
       NicheSeedService(
@@ -446,7 +454,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 180.0,
         durationMinutes: 45,
         returnCycleDays: 90,
-        description: 'Análise de oclusão, fotos intraorais e plano de tratamento.',
+        description:
+            'Análise de oclusão, fotos intraorais e plano de tratamento.',
         restrictions: 'Nenhuma restrição relevante.',
       ),
       NicheSeedService(
@@ -455,7 +464,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 150.0,
         durationMinutes: 30,
         returnCycleDays: 120,
-        description: 'Conferência oclusal e higienização ultrassônica da placa.',
+        description:
+            'Conferência oclusal e higienização ultrassônica da placa.',
         restrictions: 'Trazer a placa no estojo.',
       ),
       NicheSeedService(
@@ -464,7 +474,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 220.0,
         durationMinutes: 40,
         returnCycleDays: 30,
-        description: 'Atendimento prioritário para alívio imediato e diagnóstico.',
+        description:
+            'Atendimento prioritário para alívio imediato e diagnóstico.',
         restrictions: 'Informar medicações em uso.',
       ),
     ],
@@ -576,8 +587,7 @@ const List<NichePack> kBuiltInNichePacks = [
       welcomeGreeting: 'Olá! Bem-vindo(a) à {businessName} 🐾',
       awayWhatsappTemplate:
           'Oi! Estamos cuidando de um pet com muito carinho na {businessName} agora 🐾\nVeja os valores e agende o banho ou tosa aqui:\n{publicUrl}',
-      instagramBioTemplate:
-          '🐾 Agende banho & tosa online 👇\n{publicUrl}',
+      instagramBioTemplate: '🐾 Agende banho & tosa online 👇\n{publicUrl}',
       returnMessageTemplate:
           'Oi {customerFirstName}! Aqui é a {ownerName} da {businessName} 🐾 Já faz {daysAgo} do último {lastServiceName} ({price}). {slotHint} Vamos deixar o pet cheiroso de novo?',
     ),
@@ -588,7 +598,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 85.0,
         durationMinutes: 60,
         returnCycleDays: 15,
-        description: 'Shampoo hipoalergênico, secagem silenciosa, corte de unhas e ouvidos.',
+        description:
+            'Shampoo hipoalergênico, secagem silenciosa, corte de unhas e ouvidos.',
         restrictions: 'Carteira de vacinação em dia.',
       ),
       NicheSeedService(
@@ -597,7 +608,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 145.0,
         durationMinutes: 90,
         returnCycleDays: 30,
-        description: 'Banho hidratante e acabamento artesanal respeitando o padrão da raça.',
+        description:
+            'Banho hidratante e acabamento artesanal respeitando o padrão da raça.',
         restrictions: 'Desembolo extra avaliado na chegada.',
       ),
       NicheSeedService(
@@ -606,7 +618,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 110.0,
         durationMinutes: 75,
         returnCycleDays: 21,
-        description: 'Brilho intenso, desembaraço suave e proteção da pelagem longa.',
+        description:
+            'Brilho intenso, desembaraço suave e proteção da pelagem longa.',
         restrictions: 'Informar dermatite ativa.',
       ),
       NicheSeedService(
@@ -615,7 +628,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 120.0,
         durationMinutes: 60,
         returnCycleDays: 14,
-        description: 'Protocolo calmante com produto prescrito pelo veterinário.',
+        description:
+            'Protocolo calmante com produto prescrito pelo veterinário.',
         restrictions: 'Trazer shampoo medicinal quando indicado.',
       ),
       NicheSeedService(
@@ -624,7 +638,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 75.0,
         durationMinutes: 45,
         returnCycleDays: 15,
-        description: 'Experiência positiva com temperatura morna e zero estresse.',
+        description:
+            'Experiência positiva com temperatura morna e zero estresse.',
         restrictions: 'Permitido após protocolo vacinal inicial.',
       ),
       NicheSeedService(
@@ -633,7 +648,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 45.0,
         durationMinutes: 25,
         returnCycleDays: 30,
-        description: 'Hidratação de coxins com manteiga de karité e aparagem de pelos.',
+        description:
+            'Hidratação de coxins com manteiga de karité e aparagem de pelos.',
         restrictions: 'Nenhuma restrição relevante.',
       ),
     ],
@@ -757,7 +773,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 130.0,
         durationMinutes: 55,
         returnCycleDays: 7,
-        description: 'Sessão personalizada em Reformer, Cadillac e estabilidade de core.',
+        description:
+            'Sessão personalizada em Reformer, Cadillac e estabilidade de core.',
         restrictions: 'Informar dores agudas antes de iniciar.',
       ),
       NicheSeedService(
@@ -766,7 +783,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 140.0,
         durationMinutes: 60,
         returnCycleDays: 7,
-        description: 'Periodização individual com foco em hipertrofia e postura.',
+        description:
+            'Periodização individual com foco em hipertrofia e postura.',
         restrictions: 'Trazer tênis estável e garrafa de água.',
       ),
       NicheSeedService(
@@ -784,7 +802,8 @@ const List<NichePack> kBuiltInNichePacks = [
         price: 120.0,
         durationMinutes: 45,
         returnCycleDays: 14,
-        description: 'Recuperação muscular ativa para corredores e praticantes.',
+        description:
+            'Recuperação muscular ativa para corredores e praticantes.',
         restrictions: 'Informar hematomas ou lesão recente.',
       ),
       NicheSeedService(

@@ -27,7 +27,8 @@ void main() {
   }
 
   group('AiSettingsState Model & Serialization', () {
-    test('defaults selectedModel to gemini-2.5-flash and supports flash & pro', () {
+    test('defaults selectedModel to gemini-2.5-flash and supports flash & pro',
+        () {
       const state = AiSettingsState();
       expect(state.selectedModel, equals('gemini-2.5-flash'));
       expect(
@@ -57,7 +58,8 @@ void main() {
       expect(updatedKey.selectedModel, equals('gemini-2.5-pro'));
     });
 
-    test('toJson and fromJson round-trip all fields including selectedModel', () {
+    test('toJson and fromJson round-trip all fields including selectedModel',
+        () {
       const original = AiSettingsState(
         apiKey: 'AIzaSy_serialized_99',
         isProActive: true,
@@ -110,7 +112,9 @@ void main() {
   });
 
   group('AiSettingsStorageService Path Resolution & Atomic Disk I/O', () {
-    test('resolves ~/.flrd/ai_settings.json cross-platform using USERPROFILE and HOME', () {
+    test(
+        'resolves ~/.flrd/ai_settings.json cross-platform using USERPROFILE and HOME',
+        () {
       final winPath = AiSettingsStorageService.resolveSettingsFilePath(
         environment: {'USERPROFILE': r'C:\Users\Rob'},
         isWindows: true,
@@ -136,7 +140,9 @@ void main() {
       expect(posixPath, equals('/home/rob/.flrd/ai_settings.json'));
     });
 
-    test('saveSync writes atomically without leaving temp files and loadSync reads back', () {
+    test(
+        'saveSync writes atomically without leaving temp files and loadSync reads back',
+        () {
       final path = uniqueSettingsPath();
       final storage = AiSettingsStorageService(settingsFilePath: path);
 
@@ -160,11 +166,13 @@ void main() {
       storage.saveSync(second);
 
       expect(storage.loadSync(), equals(second));
-      final siblings = file.parent.listSync().map((e) => p.basename(e.path)).toList();
+      final siblings =
+          file.parent.listSync().map((e) => p.basename(e.path)).toList();
       expect(siblings, equals(['ai_settings.json']));
     });
 
-    test('loadSync returns null when file is missing, empty, or malformed JSON', () {
+    test('loadSync returns null when file is missing, empty, or malformed JSON',
+        () {
       final path = uniqueSettingsPath('corrupt_settings.json');
       final storage = AiSettingsStorageService(settingsFilePath: path);
 
@@ -185,8 +193,11 @@ void main() {
   });
 
   group('AiSettingsNotifier Persistence Round-Trip', () {
-    test('bare constructor and flutter_test global provider remain in-memory and isolated', () {
-      expect(AiSettingsStorageService.isDiskPersistenceAllowedByDefault(), isFalse);
+    test(
+        'bare constructor and flutter_test global provider remain in-memory and isolated',
+        () {
+      expect(AiSettingsStorageService.isDiskPersistenceAllowedByDefault(),
+          isFalse);
 
       final bare = AiSettingsNotifier(const AiSettingsState(apiKey: 'inline'));
       expect(bare.isPersistenceEnabled, isFalse);
@@ -195,10 +206,13 @@ void main() {
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
-      expect(container.read(aiSettingsProvider.notifier).isPersistenceEnabled, isFalse);
+      expect(container.read(aiSettingsProvider.notifier).isPersistenceEnabled,
+          isFalse);
     });
 
-    test('persists setApiKey, setSelectedModel, plan & billing mutations across fresh notifier reload', () {
+    test(
+        'persists setApiKey, setSelectedModel, plan & billing mutations across fresh notifier reload',
+        () {
       final path = uniqueSettingsPath('roundtrip.json');
 
       final notifier1 = AiSettingsNotifier.persistent(settingsFilePath: path);
@@ -246,7 +260,9 @@ void main() {
       expect(notifier4.state.selectedPlan, equals('studioPro'));
     });
 
-    test('clearApiKey and blank setApiKey remove API key from disk while preserving selectedModel', () {
+    test(
+        'clearApiKey and blank setApiKey remove API key from disk while preserving selectedModel',
+        () {
       final path = uniqueSettingsPath('clear_key.json');
 
       final writer = AiSettingsNotifier.persistent(settingsFilePath: path);
@@ -271,15 +287,19 @@ void main() {
       reloaded.setApiKey('AIzaSy_temp_again');
       expect(File(path).readAsStringSync(), contains('AIzaSy_temp_again'));
       reloaded.setApiKey('   ');
-      expect(File(path).readAsStringSync(), isNot(contains('AIzaSy_temp_again')));
+      expect(
+          File(path).readAsStringSync(), isNot(contains('AIzaSy_temp_again')));
       final reloadedAfterBlank =
           AiSettingsNotifier.persistent(settingsFilePath: path);
       expect(reloadedAfterBlank.state.apiKey, isNull);
     });
   });
 
-  group('SettingsAndBillingDialog Model Selector & Persistence Integration', () {
-    testWidgets('selects Gemini 2.5 Pro, saves BYOK key, and reloads from disk in new dialog', (
+  group('SettingsAndBillingDialog Model Selector & Persistence Integration',
+      () {
+    testWidgets(
+        'selects Gemini 2.5 Pro, saves BYOK key, and reloads from disk in new dialog',
+        (
       WidgetTester tester,
     ) async {
       tester.view.physicalSize = const Size(1280, 900);
@@ -324,7 +344,8 @@ void main() {
       );
 
       // Select Gemini 2.5 Pro
-      final proFinder = find.byKey(const ValueKey('ai_model_option_gemini-2.5-pro'));
+      final proFinder =
+          find.byKey(const ValueKey('ai_model_option_gemini-2.5-pro'));
       await tester.ensureVisible(proFinder);
       await tester.tap(proFinder);
       await tester.pumpAndSettle();

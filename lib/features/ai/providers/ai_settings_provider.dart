@@ -231,7 +231,8 @@ class AiSettingsStorageService {
           '${targetFile.path}.tmp.$pid.${DateTime.now().microsecondsSinceEpoch}.$_tempWriteCounter';
       tempFile = File(tempPath);
 
-      final encoded = const JsonEncoder.withIndent('  ').convert(state.toJson());
+      final encoded =
+          const JsonEncoder.withIndent('  ').convert(state.toJson());
       tempFile.writeAsStringSync(encoded, flush: true);
       tempFile.renameSync(targetFile.path);
       tempFile = null;

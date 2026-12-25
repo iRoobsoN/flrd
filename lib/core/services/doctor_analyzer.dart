@@ -119,7 +119,8 @@ class DoctorReport {
       totalCount: 1,
       items: [item],
       rawOutput: 'Flutter executable not found in PATH.',
-      error: error ?? 'Flutter SDK is not installed or not available in system PATH.',
+      error: error ??
+          'Flutter SDK is not installed or not available in system PATH.',
     );
   }
 
@@ -131,7 +132,8 @@ class DoctorReport {
         title: 'Flutter Web Sandbox',
         status: DoctorItemStatus.healthy,
         details: 'Running within web preview sandbox environment.',
-        solutionGuidance: 'Full native compilation tools require desktop execution.',
+        solutionGuidance:
+            'Full native compilation tools require desktop execution.',
       ),
       DoctorItem(
         id: 'browser_engine',
@@ -154,17 +156,15 @@ class DoctorReport {
       items.where((item) => item.status == DoctorItemStatus.healthy).toList();
 
   /// Pending items (warnings and missing) in report order needing setup or action.
-  List<DoctorItem> get pendingItems => items
-      .where((item) => item.status != DoctorItemStatus.healthy)
-      .toList();
+  List<DoctorItem> get pendingItems =>
+      items.where((item) => item.status != DoctorItemStatus.healthy).toList();
 
   /// Percentage score (0-100) of healthy components.
   int get scorePercentage =>
       totalCount > 0 ? ((healthyCount / totalCount) * 100).round() : 0;
 
   /// Fractional health score (0.0 - 1.0).
-  double get healthScore =>
-      totalCount > 0 ? (healthyCount / totalCount) : 0.0;
+  double get healthScore => totalCount > 0 ? (healthyCount / totalCount) : 0.0;
 
   /// True if any component is missing or has a warning.
   bool get hasIssues =>
@@ -192,36 +192,48 @@ class DoctorReport {
             : '# FLRD Doctor — PC Environment Checklist ($healthyCount/$totalCount ready • $scorePercentage%)',
       )
       ..writeln()
-      ..writeln(pt ? '## ✅ Já Prontos no PC (${ready.length})' : '## ✅ Ready on This PC (${ready.length})');
+      ..writeln(pt
+          ? '## ✅ Já Prontos no PC (${ready.length})'
+          : '## ✅ Ready on This PC (${ready.length})');
 
     if (ready.isEmpty) {
-      buf.writeln(pt ? '- Nenhum componente pronto ainda.' : '- No healthy components yet.');
+      buf.writeln(pt
+          ? '- Nenhum componente pronto ainda.'
+          : '- No healthy components yet.');
     } else {
       for (final item in ready) {
         final firstLine = item.details
             .split('\n')
             .map((l) => l.trim())
             .firstWhere((l) => l.isNotEmpty, orElse: () => '');
-        buf.writeln(firstLine.isNotEmpty ? '- [x] **${item.title}** — $firstLine' : '- [x] **${item.title}**');
+        buf.writeln(firstLine.isNotEmpty
+            ? '- [x] **${item.title}** — $firstLine'
+            : '- [x] **${item.title}**');
       }
     }
 
     buf
       ..writeln()
-      ..writeln(pt ? '## ⚠️ Pendentes (${pending.length})' : '## ⚠️ Pending Setup (${pending.length})');
+      ..writeln(pt
+          ? '## ⚠️ Pendentes (${pending.length})'
+          : '## ⚠️ Pending Setup (${pending.length})');
 
     if (pending.isEmpty) {
-      buf.writeln(pt ? '- Nenhuma pendência encontrada neste PC.' : '- No pending items.');
+      buf.writeln(pt
+          ? '- Nenhuma pendência encontrada neste PC.'
+          : '- No pending items.');
     } else {
       for (final item in pending) {
         final tag = item.isMissing
             ? (pt ? 'Faltando' : 'Missing')
             : (pt ? 'Aviso' : 'Warning');
         buf.writeln('- [ ] **[$tag] ${item.title}**');
-        if (item.solutionGuidance != null && item.solutionGuidance!.trim().isNotEmpty) {
+        if (item.solutionGuidance != null &&
+            item.solutionGuidance!.trim().isNotEmpty) {
           buf.writeln('  - Solução: ${item.solutionGuidance!.trim()}');
         }
-        if (item.actionCommand != null && item.actionCommand!.trim().isNotEmpty) {
+        if (item.actionCommand != null &&
+            item.actionCommand!.trim().isNotEmpty) {
           buf.writeln('  - Comando: `${item.actionCommand!.trim()}`');
         }
       }
@@ -419,7 +431,8 @@ class DoctorAnalyzer {
           id: 'git_cli',
           title: 'Git CLI (Controle de Versão & Pacotes)',
           status: DoctorItemStatus.healthy,
-          details: '• $out\n• Necessário para pub get de repositórios Git e submódulos nativos.',
+          details:
+              '• $out\n• Necessário para pub get de repositórios Git e submódulos nativos.',
         );
       }
     } catch (_) {}
@@ -443,7 +456,8 @@ class DoctorAnalyzer {
   ) async {
     String? configuredJdkDir;
     try {
-      final cfgRes = await runner('flutter', ['config', '--list'], runInShell: true);
+      final cfgRes =
+          await runner('flutter', ['config', '--list'], runInShell: true);
       final cfgOut = '${cfgRes.stdout ?? ''}\n${cfgRes.stderr ?? ''}';
       final match = RegExp(r'jdk-dir:\s*(.+)').firstMatch(cfgOut);
       if (match != null) {
@@ -465,9 +479,11 @@ class DoctorAnalyzer {
     String javaVersionOutput = '';
     int? activeMajor;
     try {
-      final res = await runner(activeJavaBinary, ['-version'], runInShell: true);
+      final res =
+          await runner(activeJavaBinary, ['-version'], runInShell: true);
       javaVersionOutput = '${res.stdout ?? ''}\n${res.stderr ?? ''}'.trim();
-      final match = RegExp(r'version\s+"(\d+)(?:\.(\d+))?').firstMatch(javaVersionOutput);
+      final match =
+          RegExp(r'version\s+"(\d+)(?:\.(\d+))?').firstMatch(javaVersionOutput);
       if (match != null) {
         final first = int.tryParse(match.group(1) ?? '');
         activeMajor = first == 1 ? int.tryParse(match.group(2) ?? '') : first;
@@ -475,8 +491,8 @@ class DoctorAnalyzer {
     } catch (_) {}
 
     if (activeMajor == null) {
-      final doctorJavaMatch =
-          RegExp(r'Java version .*?\(build (\d+)').firstMatch(existingRawOutput);
+      final doctorJavaMatch = RegExp(r'Java version .*?\(build (\d+)')
+          .firstMatch(existingRawOutput);
       if (doctorJavaMatch != null) {
         activeMajor = int.tryParse(doctorJavaMatch.group(1) ?? '');
       }
@@ -492,7 +508,8 @@ class DoctorAnalyzer {
         id: 'java_jdk_lts',
         title: 'Java / JDK Compatível (Gradle Android)',
         status: DoctorItemStatus.healthy,
-        details: '• Java LTS $activeMajor ativo e compatível com Gradle 8.x/9.x\n$sourceLabel',
+        details:
+            '• Java LTS $activeMajor ativo e compatível com Gradle 8.x/9.x\n$sourceLabel',
       );
     }
 
@@ -504,7 +521,8 @@ class DoctorAnalyzer {
         id: 'java_jdk_lts',
         title: 'Java / JDK Compatível (Gradle Android)',
         status: DoctorItemStatus.warning,
-        details: '• Java ativo no momento: $activeMajor (incompatível com Gradle 8.x padrão).\n'
+        details:
+            '• Java ativo no momento: $activeMajor (incompatível com Gradle 8.x padrão).\n'
             '${compatibleJdk != null ? "• JDK compatível já encontrado no PC: Java ${compatibleJdk.major} em ${compatibleJdk.path}" : "• Nenhum JDK 17/21 LTS encontrado automaticamente."}',
         solutionGuidance: compatibleJdk != null
             ? 'Você já tem o JDK ${compatibleJdk.major} instalado neste PC! Aponte o Flutter para ele usando o comando abaixo para evitar erro do Gradle.'
@@ -535,7 +553,8 @@ class DoctorAnalyzer {
       id: 'java_jdk_lts',
       title: 'Java / JDK Compatível (Gradle Android)',
       status: DoctorItemStatus.missing,
-      details: '✗ Nenhum Java JDK 17/21 (LTS) detectado para builds Gradle/Android.',
+      details:
+          '✗ Nenhum Java JDK 17/21 (LTS) detectado para builds Gradle/Android.',
       solutionGuidance:
           'Instale o OpenJDK 17 LTS (Temurin) ou Android Studio JBR para compilar apps Android.',
       actionCommand: Platform.isWindows
@@ -614,8 +633,10 @@ class DoctorAnalyzer {
             .where((l) => l.isNotEmpty && !l.startsWith('List of devices'))
             .toList();
 
-        final authorized = lines.where((l) => RegExp(r'\sdevice\b').hasMatch(l)).toList();
-        final unauthorized = lines.where((l) => l.contains('unauthorized')).toList();
+        final authorized =
+            lines.where((l) => RegExp(r'\sdevice\b').hasMatch(l)).toList();
+        final unauthorized =
+            lines.where((l) => l.contains('unauthorized')).toList();
 
         if (authorized.isNotEmpty) {
           return DoctorItem(
@@ -657,9 +678,8 @@ class DoctorAnalyzer {
       details: '! Executável adb não encontrado no PATH nem no platform-tools.',
       solutionGuidance:
           'Instale Android SDK Platform-Tools no Android Studio ou via WinGet para instalar e depurar apps direto no celular.',
-      actionCommand: Platform.isWindows
-          ? 'winget install Google.PlatformTools'
-          : null,
+      actionCommand:
+          Platform.isWindows ? 'winget install Google.PlatformTools' : null,
       actionUrl: 'https://developer.android.com/tools/releases/platform-tools',
     );
   }
@@ -704,7 +724,8 @@ class DoctorAnalyzer {
         if (releaseFile.existsSync()) {
           try {
             final content = releaseFile.readAsStringSync();
-            final m = RegExp(r'JAVA_VERSION="(\d+)(?:\.(\d+))?').firstMatch(content);
+            final m =
+                RegExp(r'JAVA_VERSION="(\d+)(?:\.(\d+))?').firstMatch(content);
             if (m != null) {
               final first = int.tryParse(m.group(1) ?? '');
               major = first == 1 ? int.tryParse(m.group(2) ?? '') : first;
@@ -722,10 +743,12 @@ class DoctorAnalyzer {
   static String? _findWinGetNinjaPath(Map<String, String> env) {
     final localAppData = env['LOCALAPPDATA'] ?? '';
     if (localAppData.isEmpty) return null;
-    final wingetPkg = Directory(p.join(localAppData, 'Microsoft', 'WinGet', 'Packages'));
+    final wingetPkg =
+        Directory(p.join(localAppData, 'Microsoft', 'WinGet', 'Packages'));
     if (!wingetPkg.existsSync()) return null;
     try {
-      for (final pkg in wingetPkg.listSync(followLinks: false).whereType<Directory>()) {
+      for (final pkg
+          in wingetPkg.listSync(followLinks: false).whereType<Directory>()) {
         if (!p.basename(pkg.path).toLowerCase().contains('ninja')) continue;
         final exe = File(p.join(pkg.path, 'ninja.exe'));
         if (exe.existsSync()) return exe.path;
@@ -738,7 +761,8 @@ class DoctorAnalyzer {
     Map<String, String> env,
     String existingRawOutput,
   ) {
-    final sdkMatch = RegExp(r'Android SDK at\s+(.+)').firstMatch(existingRawOutput);
+    final sdkMatch =
+        RegExp(r'Android SDK at\s+(.+)').firstMatch(existingRawOutput);
     if (sdkMatch != null) {
       final p1 = sdkMatch.group(1)?.trim() ?? '';
       if (p1.isNotEmpty) return p1;
@@ -945,7 +969,7 @@ class DoctorAnalyzer {
         detailsLower.contains('license status')) {
       final missingCmdlineTools =
           detailsLower.contains('cmdline-tools component is missing') ||
-          detailsLower.contains('cmdline-tools');
+              detailsLower.contains('cmdline-tools');
       solutionGuidance = missingCmdlineTools
           ? '1) Instale "Android SDK Command-line Tools (latest)" em Android Studio > SDK Manager > SDK Tools.\n'
               '2) Depois execute `flutter doctor --android-licenses` no terminal e aceite todos os termos.'
@@ -973,13 +997,15 @@ class DoctorAnalyzer {
             'Open Android Studio > SDK Manager > SDK Tools tab, check "Android SDK Command-line Tools (latest)", and click Apply.';
         actionUrl ??= 'https://developer.android.com/studio';
       }
-    } else if (item.id == 'visual_studio' || titleLower.contains('visual studio')) {
+    } else if (item.id == 'visual_studio' ||
+        titleLower.contains('visual studio')) {
       solutionGuidance =
           'Install Visual Studio 2022 with the "Desktop development with C++" workload '
           '(including MSVC v143 and Windows 10/11 SDK) to build native Windows desktop applications.';
       actionUrl ??= 'https://visualstudio.microsoft.com/downloads/';
       if (Platform.isWindows) {
-        actionCommand ??= 'winget install Microsoft.VisualStudio.2022.BuildTools';
+        actionCommand ??=
+            'winget install Microsoft.VisualStudio.2022.BuildTools';
       }
     } else if (item.id == 'chrome' || titleLower.contains('chrome')) {
       solutionGuidance =
@@ -1004,7 +1030,8 @@ class DoctorAnalyzer {
           'Install required Linux build packages (clang, cmake, ninja-build, pkg-config, libgtk-3-dev).';
       actionCommand ??=
           'sudo apt-get install clang cmake ninja-build pkg-config libgtk-3-dev';
-      actionUrl ??= 'https://docs.flutter.dev/get-started/install/linux/desktop';
+      actionUrl ??=
+          'https://docs.flutter.dev/get-started/install/linux/desktop';
     } else if (item.id == 'connected_device' ||
         titleLower.contains('connected device')) {
       solutionGuidance =

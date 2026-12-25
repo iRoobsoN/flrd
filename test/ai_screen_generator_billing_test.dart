@@ -112,8 +112,10 @@ dependencies:
     );
   }
 
-  group('AiScreenGeneratorDialog - Plan Status & Honest BYOK Gemini 2.5 Header', () {
-    testWidgets('Displays ⭐ FLRD Studio Pro and honest BYOK status without FLRD Pro Cloud',
+  group('AiScreenGeneratorDialog - Plan Status & Honest BYOK Gemini 2.5 Header',
+      () {
+    testWidgets(
+        'Displays ⭐ FLRD Studio Pro and honest BYOK status without FLRD Pro Cloud',
         (tester) async {
       const proUser = UserAccount(
         uid: 'user_pro_123',
@@ -171,7 +173,8 @@ dependencies:
       expect(find.text('Gemini 2.5 Pro'), findsOneWidget);
     });
 
-    testWidgets('Tapping [⚡ Gerenciar Plano / Inscrição] opens SettingsAndBillingDialog',
+    testWidgets(
+        'Tapping [⚡ Gerenciar Plano / Inscrição] opens SettingsAndBillingDialog',
         (tester) async {
       await tester.pumpWidget(
         buildTestApp(
@@ -197,7 +200,8 @@ dependencies:
       expect(find.byType(SettingsAndBillingDialog), findsOneWidget);
     });
 
-    testWidgets('Displays ⚡ FLRD Starter badge and honest BYOK status for starter subscriber',
+    testWidgets(
+        'Displays ⚡ FLRD Starter badge and honest BYOK status for starter subscriber',
         (tester) async {
       const starterUser = UserAccount(
         uid: 'user_starter_456',
@@ -247,7 +251,8 @@ dependencies:
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
     });
 
-    testWidgets('Supports inline Gemini BYOK key save and Gemini 2.5 Flash/Pro model toggle',
+    testWidgets(
+        'Supports inline Gemini BYOK key save and Gemini 2.5 Flash/Pro model toggle',
         (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -283,10 +288,12 @@ dependencies:
       await tester.ensureVisible(
         find.byKey(const ValueKey('dialog_api_key_save_button')),
       );
-      await tester.tap(find.byKey(const ValueKey('dialog_api_key_save_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('dialog_api_key_save_button')));
       await tester.pumpAndSettle();
 
-      expect(container.read(aiSettingsProvider).apiKey, 'AIzaBillingTestKey777');
+      expect(
+          container.read(aiSettingsProvider).apiKey, 'AIzaBillingTestKey777');
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dialog_model_pro')));
@@ -374,7 +381,8 @@ class LoginScreen extends StatelessWidget {
 }
 ''';
       final loginFile = File(
-        p.join(tempDir.path, 'lib/features/auth/presentation/login_screen.dart'),
+        p.join(
+            tempDir.path, 'lib/features/auth/presentation/login_screen.dart'),
       )
         ..createSync(recursive: true)
         ..writeAsStringSync(initialLoginCode);
@@ -387,15 +395,20 @@ class LoginScreen extends StatelessWidget {
             jsonEncode(
               _geminiResponse(
                 jsonEncode({
-                  'goalSummary': 'Input corporativo com validação e borda neon.',
+                  'goalSummary':
+                      'Input corporativo com validação e borda neon.',
                   'widgetName': 'CorporateEmailInput',
                   'architectureType': 'statefulWidgetClass',
-                  'stateFields': ['TextEditingController _controller', 'bool _isValid'],
+                  'stateFields': [
+                    'TextEditingController _controller',
+                    'bool _isValid'
+                  ],
                   'interactions': ['onChanged valida formato de e-mail'],
                   'requiredImports': ['package:flutter/material.dart'],
                   'requiredPackages': [],
                   'placementStrategy': 'separateWidgetFile',
-                  'targetFilePath': 'lib/features/auth/presentation/login_screen.dart',
+                  'targetFilePath':
+                      'lib/features/auth/presentation/login_screen.dart',
                   'extractedWidgetFilePath':
                       'lib/features/auth/widgets/corporate_email_input.dart',
                   'visualAnchorDescription': 'Logo abaixo do texto Welcome',
@@ -417,7 +430,8 @@ class LoginScreen extends StatelessWidget {
                 'description': 'Campo com validação em tempo real.',
                 'techApproach': 'StatefulWidget + TextEditingController',
                 'requiredImports': ['package:flutter/material.dart'],
-                'extractedWidgetCode': '''import 'package:flutter/material.dart';
+                'extractedWidgetCode':
+                    '''import 'package:flutter/material.dart';
 
 class CorporateEmailInput extends StatefulWidget {
   const CorporateEmailInput({super.key});
@@ -529,23 +543,28 @@ class _CorporateEmailInputState extends State<CorporateEmailInput> {
       expect(geminiRequests, equals(2));
       expect(verifyCalls, hasLength(1));
       expect(verifyCalls.single, contains('analyze'));
-      expect(container.read(studioProvider).nodes.length, equals(initialNodeCount));
+      expect(container.read(studioProvider).nodes.length,
+          equals(initialNodeCount));
 
       final diskScreen = loginFile.readAsStringSync();
       expect(diskScreen, contains('const CorporateEmailInput()'));
-      expect(RegExp(r'\bScaffold\s*\(').allMatches(diskScreen).length, equals(1));
+      expect(
+          RegExp(r'\bScaffold\s*\(').allMatches(diskScreen).length, equals(1));
       expect(updatedCode, equals(diskScreen));
 
       final widgetFile = File(
-        p.join(tempDir.path, 'lib/features/auth/widgets/corporate_email_input.dart'),
+        p.join(tempDir.path,
+            'lib/features/auth/widgets/corporate_email_input.dart'),
       );
       expect(widgetFile.existsSync(), isTrue);
       expect(find.byType(SnackBar), findsOneWidget);
     });
   });
 
-  group('AiScreenGeneratorDialog - Honest BYOK Behavior & Credit Preservation', () {
-    testWidgets('Consumes 0 credits and shows error when BYOK API key is missing',
+  group('AiScreenGeneratorDialog - Honest BYOK Behavior & Credit Preservation',
+      () {
+    testWidgets(
+        'Consumes 0 credits and shows error when BYOK API key is missing',
         (tester) async {
       const proUser = UserAccount(
         uid: 'user_pro_credit',
@@ -609,14 +628,16 @@ class _CorporateEmailInputState extends State<CorporateEmailInput> {
       await tester.pumpAndSettle();
 
       expect(authNotifier.state.creditsRemaining, equals(185));
-      expect(find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('dialog_ai_error_banner')), findsOneWidget);
       expect(
         find.textContaining('Gemini (BYOK) key required'),
         findsAtLeastNWidgets(2),
       );
       expect(container.read(studioProvider).nodes.length, equals(initialNodes));
       expect(
-        File(p.join(tempDir.path, 'lib/features/payment/presentation/paymentscreen.dart'))
+        File(p.join(tempDir.path,
+                'lib/features/payment/presentation/paymentscreen.dart'))
             .existsSync(),
         isFalse,
       );
@@ -733,13 +754,16 @@ class PaymentScreen extends StatelessWidget {
       await tester.tap(generateBtn);
       await _pumpThroughRealAsync(tester);
 
-      expect(find.byKey(const ValueKey('dialog_plan_preview_card')), findsOneWidget);
-      expect(find.byKey(const ValueKey('dialog_screen_code_preview')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dialog_plan_preview_card')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('dialog_screen_code_preview')),
+          findsOneWidget);
       expect(find.textContaining('Live BYOK Payment Screen'), findsOneWidget);
       expect(authNotifier.state.creditsRemaining, equals(185));
 
       // Step 2: Save, Backup, Verify & Inject RouteNode
-      final applyBtn = find.byKey(const Key('dialog_apply_and_verify_screen_button'));
+      final applyBtn =
+          find.byKey(const Key('dialog_apply_and_verify_screen_button'));
       await tester.ensureVisible(applyBtn);
       await tester.tap(applyBtn);
       await _pumpThroughRealAsync(tester);
@@ -747,13 +771,16 @@ class PaymentScreen extends StatelessWidget {
       expect(verifyCalls, hasLength(1));
       expect(verifyCalls.single, contains('analyze'));
       expect(authNotifier.state.creditsRemaining, equals(185));
-      expect(container.read(studioProvider).nodes.length, equals(initialNodes + 1));
+      expect(container.read(studioProvider).nodes.length,
+          equals(initialNodes + 1));
 
       final writtenFile = File(
-        p.join(tempDir.path, 'lib/features/payment/presentation/paymentscreen.dart'),
+        p.join(tempDir.path,
+            'lib/features/payment/presentation/paymentscreen.dart'),
       );
       expect(writtenFile.existsSync(), isTrue);
-      expect(writtenFile.readAsStringSync(), contains('Live BYOK Payment Screen'));
+      expect(
+          writtenFile.readAsStringSync(), contains('Live BYOK Payment Screen'));
       expect(find.byType(SnackBar), findsOneWidget);
     });
   });

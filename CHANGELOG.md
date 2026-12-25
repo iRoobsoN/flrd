@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Hardening (phase 1)
+* Whole codebase formatted (`dart format`); CI now *checks* formatting
+  instead of reformatting silently.
+* flutter_lints 3 → 6; 445 const/deprecation fixes applied; analyze
+  clean except the upstream `material.dart` deprecation (migration to
+  `material_ui` pending google_fonts support).
+* SECURITY.md, CODE_OF_CONDUCT.md, Dependabot (pub + actions) and a
+  pull request template.
+* Release workflow now publishes the CHANGELOG section as release
+  notes plus the zip SHA256.
+
 ## [0.5.1] - 2026-12-25
 
 #### Fixed

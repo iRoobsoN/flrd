@@ -21,7 +21,10 @@ class ProjectsGridView extends ConsumerWidget {
 
   Future<void> _openVsCode(BuildContext context, String path) async {
     if (kIsWeb) {
-      AppToast.info(context, tr('Abra no terminal local: code "$path"', 'Open in your local terminal: code "$path"'));
+      AppToast.info(
+          context,
+          tr('Abra no terminal local: code "$path"',
+              'Open in your local terminal: code "$path"'));
       return;
     }
     try {
@@ -63,7 +66,8 @@ class ProjectsGridView extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                border:
+                    Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
               ),
               child: const Icon(
                 Icons.folder_open_rounded,
@@ -87,7 +91,8 @@ class ProjectsGridView extends ConsumerWidget {
               child: Text(
                 strings.noProjectsSubtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ),
             const SizedBox(height: 20),
@@ -191,7 +196,9 @@ class ProjectsGridView extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth > 900 ? 3 : (constraints.maxWidth > 600 ? 2 : 1);
+        final crossAxisCount = constraints.maxWidth > 900
+            ? 3
+            : (constraints.maxWidth > 600 ? 2 : 1);
 
         return GridView.builder(
           shrinkWrap: true,
@@ -218,7 +225,8 @@ class ProjectsGridView extends ConsumerWidget {
                   if (!context.mounted) return;
                   AppToast.error(
                     context,
-                    tr('Projeto real não encontrado em "${project.path}". Removido da lista.', 'Real project not found at "${project.path}". Removed from the list.'),
+                    tr('Projeto real não encontrado em "${project.path}". Removido da lista.',
+                        'Real project not found at "${project.path}". Removed from the list.'),
                   );
                   return;
                 }
@@ -251,7 +259,8 @@ class ProjectsGridView extends ConsumerWidget {
                 ref.read(projectsProvider.notifier).removeProject(project.id);
                 AppToast.info(
                   context,
-                  tr('Projeto "${project.name}" removido da lista do FLRD.', 'Project "${project.name}" removed from the FLRD list.'),
+                  tr('Projeto "${project.name}" removido da lista do FLRD.',
+                      'Project "${project.name}" removed from the FLRD list.'),
                 );
               },
             );
@@ -463,7 +472,8 @@ class _ProjectCardState extends State<_ProjectCard> {
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Text(
-                        tr('${p.permissions.length} Permissões', '${p.permissions.length} Permissions'),
+                        tr('${p.permissions.length} Permissões',
+                            '${p.permissions.length} Permissions'),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10,
@@ -497,7 +507,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                       icon: const Icon(Icons.alt_route_rounded, size: 13),
                       label: Text(
                         tr('Fluxograma', 'Flowchart'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),

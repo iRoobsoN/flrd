@@ -33,13 +33,13 @@ enum FirebaseService {
   final String? pubPackage;
 
   String get label => switch (this) {
-    FirebaseService.auth => 'Authentication',
-    FirebaseService.firestore => 'Cloud Firestore',
-    FirebaseService.storage => 'Cloud Storage',
-    FirebaseService.hosting => 'Hosting',
-    FirebaseService.functions => 'Cloud Functions',
-    FirebaseService.messaging => 'Cloud Messaging (FCM)',
-  };
+        FirebaseService.auth => 'Authentication',
+        FirebaseService.firestore => 'Cloud Firestore',
+        FirebaseService.storage => 'Cloud Storage',
+        FirebaseService.hosting => 'Hosting',
+        FirebaseService.functions => 'Cloud Functions',
+        FirebaseService.messaging => 'Cloud Messaging (FCM)',
+      };
 }
 
 /// Plataformas que o `flutterfire configure` registra nesta aba.
@@ -48,9 +48,9 @@ enum FirebasePlatform {
   web;
 
   String get label => switch (this) {
-    FirebasePlatform.android => 'Android',
-    FirebasePlatform.web => 'Web',
-  };
+        FirebasePlatform.android => 'Android',
+        FirebasePlatform.web => 'Web',
+      };
 }
 
 /// Natureza/risco de um passo do plano.
@@ -118,9 +118,8 @@ class FirebaseProvisionOptions {
       region: region ?? this.region,
       platforms: platforms ?? this.platforms,
       services: services ?? this.services,
-      customDomain: clearCustomDomain
-          ? null
-          : (customDomain ?? this.customDomain),
+      customDomain:
+          clearCustomDomain ? null : (customDomain ?? this.customDomain),
       dryRunDeploy: dryRunDeploy ?? this.dryRunDeploy,
     );
   }
@@ -210,10 +209,10 @@ class FirebaseProjectDiagnosis {
 
   /// Arquivos locais de scaffold que ainda não existem.
   List<String> get missingScaffoldFiles => [
-    if (!firebaseJsonExists) 'firebase.json',
-    if (firebasercProjectId == null) '.firebaserc',
-    if (!storageRulesExists) 'storage.rules',
-  ];
+        if (!firebaseJsonExists) 'firebase.json',
+        if (firebasercProjectId == null) '.firebaserc',
+        if (!storageRulesExists) 'storage.rules',
+      ];
 }
 
 /// Estado de uma ferramenta de linha de comando detectada.
@@ -318,8 +317,8 @@ typedef FirebaseCommandRunner = Future<ProcessResult> Function(
 
 class FirebaseProjectService {
   FirebaseProjectService({FirebaseCommandRunner? runner, bool? isWindows})
-    : _runner = runner ?? _defaultRunner,
-      _isWindows = isWindows ?? Platform.isWindows;
+      : _runner = runner ?? _defaultRunner,
+        _isWindows = isWindows ?? Platform.isWindows;
 
   final FirebaseCommandRunner _runner;
   final bool _isWindows;
@@ -428,7 +427,7 @@ class FirebaseProjectService {
   static String? validateCustomDomain(String value) {
     final domain = value.trim().toLowerCase();
     if (domain.isEmpty) return null; // opcional
-    final label = r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?';
+    const label = r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?';
     if (!RegExp('^$label(\\.$label)+\$').hasMatch(domain) ||
         !RegExp(r'\.[a-z]{2,}$').hasMatch(domain)) {
       return tr(
@@ -523,8 +522,7 @@ class FirebaseProjectService {
 
     return FirebaseProjectDiagnosis(
       projectPath: projectPath,
-      isFlutterProject:
-          pubspec != null &&
+      isFlutterProject: pubspec != null &&
           (pubspec.contains('sdk: flutter') ||
               Directory(p.join(projectPath, 'lib')).existsSync()),
       pubspecName: pubspec == null ? null : parsePubspecName(pubspec),
@@ -532,15 +530,13 @@ class FirebaseProjectService {
       firebaseOptionsExists: optionsDart != null,
       firebaseOptionsIsPlaceholder:
           optionsDart != null && _optionsArePlaceholder(optionsDart),
-      projectIdFromOptions: optionsDart == null
-          ? null
-          : parseProjectIdFromOptions(optionsDart),
+      projectIdFromOptions:
+          optionsDart == null ? null : parseProjectIdFromOptions(optionsDart),
       firebaseJsonExists: firebaseJsonText != null,
       firebaseJsonServices: firebaseJson?.keys.toSet() ?? const {},
       hostingPublicDir: hosting is Map ? hosting['public']?.toString() : null,
-      firestoreLocation: firestore is Map
-          ? firestore['location']?.toString()
-          : null,
+      firestoreLocation:
+          firestore is Map ? firestore['location']?.toString() : null,
       firebasercProjectId: firebasercProjectId,
       googleServicesJsonExists: exists(
         p.join('android', 'app', 'google-services.json'),
@@ -620,8 +616,8 @@ class FirebaseProjectService {
   }
 
   static String? parseProjectIdFromOptions(String optionsDart) {
-    final match = RegExp(r"""projectId:\s*['"]([^'"]+)['"]""")
-        .firstMatch(optionsDart);
+    final match =
+        RegExp(r"""projectId:\s*['"]([^'"]+)['"]""").firstMatch(optionsDart);
     return match?.group(1);
   }
 
@@ -632,14 +628,20 @@ class FirebaseProjectService {
   Future<List<FirebaseToolStatus>> detectTools() async {
     final tools = <FirebaseToolStatus>[];
     tools.add(
-      await _detectTool('firebase', [
-        '--version',
-      ], installHint: 'npm install -g firebase-tools'),
+      await _detectTool(
+          'firebase',
+          [
+            '--version',
+          ],
+          installHint: 'npm install -g firebase-tools'),
     );
     tools.add(
-      await _detectTool('flutterfire', [
-        '--version',
-      ], installHint: 'dart pub global activate flutterfire_cli'),
+      await _detectTool(
+          'flutterfire',
+          [
+            '--version',
+          ],
+          installHint: 'dart pub global activate flutterfire_cli'),
     );
     tools.add(await _detectTool('node', ['--version']));
     tools.add(await _detectTool('java', ['-version']));
@@ -790,9 +792,9 @@ class FirebaseProjectService {
         arguments: const ['--version'],
         skipCondition: toolInstalled('firebase')
             ? () => tr(
-                'CLI já detectada nesta máquina.',
-                'CLI already detected on this machine.',
-              )
+                  'CLI já detectada nesta máquina.',
+                  'CLI already detected on this machine.',
+                )
             : null,
       ),
     );
@@ -815,9 +817,9 @@ class FirebaseProjectService {
         arguments: const ['login'],
         skipCondition: firebaseLoggedIn
             ? () => tr(
-                'Já existe conta logada na CLI.',
-                'An account is already signed in to the CLI.',
-              )
+                  'Já existe conta logada na CLI.',
+                  'An account is already signed in to the CLI.',
+                )
             : null,
       ),
     );
@@ -864,14 +866,14 @@ class FirebaseProjectService {
         requiresConfirmation: true,
         skipCondition:
             diagnosis.isConfigured && diagnosis.effectiveProjectId == projectId
-            ? () => tr(
-                'Projeto já configurado localmente com este ID.',
-                'Project already configured locally with this ID.',
-              )
-            : () => tr(
-                'Pule se "$projectId" já existir na sua conta.',
-                'Skip if "$projectId" already exists on your account.',
-              ),
+                ? () => tr(
+                      'Projeto já configurado localmente com este ID.',
+                      'Project already configured locally with this ID.',
+                    )
+                : () => tr(
+                      'Pule se "$projectId" já existir na sua conta.',
+                      'Skip if "$projectId" already exists on your account.',
+                    ),
       ),
     );
 
@@ -926,9 +928,8 @@ class FirebaseProjectService {
       );
     }
 
-    final platformsArg = options.platforms
-        .map((platform) => platform.name)
-        .join(',');
+    final platformsArg =
+        options.platforms.map((platform) => platform.name).join(',');
     steps.add(
       FirebasePlanStep(
         id: 'flutterfire_configure',
@@ -955,13 +956,13 @@ class FirebaseProjectService {
         requiresConfirmation: true,
         skipCondition:
             diagnosis.isConfigured && diagnosis.effectiveProjectId == projectId
-            ? () => tr(
-                'Configuração real já presente; rode de novo só para '
-                    'adicionar plataforma.',
-                'Real configuration already present; '
-                    'run again only to add a platform.',
-              )
-            : null,
+                ? () => tr(
+                      'Configuração real já presente; rode de novo só para '
+                          'adicionar plataforma.',
+                      'Real configuration already present; '
+                          'run again only to add a platform.',
+                    )
+                : null,
       ),
     );
 
@@ -1109,12 +1110,12 @@ class FirebaseProjectService {
 
     final dryRun = options.dryRunDeploy;
     List<String> deployArgs(String only) => [
-      'deploy',
-      '--only',
-      only,
-      '--project=$projectId',
-      if (dryRun) '--dry-run',
-    ];
+          'deploy',
+          '--only',
+          only,
+          '--project=$projectId',
+          if (dryRun) '--dry-run',
+        ];
     String deployNote() => dryRun
         ? tr(
             'Dry-run ligado: valida sem publicar nada.',
@@ -1362,8 +1363,8 @@ class FirebaseProjectService {
       await createIfAbsent(
         '.firebaserc',
         '${const JsonEncoder.withIndent('  ').convert({
-          'projects': {'default': options.projectId.trim()},
-        })}\n',
+              'projects': {'default': options.projectId.trim()},
+            })}\n',
       );
       if (services.contains(FirebaseService.storage)) {
         await createIfAbsent('storage.rules', _defaultStorageRules);

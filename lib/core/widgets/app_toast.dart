@@ -31,8 +31,9 @@ class AppToast {
         context.findAncestorStateOfType<ScaffoldState>()?.context;
     final scaffoldBelongsToCurrentRoute = ancestorScaffoldContext != null &&
         ModalRoute.of(ancestorScaffoldContext) == route;
-    final isInsideActiveModal =
-        route is PopupRoute && route.isCurrent && !scaffoldBelongsToCurrentRoute;
+    final isInsideActiveModal = route is PopupRoute &&
+        route.isCurrent &&
+        !scaffoldBelongsToCurrentRoute;
 
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (!isInsideActiveModal && messenger != null) {

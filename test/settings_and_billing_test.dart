@@ -32,7 +32,8 @@ void main() {
   });
 
   group('SettingsAndBillingDialog Widget Tests', () {
-    testWidgets('Renders all 3 tabs and header correctly', (WidgetTester tester) async {
+    testWidgets('Renders all 3 tabs and header correctly',
+        (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -51,7 +52,8 @@ void main() {
       // Check Header
       expect(find.text('Settings & Billing'), findsOneWidget);
       expect(
-        find.text('Manage AI keys, FLRD subscriptions, and project sponsorships'),
+        find.text(
+            'Manage AI keys, FLRD subscriptions, and project sponsorships'),
         findsOneWidget,
       );
 
@@ -83,7 +85,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify BYOK section elements
-      expect(find.text('Bring Your Own Key (BYOK) — Google Gemini'), findsOneWidget);
+      expect(find.text('Bring Your Own Key (BYOK) — Google Gemini'),
+          findsOneWidget);
       expect(find.text('Gemini API Key (Google AI Studio)'), findsOneWidget);
       expect(find.text('Get Free Key at Google AI Studio'), findsOneWidget);
       expect(find.text('Save API Key'), findsOneWidget);
@@ -100,14 +103,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify that provider received the key
-      expect(container.read(aiSettingsProvider).apiKey, equals('AIzaSy_test_key_12345'));
+      expect(container.read(aiSettingsProvider).apiKey,
+          equals('AIzaSy_test_key_12345'));
       expect(container.read(aiSettingsProvider).hasApiKey, isTrue);
 
       // Verify feedback SnackBar
       expect(find.text('Gemini API Key saved successfully!'), findsOneWidget);
     });
 
-    testWidgets('Tab 2 (Plano & Assinatura): honest free/open-source card, no fake plans',
+    testWidgets(
+        'Tab 2 (Plano & Assinatura): honest free/open-source card, no fake plans',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -168,7 +173,8 @@ void main() {
       );
     });
 
-    testWidgets('CustomTitleBar opens SettingsAndBillingDialog when Settings button is pressed',
+    testWidgets(
+        'CustomTitleBar opens SettingsAndBillingDialog when Settings button is pressed',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -209,6 +215,5 @@ void main() {
       // Verify dialog is dismissed
       expect(find.byType(SettingsAndBillingDialog), findsNothing);
     });
-
   });
 }

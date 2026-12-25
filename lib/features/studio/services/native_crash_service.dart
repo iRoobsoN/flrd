@@ -222,8 +222,7 @@ class NativeCrashMatcher {
       var added = 0;
       for (var j = i + 1; j < lines.length && added < 6; j++) {
         final next = lines[j].trim();
-        final isStack =
-            next.startsWith('at ') ||
+        final isStack = next.startsWith('at ') ||
             next.contains('Caused by:') ||
             next.contains('AndroidRuntime: \tat ') ||
             next.contains('AndroidRuntime: at ');

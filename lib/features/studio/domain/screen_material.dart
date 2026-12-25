@@ -247,7 +247,9 @@ class ScreenMaterialItem {
       label: json['label'] as String? ?? '',
       hint: json['hint'] as String?,
       note: json['note'] as String?,
-      icon: iconName != null ? ScreenMaterialCodeUpdater.resolveIcon(iconName) : null,
+      icon: iconName != null
+          ? ScreenMaterialCodeUpdater.resolveIcon(iconName)
+          : null,
       iconName: iconName,
       leadingIcon: leadingIconName != null
           ? ScreenMaterialCodeUpdater.resolveIcon(leadingIconName)
@@ -288,7 +290,8 @@ class ScreenMaterialItem {
   int get hashCode => Object.hash(id, type, label, hint, note, isPassword);
 
   @override
-  String toString() => 'ScreenMaterialItem($id, ${type.name}, "$label", note: "$note")';
+  String toString() =>
+      'ScreenMaterialItem($id, ${type.name}, "$label", note: "$note")';
 }
 
 // =============================================================================
@@ -492,7 +495,9 @@ class ScreenMaterialCodeUpdater {
     final lastMatch = noteMatches.last;
     final between = prefix.substring(lastMatch.end);
     // Do not let an earlier sibling widget's note bleed across statements/list elements.
-    if (between.contains(';') || between.contains(']') || between.contains('}')) {
+    if (between.contains(';') ||
+        between.contains(']') ||
+        between.contains('}')) {
       return null;
     }
     if (RegExp(
@@ -546,7 +551,10 @@ class ScreenMaterialCodeUpdater {
   }
 
   static String _escape(String s) {
-    return s.replaceAll(r'\', r'\\').replaceAll("'", r"\'").replaceAll(r'$', r'\$');
+    return s
+        .replaceAll(r'\', r'\\')
+        .replaceAll("'", r"\'")
+        .replaceAll(r'$', r'\$');
   }
 
   static String _detectClassName(String code, [String? fallback]) {
@@ -585,9 +593,7 @@ class ScreenMaterialCodeUpdater {
     String code, [
     String? routeTitle,
   ]) {
-    return _extractMaterialSpans(code, routeTitle)
-        .map((m) => m.item)
-        .toList();
+    return _extractMaterialSpans(code, routeTitle).map((m) => m.item).toList();
   }
 
   static bool _isInScopes(int pos, List<List<int>> scopes) {
@@ -654,11 +660,11 @@ class ScreenMaterialCodeUpdater {
         r'actions:\s*\[(.*?)\]',
         dotAll: true,
       ).firstMatch(appBarSnippet);
-      final searchArea = actionBlockMatch != null
-          ? actionBlockMatch.group(1)!
-          : appBarSnippet;
+      final searchArea =
+          actionBlockMatch != null ? actionBlockMatch.group(1)! : appBarSnippet;
 
-      for (final m in RegExp(r'Icons\.([a-zA-Z0-9_]+)').allMatches(searchArea)) {
+      for (final m
+          in RegExp(r'Icons\.([a-zA-Z0-9_]+)').allMatches(searchArea)) {
         final name = m.group(1)!;
         if (name != leadingName && !actionNames.contains(name)) {
           actionNames.add(name);
@@ -687,7 +693,8 @@ class ScreenMaterialCodeUpdater {
     }
 
     // B. Parse Inputs (TextField & TextFormField)
-    final inputMatches = RegExp(r'\b(TextField|TextFormField)\s*\(').allMatches(code);
+    final inputMatches =
+        RegExp(r'\b(TextField|TextFormField)\s*\(').allMatches(code);
     for (final m in inputMatches) {
       if (!_isInScopes(m.start, primaryScopes)) continue;
       if (_isRangeConsumed(m.start, consumedRanges)) continue;
@@ -724,7 +731,8 @@ class ScreenMaterialCodeUpdater {
         prefixIcon = _resolveIcon(prefixName!);
       }
 
-      final isObscure = RegExp(r'obscureText:\s*([a-zA-Z0-9_]+)').firstMatch(snippet);
+      final isObscure =
+          RegExp(r'obscureText:\s*([a-zA-Z0-9_]+)').firstMatch(snippet);
       final isPassword = (isObscure != null && isObscure.group(1) != 'false') ||
           label.toLowerCase().contains('senha') ||
           label.toLowerCase().contains('password') ||
@@ -791,7 +799,8 @@ class ScreenMaterialCodeUpdater {
           lower.contains('facebook') ||
           lower.contains('social') ||
           (iconName != null &&
-              (iconName.contains('g_mobiledata') || iconName.contains('apple')));
+              (iconName.contains('g_mobiledata') ||
+                  iconName.contains('apple')));
 
       ScreenMaterialType matType;
       if (isSocial) {
@@ -888,8 +897,7 @@ class ScreenMaterialCodeUpdater {
     }
 
     // F. Parse Glass Card Container
-    final cardMatches =
-        RegExp(r'\b(Card|Container)\s*\(').allMatches(code);
+    final cardMatches = RegExp(r'\b(Card|Container)\s*\(').allMatches(code);
     for (final m in cardMatches) {
       if (!_isInScopes(m.start, primaryScopes)) continue;
       if (_isRangeConsumed(m.start, consumedRanges)) continue;
@@ -972,8 +980,8 @@ class ScreenMaterialCodeUpdater {
       final textParams = m.group(3) ?? '';
       final isLarge =
           RegExp(r'fontSize:\s*(?:1[89]|[2-9][0-9])').hasMatch(textParams);
-      final isBold =
-          RegExp(r'fontWeight:\s*FontWeight\.(?:bold|w[6-9]00)').hasMatch(textParams);
+      final isBold = RegExp(r'fontWeight:\s*FontWeight\.(?:bold|w[6-9]00)')
+          .hasMatch(textParams);
 
       final isHeader = isLarge || isBold;
 
@@ -1038,7 +1046,8 @@ class ScreenMaterialCodeUpdater {
     for (final custom in preservedCustomWidgets) {
       final trimmed = custom.trim();
       if (trimmed.isNotEmpty) {
-        bodyWidgetsCode.add(_indentSnippet(trimmed, '              ').trimLeft());
+        bodyWidgetsCode
+            .add(_indentSnippet(trimmed, '              ').trimLeft());
       }
     }
     for (final item in bodyMaterials) {
@@ -1050,14 +1059,13 @@ class ScreenMaterialCodeUpdater {
     for (final rawImp in extraImports) {
       final uri = DartSyntaxScanner.normalizeImportUri(rawImp);
       final directive = DartSyntaxScanner.formatImportDirective(rawImp);
-      if (uri.isNotEmpty &&
-          directive.isNotEmpty &&
-          seenImportUris.add(uri)) {
+      if (uri.isNotEmpty && directive.isNotEmpty && seenImportUris.add(uri)) {
         importLines.add(directive);
       }
     }
 
-    final appBarNote = (appBarItem?.note != null && appBarItem!.note!.trim().isNotEmpty)
+    final appBarNote = (appBarItem?.note != null &&
+            appBarItem!.note!.trim().isNotEmpty)
         ? '/// Note: ${appBarItem.note!.trim().replaceAll(RegExp(r'[\r\n]+'), ' ')}\n      '
         : '';
     final appBarSection = appBarItem != null
@@ -1084,7 +1092,8 @@ class ScreenMaterialCodeUpdater {
         .map((c) => c.trim())
         .where((c) => c.isNotEmpty)
         .join('\n\n');
-    final trailingSection = trailingClasses.isNotEmpty ? '\n$trailingClasses\n' : '';
+    final trailingSection =
+        trailingClasses.isNotEmpty ? '\n$trailingClasses\n' : '';
 
     return '''${importLines.join('\n')}
 
@@ -1402,7 +1411,8 @@ $trailingSection''';
     }
 
     if (targetIdx != null) {
-      final surgical = _tryRemoveResolvedAtIndex(currentCode, resolved, targetIdx);
+      final surgical =
+          _tryRemoveResolvedAtIndex(currentCode, resolved, targetIdx);
       if (surgical != null) {
         return surgical;
       }
@@ -1621,7 +1631,8 @@ class GeneratedScreen extends StatelessWidget {
     openBracket = stripConst.openBracket;
     closeBracket = stripConst.closeBracket;
 
-    final listIndent = _lineIndentAt(working, targetList.matchStart - stripConst.deltaBeforeList);
+    final listIndent = _lineIndentAt(
+        working, targetList.matchStart - stripConst.deltaBeforeList);
     final closingLineStart = working.lastIndexOf('\n', closeBracket);
     String parentIndent = listIndent;
     if (closingLineStart != -1) {
@@ -1694,7 +1705,8 @@ class GeneratedScreen extends StatelessWidget {
     final extraClasses = <String>[];
     for (final d in decls) {
       if (d.name == 'AppColors') continue;
-      final inPrimary = primaryScopes.any((s) => d.start >= s[0] && d.end <= s[1]);
+      final inPrimary =
+          primaryScopes.any((s) => d.start >= s[0] && d.end <= s[1]);
       if (!inPrimary) {
         extraClasses.add(code.substring(d.start, d.end).trim());
       }
@@ -1740,15 +1752,14 @@ class GeneratedScreen extends StatelessWidget {
         code.substring(buildMethod.bodyStart, buildMethod.bodyEnd),
       );
       if (scaffoldMatch != null) {
-        final openParen =
-            buildMethod.bodyStart + scaffoldMatch.end - 1;
+        final openParen = buildMethod.bodyStart + scaffoldMatch.end - 1;
         final closeParen = DartSyntaxScanner.findMatchingDelimiter(
           code,
           openParen,
         );
         if (closeParen != -1) {
-          for (final arg
-              in DartSyntaxScanner.findNamedArguments(code, openParen, closeParen)) {
+          for (final arg in DartSyntaxScanner.findNamedArguments(
+              code, openParen, closeParen)) {
             if (arg.name == 'appBar') {
               appBarArg = arg;
               break;
@@ -1942,8 +1953,10 @@ $argIndent),''';
     }
 
     final needsComma = !trimmedInside.endsWith(',');
-    final lastCodeOffset = _lastNonWhitespaceIndex(code, openBracket + 1, closeBracket);
-    final insertAfter = lastCodeOffset != -1 ? lastCodeOffset + 1 : closeBracket;
+    final lastCodeOffset =
+        _lastNonWhitespaceIndex(code, openBracket + 1, closeBracket);
+    final insertAfter =
+        lastCodeOffset != -1 ? lastCodeOffset + 1 : closeBracket;
     return '${code.substring(0, insertAfter)}${needsComma ? ',' : ''}\n$formatted${code.substring(insertAfter)}';
   }
 
@@ -1956,7 +1969,8 @@ $argIndent),''';
     if (target.isAppBar && target.appBarArg != null) {
       final arg = target.appBarArg!;
       final removeStart = _attachedCommentLineStart(code, arg.codeStart);
-      var removeEnd = arg.commaIndex != null ? arg.commaIndex! + 1 : arg.codeEnd;
+      var removeEnd =
+          arg.commaIndex != null ? arg.commaIndex! + 1 : arg.codeEnd;
       removeEnd = _consumeTrailingLineBreak(code, removeEnd);
       return code.replaceRange(removeStart, removeEnd, '');
     }
@@ -1971,7 +1985,8 @@ $argIndent),''';
       final removeStart = _attachedCommentLineStart(code, firstEl.codeStart);
 
       if (lastEl.commaIndex != null) {
-        final removeEnd = _consumeTrailingLineBreak(code, lastEl.commaIndex! + 1);
+        final removeEnd =
+            _consumeTrailingLineBreak(code, lastEl.commaIndex! + 1);
         return code.replaceRange(removeStart, removeEnd, '');
       }
 
@@ -2062,7 +2077,8 @@ $argIndent),''';
 
     if (existingNoteLine != null) {
       if (cleanNote == null) {
-        return code.replaceRange(existingNoteLine.start, existingNoteLine.end, '');
+        return code.replaceRange(
+            existingNoteLine.start, existingNoteLine.end, '');
       }
       return code.replaceRange(
         existingNoteLine.start,
@@ -2171,7 +2187,8 @@ $argIndent),''';
       ).allMatches(beforeList);
       for (final m in enclosingMatches) {
         final parenIdx = m.end - 1;
-        final closeParen = DartSyntaxScanner.findMatchingDelimiter(code, parenIdx);
+        final closeParen =
+            DartSyntaxScanner.findMatchingDelimiter(code, parenIdx);
         if (closeParen != -1 && closeParen > listMatch.closeBracket) {
           final constEnd = m.start + m.group(1)!.length;
           edits.add((start: m.start, end: constEnd));
@@ -2231,10 +2248,12 @@ $argIndent),''';
       'Descrição do fluxo: ${node.subtitle.isNotEmpty ? node.subtitle : "Fluxo principal da aplicação"}.',
     );
     if (preset != null) {
-      buffer.writeln('Preset de Arquitetura: ${preset.name} (${preset.tagline}).');
+      buffer.writeln(
+          'Preset de Arquitetura: ${preset.name} (${preset.tagline}).');
     }
     if (node.isProtected) {
-      buffer.writeln('Esta rota é protegida por autenticação (AuthGuard ativado).');
+      buffer.writeln(
+          'Esta rota é protegida por autenticação (AuthGuard ativado).');
     }
     if (node.requiredPermissions.isNotEmpty) {
       final perms = node.requiredPermissions.map((p) => p.name).join(', ');
@@ -2248,7 +2267,8 @@ $argIndent),''';
       );
       for (final r in existingRoutes) {
         final protectedFlag = r.isProtected ? ' [Protegida]' : '';
-        buffer.writeln('- ${r.title} ("${r.path}")$protectedFlag: ${r.subtitle.isNotEmpty ? r.subtitle : "Tela do app"}');
+        buffer.writeln(
+            '- ${r.title} ("${r.path}")$protectedFlag: ${r.subtitle.isNotEmpty ? r.subtitle : "Tela do app"}');
       }
     }
 
@@ -2381,11 +2401,13 @@ $argIndent),''';
       );
     }
     if (preset != null) {
-      buffer.writeln('Arquitetura do Projeto: ${preset.name} (${preset.tagline}).');
+      buffer.writeln(
+          'Arquitetura do Projeto: ${preset.name} (${preset.tagline}).');
     }
 
     if (material.note != null && material.note!.trim().isNotEmpty) {
-      buffer.writeln('\n### Instrução Comportamental do Usuário (Nota Específica):');
+      buffer.writeln(
+          '\n### Instrução Comportamental do Usuário (Nota Específica):');
       buffer.writeln('"${material.note!.trim()}"');
       buffer.writeln(
         'Implemente rigorosamente o comportamento, interatividade e animações descritos nesta instrução.',
@@ -3140,9 +3162,8 @@ class DartSyntaxScanner {
         codeEnd--;
       }
       final lineStart = code.lastIndexOf('\n', max(0, codeEnd - 1));
-      final segStart = lineStart == -1 || lineStart < codeStart
-          ? codeStart
-          : lineStart + 1;
+      final segStart =
+          lineStart == -1 || lineStart < codeStart ? codeStart : lineStart + 1;
       final tailLine = code.substring(segStart, codeEnd).trim();
       if (tailLine.startsWith('//')) {
         codeEnd = segStart;
@@ -3354,11 +3375,15 @@ class DartSyntaxScanner {
         while (cursor < limit && code[cursor].trim().isEmpty) {
           cursor++;
         }
-        if (cursor + 1 < limit && code[cursor] == '/' && code[cursor + 1] == '/') {
+        if (cursor + 1 < limit &&
+            code[cursor] == '/' &&
+            code[cursor + 1] == '/') {
           cursor = min(limit, _skipLineComment(code, cursor));
           continue;
         }
-        if (cursor + 1 < limit && code[cursor] == '/' && code[cursor + 1] == '*') {
+        if (cursor + 1 < limit &&
+            code[cursor] == '/' &&
+            code[cursor + 1] == '*') {
           cursor = min(limit, _skipBlockComment(code, cursor));
           continue;
         }
@@ -3520,12 +3545,14 @@ class DartSyntaxScanner {
       }
     }
 
-    final lists = findAllChildrenLists(code, startOffset: start, endOffset: end);
+    final lists =
+        findAllChildrenLists(code, startOffset: start, endOffset: end);
     if (lists.isEmpty) return null;
 
     var bodyStart = start;
     var bodyEnd = end;
-    final bodyArg = findScaffoldBodyArg(code, startOffset: start, endOffset: end);
+    final bodyArg =
+        findScaffoldBodyArg(code, startOffset: start, endOffset: end);
     if (bodyArg != null) {
       bodyStart = bodyArg.valueStart;
       bodyEnd = bodyArg.codeEnd;
@@ -3580,8 +3607,7 @@ class DartSyntaxScanner {
     );
     for (final m in regex.allMatches(code)) {
       if (isOffsetIgnored(m.start, ignored)) continue;
-      final trimmedStart =
-          m.start + m.group(0)!.indexOf('import');
+      final trimmedStart = m.start + m.group(0)!.indexOf('import');
       result.add(DartImportDirective(
         start: trimmedStart,
         end: m.end,
@@ -3645,11 +3671,13 @@ class DartSyntaxScanner {
       final absStart = cursor + startMatch.start;
       final afterStartLine = cursor + startMatch.end;
 
-      final endMatch = endRegex.firstMatch(code.substring(afterStartLine, limit));
+      final endMatch =
+          endRegex.firstMatch(code.substring(afterStartLine, limit));
       if (endMatch != null) {
         final absEnd = afterStartLine + endMatch.end;
         // Verify there is no unmatched closing `]` / `}` before absEnd.
-        final between = code.substring(afterStartLine, afterStartLine + endMatch.start);
+        final between =
+            code.substring(afterStartLine, afterStartLine + endMatch.start);
         if (!between.contains('\n  }') && !between.contains('\n}')) {
           blocks.add(DartCustomWidgetBlock(start: absStart, end: absEnd));
           cursor = absEnd;

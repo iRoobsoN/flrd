@@ -2,17 +2,20 @@ enum TemplateTier {
   microKit(
     label: 'Micro-Módulo / Componente',
     minimumPriceUsd: 15.0,
-    description: 'Componentes avançados, dashboards pontuais ou widgets complexos isolados.',
+    description:
+        'Componentes avançados, dashboards pontuais ou widgets complexos isolados.',
   ),
   starterKit(
     label: 'Starter Kit / MVP Base',
     minimumPriceUsd: 29.0,
-    description: 'Aplicações completas com autenticação, navegação e estrutura de dados pronta.',
+    description:
+        'Aplicações completas com autenticação, navegação e estrutura de dados pronta.',
   ),
   fullApp(
     label: 'Full App Comercial / Enterprise',
     minimumPriceUsd: 49.0,
-    description: 'Sistemas robustos de nível comercial (Fintechs, Deliveries, E-commerce, Saúde).',
+    description:
+        'Sistemas robustos de nível comercial (Fintechs, Deliveries, E-commerce, Saúde).',
   );
 
   final String label;
@@ -44,8 +47,16 @@ class TemplateFingerprint {
   /// Computes the Jaccard similarity index between this fingerprint and another.
   /// J(A, B) = |A ∩ B| / |A ∪ B|
   double computeSimilarity(TemplateFingerprint other) {
-    final allDeclarationsA = {...classDeclarations, ...widgetDeclarations, ...routePaths};
-    final allDeclarationsB = {...other.classDeclarations, ...other.widgetDeclarations, ...other.routePaths};
+    final allDeclarationsA = {
+      ...classDeclarations,
+      ...widgetDeclarations,
+      ...routePaths
+    };
+    final allDeclarationsB = {
+      ...other.classDeclarations,
+      ...other.widgetDeclarations,
+      ...other.routePaths
+    };
 
     if (allDeclarationsA.isEmpty && allDeclarationsB.isEmpty) return 1.0;
     if (allDeclarationsA.isEmpty || allDeclarationsB.isEmpty) return 0.0;

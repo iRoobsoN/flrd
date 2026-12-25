@@ -12,12 +12,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Memory & RepaintBoundary Optimization Tests', () {
-    test('ImageCache maximum limits and memory cleanup listener behave correctly', () {
+    test(
+        'ImageCache maximum limits and memory cleanup listener behave correctly',
+        () {
       // Configure limits as in main()
       PaintingBinding.instance.imageCache.maximumSizeBytes = 40 * 1024 * 1024;
       PaintingBinding.instance.imageCache.maximumSize = 80;
 
-      expect(PaintingBinding.instance.imageCache.maximumSizeBytes, 40 * 1024 * 1024);
+      expect(PaintingBinding.instance.imageCache.maximumSizeBytes,
+          40 * 1024 * 1024);
       expect(PaintingBinding.instance.imageCache.maximumSize, 80);
 
       const listener = WindowMemoryOptimizationListener();
@@ -25,7 +28,8 @@ void main() {
       expect(() => listener.onWindowMinimize(), returnsNormally);
     });
 
-    testWidgets('AppStudioScreen isolates canvas, inspector, and preview in RepaintBoundaries',
+    testWidgets(
+        'AppStudioScreen isolates canvas, inspector, and preview in RepaintBoundaries',
         (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -67,7 +71,8 @@ void main() {
       expect(repaintBoundaryAboveInteractiveViewer, findsWidgets);
 
       // 2. Verify removed fake Live Preview Pane is absent
-      expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
+      expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+          findsNothing);
 
       // 3. Verify Node Inspector is wrapped in a RepaintBoundary when a node is selected
       // Tap the first node card

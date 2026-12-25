@@ -104,7 +104,8 @@ class ProjectNameValidator {
     }
 
     if (trimmed != trimmed.toLowerCase()) {
-      final suggestion = trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+      final suggestion =
+          trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
       return 'Project name must be all lowercase (e.g. "$suggestion").';
     }
 
@@ -174,7 +175,8 @@ class OrgIdValidator {
         return 'Segment "$segment" in Organization ID contains invalid characters.';
       }
 
-      if (ProjectNameValidator.dartReservedWords.contains(segment.toLowerCase())) {
+      if (ProjectNameValidator.dartReservedWords
+          .contains(segment.toLowerCase())) {
         return 'Segment "$segment" in Organization ID cannot be a Dart reserved keyword.';
       }
     }

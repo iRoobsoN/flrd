@@ -35,7 +35,9 @@ void main() {
   }
 
   group('EmbeddedCodeViewer Template Generation Tests', () {
-    test('generateTemplateCode produces valid Flutter code with Scaffold, AppBar and AppColors', () {
+    test(
+        'generateTemplateCode produces valid Flutter code with Scaffold, AppBar and AppColors',
+        () {
       const node = RouteNode(
         id: 'checkout',
         path: '/checkout',
@@ -51,14 +53,16 @@ void main() {
       expect(code, contains('class AppColors'));
       expect(code, contains('static const Color background'));
       expect(code, contains('static const Color primary'));
-      expect(code, contains('class CheckoutCartScreen extends StatelessWidget'));
+      expect(
+          code, contains('class CheckoutCartScreen extends StatelessWidget'));
       expect(code, contains('Scaffold('));
       expect(code, contains('AppBar('));
       expect(code, contains('Checkout & Cart'));
       expect(code, contains('/checkout'));
     });
 
-    test('saveCodeToDisk writes file to disk creating parent directories', () async {
+    test('saveCodeToDisk writes file to disk creating parent directories',
+        () async {
       const node = RouteNode(
         id: 'billing',
         path: '/billing',
@@ -78,12 +82,14 @@ void main() {
 
       expect(file.existsSync(), isTrue);
       expect(file.readAsStringSync(), sampleCode);
-      expect(p.normalize(file.path), p.normalize(p.join(tempDir.path, node.filePath)));
+      expect(p.normalize(file.path),
+          p.normalize(p.join(tempDir.path, node.filePath)));
     });
   });
 
   group('EmbeddedCodeViewer Widget Tests', () {
-    testWidgets('Loads template code when file does not exist on disk', (tester) async {
+    testWidgets('Loads template code when file does not exist on disk',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -120,7 +126,10 @@ void main() {
       await pumpViewer(tester);
 
       // Top bar elements
-      expect(find.text('lib/features/dashboard/presentation/dashboard_screen.dart'), findsOneWidget);
+      expect(
+          find.text(
+              'lib/features/dashboard/presentation/dashboard_screen.dart'),
+          findsOneWidget);
       expect(find.byIcon(Icons.flutter_dash), findsOneWidget);
       expect(find.text('Template'), findsOneWidget);
       expect(find.text('Save to Disk'), findsOneWidget);
@@ -130,11 +139,14 @@ void main() {
       expect(find.text('1'), findsWidgets);
 
       // Code editor text contains template code
-      expect(find.textContaining('class DashboardScreen extends StatelessWidget'), findsOneWidget);
+      expect(
+          find.textContaining('class DashboardScreen extends StatelessWidget'),
+          findsOneWidget);
       expect(find.textContaining('AppColors'), findsWidgets);
     });
 
-    testWidgets('Loads existing file content when file exists on disk', (tester) async {
+    testWidgets('Loads existing file content when file exists on disk',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -143,7 +155,8 @@ void main() {
       const filePath = 'lib/features/home/presentation/home_screen.dart';
       final physicalFile = File(p.join(tempDir.path, filePath));
       physicalFile.parent.createSync(recursive: true);
-      physicalFile.writeAsStringSync('// Custom Home Screen Content\nclass MyExistingHomeScreen {}');
+      physicalFile.writeAsStringSync(
+          '// Custom Home Screen Content\nclass MyExistingHomeScreen {}');
 
       const node = RouteNode(
         id: 'home',
@@ -176,20 +189,24 @@ void main() {
       await pumpViewer(tester);
 
       // Shows existing file content
-      expect(find.textContaining('// Custom Home Screen Content'), findsOneWidget);
+      expect(
+          find.textContaining('// Custom Home Screen Content'), findsOneWidget);
       expect(find.textContaining('class MyExistingHomeScreen'), findsOneWidget);
       // "Template" badge should not be present
       expect(find.text('Template'), findsNothing);
     });
 
-    testWidgets('Salvar no Disco button triggers onSave callback and shows SnackBar', (tester) async {
+    testWidgets(
+        'Salvar no Disco button triggers onSave callback and shows SnackBar',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
       String? savedCode;
-      const filePath = 'lib/features/settings/presentation/settings_screen.dart';
+      const filePath =
+          'lib/features/settings/presentation/settings_screen.dart';
       const node = RouteNode(
         id: 'settings',
         path: '/settings',
@@ -231,11 +248,13 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
 
       expect(savedCode, isNotNull);
-      expect(savedCode, contains('class SettingsScreen extends StatelessWidget'));
+      expect(
+          savedCode, contains('class SettingsScreen extends StatelessWidget'));
       expect(find.textContaining('File saved successfully'), findsOneWidget);
     });
 
-    testWidgets('Copiar Código copies code to Clipboard and shows SnackBar', (tester) async {
+    testWidgets('Copiar Código copies code to Clipboard and shows SnackBar',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -293,11 +312,14 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
 
       expect(clipboardText, isNotNull);
-      expect(clipboardText, contains('class ProfileScreen extends StatelessWidget'));
+      expect(clipboardText,
+          contains('class ProfileScreen extends StatelessWidget'));
       expect(find.text('Code copied to clipboard!'), findsOneWidget);
     });
 
-    testWidgets('Expandir / Recolher button toggles and triggers onToggleExpand', (tester) async {
+    testWidgets(
+        'Expandir / Recolher button toggles and triggers onToggleExpand',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -357,7 +379,8 @@ void main() {
       expect(find.byIcon(Icons.fullscreen_exit_rounded), findsOneWidget);
     });
 
-    testWidgets('Expand button is omitted when onToggleExpand is null', (tester) async {
+    testWidgets('Expand button is omitted when onToggleExpand is null',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -500,7 +523,8 @@ void main() {
       expect(find.text('GoRouter Route Path'), findsOneWidget);
     });
 
-    testWidgets('Opens 750px wide code dialog via fullscreen modal button and dismisses it',
+    testWidgets(
+        'Opens 750px wide code dialog via fullscreen modal button and dismisses it',
         (tester) async {
       tester.view.physicalSize = const Size(1920, 1080);
       tester.view.devicePixelRatio = 1.0;
@@ -537,7 +561,8 @@ void main() {
       final dialogSizedBox = tester.widget<SizedBox>(
         find.descendant(
           of: find.byType(Dialog),
-          matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == 750.0),
+          matching:
+              find.byWidgetPredicate((w) => w is SizedBox && w.width == 750.0),
         ),
       );
       expect(dialogSizedBox.width, 750.0);
@@ -553,7 +578,8 @@ void main() {
       expect(find.byType(Dialog), findsNothing);
     });
 
-    testWidgets('AppStudioScreen.showFullscreenCodeModal directly opens 750px wide dialog',
+    testWidgets(
+        'AppStudioScreen.showFullscreenCodeModal directly opens 750px wide dialog',
         (tester) async {
       tester.view.physicalSize = const Size(1920, 1080);
       tester.view.devicePixelRatio = 1.0;
@@ -600,11 +626,14 @@ void main() {
       final modalBox = tester.widget<SizedBox>(
         find.descendant(
           of: find.byType(Dialog),
-          matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == 750.0),
+          matching:
+              find.byWidgetPredicate((w) => w is SizedBox && w.width == 750.0),
         ),
       );
       expect(modalBox.width, 750.0);
-      expect(find.text('lib/features/settings/presentation/settings_screen.dart'), findsOneWidget);
+      expect(
+          find.text('lib/features/settings/presentation/settings_screen.dart'),
+          findsOneWidget);
 
       // Dismiss dialog
       await tester.tap(find.text('Collapse'));

@@ -49,7 +49,8 @@ class AppStudioScreen extends ConsumerStatefulWidget {
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.border),
           ),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: SizedBox(
             width: 750,
             height: 650,
@@ -79,7 +80,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       TransformationController();
   int _inspectorTabIndex = 0; // 0: Route Details, 1: View Dart Code
   int _lastTabIndex = 0;
-  final ValueNotifier<bool> _isDraggingNodeNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _isDraggingNodeNotifier =
+      ValueNotifier<bool>(false);
   final ValueNotifier<NodeDragOverride?> _dragOverrideNotifier =
       ValueNotifier<NodeDragOverride?>(null);
   bool _isRescanningRoutes = false;
@@ -222,8 +224,10 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     }
 
     const padding = 60.0;
-    final availableWidth = (_lastCanvasViewportSize.width - padding * 2).clamp(100.0, 10000.0);
-    final availableHeight = (_lastCanvasViewportSize.height - padding * 2).clamp(100.0, 10000.0);
+    final availableWidth =
+        (_lastCanvasViewportSize.width - padding * 2).clamp(100.0, 10000.0);
+    final availableHeight =
+        (_lastCanvasViewportSize.height - padding * 2).clamp(100.0, 10000.0);
 
     final scaleX = availableWidth / contentWidth;
     final scaleY = availableHeight / contentHeight;
@@ -236,8 +240,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     final ty = (_lastCanvasViewportSize.height / 2) - (centerY * targetScale);
 
     final matrix = Matrix4.identity()
-      ..translate(tx, ty)
-      ..scale(targetScale, targetScale);
+      ..translateByDouble(tx, ty, 0, 1)
+      ..scaleByDouble(targetScale, targetScale, targetScale, 1);
 
     _transformationController.value = matrix;
   }
@@ -300,9 +304,9 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if ((ratio - 1.0).abs() < 0.0001) return;
     final focal = _resolveZoomFocalPoint();
     final next = Matrix4.identity()
-      ..translate(focal.dx, focal.dy)
-      ..scale(ratio, ratio)
-      ..translate(-focal.dx, -focal.dy)
+      ..translateByDouble(focal.dx, focal.dy, 0, 1)
+      ..scaleByDouble(ratio, ratio, ratio, 1)
+      ..translateByDouble(-focal.dx, -focal.dy, 0, 1)
       ..multiply(current);
     _transformationController.value = next;
   }
@@ -322,7 +326,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (kIsWeb) {
       AppToast.info(
         context,
-        tr('O reescaneamento de arquivos locais está disponível no app desktop.', 'Rescanning local files is available in the desktop app.'),
+        tr('O reescaneamento de arquivos locais está disponível no app desktop.',
+            'Rescanning local files is available in the desktop app.'),
       );
       return;
     }
@@ -331,7 +336,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (!pubspecFile.existsSync()) {
       AppToast.warning(
         context,
-        tr('Projeto não encontrado no disco para reescanear rotas.', 'Project not found on disk to rescan routes.'),
+        tr('Projeto não encontrado no disco para reescanear rotas.',
+            'Project not found on disk to rescan routes.'),
       );
       return;
     }
@@ -349,13 +355,15 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       final count = result.routeNodes.length;
       AppToast.success(
         context,
-        tr('$count ${count == 1 ? 'tela/rota detectada' : 'telas/rotas detectadas'} em ${result.project.name}.', '$count ${count == 1 ? 'screen/route detected' : 'screens/routes detected'} in ${result.project.name}.'),
+        tr('$count ${count == 1 ? 'tela/rota detectada' : 'telas/rotas detectadas'} em ${result.project.name}.',
+            '$count ${count == 1 ? 'screen/route detected' : 'screens/routes detected'} in ${result.project.name}.'),
       );
     } catch (e) {
       if (!mounted) return;
       AppToast.error(
         context,
-        tr('Falha ao reescanear rotas do projeto: $e', 'Failed to rescan project routes: $e'),
+        tr('Falha ao reescanear rotas do projeto: $e',
+            'Failed to rescan project routes: $e'),
       );
     } finally {
       if (mounted) {
@@ -368,7 +376,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (kIsWeb) {
       AppToast.info(
         context,
-        tr('Abra no seu terminal local: code "${widget.project.path}"', 'Open in your local terminal: code "${widget.project.path}"'),
+        tr('Abra no seu terminal local: code "${widget.project.path}"',
+            'Open in your local terminal: code "${widget.project.path}"'),
       );
       return;
     }
@@ -376,7 +385,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       await Process.run('code', [widget.project.path], runInShell: true);
     } catch (e) {
       if (mounted) {
-        AppToast.error(context, tr('Erro ao abrir VS Code: $e', 'Error opening VS Code: $e'));
+        AppToast.error(context,
+            tr('Erro ao abrir VS Code: $e', 'Error opening VS Code: $e'));
       }
     }
   }
@@ -385,7 +395,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     if (kIsWeb) return;
     try {
       if (Platform.isWindows) {
-        await Process.run('explorer', [widget.project.path.replaceAll('/', '\\')]);
+        await Process.run(
+            'explorer', [widget.project.path.replaceAll('/', '\\')]);
       }
     } catch (_) {}
   }
@@ -418,7 +429,9 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       final isNowActive = next.isActiveSession;
 
       if (!wasActive && isNowActive) {
-        ref.read(terminalProvider.notifier).setProjectDirectory(widget.project.path);
+        ref
+            .read(terminalProvider.notifier)
+            .setProjectDirectory(widget.project.path);
         ref.read(terminalProvider.notifier).focusDebugTab();
         setState(() {
           _showAndroidConsole = true;
@@ -506,7 +519,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
     );
   }
 
-  Widget _buildProjectHeader(StudioState studio, StudioNotifier studioNotifier) {
+  Widget _buildProjectHeader(
+      StudioState studio, StudioNotifier studioNotifier) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
@@ -566,270 +580,270 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           // scrollable bar so neither section gets starved by a 50/50 Flex split.
           Expanded(
             child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildStudioViewSwitcher(),
-                    const SizedBox(width: 8),
-                    AndroidDebugToolbarControls(
-                      projectPath: widget.project.path,
-                      isConsoleOpen: _showAndroidConsole,
-                      onToggleConsole: () => setState(
-                        () => _showAndroidConsole = !_showAndroidConsole,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    OutlinedButton.icon(
-                      key: const ValueKey('collapse_all_button'),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        backgroundColor: AppColors.surface,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: () {
-                        final allCollapsed = studio.nodes.isNotEmpty &&
-                            studio.nodes.every((n) => n.isCollapsed);
-                        studioNotifier.setAllNodesCollapsed(!allCollapsed);
-                      },
-                      icon: Icon(
-                        studio.nodes.isNotEmpty &&
-                                studio.nodes.every((n) => n.isCollapsed)
-                            ? Icons.unfold_more_rounded
-                            : Icons.unfold_less_rounded,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      label: Text(
-                        studio.nodes.isNotEmpty &&
-                                studio.nodes.every((n) => n.isCollapsed)
-                            ? tr('Expandir Tudo', 'Expand All')
-                            : tr('Recolher Tudo', 'Collapse All'),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    OutlinedButton.icon(
-                      key: const ValueKey('toolbar_fit_view_button'),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        backgroundColor: AppColors.surface,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: () => _fitView(studio.nodes),
-                      icon: const Icon(
-                        Icons.fit_screen_rounded,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      label: Text(
-                        tr('Ajustar à Tela', 'Fit View'),
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-
-                    // Toggle Diagram Collapse Button (Full width expansion for Inspector / Code)
-                    OutlinedButton.icon(
-                      key: const ValueKey('toggle_diagram_collapse_button'),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: _isDiagramCollapsed
-                              ? AppColors.primary
-                              : AppColors.border,
-                        ),
-                        backgroundColor: _isDiagramCollapsed
-                            ? AppColors.primary.withValues(alpha: 0.12)
-                            : AppColors.surface,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isDiagramCollapsed = !_isDiagramCollapsed;
-                          if (_isDiagramCollapsed &&
-                              studio.selectedNodeId == null &&
-                              studio.nodes.isNotEmpty) {
-                            studioNotifier.selectNode(studio.nodes.first.id);
-                            _inspectorTabIndex = 1;
-                          }
-                        });
-                      },
-                      icon: Icon(
-                        _isDiagramCollapsed
-                            ? Icons.arrow_right_rounded
-                            : Icons.arrow_left_rounded,
-                        size: 12,
-                        color: _isDiagramCollapsed
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
-                      ),
-                      label: Text(
-                        _isDiagramCollapsed
-                            ? tr('▶ Mostrar Diagrama', '▶ Show Diagram')
-                            : tr('◀ Recolher Diagrama', '◀ Collapse Diagram'),
-                        style: TextStyle(
-                          color: _isDiagramCollapsed
-                              ? AppColors.primary
-                              : AppColors.textPrimary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Tooltip(
-                      message: tr('Reescanear telas e rotas do projeto em disco', 'Rescan project screens and routes on disk'),
-                      child: InkWell(
-                        key: const ValueKey('studio_rescan_routes_button'),
-                        onTap:
-                            _isRescanningRoutes ? null : _rescanProjectRoutes,
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.all(4.5),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: _isRescanningRoutes
-                              ? const SizedBox(
-                                  width: 12,
-                                  height: 12,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 1.6,
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.refresh_rounded,
-                                  size: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        backgroundColor: AppColors.surface,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: _openDirectory,
-                      icon: const Icon(
-                        Icons.folder_open_rounded,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      label: Text(
-                        tr('Pasta', 'Folder'),
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 9.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 3,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: _openVsCode,
-                      icon: const Icon(Icons.code_rounded, size: 12),
-                      label: Text(
-                        tr('Abrir no VS Code', 'Open VS Code'),
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.secondary),
-                        backgroundColor: AppColors.surface,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 3,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      onPressed: () => PublishTemplateDialog.show(
-                        context,
-                        projectPath: widget.project.path,
-                      ),
-                      icon: const Icon(
-                        Icons.verified_user_outlined,
-                        size: 12,
-                        color: AppColors.secondary,
-                      ),
-                      label: Text(
-                        tr('Publicar', 'Publish'),
-                        style: TextStyle(
-                          color: AppColors.secondary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                      ],
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildStudioViewSwitcher(),
+                  const SizedBox(width: 8),
+                  AndroidDebugToolbarControls(
+                    projectPath: widget.project.path,
+                    isConsoleOpen: _showAndroidConsole,
+                    onToggleConsole: () => setState(
+                      () => _showAndroidConsole = !_showAndroidConsole,
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(width: 4),
+                  OutlinedButton.icon(
+                    key: const ValueKey('collapse_all_button'),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.surface,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: () {
+                      final allCollapsed = studio.nodes.isNotEmpty &&
+                          studio.nodes.every((n) => n.isCollapsed);
+                      studioNotifier.setAllNodesCollapsed(!allCollapsed);
+                    },
+                    icon: Icon(
+                      studio.nodes.isNotEmpty &&
+                              studio.nodes.every((n) => n.isCollapsed)
+                          ? Icons.unfold_more_rounded
+                          : Icons.unfold_less_rounded,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                    label: Text(
+                      studio.nodes.isNotEmpty &&
+                              studio.nodes.every((n) => n.isCollapsed)
+                          ? tr('Expandir Tudo', 'Expand All')
+                          : tr('Recolher Tudo', 'Collapse All'),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  OutlinedButton.icon(
+                    key: const ValueKey('toolbar_fit_view_button'),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.surface,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: () => _fitView(studio.nodes),
+                    icon: const Icon(
+                      Icons.fit_screen_rounded,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                    label: Text(
+                      tr('Ajustar à Tela', 'Fit View'),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+
+                  // Toggle Diagram Collapse Button (Full width expansion for Inspector / Code)
+                  OutlinedButton.icon(
+                    key: const ValueKey('toggle_diagram_collapse_button'),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: _isDiagramCollapsed
+                            ? AppColors.primary
+                            : AppColors.border,
+                      ),
+                      backgroundColor: _isDiagramCollapsed
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppColors.surface,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isDiagramCollapsed = !_isDiagramCollapsed;
+                        if (_isDiagramCollapsed &&
+                            studio.selectedNodeId == null &&
+                            studio.nodes.isNotEmpty) {
+                          studioNotifier.selectNode(studio.nodes.first.id);
+                          _inspectorTabIndex = 1;
+                        }
+                      });
+                    },
+                    icon: Icon(
+                      _isDiagramCollapsed
+                          ? Icons.arrow_right_rounded
+                          : Icons.arrow_left_rounded,
+                      size: 12,
+                      color: _isDiagramCollapsed
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                    label: Text(
+                      _isDiagramCollapsed
+                          ? tr('▶ Mostrar Diagrama', '▶ Show Diagram')
+                          : tr('◀ Recolher Diagrama', '◀ Collapse Diagram'),
+                      style: TextStyle(
+                        color: _isDiagramCollapsed
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Tooltip(
+                    message: tr('Reescanear telas e rotas do projeto em disco',
+                        'Rescan project screens and routes on disk'),
+                    child: InkWell(
+                      key: const ValueKey('studio_rescan_routes_button'),
+                      onTap: _isRescanningRoutes ? null : _rescanProjectRoutes,
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        padding: const EdgeInsets.all(4.5),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: _isRescanningRoutes
+                            ? const SizedBox(
+                                width: 12,
+                                height: 12,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.6,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.refresh_rounded,
+                                size: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.surface,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: _openDirectory,
+                    icon: const Icon(
+                      Icons.folder_open_rounded,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                    label: Text(
+                      tr('Pasta', 'Folder'),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 9.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: _openVsCode,
+                    icon: const Icon(Icons.code_rounded, size: 12),
+                    label: Text(
+                      tr('Abrir no VS Code', 'Open VS Code'),
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.secondary),
+                      backgroundColor: AppColors.surface,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 3,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: () => PublishTemplateDialog.show(
+                      context,
+                      projectPath: widget.project.path,
+                    ),
+                    icon: const Icon(
+                      Icons.verified_user_outlined,
+                      size: 12,
+                      color: AppColors.secondary,
+                    ),
+                    label: Text(
+                      tr('Publicar', 'Publish'),
+                      style: const TextStyle(
+                        color: AppColors.secondary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        );
+        ],
+      ),
+    );
   }
 
   Widget _buildStudioViewSwitcher() {
@@ -979,7 +993,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           ),
           const SizedBox(width: 6),
           Text(
-            tr('No celular${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:', 'On phone${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:'),
+            tr('No celular${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:',
+                'On phone${deviceName != null && deviceName.isNotEmpty ? " ($deviceName)" : ""}:'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
@@ -1043,7 +1058,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               icon: const Icon(Icons.my_location_rounded, size: 12),
               label: Text(
                 tr('Ir para tela', 'Go to screen'),
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                    fontSize: 10.5, fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(width: 6),
@@ -1068,7 +1084,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               ),
               label: Text(
                 tr('Ver código', 'View code'),
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                    fontSize: 10.5, fontWeight: FontWeight.w600),
               ),
             ),
           ] else if (isAlreadySelected) ...[
@@ -1085,15 +1102,16 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.check_circle_outline_rounded,
                     size: 12,
                     color: AppColors.success,
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text(
-                    tr('Você está vendo esta tela', 'You are viewing this screen'),
-                    style: TextStyle(
+                    tr('Você está vendo esta tela',
+                        'You are viewing this screen'),
+                    style: const TextStyle(
                       color: AppColors.success,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
@@ -1104,8 +1122,9 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
             ),
           ] else ...[
             Text(
-              tr('Sugestão ao vivo (tela não mapeada no diagrama)', 'Live suggestion (screen not mapped in the diagram)'),
-              style: TextStyle(
+              tr('Sugestão ao vivo (tela não mapeada no diagrama)',
+                  'Live suggestion (screen not mapped in the diagram)'),
+              style: const TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 10,
               ),
@@ -1113,7 +1132,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           ],
           const SizedBox(width: 6),
           Tooltip(
-            message: tr('Atualizar tela detectada no aparelho', 'Refresh screen detected on device'),
+            message: tr('Atualizar tela detectada no aparelho',
+                'Refresh screen detected on device'),
             child: InkWell(
               key: const ValueKey('refresh_live_device_screen_button'),
               onTap: () => ref
@@ -1172,10 +1192,10 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
         final isNarrowCanvas = canvasWidth < 480;
         final safeCanvasWidth =
             canvasWidth.isFinite && canvasWidth > 0 ? canvasWidth : 1200.0;
-        final safeCanvasHeight = constraints.maxHeight.isFinite &&
-                constraints.maxHeight > 0
-            ? constraints.maxHeight
-            : 800.0;
+        final safeCanvasHeight =
+            constraints.maxHeight.isFinite && constraints.maxHeight > 0
+                ? constraints.maxHeight
+                : 800.0;
         _lastCanvasViewportSize = Size(safeCanvasWidth, safeCanvasHeight);
 
         final showCanvas = !_isDiagramCollapsed || selectedNode == null;
@@ -1231,12 +1251,15 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                                 // and GPU-translated during drag with zero layout/rebuild churn).
                                 ...studio.nodes.map((node) {
                                   final cachedCard = RepaintBoundary(
-                                    key: ValueKey('node_card_boundary_${node.id}'),
+                                    key: ValueKey(
+                                        'node_card_boundary_${node.id}'),
                                     child: RouteNodeCard(
                                       key: ValueKey('node_card_${node.id}'),
                                       node: node,
-                                      isSelected: node.id == studio.selectedNodeId,
-                                      isLiveOnDevice: node.id == liveDeviceNodeId,
+                                      isSelected:
+                                          node.id == studio.selectedNodeId,
+                                      isLiveOnDevice:
+                                          node.id == liveDeviceNodeId,
                                       onTap: () => notifier.selectNode(node.id),
                                       onToggleCollapse: () =>
                                           notifier.toggleNodeCollapse(node.id),
@@ -1250,7 +1273,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                                     key: ValueKey('node_pos_${node.id}'),
                                     left: node.position.dx,
                                     top: node.position.dy,
-                                    child: ValueListenableBuilder<NodeDragOverride?>(
+                                    child: ValueListenableBuilder<
+                                        NodeDragOverride?>(
                                       valueListenable: _dragOverrideNotifier,
                                       child: cachedCard,
                                       builder: (context, override, child) {
@@ -1289,155 +1313,167 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                         ),
                       ),
 
-                  // Floating Canvas Controls & AI Generator Trigger
-                  Positioned(
-                    top: 16,
-                    left: 16,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            tooltip: tr('Aumentar Zoom', 'Zoom In'),
-                            icon: const Icon(Icons.add_rounded, size: 16),
-                            color: AppColors.textPrimary,
-                            onPressed: _zoomIn,
+                      // Floating Canvas Controls & AI Generator Trigger
+                      Positioned(
+                        top: 16,
+                        left: 16,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.border),
                           ),
-                          ValueListenableBuilder<Matrix4>(
-                            valueListenable: _transformationController,
-                            builder: (context, matrix, _) {
-                              final pct = (matrix
-                                          .getMaxScaleOnAxis()
-                                          .clamp(0.1, 2.5) *
-                                      100)
-                                  .round();
-                              return Tooltip(
-                                message: tr('Resetar zoom para 100%', 'Reset zoom to 100%'),
-                                child: InkWell(
-                                  key: const ValueKey(
-                                    'canvas_zoom_percent_button',
-                                  ),
-                                  onTap: _resetZoom,
-                                  borderRadius: BorderRadius.circular(5),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                      vertical: 4,
-                                    ),
-                                    child: Text(
-                                      '$pct%',
-                                      style: const TextStyle(
-                                        fontFamily: 'monospace',
-                                        color: AppColors.textSecondary,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: tr('Aumentar Zoom', 'Zoom In'),
+                                icon: const Icon(Icons.add_rounded, size: 16),
+                                color: AppColors.textPrimary,
+                                onPressed: _zoomIn,
+                              ),
+                              ValueListenableBuilder<Matrix4>(
+                                valueListenable: _transformationController,
+                                builder: (context, matrix, _) {
+                                  final pct = (matrix
+                                              .getMaxScaleOnAxis()
+                                              .clamp(0.1, 2.5) *
+                                          100)
+                                      .round();
+                                  return Tooltip(
+                                    message: tr('Resetar zoom para 100%',
+                                        'Reset zoom to 100%'),
+                                    child: InkWell(
+                                      key: const ValueKey(
+                                        'canvas_zoom_percent_button',
+                                      ),
+                                      onTap: _resetZoom,
+                                      borderRadius: BorderRadius.circular(5),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 4,
+                                        ),
+                                        child: Text(
+                                          '$pct%',
+                                          style: const TextStyle(
+                                            fontFamily: 'monospace',
+                                            color: AppColors.textSecondary,
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                  );
+                                },
+                              ),
+                              IconButton(
+                                tooltip: tr('Diminuir Zoom', 'Zoom Out'),
+                                icon:
+                                    const Icon(Icons.remove_rounded, size: 16),
+                                color: AppColors.textPrimary,
+                                onPressed: _zoomOut,
+                              ),
+                              IconButton(
+                                key: const ValueKey('fit_view_button'),
+                                tooltip: tr('Centralizar/Ajustar à Tela',
+                                    'Center/Fit View'),
+                                icon: const Icon(
+                                    Icons.center_focus_strong_rounded,
+                                    size: 16),
+                                color: AppColors.textPrimary,
+                                onPressed: () => _fitView(studio.nodes),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 1,
+                                height: 20,
+                                color: AppColors.border,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                tr('${studio.nodes.length} Rotas Mapeadas',
+                                    '${studio.nodes.length} Routes Mapped'),
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              );
-                            },
-                          ),
-                          IconButton(
-                            tooltip: tr('Diminuir Zoom', 'Zoom Out'),
-                            icon: const Icon(Icons.remove_rounded, size: 16),
-                            color: AppColors.textPrimary,
-                            onPressed: _zoomOut,
-                          ),
-                          IconButton(
-                            key: const ValueKey('fit_view_button'),
-                            tooltip: tr('Centralizar/Ajustar à Tela', 'Center/Fit View'),
-                            icon: const Icon(Icons.center_focus_strong_rounded, size: 16),
-                            color: AppColors.textPrimary,
-                            onPressed: () => _fitView(studio.nodes),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 1,
-                            height: 20,
-                            color: AppColors.border,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            tr('${studio.nodes.length} Rotas Mapeadas', '${studio.nodes.length} Routes Mapped'),
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 1,
-                            height: 20,
-                            color: AppColors.border,
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            key: const ValueKey('canvas_collapse_diagram_button'),
-                            tooltip: tr('Recolher Diagrama', 'Collapse Diagram'),
-                            icon: const Icon(Icons.arrow_left_rounded, size: 16),
-                            color: AppColors.textPrimary,
-                            onPressed: () {
-                              setState(() {
-                                _isDiagramCollapsed = true;
-                                if (studio.selectedNodeId == null &&
-                                    studio.nodes.isNotEmpty) {
-                                  notifier.selectNode(studio.nodes.first.id);
-                                  _inspectorTabIndex = 1;
-                                }
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Action Button: AI Screen Gen (Repositions dynamically when canvas is narrow)
-                  Positioned(
-                    top: isNarrowCanvas ? 72 : 16,
-                    right: isNarrowCanvas ? null : 16,
-                    left: isNarrowCanvas ? 16 : null,
-                    child: Row(
-                      children: [
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.secondary,
-                            foregroundColor: AppColors.background,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () => AiScreenGeneratorDialog.show(
-                            context,
-                            widget.project,
-                          ),
-                          icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                          label: Text(
-                            tr('Gerar Tela com IA', 'Generate Screen with AI'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 1,
+                                height: 20,
+                                color: AppColors.border,
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                key: const ValueKey(
+                                    'canvas_collapse_diagram_button'),
+                                tooltip:
+                                    tr('Recolher Diagrama', 'Collapse Diagram'),
+                                icon: const Icon(Icons.arrow_left_rounded,
+                                    size: 16),
+                                color: AppColors.textPrimary,
+                                onPressed: () {
+                                  setState(() {
+                                    _isDiagramCollapsed = true;
+                                    if (studio.selectedNodeId == null &&
+                                        studio.nodes.isNotEmpty) {
+                                      notifier
+                                          .selectNode(studio.nodes.first.id);
+                                      _inspectorTabIndex = 1;
+                                    }
+                                  });
+                                },
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+
+                      // Action Button: AI Screen Gen (Repositions dynamically when canvas is narrow)
+                      Positioned(
+                        top: isNarrowCanvas ? 72 : 16,
+                        right: isNarrowCanvas ? null : 16,
+                        left: isNarrowCanvas ? 16 : null,
+                        child: Row(
+                          children: [
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.secondary,
+                                foregroundColor: AppColors.background,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed: () => AiScreenGeneratorDialog.show(
+                                context,
+                                widget.project,
+                              ),
+                              icon: const Icon(Icons.auto_awesome_rounded,
+                                  size: 15),
+                              label: Text(
+                                tr('Gerar Tela com IA',
+                                    'Generate Screen with AI'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
 
             // Node Inspector Sidebar (When a node is selected)
             if (selectedNode != null)
@@ -1515,17 +1551,21 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                     key: const ValueKey('inspector_show_diagram_button'),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.primary),
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      backgroundColor:
+                          AppColors.primary.withValues(alpha: 0.12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
-                    onPressed: () => setState(() => _isDiagramCollapsed = false),
-                    icon: const Icon(Icons.arrow_right_rounded, size: 14, color: AppColors.primary),
+                    onPressed: () =>
+                        setState(() => _isDiagramCollapsed = false),
+                    icon: const Icon(Icons.arrow_right_rounded,
+                        size: 14, color: AppColors.primary),
                     label: Text(
                       tr('▶ Mostrar Diagrama', '▶ Show Diagram'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -1649,7 +1689,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           // Route Path
           Text(
             tr('Caminho da Rota GoRouter', 'GoRouter Route Path'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 10,
               fontWeight: FontWeight.bold,
@@ -1681,7 +1721,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
           // File Path
           Text(
             tr('Arquivo de Código-Fonte', 'Source Code File'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 10,
               fontWeight: FontWeight.bold,
@@ -1706,11 +1746,14 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               Icon(
                 node.isProtected ? Icons.lock_rounded : Icons.lock_open_rounded,
                 size: 14,
-                color: node.isProtected ? AppColors.primary : AppColors.textMuted,
+                color:
+                    node.isProtected ? AppColors.primary : AppColors.textMuted,
               ),
               const SizedBox(width: 6),
               Text(
-                node.isProtected ? tr('Protegida por Auth Guard', 'Protected by Auth Guard') : tr('Rota Pública', 'Public Route'),
+                node.isProtected
+                    ? tr('Protegida por Auth Guard', 'Protected by Auth Guard')
+                    : tr('Rota Pública', 'Public Route'),
                 style: TextStyle(
                   color: node.isProtected
                       ? AppColors.textPrimary
@@ -1754,7 +1797,8 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
               icon: const Icon(Icons.code_rounded, size: 14),
               label: Text(
                 tr('Abrir Arquivo no VS Code', 'Open File in VS Code'),
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 11),
+                style:
+                    const TextStyle(color: AppColors.textPrimary, fontSize: 11),
               ),
             ),
           ),
@@ -1768,8 +1812,9 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
                 ),
                 onPressed: () => notifier.removeNode(node.id),
                 icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                label: Text(tr('Remover Rota do Grafo', 'Remove Route from Graph'),
-                    style: TextStyle(fontSize: 11)),
+                label: Text(
+                    tr('Remover Rota do Grafo', 'Remove Route from Graph'),
+                    style: const TextStyle(fontSize: 11)),
               ),
             ),
           const SizedBox(height: 16),
@@ -1811,7 +1856,7 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
             ),
             label: Text(
               tr('Abrir em Modal de Tela Cheia', 'Open in Fullscreen Modal'),
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -1822,5 +1867,4 @@ class _AppStudioScreenState extends ConsumerState<AppStudioScreen>
       ],
     );
   }
-
 }

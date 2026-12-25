@@ -102,7 +102,8 @@ class CheckoutScreen extends StatelessWidget {
       expect(emittedCode, isNotNull);
       expect(emittedCode!.contains('Order Checkout'), isTrue);
       expect(
-        emittedCode!.contains('class OrderCheckoutScreen extends StatelessWidget'),
+        emittedCode!
+            .contains('class OrderCheckoutScreen extends StatelessWidget'),
         isTrue,
       );
 
@@ -151,9 +152,12 @@ class CheckoutScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(find.byType(EmbeddedCodeViewer), findsOneWidget);
-      expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
-      expect(find.byKey(const ValueKey('toggle_live_preview_button')), findsNothing);
-      expect(find.byKey(const ValueKey('inspector_toggle_preview_button')), findsNothing);
+      expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('toggle_live_preview_button')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('inspector_toggle_preview_button')),
+          findsNothing);
       expect(find.text('Hide Preview'), findsNothing);
       expect(find.text('📱 Live Preview'), findsNothing);
       expect(find.text('Live Screen Preview'), findsNothing);
@@ -225,7 +229,8 @@ class CheckoutScreen extends StatelessWidget {
       // 5. Flowchart canvas is restored!
       expect(find.byType(InteractiveViewer), findsOneWidget);
       expect(find.text('◀ Collapse Diagram'), findsOneWidget);
-      expect(find.byKey(const ValueKey('inspector_show_diagram_button')), findsNothing);
+      expect(find.byKey(const ValueKey('inspector_show_diagram_button')),
+          findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -300,13 +305,16 @@ class CheckoutScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       expect(find.byType(EmbeddedCodeViewer), findsOneWidget);
-      expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
+      expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+          findsNothing);
 
       // Collapse diagram to 100% width: verify zero overflow
-      await tester.tap(find.byKey(const ValueKey('toggle_diagram_collapse_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('toggle_diagram_collapse_button')));
       await tester.pumpAndSettle();
 
-      final box = tester.renderObject<RenderBox>(find.byType(EmbeddedCodeViewer));
+      final box =
+          tester.renderObject<RenderBox>(find.byType(EmbeddedCodeViewer));
       expect(box.size.width, greaterThan(1000.0));
       expect(tester.takeException(), isNull);
     });

@@ -140,17 +140,20 @@ enum BillingGateway {
   both(
     id: 'both',
     label: 'Asaas + Stripe',
-    description: 'Interface plugável com webhooks para Asaas (Pix/Boleto BR) e Stripe (Global).',
+    description:
+        'Interface plugável com webhooks para Asaas (Pix/Boleto BR) e Stripe (Global).',
   ),
   asaas(
     id: 'asaas',
     label: 'Asaas (Brasil • Pix)',
-    description: 'Focado em assinaturas BR com Pix, boleto e cartão via webhook Asaas.',
+    description:
+        'Focado em assinaturas BR com Pix, boleto e cartão via webhook Asaas.',
   ),
   stripe(
     id: 'stripe',
     label: 'Stripe (Global)',
-    description: 'Assinaturas recorrentes com Checkout Sessions e assinatura HMAC Stripe.',
+    description:
+        'Assinaturas recorrentes com Checkout Sessions e assinatura HMAC Stripe.',
   );
 
   final String id;
@@ -229,8 +232,9 @@ class FirebaseBlueprintConfig {
 
   /// Returns a safe alphanumeric/underscore/hyphen tenant identifier.
   String resolvedTenantId(String fallbackProjectName) {
-    final candidate =
-        tenantId.trim().isNotEmpty ? tenantId.trim() : fallbackProjectName.trim();
+    final candidate = tenantId.trim().isNotEmpty
+        ? tenantId.trim()
+        : fallbackProjectName.trim();
     final sanitized = sanitizeSlug(candidate);
     return sanitized.isEmpty ? 'default_studio' : sanitized;
   }
@@ -308,8 +312,7 @@ class FirebaseBlueprintConfig {
       includeSuperAdmin: json['includeSuperAdmin'] is bool
           ? json['includeSuperAdmin'] as bool
           : true,
-      billingGateway:
-          BillingGateway.fromId(json['billingGateway']?.toString()),
+      billingGateway: BillingGateway.fromId(json['billingGateway']?.toString()),
     );
   }
 }
@@ -352,7 +355,8 @@ class NichePalette {
   });
 
   Color get primaryColor => parseHexColor(primary, const Color(0xFF9E6B5B));
-  Color get backgroundColor => parseHexColor(background, const Color(0xFFFAF6F2));
+  Color get backgroundColor =>
+      parseHexColor(background, const Color(0xFFFAF6F2));
   Color get inkColor => parseHexColor(ink, const Color(0xFF2B211E));
 
   /// Converts `#RRGGBB` into an 8-char uppercase ARGB hex literal (`FFRRGGBB`).
@@ -412,13 +416,16 @@ class NichePalette {
       Color.lerp(Colors.white, seed, 0.14) ?? seed,
     );
     final bgHex = colorToHex(
-      Color.lerp(const Color(0xFFFAF9F7), seed, 0.03) ?? const Color(0xFFFAF9F7),
+      Color.lerp(const Color(0xFFFAF9F7), seed, 0.03) ??
+          const Color(0xFFFAF9F7),
     );
     final surfaceWarmHex = colorToHex(
-      Color.lerp(const Color(0xFFF2EFEA), seed, 0.07) ?? const Color(0xFFF2EFEA),
+      Color.lerp(const Color(0xFFF2EFEA), seed, 0.07) ??
+          const Color(0xFFF2EFEA),
     );
     final borderHex = colorToHex(
-      Color.lerp(const Color(0xFFE4E0D9), seed, 0.10) ?? const Color(0xFFE4E0D9),
+      Color.lerp(const Color(0xFFE4E0D9), seed, 0.10) ??
+          const Color(0xFFE4E0D9),
     );
     final accentColor = hsl
         .withHue((hsl.hue + 38) % 360)
@@ -461,7 +468,8 @@ class NichePalette {
   }
 
   static String colorToHex(Color color) {
-    final argb = color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
+    final argb =
+        color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
     return '#${argb.substring(2)}';
   }
 
@@ -496,7 +504,8 @@ class NichePalette {
       primaryDark: normalizeHex(json['primaryDark'], fallback.primaryDark),
       primarySoft: normalizeHex(json['primarySoft'], fallback.primarySoft),
       secondary: normalizeHex(json['secondary'], fallback.secondary),
-      secondarySoft: normalizeHex(json['secondarySoft'], fallback.secondarySoft),
+      secondarySoft:
+          normalizeHex(json['secondarySoft'], fallback.secondarySoft),
       accent: normalizeHex(json['accent'], fallback.accent),
       accentSoft: normalizeHex(json['accentSoft'], fallback.accentSoft),
       ink: normalizeHex(json['ink'], fallback.ink),
@@ -599,8 +608,8 @@ class NicheBranding {
           _nonEmpty(json['defaultBusinessName'], fallback.defaultBusinessName),
       defaultOwnerName:
           _nonEmpty(json['defaultOwnerName'], fallback.defaultOwnerName),
-      defaultAssistantName:
-          _nonEmpty(json['defaultAssistantName'], fallback.defaultAssistantName),
+      defaultAssistantName: _nonEmpty(
+          json['defaultAssistantName'], fallback.defaultAssistantName),
       brandIcon: safeIcon,
       displayFont: _nonEmpty(json['displayFont'], fallback.displayFont),
       bodyFont: _nonEmpty(json['bodyFont'], fallback.bodyFont),
@@ -857,7 +866,8 @@ class NicheSeedCustomer {
       phone: _nonEmpty(json['phone'], '1199999000${index + 1}'),
       profileTag: _nonEmpty(json['profileTag'], fallbackProfileTag),
       criticalAlertText: (json['criticalAlertText'] ?? '').toString().trim(),
-      specialFlag: json['specialFlag'] is bool ? json['specialFlag'] as bool : false,
+      specialFlag:
+          json['specialFlag'] is bool ? json['specialFlag'] as bool : false,
       recordNotes: _nonEmpty(
         json['recordNotes'],
         'Cliente recorrente com ótima adesão às recomendações.',
@@ -934,16 +944,21 @@ class NichePack {
     String? assistantName,
   }) {
     final cleanDesc = nicheDescription.trim();
-    final label = cleanDesc.isEmpty ? 'Estúdio de Serviços' : _capitalize(cleanDesc);
+    final label =
+        cleanDesc.isEmpty ? 'Estúdio de Serviços' : _capitalize(cleanDesc);
     final lower = cleanDesc.toLowerCase();
 
     // Reuse the closest curated icon/palette when keywords match.
     var base = defaultPack;
     var icon = 'storefront_rounded';
-    if (lower.contains('tatu') || lower.contains('tattoo') || lower.contains('pierc')) {
+    if (lower.contains('tatu') ||
+        lower.contains('tattoo') ||
+        lower.contains('pierc')) {
       base = builtInPacks[1];
       icon = 'brush_rounded';
-    } else if (lower.contains('barb') || lower.contains('cabel') || lower.contains('sal')) {
+    } else if (lower.contains('barb') ||
+        lower.contains('cabel') ||
+        lower.contains('sal')) {
       base = builtInPacks[1];
       icon = 'content_cut_rounded';
     } else if (lower.contains('odont') ||
@@ -953,7 +968,9 @@ class NichePack {
         lower.contains('clínic')) {
       base = builtInPacks[2];
       icon = 'medical_services_outlined';
-    } else if (lower.contains('pet') || lower.contains('dog') || lower.contains('tosa')) {
+    } else if (lower.contains('pet') ||
+        lower.contains('dog') ||
+        lower.contains('tosa')) {
       base = builtInPacks[3];
       icon = 'pets_rounded';
     } else if (lower.contains('pilat') ||
@@ -962,7 +979,9 @@ class NichePack {
         lower.contains('yoga')) {
       base = builtInPacks[4];
       icon = 'fitness_center_rounded';
-    } else if (lower.contains('psic') || lower.contains('terap') || lower.contains('coach')) {
+    } else if (lower.contains('psic') ||
+        lower.contains('terap') ||
+        lower.contains('coach')) {
       base = builtInPacks[5];
       icon = 'psychology_outlined';
     } else if (lower.contains('oficin') ||
@@ -1027,7 +1046,7 @@ class NichePack {
           'auto_awesome',
         ],
       ),
-      publicCopy: NichePublicCopy(
+      publicCopy: const NichePublicCopy(
         welcomeGreeting: 'Olá! Bem-vindo(a) ao {businessName} ✨',
         awayWhatsappTemplate:
             'Olá! Estou em atendimento no {businessName} agora.\nVeja nossos serviços, valores e peça seu horário em poucos cliques aqui:\n{publicUrl}',
@@ -1043,37 +1062,41 @@ class NichePack {
           price: 180.0,
           durationMinutes: 60,
           returnCycleDays: 30,
-          description: 'Sessão principal personalizada com diagnóstico completo.',
+          description:
+              'Sessão principal personalizada com diagnóstico completo.',
           restrictions: 'Confirmar observações e preferências na ficha.',
         ),
-        NicheSeedService(
+        const NicheSeedService(
           id: 'srv_avaliacao',
           name: 'Avaliação & Planejamento',
           price: 90.0,
           durationMinutes: 40,
           returnCycleDays: 45,
-          description: 'Mapeamento inicial, orçamento detalhado e plano de retorno.',
+          description:
+              'Mapeamento inicial, orçamento detalhado e plano de retorno.',
           restrictions: 'Chegar 10 minutos antes para cadastro.',
         ),
-        NicheSeedService(
+        const NicheSeedService(
           id: 'srv_manutencao',
           name: 'Sessão de Manutenção',
           price: 140.0,
           durationMinutes: 45,
           returnCycleDays: 21,
-          description: 'Retoque periódico para manter a durabilidade dos resultados.',
+          description:
+              'Retoque periódico para manter a durabilidade dos resultados.',
           restrictions: 'Respeitar intervalo mínimo recomendado.',
         ),
-        NicheSeedService(
+        const NicheSeedService(
           id: 'srv_premium',
           name: 'Protocolo Premium Completo',
           price: 320.0,
           durationMinutes: 90,
           returnCycleDays: 30,
-          description: 'Experiência estendida com etapas exclusivas e pós-atendimento.',
+          description:
+              'Experiência estendida com etapas exclusivas e pós-atendimento.',
           restrictions: 'Informar sensibilidades ou alergias prévias.',
         ),
-        NicheSeedService(
+        const NicheSeedService(
           id: 'srv_express',
           name: 'Atendimento Express',
           price: 95.0,
@@ -1082,13 +1105,14 @@ class NichePack {
           description: 'Serviço ágil pensado para rotinas corridas.',
           restrictions: 'Nenhuma restrição relevante.',
         ),
-        NicheSeedService(
+        const NicheSeedService(
           id: 'srv_pacote',
           name: 'Combo Recorrência (2 etapas)',
           price: 260.0,
           durationMinutes: 75,
           returnCycleDays: 30,
-          description: 'Combinação de serviços essenciais com condição especial.',
+          description:
+              'Combinação de serviços essenciais com condição especial.',
           restrictions: 'Uso individual mediante agendamento prévio.',
         ),
       ],
@@ -1100,7 +1124,8 @@ class NichePack {
           profileTag: 'Recorrente mensal',
           criticalAlertText: 'Sensibilidade a fragrâncias fortes',
           specialFlag: true,
-          recordNotes: 'Prefere horários no período da manhã e pagamento via Pix.',
+          recordNotes:
+              'Prefere horários no período da manhã e pagamento via Pix.',
           daysSinceLastVisit: 38,
           lastServiceId: 'srv_assinatura',
         ),
@@ -1225,8 +1250,7 @@ class NichePack {
       for (var i = 0; i < rawCustomers.length; i++) {
         final item = rawCustomers[i];
         if (item is Map) {
-          final fallbackSrv =
-              resolvedCatalog[i % resolvedCatalog.length].id;
+          final fallbackSrv = resolvedCatalog[i % resolvedCatalog.length].id;
           customers.add(
             NicheSeedCustomer.fromJson(
               Map<String, dynamic>.from(item),

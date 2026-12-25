@@ -19,8 +19,9 @@ class PermissionsTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 5 • Permissões Nativas do Dispositivo', 'Step 5 • Native Device Permissions'),
-            style: TextStyle(
+            tr('Etapa 5 • Permissões Nativas do Dispositivo',
+                'Step 5 • Native Device Permissions'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -28,14 +29,14 @@ class PermissionsTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.', 'Enable only what your app needs to use. FLRD injects the tags into AndroidManifest.xml, keys into the iOS Info.plist and a ready-made PermissionService.'),
-            style: TextStyle(
+            tr('Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.',
+                'Enable only what your app needs to use. FLRD injects the tags into AndroidManifest.xml, keys into the iOS Info.plist and a ready-made PermissionService.'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
           ),
           const SizedBox(height: 28),
-
           ...DevicePermission.values.map((perm) {
             final isEnabled = state.config.permissions.contains(perm);
             return _PermissionTile(
@@ -80,7 +81,9 @@ class _PermissionTile extends StatelessWidget {
         color: isEnabled ? AppColors.surfaceSelected : AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isEnabled ? AppColors.primary.withValues(alpha: 0.5) : AppColors.border,
+          color: isEnabled
+              ? AppColors.primary.withValues(alpha: 0.5)
+              : AppColors.border,
         ),
       ),
       child: Column(
@@ -92,7 +95,9 @@ class _PermissionTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: isEnabled ? AppColors.primary.withValues(alpha: 0.2) : AppColors.surface,
+                  color: isEnabled
+                      ? AppColors.primary.withValues(alpha: 0.2)
+                      : AppColors.surface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -117,7 +122,8 @@ class _PermissionTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       permission.localizedDescription,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
@@ -125,7 +131,7 @@ class _PermissionTile extends StatelessWidget {
               Switch(
                 value: isEnabled,
                 onChanged: onToggle,
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
                 activeTrackColor: AppColors.primaryGlow,
                 inactiveThumbColor: AppColors.textMuted,
                 inactiveTrackColor: AppColors.surface,
@@ -146,7 +152,8 @@ class _PermissionTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.android_rounded, size: 14, color: AppColors.success),
+                      const Icon(Icons.android_rounded,
+                          size: 14, color: AppColors.success),
                       const SizedBox(width: 6),
                       Text(
                         permission.androidTag,
@@ -162,7 +169,8 @@ class _PermissionTile extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.apple_rounded, size: 14, color: AppColors.textPrimary),
+                      const Icon(Icons.apple_rounded,
+                          size: 14, color: AppColors.textPrimary),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(

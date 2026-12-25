@@ -161,7 +161,9 @@ class _FakeProcess implements Process {
 
 void main() {
   group('AndroidDeviceRunnerService', () {
-    test('parseDevicesOutput filters non-Android/unsupported and sorts physical devices first', () {
+    test(
+        'parseDevicesOutput filters non-Android/unsupported and sorts physical devices first',
+        () {
       const rawOutput = '''
 Some Flutter CLI preamble log
 [
@@ -227,7 +229,9 @@ Some Flutter CLI preamble log
       expect(parsed[2].displayLabel, 'Pixel 7 Emulator (Emulador)');
     });
 
-    test('parseDaemonMessageLine and encodeDaemonCommand handle JSON-RPC framing', () {
+    test(
+        'parseDaemonMessageLine and encodeDaemonCommand handle JSON-RPC framing',
+        () {
       expect(
         AndroidDeviceRunnerService.parseDaemonMessageLine(
           'Launching lib/main.dart on Pixel 8 in debug mode...',
@@ -279,7 +283,8 @@ Some Flutter CLI preamble log
       bool includeDevices = true,
     }) {
       return AndroidDeviceRunnerService(
-        processRunner: (executable, arguments, {workingDirectory, runInShell = true}) async {
+        processRunner: (executable, arguments,
+            {workingDirectory, runInShell = true}) async {
           if (executable == 'flutter' &&
               arguments.length >= 2 &&
               arguments[0] == 'devices') {
@@ -316,13 +321,16 @@ Some Flutter CLI preamble log
           }
           return ProcessResult(3, 1, '', 'unexpected command');
         },
-        processStarter: (executable, arguments, {workingDirectory, runInShell = true}) async {
+        processStarter: (executable, arguments,
+            {workingDirectory, runInShell = true}) async {
           return fakeProcess;
         },
       );
     }
 
-    test('scanDevices populates physical devices first and rejects missing pubspec.yaml', () async {
+    test(
+        'scanDevices populates physical devices first and rejects missing pubspec.yaml',
+        () async {
       final notifier = AndroidDebugNotifier(buildFakeService());
       addTearDown(notifier.dispose);
 
@@ -330,7 +338,8 @@ Some Flutter CLI preamble log
       expect(notifier.state.devices.length, 2);
       expect(notifier.state.selectedDevice?.id, 'PIX8001');
 
-      final badDir = Directory.systemTemp.createTempSync('flrd_missing_pubspec_');
+      final badDir =
+          Directory.systemTemp.createTempSync('flrd_missing_pubspec_');
       try {
         final started = await notifier.launchProject(badDir.path);
         expect(started, isFalse);
@@ -341,7 +350,9 @@ Some Flutter CLI preamble log
       }
     });
 
-    test('full daemon lifecycle: launch, events, manual reload, debounced save reload, stop', () async {
+    test(
+        'full daemon lifecycle: launch, events, manual reload, debounced save reload, stop',
+        () async {
       final notifier = AndroidDebugNotifier(buildFakeService());
       addTearDown(notifier.dispose);
 
@@ -520,8 +531,7 @@ Some Flutter CLI preamble log
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              androidDeviceRunnerServiceProvider
-                  .overrideWithValue(fakeService),
+              androidDeviceRunnerServiceProvider.overrideWithValue(fakeService),
             ],
             child: MaterialApp(
               home: AppStudioScreen(project: project),
@@ -573,7 +583,8 @@ Some Flutter CLI preamble log
             .tap(find.byKey(const ValueKey('android_hot_reload_button')));
         await tester.pump();
         expect(
-          fakeProcess.fakeStdin.writtenLines.any((l) => l.contains('app.restart')),
+          fakeProcess.fakeStdin.writtenLines
+              .any((l) => l.contains('app.restart')),
           isTrue,
         );
 
@@ -615,7 +626,8 @@ Some Flutter CLI preamble log
 
         final targetFile = File(p.join(tempProjectDir.path, 'lib', 'home.dart'))
           ..createSync(recursive: true)
-          ..writeAsStringSync('import \'package:flutter/material.dart\';\nclass Home extends StatelessWidget { const Home({super.key}); @override Widget build(BuildContext context) => const SizedBox(); }\n');
+          ..writeAsStringSync(
+              'import \'package:flutter/material.dart\';\nclass Home extends StatelessWidget { const Home({super.key}); @override Widget build(BuildContext context) => const SizedBox(); }\n');
 
         final fakeService = AndroidDeviceRunnerService(
           processRunner: (executable, arguments,
@@ -739,7 +751,8 @@ Some Flutter CLI preamble log
   });
 
   group('Android Connection Diagnostics & Troubleshooter', () {
-    test('parseAdbDevicesOutput parses device, unauthorized, and offline lines', () {
+    test('parseAdbDevicesOutput parses device, unauthorized, and offline lines',
+        () {
       const adbStdout = '''
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
@@ -748,7 +761,8 @@ RXGL20BSBJX            unauthorized usb:1-2 transport_id:1
 EMU5554                offline transport_id:2
 PIX8001                device product:shiba model:Pixel_8 device:shiba transport_id:3
 ''';
-      final parsed = AndroidDeviceRunnerService.parseAdbDevicesOutput(adbStdout);
+      final parsed =
+          AndroidDeviceRunnerService.parseAdbDevicesOutput(adbStdout);
       expect(parsed.length, 3);
       expect(parsed[0].serial, 'RXGL20BSBJX');
       expect(parsed[0].isUnauthorized, isTrue);
@@ -759,7 +773,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
       expect(parsed[2].model, 'Pixel 8');
     });
 
-    test('parseWindowsUsbDevicesJson handles PowerShell CompatibleID object and correlates MTP + ADB', () {
+    test(
+        'parseWindowsUsbDevicesJson handles PowerShell CompatibleID object and correlates MTP + ADB',
+        () {
       final rawJson = jsonEncode([
         {
           'Name': 'S25 Ultra de Robson',
@@ -779,7 +795,10 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           'Service': 'WINUSB',
           'DeviceID': r'USB\VID_174F&PID_2459&MI_02\7&6C047C5&0&0002',
           'CompatibleID': {
-            'value': [r'USB\MS_COMP_WINUSB', r'USB\Class_fe&SubClass_01&Prot_00'],
+            'value': [
+              r'USB\MS_COMP_WINUSB',
+              r'USB\Class_fe&SubClass_01&Prot_00'
+            ],
             'Count': 2,
           },
         },
@@ -799,7 +818,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         },
       ]);
 
-      final clixmlWrappedJson = '#< CLIXML\n$rawJson\n<Objs Version="1.1.0.1"></Objs>';
+      final clixmlWrappedJson =
+          '#< CLIXML\n$rawJson\n<Objs Version="1.1.0.1"></Objs>';
       final usb = AndroidDeviceRunnerService.parseWindowsUsbDevicesJson(
         clixmlWrappedJson,
       );
@@ -811,7 +831,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
       expect(usb[2].vidPidKey, 'VID_04E8&PID_6860');
     });
 
-    test('scanAndroidEnvironment diagnoses S25 Ultra USB ADB connected without Android SDK/ADB', () async {
+    test(
+        'scanAndroidEnvironment diagnoses S25 Ultra USB ADB connected without Android SDK/ADB',
+        () async {
       final service = AndroidDeviceRunnerService(
         isWindowsOverride: true,
         environmentProvider: () => const {'LOCALAPPDATA': r'C:\FakeLocal'},
@@ -878,7 +900,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
       expect(diag.actionUrl, 'https://developer.android.com/studio');
     });
 
-    test('scanAndroidEnvironment detects unauthorized phone and Samsung driver issues when ADB exists', () async {
+    test(
+        'scanAndroidEnvironment detects unauthorized phone and Samsung driver issues when ADB exists',
+        () async {
       const sdkPath = r'C:\FakeLocal\Android\Sdk';
       const adbPath = r'C:\FakeLocal\Android\Sdk\platform-tools\adb.exe';
 
@@ -891,7 +915,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         processRunner: (executable, arguments,
             {workingDirectory, runInShell = true}) async {
           if (executable == 'flutter') return ProcessResult(1, 0, '[]', '');
-          if (executable == 'java') return ProcessResult(2, 0, 'openjdk 17', '');
+          if (executable == 'java') {
+            return ProcessResult(2, 0, 'openjdk 17', '');
+          }
           if (executable == adbPath) {
             return ProcessResult(
               3,
@@ -917,7 +943,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         processRunner: (executable, arguments,
             {workingDirectory, runInShell = true}) async {
           if (executable == 'flutter') return ProcessResult(1, 0, '[]', '');
-          if (executable == 'java') return ProcessResult(2, 0, 'openjdk 17', '');
+          if (executable == 'java') {
+            return ProcessResult(2, 0, 'openjdk 17', '');
+          }
           if (executable == adbPath) {
             return ProcessResult(3, 0, 'List of devices attached\n', '');
           }
@@ -957,7 +985,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         driverDiag.issueType,
         AndroidConnectionIssueType.driverOrUsbModeSuspected,
       );
-      expect(driverDiag.actionUrl, 'https://developer.samsung.com/android-usb-driver');
+      expect(driverDiag.actionUrl,
+          'https://developer.samsung.com/android-usb-driver');
     });
 
     testWidgets(
@@ -1008,7 +1037,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
                 arguments.length >= 3 &&
                 arguments[0] == 'config' &&
                 arguments[1] == '--android-sdk') {
-              return ProcessResult(2, 0, 'Setting "android-sdk" value to "$fakeSdkPath".', '');
+              return ProcessResult(
+                  2, 0, 'Setting "android-sdk" value to "$fakeSdkPath".', '');
             }
             if (executable == 'powershell') {
               return ProcessResult(
@@ -1060,22 +1090,26 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         await tester.pumpAndSettle();
 
         // Click Android USB while SDK/adb.exe is missing -> opens Troubleshooter Dialog!
-        await tester.tap(find.byKey(const ValueKey('android_scan_devices_button')));
+        await tester
+            .tap(find.byKey(const ValueKey('android_scan_devices_button')));
         await tester.pumpAndSettle();
 
         expect(
-          find.byKey(const ValueKey('android_connection_troubleshooter_dialog')),
+          find.byKey(
+              const ValueKey('android_connection_troubleshooter_dialog')),
           findsOneWidget,
         );
         expect(find.textContaining('S25 Ultra de Robson'), findsWidgets);
         expect(
-          find.byKey(const ValueKey('android_troubleshooter_configure_sdk_button')),
+          find.byKey(
+              const ValueKey('android_troubleshooter_configure_sdk_button')),
           findsOneWidget,
         );
 
         // Clicking Configure SDK invokes `flutter config --android-sdk`
         await tester.tap(
-          find.byKey(const ValueKey('android_troubleshooter_configure_sdk_button')),
+          find.byKey(
+              const ValueKey('android_troubleshooter_configure_sdk_button')),
         );
         await tester.pumpAndSettle();
         expect(
@@ -1092,20 +1126,24 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         );
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('SM S938B connected and ready!'), findsOneWidget);
+        expect(find.textContaining('SM S938B connected and ready!'),
+            findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('android_troubleshooter_done_button')),
         );
         await tester.pumpAndSettle();
 
         // Toolbar switched to ready launch button for SM S938B!
-        expect(find.byKey(const ValueKey('android_launch_button')), findsOneWidget);
+        expect(find.byKey(const ValueKey('android_launch_button')),
+            findsOneWidget);
         expect(find.textContaining('SM S938B'), findsWidgets);
       },
     );
 
     group('Build Failure Diagnostics & 1-Click JDK Remediation', () {
-      test('parses Java release versions, major versions, and Gradle compatibility', () {
+      test(
+          'parses Java release versions, major versions, and Gradle compatibility',
+          () {
         expect(
           AndroidDeviceRunnerService.parseJavaReleaseVersion(
             'IMPLEMENTOR="Eclipse Adoptium"\nJAVA_VERSION="17.0.21"\nOS_NAME="Windows"',
@@ -1113,12 +1151,14 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           '17.0.21',
         );
         expect(
-          AndroidDeviceRunnerService.parseJavaReleaseVersion('JAVA_VERSION="25.0.4"'),
+          AndroidDeviceRunnerService.parseJavaReleaseVersion(
+              'JAVA_VERSION="25.0.4"'),
           '25.0.4',
         );
         expect(AndroidDeviceRunnerService.parseJavaMajorVersion('25.0.4'), 25);
         expect(AndroidDeviceRunnerService.parseJavaMajorVersion('17.0.21'), 17);
-        expect(AndroidDeviceRunnerService.parseJavaMajorVersion('1.8.0_402'), 8);
+        expect(
+            AndroidDeviceRunnerService.parseJavaMajorVersion('1.8.0_402'), 8);
 
         expect(
           AndroidDeviceRunnerService.extractGradleWrapperVersion(
@@ -1157,7 +1197,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         );
       });
 
-      test('discovers compatible LTS JDKs while skipping Java 25 JBR', () async {
+      test('discovers compatible LTS JDKs while skipping Java 25 JBR',
+          () async {
         const jdk17Dir = r'C:\Program Files\Eclipse Adoptium\jdk-17.0.21';
         const jdk21Dir = r'C:\Program Files\Eclipse Adoptium\jdk-21.0.5';
         const jbr25Dir = r'C:\Program Files\Android\Android Studio\jbr';
@@ -1198,7 +1239,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         expect(jdks.first.source, 'JAVA_HOME');
       });
 
-      test('diagnoses Java 25 / Gradle 8.14 and CMake Ninja build failures', () async {
+      test('diagnoses Java 25 / Gradle 8.14 and CMake Ninja build failures',
+          () async {
         const jdk17Dir = r'C:\Program Files\Eclipse Adoptium\jdk-17.0.21';
         final filesWithJdk = <String, String>{
           '$jdk17Dir\\release': 'JAVA_VERSION="17.0.21"',
@@ -1220,7 +1262,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           'App failed to start',
         ]);
         expect(javaDiag, isNotNull);
-        expect(javaDiag!.issueType, AndroidBuildIssueType.javaGradleIncompatibility);
+        expect(javaDiag!.issueType,
+            AndroidBuildIssueType.javaGradleIncompatibility);
         expect(javaDiag.detectedJavaVersion, '25.0.4');
         expect(javaDiag.gradleVersion, '8.14');
         expect(javaDiag.canAutoApplyJdk, isTrue);
@@ -1248,14 +1291,19 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           'CMAKE_MAKE_PROGRAM is not set.',
         ]);
         expect(ninjaDiag, isNotNull);
-        expect(ninjaDiag!.issueType, AndroidBuildIssueType.cmakeBuildToolMissing);
-        expect(ninjaDiag.suggestedTerminalCommand, contains('Ninja-build.Ninja'));
+        expect(
+            ninjaDiag!.issueType, AndroidBuildIssueType.cmakeBuildToolMissing);
+        expect(
+            ninjaDiag.suggestedTerminalCommand, contains('Ninja-build.Ninja'));
       });
 
-      test('notifier promotes silent app.stop + App failed to start to error and applies JDK fix', () async {
+      test(
+          'notifier promotes silent app.stop + App failed to start to error and applies JDK fix',
+          () async {
         const jdk17Dir = r'C:\Program Files\Eclipse Adoptium\jdk-17.0.21';
         final tempProj = Directory.systemTemp.createTempSync('flrd_jdk_unit_');
-        File(p.join(tempProj.path, 'pubspec.yaml')).writeAsStringSync('name: snapia\n');
+        File(p.join(tempProj.path, 'pubspec.yaml'))
+            .writeAsStringSync('name: snapia\n');
         addTearDown(() {
           if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
         });
@@ -1275,14 +1323,17 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           fileExists: files.containsKey,
           readFileSync: (p) => files[p],
           listSubdirectories: (_) => const [],
-          processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exec, args,
+              {workingDirectory, runInShell = true}) async {
             if (exec == 'flutter' && args.length >= 3 && args[0] == 'config') {
               configuredArgs.add(List<String>.from(args));
-              return ProcessResult(1, 0, 'Setting "jdk-dir" value to "$jdk17Dir".', '');
+              return ProcessResult(
+                  1, 0, 'Setting "jdk-dir" value to "$jdk17Dir".', '');
             }
             return ProcessResult(2, 0, '', '');
           },
-          processStarter: (exec, args, {workingDirectory, runInShell = true}) async {
+          processStarter: (exec, args,
+              {workingDirectory, runInShell = true}) async {
             final proc = _FakeProcess();
             processes.add(proc);
             return proc;
@@ -1304,13 +1355,16 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         expect(launched, isTrue);
 
         final firstProc = processes.single;
-        firstProc.emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
-        firstProc.emitStdoutLine('Error: Gradle build failed due to Java/Gradle incompatibility.');
+        firstProc
+            .emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
+        firstProc.emitStdoutLine(
+            'Error: Gradle build failed due to Java/Gradle incompatibility.');
         firstProc.emitStdoutLine(
           'The Java version used for the build is 25.0.4, which is incompatible with Gradle 8.14.',
         );
         // Simulate real flutter_tools daemon quirk: app.stop has NO params.error!
-        firstProc.emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
+        firstProc
+            .emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
         firstProc.emitStdoutLine('App failed to start');
         firstProc.completeExit(1);
 
@@ -1333,7 +1387,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         expect(processes.length, 2);
         expect(notifier.state.buildDiagnostic, isNull);
 
-        processes[1].emitStdoutLine('[{"event":"app.started","params":{"appId":"2"}}]');
+        processes[1]
+            .emitStdoutLine('[{"event":"app.started","params":{"appId":"2"}}]');
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(notifier.state.status, DeviceRunStatus.running);
 
@@ -1344,8 +1399,10 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         'AndroidDebugConsolePanel shows 1-click JDK fix without overflow even at 140px and supports Run in Terminal',
         (tester) async {
           const jdk17Dir = r'C:\Program Files\Eclipse Adoptium\jdk-17.0.21';
-          final tempProj = Directory.systemTemp.createTempSync('flrd_jdk_widget_');
-          File(p.join(tempProj.path, 'pubspec.yaml')).writeAsStringSync('name: snapia\n');
+          final tempProj =
+              Directory.systemTemp.createTempSync('flrd_jdk_widget_');
+          File(p.join(tempProj.path, 'pubspec.yaml'))
+              .writeAsStringSync('name: snapia\n');
           addTearDown(() {
             if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
           });
@@ -1366,7 +1423,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             fileExists: files.containsKey,
             readFileSync: (p) => files[p],
             listSubdirectories: (_) => const [],
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               if (exec == 'flutter' &&
                   args.length >= 3 &&
                   args[0] == 'config' &&
@@ -1376,7 +1434,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
               }
               return ProcessResult(11, 0, '', '');
             },
-            processStarter: (exec, args, {workingDirectory, runInShell = true}) async {
+            processStarter: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               final proc = _FakeProcess();
               appProcesses.add(proc);
               return proc;
@@ -1386,13 +1445,16 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           final shellService = TerminalShellService(
             isWindowsOverride: true,
             dirExists: (_) => true,
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               if (exec == 'where' && args.contains('pwsh.exe')) {
-                return ProcessResult(12, 0, r'C:\Program Files\PowerShell\7\pwsh.exe', '');
+                return ProcessResult(
+                    12, 0, r'C:\Program Files\PowerShell\7\pwsh.exe', '');
               }
               return ProcessResult(13, 1, '', '');
             },
-            processStarter: (exec, args, {workingDirectory, runInShell = true}) async {
+            processStarter: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               final proc = _FakeProcess();
               shellProcesses.add(proc);
               return proc;
@@ -1401,7 +1463,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
 
           final container = ProviderContainer(
             overrides: [
-              androidDeviceRunnerServiceProvider.overrideWithValue(androidService),
+              androidDeviceRunnerServiceProvider
+                  .overrideWithValue(androidService),
               terminalShellServiceProvider.overrideWithValue(shellService),
             ],
           );
@@ -1439,14 +1502,16 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             ),
           );
 
-          appProcesses.first.emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
           appProcesses.first.emitStdoutLine(
             'Error: Gradle build failed due to Java/Gradle incompatibility.',
           );
           appProcesses.first.emitStdoutLine(
             'The Java version used for the build is 25.0.4, which is incompatible with Gradle 8.14.',
           );
-          appProcesses.first.emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
           appProcesses.first.emitStdoutLine('App failed to start');
           appProcesses.first.completeExit(1);
           await tester.pump(const Duration(milliseconds: 60));
@@ -1469,7 +1534,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           await tester.ensureVisible(
             find.byKey(const ValueKey('android_fix_jdk_button')),
           );
-          await tester.tap(find.byKey(const ValueKey('android_fix_jdk_button')));
+          await tester
+              .tap(find.byKey(const ValueKey('android_fix_jdk_button')));
           // Do not pumpAndSettle here because relaunch enters DeviceRunStatus.launching spinner.
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 50));
@@ -1478,12 +1544,14 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           expect(appProcesses.length, 2);
 
           // Simulate second build hitting CMake Ninja missing error and verify "Executar no Terminal"
-          appProcesses[1].emitStdoutLine('[{"event":"app.start","params":{"appId":"2"}}]');
+          appProcesses[1]
+              .emitStdoutLine('[{"event":"app.start","params":{"appId":"2"}}]');
           appProcesses[1].emitStdoutLine(
             'CMake Error: CMake was unable to find a build program corresponding to "Ninja".',
           );
           appProcesses[1].emitStdoutLine('CMAKE_MAKE_PROGRAM is not set.');
-          appProcesses[1].emitStdoutLine('[{"event":"app.stop","params":{"appId":"2"}}]');
+          appProcesses[1]
+              .emitStdoutLine('[{"event":"app.stop","params":{"appId":"2"}}]');
           appProcesses[1].completeExit(1);
           await tester.pump(const Duration(milliseconds: 60));
           await tester.pumpAndSettle();
@@ -1548,7 +1616,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           const wingetLinks =
               r'C:\Users\Rob\AppData\Local\Microsoft\WinGet\Links';
           const sdkRoot = r'C:\Users\Rob\AppData\Local\Android\Sdk';
-          const cmakeBin = r'C:\Users\Rob\AppData\Local\Android\Sdk\cmake\3.22.1\bin';
+          const cmakeBin =
+              r'C:\Users\Rob\AppData\Local\Android\Sdk\cmake\3.22.1\bin';
           const ndkShaderDir =
               r'C:\Users\Rob\AppData\Local\Android\Sdk\ndk\28.2.13676358\shader-tools\windows-x86_64';
           const vsRoot =
@@ -1591,7 +1660,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             dirExists: existingDirs.contains,
             listSubdirectories: (dir) {
               if (dir == r'C:\Users\Rob\AppData\Local\Android\Sdk\cmake') {
-                return const [r'C:\Users\Rob\AppData\Local\Android\Sdk\cmake\3.22.1'];
+                return const [
+                  r'C:\Users\Rob\AppData\Local\Android\Sdk\cmake\3.22.1'
+                ];
               }
               if (dir == r'C:\Users\Rob\AppData\Local\Android\Sdk\ndk') {
                 return const [
@@ -1604,7 +1675,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
               }
               return const [];
             },
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               if (exec == vswhereExe) {
                 return ProcessResult(1, 0, '$vsRoot\r\n', '');
               }
@@ -1654,7 +1726,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           expect(pathValue, contains(wingetLinks));
           expect(pathValue, contains(cmakeBin));
           expect(pathValue, contains(ndkShaderDir));
-          expect(pathValue, contains(r'C:\Users\Rob\AppData\Local\CustomTools'));
+          expect(
+              pathValue, contains(r'C:\Users\Rob\AppData\Local\CustomTools'));
           expect(pathValue, contains('$msvcVerDir\\bin\\Hostx64\\x64'));
         },
       );
@@ -1720,7 +1793,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             projectPath: r'C:\proj',
           );
           expect(ninjaDiag, isNotNull);
-          expect(ninjaDiag!.issueType, AndroidBuildIssueType.cmakeBuildToolMissing);
+          expect(ninjaDiag!.issueType,
+              AndroidBuildIssueType.cmakeBuildToolMissing);
           expect(ninjaDiag.canClearCxxCache, isTrue);
           expect(ninjaDiag.canAutoFixCmake, isTrue);
           expect(ninjaDiag.canFixCmakeHostToolchain, isFalse);
@@ -1757,11 +1831,13 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           expect(patchedContent, contains('Vulkan_GLSLC_EXECUTABLE'));
           expect(
             patchedContent.indexOf('FLRD_WINDOWS_HOST_TOOLCHAIN_FIX'),
-            lessThan(patchedContent.indexOf('add_subdirectory(stable-diffusion.cpp)')),
+            lessThan(patchedContent
+                .indexOf('add_subdirectory(stable-diffusion.cpp)')),
           );
 
           // Idempotent on second call
-          final ok2 = await service.applyWindowsHostToolchainCmakeFix(r'C:\proj');
+          final ok2 =
+              await service.applyWindowsHostToolchainCmakeFix(r'C:\proj');
           expect(ok2, isTrue);
           expect(
             files[r'C:\proj\android\app\src\main\cpp\CMakeLists.txt'],
@@ -1784,8 +1860,10 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
               'Path':
                   r'C:\Users\Rob\AppData\Local\Microsoft\WinGet\Links;C:\Windows\System32',
             },
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
-              return ProcessResult(1, 0, r'C:\Program Files\PowerShell\7\pwsh.exe', '');
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
+              return ProcessResult(
+                  1, 0, r'C:\Program Files\PowerShell\7\pwsh.exe', '');
             },
             processEnvStarter: (
               exec,
@@ -1814,7 +1892,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
       testWidgets(
         'AndroidDebugConsolePanel 1-click MSVC/Vulkan CMake fix patches file, clears .cxx, and relaunches with enriched env',
         (tester) async {
-          final tempProj = Directory.systemTemp.createTempSync('flrd_cmake_fix_');
+          final tempProj =
+              Directory.systemTemp.createTempSync('flrd_cmake_fix_');
           File(p.join(tempProj.path, 'pubspec.yaml'))
               .writeAsStringSync('name: snapia\n');
           final cppDir = Directory(
@@ -1826,8 +1905,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
               'project(gguf_engine)\n'
               'add_subdirectory(stable-diffusion.cpp)\n',
             );
-          final cxxDir = Directory(p.join(tempProj.path, 'android', 'app', '.cxx'))
-            ..createSync(recursive: true);
+          final cxxDir =
+              Directory(p.join(tempProj.path, 'android', 'app', '.cxx'))
+                ..createSync(recursive: true);
           addTearDown(() {
             if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
           });
@@ -1853,8 +1933,10 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
                 (p.isWithin(tempProj.path, path) && File(path).existsSync()),
             dirExists: (path) =>
                 path == r'C:\Program Files (x86)\Microsoft Visual Studio' ||
-                path == r'C:\Program Files (x86)\Microsoft Visual Studio\2022' ||
-                path == r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools' ||
+                path ==
+                    r'C:\Program Files (x86)\Microsoft Visual Studio\2022' ||
+                path ==
+                    r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools' ||
                 path ==
                     r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC' ||
                 ((path == tempProj.path || p.isWithin(tempProj.path, path)) &&
@@ -1868,7 +1950,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
               }
               return const [];
             },
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               if (exec == 'cmd.exe' &&
                   args.any((a) => a.contains('vcvars64.bat'))) {
                 expect(args, equals(['/c', 'call', vcvarsBat, '&&', 'set']));
@@ -1934,7 +2017,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             ),
           );
 
-          appProcesses.first.emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
           appProcesses.first.emitStdoutLine(
             "Performing configure step for 'vulkan-shaders-gen'",
           );
@@ -1944,7 +2028,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           appProcesses.first.emitStdoutLine(
             'ld.lld: error: unable to find library -lkernel32',
           );
-          appProcesses.first.emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
           appProcesses.first.completeExit(1);
           await tester.pump(const Duration(milliseconds: 60));
           await tester.pumpAndSettle();
@@ -1978,15 +2063,17 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
       testWidgets(
         'AndroidDebugConsolePanel diagnoses cl.exe LNK1181/CMAKE_MT-NOTFOUND, stops Gradle daemon, clears .cxx, and relaunches',
         (tester) async {
-          final tempProj = Directory.systemTemp.createTempSync('flrd_msvc_sdk_');
+          final tempProj =
+              Directory.systemTemp.createTempSync('flrd_msvc_sdk_');
           File(p.join(tempProj.path, 'pubspec.yaml'))
               .writeAsStringSync('name: snapia\n');
           final androidDir = Directory(p.join(tempProj.path, 'android'))
             ..createSync(recursive: true);
           final gradlewFile = File(p.join(androidDir.path, 'gradlew.bat'))
             ..writeAsStringSync('@echo off\n');
-          final cxxDir = Directory(p.join(tempProj.path, 'android', 'app', '.cxx'))
-            ..createSync(recursive: true);
+          final cxxDir =
+              Directory(p.join(tempProj.path, 'android', 'app', '.cxx'))
+                ..createSync(recursive: true);
           addTearDown(() {
             if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
           });
@@ -2009,12 +2096,15 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
                 (p.isWithin(tempProj.path, path) && File(path).existsSync()),
             dirExists: (path) =>
                 path == r'C:\Program Files (x86)\Microsoft Visual Studio' ||
-                path == r'C:\Program Files (x86)\Microsoft Visual Studio\2022' ||
-                path == r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools' ||
+                path ==
+                    r'C:\Program Files (x86)\Microsoft Visual Studio\2022' ||
+                path ==
+                    r'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools' ||
                 ((path == tempProj.path || p.isWithin(tempProj.path, path)) &&
                     Directory(path).existsSync()),
             listSubdirectories: (_) => const [],
-            processRunner: (exec, args, {workingDirectory, runInShell = true}) async {
+            processRunner: (exec, args,
+                {workingDirectory, runInShell = true}) async {
               if (exec == 'cmd.exe' &&
                   args.length >= 3 &&
                   args[1] == 'call' &&
@@ -2084,7 +2174,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             ),
           );
 
-          appProcesses.first.emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
           appProcesses.first.emitStdoutLine(
             '-- Check for working C compiler: C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - broken',
           );
@@ -2094,7 +2185,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           appProcesses.first.emitStdoutLine(
             "LINK : fatal error LNK1181: não foi possível abrir o arquivo de entrada 'kernel32.lib'",
           );
-          appProcesses.first.emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
+          appProcesses.first
+              .emitStdoutLine('[{"event":"app.stop","params":{"appId":"1"}}]');
           appProcesses.first.completeExit(1);
           await tester.pump(const Duration(milliseconds: 60));
           await tester.pumpAndSettle();
@@ -2144,10 +2236,14 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
 
         final diag = await service.diagnoseBuildFailure(logs);
         expect(diag, isNotNull);
-        expect(diag!.issueType, AndroidBuildIssueType.vulkanAdrenoPipelineCrash);
+        expect(
+            diag!.issueType, AndroidBuildIssueType.vulkanAdrenoPipelineCrash);
         expect(diag.isRuntimeCrash, isTrue);
         expect(diag.title, contains('Vulkan'));
-        expect(diag.explanation.toLowerCase(), anyOf(contains('adreno'), contains('shader'), contains('pipeline')));
+        expect(
+            diag.explanation.toLowerCase(),
+            anyOf(
+                contains('adreno'), contains('shader'), contains('pipeline')));
         expect(
           diag.affectedLocation,
           anyOf(
@@ -2238,7 +2334,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           'F/DEBUG   (4599):       #00 pc 0000000000041230  /data/app/~~xyz/lib/arm64/libimage_ops.so (apply_filter+48)',
         ]);
         expect(diag, isNotNull);
-        expect(diag!.issueType, AndroidBuildIssueType.nativeCrashSigsegvOrSigabrt);
+        expect(
+            diag!.issueType, AndroidBuildIssueType.nativeCrashSigsegvOrSigabrt);
         expect(diag.isRuntimeCrash, isTrue);
         expect(diag.affectedLocation, contains('libimage_ops.so'));
         expect(diag.crashSummary, contains('SIGSEGV'));
@@ -2291,8 +2388,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
         final notifier = AndroidDebugNotifier(service);
         addTearDown(notifier.dispose);
@@ -2348,8 +2445,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
         final notifier = AndroidDebugNotifier(service);
         addTearDown(notifier.dispose);
@@ -2410,14 +2507,15 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         });
 
         final service = AndroidDeviceRunnerService(
-          processRunner: (exe, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             if (exe == 'taskkill') {
               proc.kill();
             }
             return ProcessResult(1, 0, '', '');
           },
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
         final notifier = AndroidDebugNotifier(
           service,
@@ -2491,9 +2589,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         File(p.join(tempProj.path, 'lib', 'main.dart')).writeAsStringSync(
           'void main() { /* run snapia */ }\n',
         );
-        final cppDir =
-            Directory(p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp'))
-              ..createSync(recursive: true);
+        final cppDir = Directory(
+            p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp'))
+          ..createSync(recursive: true);
         File(p.join(cppDir.path, 'CMakeLists.txt')).writeAsStringSync(
           'add_definitions(-DGGML_USE_VULKAN)\n',
         );
@@ -2586,7 +2684,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           httpClient: failingClient,
         );
         expect(httpFallback, contains('Causa Raiz'));
-        expect(httpFallback.toLowerCase(), anyOf(contains('memória'), contains('vram')));
+        expect(httpFallback.toLowerCase(),
+            anyOf(contains('memória'), contains('vram')));
       },
     );
   });
@@ -2626,8 +2725,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
         final fakeClient = _FakeAiHttpClient((_) async {
           return http.Response(
@@ -2726,7 +2825,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         );
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('android_ai_fix_box')), findsOneWidget);
+        expect(
+            find.byKey(const ValueKey('android_ai_fix_box')), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('android_ai_fix_box')),
@@ -2777,7 +2877,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           tester.view.resetDevicePixelRatio();
         });
 
-        final tempProj = Directory.systemTemp.createTempSync('flrd_adb_rescan_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_adb_rescan_');
         File(p.join(tempProj.path, 'pubspec.yaml'))
             .writeAsStringSync('name: snapia\n');
         final procs = <_FakeProcess>[];
@@ -2790,7 +2891,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         });
 
         final service = AndroidDeviceRunnerService(
-          processRunner: (exe, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             if (exe == 'flutter' &&
                 args.isNotEmpty &&
                 args.first == 'devices') {
@@ -2815,7 +2917,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
             }
             return ProcessResult(2, 0, '', '');
           },
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+          processStarter: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             final proc = _FakeProcess();
             procs.add(proc);
             return proc;
@@ -2930,7 +3033,8 @@ static bool ggml_vk_khr_cooperative_matrix_support(uint32_t vk_vendor_id) {
         vkFile.writeAsStringSync(originalVk);
 
         final cmakeFile = File(
-          p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp', 'CMakeLists.txt'),
+          p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp',
+              'CMakeLists.txt'),
         )..createSync(recursive: true);
         const originalCmake = '''
 cmake_minimum_required(VERSION 3.22.1)
@@ -2940,12 +3044,14 @@ set(GGML_VULKAN_COOPMAT ON)
         cmakeFile.writeAsStringSync(originalCmake);
 
         final cxxCacheFile = File(
-          p.join(tempProj.path, 'android', 'app', '.cxx', 'Debug', 'arm64-v8a', 'CMakeCache.txt'),
+          p.join(tempProj.path, 'android', 'app', '.cxx', 'Debug', 'arm64-v8a',
+              'CMakeCache.txt'),
         )..createSync(recursive: true);
         cxxCacheFile.writeAsStringSync('GGML_VULKAN_COOPMAT:BOOL=ON\n');
 
         final jniFile = File(
-          p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp', 'sd_jni.cpp'),
+          p.join(tempProj.path, 'android', 'app', 'src', 'main', 'cpp',
+              'sd_jni.cpp'),
         )..createSync(recursive: true);
         const originalJni = '''
 sd_ctx_params_t params;
@@ -2973,8 +3079,7 @@ if (results) {
             'MainActivity.kt',
           ),
         )..createSync(recursive: true);
-        const originalKt =
-            'class MainActivity {\r\n'
+        const originalKt = 'class MainActivity {\r\n'
             '  fun callNative() {\r\n'
             '    val out = nativeGenerateImage(\r\n'
             '      prompt,\r\n'
@@ -3012,7 +3117,8 @@ if (results) {
 
         expect(analysis.patches, isNotEmpty);
         expect(
-          analysis.patches.any((patch) => patch.relativePath.endsWith('ggml-vulkan.cpp')),
+          analysis.patches
+              .any((patch) => patch.relativePath.endsWith('ggml-vulkan.cpp')),
           isTrue,
         );
 
@@ -3046,7 +3152,8 @@ if (results) {
         expect(Directory(applyResult.backupDir!).existsSync(), isTrue);
         expect(applyResult.clearedCxxCache, isTrue);
         expect(
-          Directory(p.join(tempProj.path, 'android', 'app', '.cxx')).existsSync(),
+          Directory(p.join(tempProj.path, 'android', 'app', '.cxx'))
+              .existsSync(),
           isFalse,
         );
         expect(vkFile.readAsStringSync(), isNot(originalVk));
@@ -3066,13 +3173,15 @@ if (results) {
     test(
       'GeminiAiService.analyzeAndBuildAppFix cascades models on 404 and extracts verified JSON patches',
       () async {
-        final tempProj = Directory.systemTemp.createTempSync('flrd_ai_cascade_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_ai_cascade_');
         addTearDown(() {
           if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
         });
-        final cmake = File(p.join(tempProj.path, 'android', 'app', 'CMakeLists.txt'))
-          ..createSync(recursive: true)
-          ..writeAsStringSync('set(GGML_VULKAN_COOPMAT ON)\n');
+        final cmake =
+            File(p.join(tempProj.path, 'android', 'app', 'CMakeLists.txt'))
+              ..createSync(recursive: true)
+              ..writeAsStringSync('set(GGML_VULKAN_COOPMAT ON)\n');
         File(p.join(tempProj.path, 'pubspec.yaml'))
             .writeAsStringSync('name: test_ai\n');
 
@@ -3185,8 +3294,8 @@ void ggml_vk_load_shaders() {
         });
 
         final service = AndroidDeviceRunnerService(
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async =>
-              proc,
+          processStarter:
+              (exe, args, {workingDirectory, runInShell = true}) async => proc,
         );
 
         final container = ProviderContainer(
@@ -3234,7 +3343,8 @@ void ggml_vk_load_shaders() {
 
         final debugState = container.read(androidDebugProvider);
         expect(
-          debugState.logs.any((l) => l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO')),
+          debugState.logs.any((l) =>
+              l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO')),
           isTrue,
         );
         expect(
@@ -3297,7 +3407,8 @@ void ggml_vk_load_shaders() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final tempProj = Directory.systemTemp.createTempSync('flrd_shell_diag_');
+        final tempProj =
+            Directory.systemTemp.createTempSync('flrd_shell_diag_');
         addTearDown(() {
           if (tempProj.existsSync()) tempProj.deleteSync(recursive: true);
         });
@@ -3326,7 +3437,8 @@ void ggml_vk_load_shaders() {
           overrides: [
             terminalShellServiceProvider.overrideWithValue(
               TerminalShellService(
-                processStarter: (exe, args, {workingDirectory, runInShell = false}) async =>
+                processStarter: (exe, args,
+                        {workingDirectory, runInShell = false}) async =>
                     fakeShellProc,
               ),
             ),
@@ -3373,7 +3485,8 @@ void ggml_vk_load_shaders() {
             .firstWhere((t) => t.id == shellTabId);
         expect(tab.diagnostic, isNotNull);
         expect(
-          tab.lines.any((l) => l.isResolution && l.text.contains('SUGESTÃO DE RESOLUÇÃO')),
+          tab.lines.any((l) =>
+              l.isResolution && l.text.contains('SUGESTÃO DE RESOLUÇÃO')),
           isTrue,
         );
         expect(

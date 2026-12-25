@@ -141,7 +141,8 @@ void main() {
         isWindowsOverride: true,
         dirExists: (_) => true,
       );
-      final ps = winService.resolveShellCommand(TerminalShellProfile.powerShell);
+      final ps =
+          winService.resolveShellCommand(TerminalShellProfile.powerShell);
       expect(ps.executable, 'cmd.exe');
       expect(ps.arguments.join(' '), contains('powershell.exe'));
       expect(ps.initCommands, isNotEmpty);
@@ -155,11 +156,14 @@ void main() {
         environmentProvider: () => const {'SHELL': '/bin/zsh'},
         dirExists: (_) => true,
       );
-      final zsh = macService.resolveShellCommand(TerminalShellProfile.systemShell);
+      final zsh =
+          macService.resolveShellCommand(TerminalShellProfile.systemShell);
       expect(zsh.executable, '/bin/zsh');
     });
 
-    test('TerminalNotifier manages multiple persistent tabs and keeps exited tabs alive', () async {
+    test(
+        'TerminalNotifier manages multiple persistent tabs and keeps exited tabs alive',
+        () async {
       final spawned = <_FakeShellProcess>[];
       final killedPids = <int>[];
       var nextPid = 9001;
@@ -167,12 +171,14 @@ void main() {
       final shellService = TerminalShellService(
         isWindowsOverride: true,
         dirExists: (_) => true,
-        processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+        processStarter: (exe, args,
+            {workingDirectory, runInShell = true}) async {
           final proc = _FakeShellProcess(pidValue: nextPid++);
           spawned.add(proc);
           return proc;
         },
-        processRunner: (exe, args, {workingDirectory, runInShell = true}) async {
+        processRunner: (exe, args,
+            {workingDirectory, runInShell = true}) async {
           if (exe == 'taskkill') {
             final pid = int.tryParse(args.last) ?? -1;
             killedPids.add(pid);
@@ -268,7 +274,8 @@ void main() {
       await notifier.closeTab(tab2);
       expect(killedPids, contains(spawned[1].pid));
       expect(container.read(terminalProvider).tabs.length, 2);
-      expect(container.read(terminalProvider).tabs.any((t) => t.id == tab1), isTrue);
+      expect(container.read(terminalProvider).tabs.any((t) => t.id == tab1),
+          isTrue);
     });
   });
 
@@ -303,7 +310,8 @@ void main() {
 
         final androidService = AndroidDeviceRunnerService(
           isWindowsOverride: true,
-          processRunner: (exe, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             if (exe == 'flutter' &&
                 args.isNotEmpty &&
                 args.first == 'devices') {
@@ -331,7 +339,8 @@ void main() {
             }
             return ProcessResult(2, 0, '', '');
           },
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+          processStarter: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             final proc = _FakeShellProcess(pidValue: nextPid++);
             debugProcesses.add(proc);
             return proc;
@@ -341,7 +350,8 @@ void main() {
         final shellService = TerminalShellService(
           isWindowsOverride: true,
           dirExists: (_) => true,
-          processRunner: (exe, args, {workingDirectory, runInShell = true}) async {
+          processRunner: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             if (exe == 'taskkill') {
               final pid = int.tryParse(args.last) ?? -1;
               for (final p in shellProcesses) {
@@ -350,7 +360,8 @@ void main() {
             }
             return ProcessResult(3, 0, '', '');
           },
-          processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+          processStarter: (exe, args,
+              {workingDirectory, runInShell = true}) async {
             final proc = _FakeShellProcess(pidValue: nextPid++);
             shellProcesses.add(proc);
             return proc;
@@ -385,10 +396,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
 
         // 1. Terminal toggle pill is always accessible even before launching.
-        expect(find.byKey(const ValueKey('android_logs_button')), findsOneWidget);
+        expect(
+            find.byKey(const ValueKey('android_logs_button')), findsOneWidget);
 
         // 2. Scan and launch on Galaxy S25 Ultra -> opens persistent terminal.
-        await tester.tap(find.byKey(const ValueKey('android_scan_devices_button')));
+        await tester
+            .tap(find.byKey(const ValueKey('android_scan_devices_button')));
         await tester.pumpAndSettle();
         // Allow the 3s AppToast SnackBar to expire so it does not cover bottom controls.
         await tester.pump(const Duration(seconds: 4));
@@ -417,7 +430,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Fake simulator remains absent on stop/disconnect, AND terminal stays visible!
-        expect(find.byKey(const ValueKey('anchored_live_preview_pane')), findsNothing);
+        expect(find.byKey(const ValueKey('anchored_live_preview_pane')),
+            findsNothing);
         expect(
           find.byKey(const ValueKey('android_debug_console_panel')),
           findsOneWidget,
@@ -547,13 +561,16 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('android_logs_button')));
         await tester.pumpAndSettle();
 
-        final panelFinder = find.byKey(const ValueKey('android_debug_console_panel'));
-        final handleFinder = find.byKey(const ValueKey('terminal_resize_handle'));
+        final panelFinder =
+            find.byKey(const ValueKey('android_debug_console_panel'));
+        final handleFinder =
+            find.byKey(const ValueKey('terminal_resize_handle'));
         expect(panelFinder, findsOneWidget);
         expect(handleFinder, findsOneWidget);
 
         final initialHeight = tester.getSize(panelFinder).height;
-        expect(initialHeight, closeTo(TerminalWorkspaceState.defaultPanelHeight, 0.5));
+        expect(initialHeight,
+            closeTo(TerminalWorkspaceState.defaultPanelHeight, 0.5));
 
         // Generous hit target (>= 10px)
         expect(tester.getSize(handleFinder).height, greaterThanOrEqualTo(10.0));
@@ -582,7 +599,8 @@ void main() {
 
         await mouse.moveBy(const Offset(0, 40));
         await tester.pump();
-        expect(tester.getSize(panelFinder).height, closeTo(cappedHeight - 40.0, 1.0));
+        expect(tester.getSize(panelFinder).height,
+            closeTo(cappedHeight - 40.0, 1.0));
 
         // Release commits final height once to terminalProvider
         await mouse.up();
@@ -603,7 +621,8 @@ void main() {
         await tester.pump();
         expect(tester.getSize(panelFinder).height, closeTo(260.0, 1.0));
 
-        final maxBtn = find.byKey(const ValueKey('terminal_toggle_maximize_button'));
+        final maxBtn =
+            find.byKey(const ValueKey('terminal_toggle_maximize_button'));
         await tester.tap(maxBtn);
         await tester.pump();
         final maximizedHeight = tester.getSize(panelFinder).height;
@@ -618,25 +637,31 @@ void main() {
         await tester.pump(const Duration(milliseconds: 80));
         await tester.tap(handleFinder);
         await tester.pump();
-        expect(tester.getSize(panelFinder).height, closeTo(maximizedHeight, 1.0));
+        expect(
+            tester.getSize(panelFinder).height, closeTo(maximizedHeight, 1.0));
 
         expect(tester.takeException(), isNull);
       },
     );
 
-    test('TerminalNotifier micro-batches rapid stdout bursts into one state update', () async {
+    test(
+        'TerminalNotifier micro-batches rapid stdout bursts into one state update',
+        () async {
       final spawned = <_FakeShellProcess>[];
       final shellService = TerminalShellService(
         isWindowsOverride: true,
         dirExists: (_) => true,
-        processStarter: (exe, args, {workingDirectory, runInShell = true}) async {
+        processStarter: (exe, args,
+            {workingDirectory, runInShell = true}) async {
           final proc = _FakeShellProcess(pidValue: 7777);
           spawned.add(proc);
           return proc;
         },
       );
       final container = ProviderContainer(
-        overrides: [terminalShellServiceProvider.overrideWithValue(shellService)],
+        overrides: [
+          terminalShellServiceProvider.overrideWithValue(shellService)
+        ],
       );
       addTearDown(container.dispose);
 
@@ -659,7 +684,8 @@ void main() {
           .tabs
           .firstWhere((t) => t.id == tabId)
           .lines;
-      expect(lines.where((l) => l.text.startsWith('log burst line ')).length, 40);
+      expect(
+          lines.where((l) => l.text.startsWith('log burst line ')).length, 40);
       expect(notifications, lessThan(10));
     });
   });

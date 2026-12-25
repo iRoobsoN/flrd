@@ -16,7 +16,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Core Bug Hunt: FlutterSdkService & Doctor Resilience', () {
-    test('FlutterSdkNotifier checkSdk safely handles locator failure with direct flutter fallback', () async {
+    test(
+        'FlutterSdkNotifier checkSdk safely handles locator failure with direct flutter fallback',
+        () async {
       final notifier = FlutterSdkNotifier();
       addTearDown(notifier.dispose);
 
@@ -25,7 +27,9 @@ void main() {
       expect(notifier.state, isA<FlutterSdkStatus>());
     });
 
-    test('FlutterDoctorService handles unmounted disposal cleanly without StateError', () async {
+    test(
+        'FlutterDoctorService handles unmounted disposal cleanly without StateError',
+        () async {
       final service = FlutterDoctorService(
         autoScan: false,
         processRunner: (cmd, args, {runInShell = true}) async =>
@@ -47,7 +51,9 @@ void main() {
   });
 
   group('Core Bug Hunt: Layout Overflows & Dialog Sizing', () {
-    testWidgets('FlutterSdkDialog does not overflow in constrained vertical viewport (400px height)', (tester) async {
+    testWidgets(
+        'FlutterSdkDialog does not overflow in constrained vertical viewport (400px height)',
+        (tester) async {
       tester.view.physicalSize = const Size(800, 400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -74,7 +80,9 @@ void main() {
       expect(find.byType(FlutterSdkDialog), findsOneWidget);
     });
 
-    testWidgets('FlutterDoctorDialog header text does not overflow on narrow viewport (450px width)', (tester) async {
+    testWidgets(
+        'FlutterDoctorDialog header text does not overflow on narrow viewport (450px width)',
+        (tester) async {
       tester.view.physicalSize = const Size(450, 700);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -97,7 +105,8 @@ void main() {
         ProviderScope(
           overrides: [
             flutterDoctorProvider.overrideWith(
-              (ref) => FlutterDoctorService(autoScan: false)..state = mixedReport,
+              (ref) =>
+                  FlutterDoctorService(autoScan: false)..state = mixedReport,
             ),
           ],
           child: const MaterialApp(
@@ -113,7 +122,9 @@ void main() {
       expect(find.byType(FlutterDoctorDialog), findsOneWidget);
     });
 
-    testWidgets('CustomTitleBar handles long version strings without horizontal overflow', (tester) async {
+    testWidgets(
+        'CustomTitleBar handles long version strings without horizontal overflow',
+        (tester) async {
       tester.view.physicalSize = const Size(600, 300);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -125,7 +136,8 @@ void main() {
               (ref) => _MockSdkNotifier(
                 FlutterSdkStatus.detected(
                   version: 'v3.24.5-custom-build-candidate-channel-extended',
-                  sdkPath: 'C:\\very\\long\\path\\to\\flutter\\bin\\flutter.bat',
+                  sdkPath:
+                      'C:\\very\\long\\path\\to\\flutter\\bin\\flutter.bat',
                 ),
               ),
             ),
@@ -143,7 +155,8 @@ void main() {
       expect(find.byType(CustomTitleBar), findsOneWidget);
     });
 
-    testWidgets('DonateDialog does not overflow and handles copy safely', (tester) async {
+    testWidgets('DonateDialog does not overflow and handles copy safely',
+        (tester) async {
       tester.view.physicalSize = const Size(600, 400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);

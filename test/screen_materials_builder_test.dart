@@ -159,7 +159,8 @@ class LoginScreen extends StatelessWidget {
 ''';
 
   group('ScreenMaterialParser & Domain Integration', () {
-    test('extractMaterialsFromCode extracts AppBar, Text, Inputs, and Buttons', () {
+    test('extractMaterialsFromCode extracts AppBar, Text, Inputs, and Buttons',
+        () {
       final materials = ScreenMaterialParser.extractMaterialsFromCode(
         sampleDartCode,
         testNode.title,
@@ -167,13 +168,19 @@ class LoginScreen extends StatelessWidget {
 
       expect(materials.length, greaterThanOrEqualTo(4));
       expect(materials.any((m) => m.type == ScreenMaterialType.appBar), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.headerText), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.textInput), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.passwordInput), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.primaryButton), isTrue);
+      expect(materials.any((m) => m.type == ScreenMaterialType.headerText),
+          isTrue);
+      expect(
+          materials.any((m) => m.type == ScreenMaterialType.textInput), isTrue);
+      expect(materials.any((m) => m.type == ScreenMaterialType.passwordInput),
+          isTrue);
+      expect(materials.any((m) => m.type == ScreenMaterialType.primaryButton),
+          isTrue);
     });
 
-    test('extractMaterialsFromCode extracts Cards, Containers, Icons, Switches and Checkboxes', () {
+    test(
+        'extractMaterialsFromCode extracts Cards, Containers, Icons, Switches and Checkboxes',
+        () {
       const complexCode = '''
 import 'package:flutter/material.dart';
 
@@ -222,13 +229,21 @@ class DashboardScreen extends StatelessWidget {
       );
 
       expect(materials.any((m) => m.type == ScreenMaterialType.appBar), isTrue);
-      expect(materials.where((m) => m.type == ScreenMaterialType.containerCard).length, equals(2));
+      expect(
+          materials
+              .where((m) => m.type == ScreenMaterialType.containerCard)
+              .length,
+          equals(2));
       expect(materials.any((m) => m.type == ScreenMaterialType.icon), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.switchTile), isTrue);
-      expect(materials.any((m) => m.type == ScreenMaterialType.checkboxTile), isTrue);
+      expect(materials.any((m) => m.type == ScreenMaterialType.switchTile),
+          isTrue);
+      expect(materials.any((m) => m.type == ScreenMaterialType.checkboxTile),
+          isTrue);
     });
 
-    test('addMaterialToCode emits matching AST widget elements in generated code', () {
+    test(
+        'addMaterialToCode emits matching AST widget elements in generated code',
+        () {
       final cardMat = const ScreenMaterialItem(
         id: 'palette_card',
         type: ScreenMaterialType.containerCard,
@@ -254,10 +269,15 @@ class DashboardScreen extends StatelessWidget {
         codeWithCard,
         testNode.title,
       );
-      expect(extracted.any((m) => m.type == ScreenMaterialType.containerCard && m.label == 'Card VIP'), isTrue);
+      expect(
+          extracted.any((m) =>
+              m.type == ScreenMaterialType.containerCard &&
+              m.label == 'Card VIP'),
+          isTrue);
     });
 
-    test('addMaterialToCode appends new material and returns valid Dart code', () {
+    test('addMaterialToCode appends new material and returns valid Dart code',
+        () {
       final newMat = const ScreenMaterialItem(
         id: 'palette_social_button',
         type: ScreenMaterialType.socialButton,
@@ -280,7 +300,8 @@ class DashboardScreen extends StatelessWidget {
         updatedCode,
         testNode.title,
       );
-      expect(parsedAgain.any((m) => m.type == ScreenMaterialType.socialButton), isTrue);
+      expect(parsedAgain.any((m) => m.type == ScreenMaterialType.socialButton),
+          isTrue);
     });
 
     test('removeMaterialAtIndexInCode deletes material from code', () {
@@ -347,7 +368,8 @@ class DashboardScreen extends StatelessWidget {
   });
 
   group('ScreenMaterialsBuilder Widget Tests', () {
-    testWidgets('Renders Criador de Widgets com IA, honest BYOK Gemini 2.5 controls, placement input, and Widgets nesta Tela stack',
+    testWidgets(
+        'Renders Criador de Widgets com IA, honest BYOK Gemini 2.5 controls, placement input, and Widgets nesta Tela stack',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -374,20 +396,31 @@ class DashboardScreen extends StatelessWidget {
 
       // Verify Criador Header & Plan-First Inputs
       expect(find.text('AI Widget Creator'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
-      expect(find.text('Where do you want to place it on the screen? (in your own words)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_prompt_input')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_placement_prompt_input')),
+          findsOneWidget);
+      expect(
+          find.text(
+              'Where do you want to place it on the screen? (in your own words)'),
+          findsOneWidget);
 
       // Verify Honest BYOK Controls (NO fake Pro Cloud or Gemini 1.5 badges)
-      expect(find.byKey(const ValueKey('widget_creator_status_indicator')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_status_indicator')),
+          findsOneWidget);
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_model_flash')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_model_pro')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_model_flash')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_model_pro')),
+          findsOneWidget);
       expect(find.text('Gemini 2.5 Flash'), findsOneWidget);
       expect(find.text('Gemini 2.5 Pro'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_save_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_input')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_save_button')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_provider_cloud')),
+          findsNothing);
       expect(find.text('⚡ FLRD Pro Cloud'), findsNothing);
       expect(find.text('🟢 Gemini 1.5 Flash Ativo'), findsNothing);
 
@@ -399,20 +432,25 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('🔍 Search with Filter'), findsOneWidget);
 
       // Verify Plan Button
-      expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('generate_widget_variations_button')),
+          findsOneWidget);
       expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Bottom Section Header & Refine Button
       expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
-      expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ai_enhance_materials_button')),
+          findsOneWidget);
       expect(find.text('✨ Refine Entire Screen with AI'), findsOneWidget);
 
       // Verify Materials Stack items
-      expect(find.byKey(const ValueKey('screen_materials_list')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('screen_materials_list')), findsOneWidget);
       expect(find.byKey(const ValueKey('material_item_0')), findsOneWidget);
     });
 
-    testWidgets('asserts legacy palette chips are COMPLETELY GONE from ScreenMaterialsBuilder', (tester) async {
+    testWidgets(
+        'asserts legacy palette chips are COMPLETELY GONE from ScreenMaterialsBuilder',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -435,7 +473,8 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Assert legacy palette header, chips, and drag targets are completely absent
-      expect(find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
+      expect(
+          find.text('Adicionar Componente (clique ou arraste):'), findsNothing);
       expect(find.text('+ AppBar'), findsNothing);
       expect(find.text('+ Título'), findsNothing);
       expect(find.text('+ Subtítulo'), findsNothing);
@@ -447,11 +486,14 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('+ Switch'), findsNothing);
       expect(find.text('+ Checkbox'), findsNothing);
       expect(find.text('+ Ícone'), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')), findsNothing);
-      expect(find.byKey(const ValueKey('screen_materials_drop_target')), findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_palette_scroll')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('screen_materials_drop_target')),
+          findsNothing);
     });
 
-    testWidgets('Unconfigured BYOK blocks generation without fake cards, allows inline key save/edit/clear & Gemini 2.5 Flash/Pro switch',
+    testWidgets(
+        'Unconfigured BYOK blocks generation without fake cards, allows inline key save/edit/clear & Gemini 2.5 Flash/Pro switch',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -483,7 +525,8 @@ class DashboardScreen extends StatelessWidget {
 
       // Unconfigured initial state
       expect(find.text('🔑 Gemini (BYOK) key required'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_api_key_input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_api_key_input')),
+          findsOneWidget);
 
       // Clicking Plan without API key blocks and shows error banner, NEVER fake boxes
       await tester.enterText(
@@ -492,23 +535,31 @@ class DashboardScreen extends StatelessWidget {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('generate_widget_variations_button')));
+      await tester
+          .tap(find.byKey(const ValueKey('generate_widget_variations_button')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsNothing);
-      expect(find.byKey(const ValueKey('choose_variation_button_0')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('choose_variation_button_0')),
+          findsNothing);
       expect(find.textContaining('Relogio Digital Muito'), findsNothing);
 
       // Enter API key and click Save
-      final keyInput = find.byKey(const ValueKey('widget_creator_api_key_input'));
+      final keyInput =
+          find.byKey(const ValueKey('widget_creator_api_key_input'));
       await tester.enterText(keyInput, 'AIzaTestGeminiKey777');
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_save_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_save_button')));
       await tester.pumpAndSettle();
 
-      expect(container.read(aiSettingsProvider).apiKey, equals('AIzaTestGeminiKey777'));
+      expect(container.read(aiSettingsProvider).apiKey,
+          equals('AIzaTestGeminiKey777'));
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsNothing);
 
       // Switch model to Gemini 2.5 Pro
       await tester.tap(find.byKey(const ValueKey('widget_creator_model_pro')));
@@ -521,7 +572,8 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Pro'), findsOneWidget);
 
       // Switch back to Gemini 2.5 Flash
-      await tester.tap(find.byKey(const ValueKey('widget_creator_model_flash')));
+      await tester
+          .tap(find.byKey(const ValueKey('widget_creator_model_flash')));
       await tester.pumpAndSettle();
 
       expect(
@@ -531,19 +583,23 @@ class DashboardScreen extends StatelessWidget {
       expect(find.text('⚡ BYOK Active · Gemini 2.5 Flash'), findsOneWidget);
 
       // Edit & replace key inline
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_edit_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_edit_button')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('widget_creator_api_key_input')),
         'AIzaUpdatedKey888',
       );
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_save_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_save_button')));
       await tester.pumpAndSettle();
 
-      expect(container.read(aiSettingsProvider).apiKey, equals('AIzaUpdatedKey888'));
+      expect(container.read(aiSettingsProvider).apiKey,
+          equals('AIzaUpdatedKey888'));
 
       // Clear key inline
-      await tester.tap(find.byKey(const ValueKey('widget_creator_api_key_clear_button')));
+      await tester.tap(
+          find.byKey(const ValueKey('widget_creator_api_key_clear_button')));
       await tester.pumpAndSettle();
 
       expect(container.read(aiSettingsProvider).apiKey, isNull);
@@ -639,7 +695,8 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Clicking AI Enhance button opens AiScreenGeneratorDialog with pre-filled prompt',
+    testWidgets(
+        'Clicking AI Enhance button opens AiScreenGeneratorDialog with pre-filled prompt',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -667,7 +724,8 @@ class DashboardScreen extends StatelessWidget {
       );
       await tester.pumpAndSettle();
 
-      final aiButton = find.byKey(const ValueKey('ai_enhance_materials_button'));
+      final aiButton =
+          find.byKey(const ValueKey('ai_enhance_materials_button'));
       expect(aiButton, findsOneWidget);
       await tester.tap(aiButton);
       await tester.pumpAndSettle();
@@ -707,7 +765,8 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Clear button should be visible
-      final clearBtn = find.byKey(const ValueKey('widget_creator_prompt_clear'));
+      final clearBtn =
+          find.byKey(const ValueKey('widget_creator_prompt_clear'));
       expect(clearBtn, findsOneWidget);
 
       await tester.tap(clearBtn);
@@ -715,10 +774,12 @@ class DashboardScreen extends StatelessWidget {
 
       final textWidget = tester.widget<TextField>(input);
       expect(textWidget.controller?.text, isEmpty);
-      expect(find.byKey(const ValueKey('widget_creator_prompt_clear')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_creator_prompt_clear')),
+          findsNothing);
     });
 
-    testWidgets('Adding, editing, and clearing a component note updates UI and code',
+    testWidgets(
+        'Adding, editing, and clearing a component note updates UI and code',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -737,7 +798,8 @@ class DashboardScreen extends StatelessWidget {
                     node: testNode,
                     project: dummyProject,
                     currentCode: currentCode,
-                    onCodeChanged: (newCode) => setState(() => currentCode = newCode),
+                    onCodeChanged: (newCode) =>
+                        setState(() => currentCode = newCode),
                   ),
                 ),
               ),
@@ -757,7 +819,8 @@ class DashboardScreen extends StatelessWidget {
 
       // Verify dialog is shown
       expect(find.text('Widget Note / Prompt'), findsOneWidget);
-      expect(find.byKey(const ValueKey('material_note_text_field')), findsOneWidget);
+      expect(find.byKey(const ValueKey('material_note_text_field')),
+          findsOneWidget);
 
       // Enter behavioral prompt
       await tester.enterText(
@@ -771,14 +834,16 @@ class DashboardScreen extends StatelessWidget {
       await tester.pumpAndSettle();
 
       // Note card should now be visible with italic quote
-      expect(find.byKey(const ValueKey('material_note_card_0')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_note_card_0')), findsOneWidget);
       expect(
         find.text('"Botão azul com feedback tátil e validação assíncrona"'),
         findsOneWidget,
       );
 
       // Single-widget AI Refine button should also be visible on annotated card
-      expect(find.byKey(const ValueKey('material_ai_refine_0')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_ai_refine_0')), findsOneWidget);
       expect(find.text('✨ Refine this Widget with AI'), findsOneWidget);
 
       // Code should now contain the note comment
@@ -806,10 +871,12 @@ class DashboardScreen extends StatelessWidget {
 
       // Note card should be gone, note button should be back
       expect(find.byKey(const ValueKey('material_note_card_0')), findsNothing);
-      expect(find.byKey(const ValueKey('material_note_button_0')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('material_note_button_0')), findsOneWidget);
     });
 
-    testWidgets('Clicking [✨ Refinar este Widget com IA] triggers focused AiScreenGeneratorDialog',
+    testWidgets(
+        'Clicking [✨ Refinar este Widget com IA] triggers focused AiScreenGeneratorDialog',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -861,7 +928,8 @@ class DashboardScreen extends StatelessWidget {
   });
 
   group('AppStudioScreen Route Details Materials Integration', () {
-    testWidgets('AppStudioScreen details tab displays ScreenMaterialsBuilder without overflow',
+    testWidgets(
+        'AppStudioScreen details tab displays ScreenMaterialsBuilder without overflow',
         (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -886,14 +954,16 @@ class DashboardScreen extends StatelessWidget {
       // Inspector details tab should contain ScreenMaterialsBuilder
       expect(find.byType(ScreenMaterialsBuilder), findsOneWidget);
       expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
-      expect(find.byKey(const ValueKey('ai_enhance_materials_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ai_enhance_materials_button')),
+          findsOneWidget);
 
       expect(tester.takeException(), isNull);
     });
   });
 
   group('ScreenMaterialsBuilder Criador de Widgets com IA Integration', () {
-    testWidgets('renders Criador de Widgets com IA prompt input, placement input, inspiration chips, and Plan button',
+    testWidgets(
+        'renders Criador de Widgets com IA prompt input, placement input, inspiration chips, and Plan button',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -920,21 +990,25 @@ class DashboardScreen extends StatelessWidget {
 
       // Verify header and creator components
       expect(find.text('AI Widget Creator'), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_creator_prompt_input')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_placement_prompt_input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_creator_prompt_input')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_placement_prompt_input')),
+          findsOneWidget);
       expect(find.text('👤 Profile Photo & Welcome'), findsOneWidget);
       expect(find.text('📊 Revenue & Profit'), findsOneWidget);
       expect(find.text('⚽ Bouncing Ball (Physics/Animation)'), findsOneWidget);
       expect(find.text('💳 Pix/Card Selector'), findsOneWidget);
       expect(find.text('🔍 Search with Filter'), findsOneWidget);
-      expect(find.byKey(const ValueKey('generate_widget_variations_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('generate_widget_variations_button')),
+          findsOneWidget);
       expect(find.text('Plan Widget (Gemini 2.5)'), findsOneWidget);
 
       // Verify Screen Materials Stack below remains intact
       expect(find.textContaining('Widgets on this Screen'), findsOneWidget);
     });
 
-    testWidgets('clicking an inspiration chip fills the prompt input field', (tester) async {
+    testWidgets('clicking an inspiration chip fills the prompt input field',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -1208,7 +1282,8 @@ class _DigitalClockState extends State<DigitalClock> {
 
       expect(requestCount, equals(1));
       expect(capturedPlanRequestBody, contains('logo abaixo do card Welcome'));
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsOneWidget);
       expect(find.text('DigitalClock'), findsOneWidget);
       expect(find.text('StatefulWidget'), findsOneWidget);
       expect(find.text('Where it will be inserted:'), findsOneWidget);
@@ -1218,8 +1293,10 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       expect(find.text('Timer? _timer'), findsOneWidget);
       expect(find.text('int _styleIndex'), findsOneWidget);
-      expect(find.byKey(const ValueKey('replan_widget_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey('generate_from_plan_button')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('replan_widget_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('generate_from_plan_button')),
+          findsOneWidget);
 
       // Step 2: Generate Code from Plan
       await tester.ensureVisible(
@@ -1272,7 +1349,8 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(widgetFile.existsSync(), isTrue);
       final widgetContent = widgetFile.readAsStringSync();
       expect(widgetContent, contains("import 'dart:async';"));
-      expect(widgetContent, contains('class DigitalClock extends StatefulWidget'));
+      expect(
+          widgetContent, contains('class DigitalClock extends StatefulWidget'));
       expect(widgetContent, contains('Timer.periodic'));
       expect(widgetContent, contains('_styleIndex'));
 
@@ -1283,7 +1361,8 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(currentCode, equals(screenContent));
       expect(
         screenContent,
-        contains("import 'package:demo_clock_app/features/home/widgets/digital_clock.dart';"),
+        contains(
+            "import 'package:demo_clock_app/features/home/widgets/digital_clock.dart';"),
       );
       expect(screenContent, isNot(contains('children: const [')));
 
@@ -1294,14 +1373,17 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(clockPos, greaterThan(welcomePos));
       expect(continuePos, greaterThan(clockPos));
 
-      expect(find.byKey(const ValueKey('widget_injection_result_banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_injection_result_banner')),
+          findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
 
   group('GeminiAiService.synthesizeWidgetVariations Deep Synthesis Tests', () {
-    test('synthesizes bouncing ball with animation controllers, Curves.bounceOut, and spherical decorations', () {
+    test(
+        'synthesizes bouncing ball with animation controllers, Curves.bounceOut, and spherical decorations',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Uma bola que fica pingando',
         preset: PresetType.cleanLite,
@@ -1330,7 +1412,9 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(var3.dartCode, contains('BoxShape.circle'));
     });
 
-    test('synthesizes metric cards with extracted user terms (Faturamento Mensal, Lucro)', () {
+    test(
+        'synthesizes metric cards with extracted user terms (Faturamento Mensal, Lucro)',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'Card de métricas com faturamento mensal e lucro',
         preset: PresetType.cleanLite,
@@ -1349,7 +1433,9 @@ class _DigitalClockState extends State<DigitalClock> {
       expect(variations[2].dartCode, contains('Faturamento Total Acumulado'));
     });
 
-    test('synthesizes arbitrary custom prompt reflecting extracted user keywords', () {
+    test(
+        'synthesizes arbitrary custom prompt reflecting extracted user keywords',
+        () {
       final variations = GeminiAiService.synthesizeWidgetVariations(
         prompt: 'dispositivo rastreador veicular com velocímetro digital',
         preset: PresetType.cleanLite,
@@ -1363,8 +1449,10 @@ class _DigitalClockState extends State<DigitalClock> {
     });
   });
 
-  group('ScreenMaterialsBuilder Error Handling & Injection Failure Guarantees', () {
-    testWidgets('shows widget_ai_error_banner without dummy cards on Gemini HTTP 401 and supports Ajustar / Replanejar',
+  group('ScreenMaterialsBuilder Error Handling & Injection Failure Guarantees',
+      () {
+    testWidgets(
+        'shows widget_ai_error_banner without dummy cards on Gemini HTTP 401 and supports Ajustar / Replanejar',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 1200);
       tester.view.devicePixelRatio = 1.0;
@@ -1447,7 +1535,8 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       await _pumpThroughRealAsync(tester);
 
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('widget_ai_error_banner')),
@@ -1462,8 +1551,10 @@ class _DigitalClockState extends State<DigitalClock> {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsNothing);
-      expect(find.byKey(const ValueKey('choose_variation_button_0')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('choose_variation_button_0')),
+          findsNothing);
       expect(liveCode, equals(sampleDartCode));
 
       // Recover and verify Replan clears plan card cleanly
@@ -1476,18 +1567,21 @@ class _DigitalClockState extends State<DigitalClock> {
       );
       await _pumpThroughRealAsync(tester);
 
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsOneWidget);
       await tester.ensureVisible(
         find.byKey(const ValueKey('replan_widget_button')),
       );
       await tester.tap(find.byKey(const ValueKey('replan_widget_button')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('widget_execution_plan_card')), findsNothing);
+      expect(find.byKey(const ValueKey('widget_execution_plan_card')),
+          findsNothing);
       expect(liveCode, equals(sampleDartCode));
     });
 
-    testWidgets('shows AppToast.error and inline banner without overwriting code when DartWidgetInjectorService fails',
+    testWidgets(
+        'shows AppToast.error and inline banner without overwriting code when DartWidgetInjectorService fails',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 1200);
       tester.view.devicePixelRatio = 1.0;
@@ -1631,14 +1725,18 @@ class _DigitalClockState extends State<DigitalClock> {
         File(p.join(tempDir.path, 'lib/broken_screen.dart')).readAsStringSync(),
         equals(unplaceableScreen),
       );
-      expect(find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget_injection_result_banner')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('widget_ai_error_banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey('widget_injection_result_banner')),
+          findsNothing);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
 
-  group('ScreenMaterialsBuilder Post-Injection Verification, Auto-Repair & Rollback', () {
+  group(
+      'ScreenMaterialsBuilder Post-Injection Verification, Auto-Repair & Rollback',
+      () {
     testWidgets(
         'runs flutter analyze after injection, renders ✅ Verificado badge, and triggers Hot Reload on pass',
         (tester) async {
@@ -1824,7 +1922,8 @@ dependencies:
 
       expect(verifyCalls, hasLength(1));
       expect(verifyCalls.single, contains('analyze'));
-      expect(verifyCalls.single, contains('lib/features/home/home_screen.dart'));
+      expect(
+          verifyCalls.single, contains('lib/features/home/home_screen.dart'));
       expect(debugNotifier.onCodeSavedPaths, equals([tempDir.path]));
       expect(find.text('✅ Verified (flutter analyze)'), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
@@ -1839,7 +1938,8 @@ dependencies:
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final tempDir = Directory.systemTemp.createTempSync('flrd_verify_repair_');
+      final tempDir =
+          Directory.systemTemp.createTempSync('flrd_verify_repair_');
       addTearDown(() {
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
       });
@@ -2162,7 +2262,8 @@ dependencies:
                   'styleTag': 'Widget',
                   'description': 'Clock widget',
                   'techApproach': 'StatefulWidget',
-                  'extractedWidgetCode': '''import 'package:flutter/material.dart';
+                  'extractedWidgetCode':
+                      '''import 'package:flutter/material.dart';
 
 class BrokenClockWidget extends StatelessWidget {
   const BrokenClockWidget({super.key});
@@ -2268,7 +2369,8 @@ class BrokenClockWidget extends StatelessWidget {
       expect(find.text('⚠️ Analyzer found 1 error(s)'), findsOneWidget);
 
       final createdWidgetFile = File(
-        p.join(tempDir.path, 'lib/features/home/widgets/broken_clock_widget.dart'),
+        p.join(
+            tempDir.path, 'lib/features/home/widgets/broken_clock_widget.dart'),
       );
       expect(createdWidgetFile.existsSync(), isTrue);
 

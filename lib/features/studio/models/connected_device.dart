@@ -92,7 +92,8 @@ class WindowsUsbDeviceInfo {
 
   bool get isAdbInterface {
     final lowerName = name.toLowerCase();
-    if (lowerName.contains('adb interface') || lowerName.contains('android adb')) {
+    if (lowerName.contains('adb interface') ||
+        lowerName.contains('android adb')) {
       return true;
     }
     return compatibleIds.any(

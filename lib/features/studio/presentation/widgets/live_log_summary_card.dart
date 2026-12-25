@@ -39,10 +39,11 @@ class LiveLogSummaryCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Captura ao vivo: ${issues.length} tipo(s), '
-                        '$total ocorrência(s)',
+                    tr(
+                        'Captura ao vivo: ${issues.length} tipo(s), '
+                            '$total ocorrência(s)',
                         'Live capture: ${issues.length} type(s), '
-                        '$total occurrence(s)'),
+                            '$total occurrence(s)'),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -98,12 +99,13 @@ class LiveLogSummaryCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  tr('Primeira vez às $hh:$mm:$ss'
-                      '${issue.explanation != null ? ' • explicação disponível' : ''}'
-                      '${issue.hunted.isNotEmpty ? ' • caçadora reconheceu' : ''}',
+                  tr(
+                      'Primeira vez às $hh:$mm:$ss'
+                          '${issue.explanation != null ? ' • explicação disponível' : ''}'
+                          '${issue.hunted.isNotEmpty ? ' • caçadora reconheceu' : ''}',
                       'First seen at $hh:$mm:$ss'
-                      '${issue.explanation != null ? ' • explanation available' : ''}'
-                      '${issue.hunted.isNotEmpty ? ' • hunter recognized it' : ''}'),
+                          '${issue.explanation != null ? ' • explanation available' : ''}'
+                          '${issue.hunted.isNotEmpty ? ' • hunter recognized it' : ''}'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

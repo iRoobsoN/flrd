@@ -70,9 +70,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
         child: Column(
           children: [
             // Custom Title Bar with compact language selector
-            CustomTitleBar(
+            const CustomTitleBar(
               showBackButton: false,
-              trailing: const Padding(
+              trailing: Padding(
                 padding: EdgeInsets.only(right: 8),
                 child: LanguageSelectorWidget(compact: true),
               ),
@@ -130,7 +130,8 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                               _buildSectionTabButton(
                                 index: 1,
                                 title: strings.marketplaceTitle,
-                                badge: tr('Oficiais • $templatesCount kits', 'Official • $templatesCount kits'),
+                                badge: tr('Oficiais • $templatesCount kits',
+                                    'Official • $templatesCount kits'),
                                 icon: Icons.storefront_rounded,
                               ),
                             ],
@@ -231,7 +232,8 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 child: Text(
                   count,
                   style: TextStyle(
-                    color: isSelected ? AppColors.secondary : AppColors.textMuted,
+                    color:
+                        isSelected ? AppColors.secondary : AppColors.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -245,7 +247,8 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: AppColors.success.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   badge,
@@ -291,15 +294,16 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.auto_awesome_rounded,
                     size: 13,
                     color: AppColors.secondary,
                   ),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Text(
-                    tr('FLRD STUDIO ${AppVersion.display} • ENGINE OPEN-SOURCE', 'FLRD STUDIO ${AppVersion.display} • OPEN-SOURCE ENGINE'),
-                    style: TextStyle(
+                    tr('FLRD STUDIO ${AppVersion.display} • ENGINE OPEN-SOURCE',
+                        'FLRD STUDIO ${AppVersion.display} • OPEN-SOURCE ENGINE'),
+                    style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -632,7 +636,8 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               );
               AppToast.success(
                 context,
-                tr('Comando copiado: dart run bin/flrd.dart', 'Command copied: dart run bin/flrd.dart'),
+                tr('Comando copiado: dart run bin/flrd.dart',
+                    'Command copied: dart run bin/flrd.dart'),
                 duration: const Duration(seconds: 2),
               );
             },
@@ -705,15 +710,14 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               onPressed: isScanning
                   ? null
                   : () async {
-                      await ref
-                          .read(projectsProvider.notifier)
-                          .scanWorkspace();
+                      await ref.read(projectsProvider.notifier).scanWorkspace();
                       if (context.mounted) {
                         final count =
                             ref.read(projectsProvider).projects.length;
                         AppToast.info(
                           context,
-                          tr('Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.', 'Scan complete: $count ${count == 1 ? "real Flutter project found" : "real Flutter projects found"} on this computer.'),
+                          tr('Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.',
+                              'Scan complete: $count ${count == 1 ? "real Flutter project found" : "real Flutter projects found"} on this computer.'),
                           duration: const Duration(seconds: 2),
                         );
                       }
@@ -733,7 +737,9 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                       color: AppColors.primary,
                     ),
               label: Text(
-                isScanning ? tr('Escaneando...', 'Scanning...') : strings.scanProjects,
+                isScanning
+                    ? tr('Escaneando...', 'Scanning...')
+                    : strings.scanProjects,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12,
@@ -745,7 +751,8 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary.withValues(alpha: 0.18),
                 foregroundColor: AppColors.primary,
-                side: BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
+                side:
+                    BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1117,4 +1124,3 @@ class _HubScreenState extends ConsumerState<HubScreen> {
     );
   }
 }
-

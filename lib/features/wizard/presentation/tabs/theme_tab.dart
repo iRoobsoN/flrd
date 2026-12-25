@@ -70,29 +70,33 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
       return (
         label: tr('WCAG AAA (≥ 7:1)', 'WCAG AAA (≥ 7:1)'),
         color: AppColors.success,
-        detail: tr('Excelente legibilidade para qualquer tamanho de texto.', 'Excellent readability for any text size.'),
+        detail: tr('Excelente legibilidade para qualquer tamanho de texto.',
+            'Excellent readability for any text size.'),
       );
     }
     if (ratio >= 4.5) {
       return (
         label: tr('WCAG AA (≥ 4.5:1)', 'WCAG AA (≥ 4.5:1)'),
         color: AppColors.success,
-        detail: tr('Aprovado para textos normais, botões e cabeçalhos.', 'Approved for normal text, buttons and headings.'),
+        detail: tr('Aprovado para textos normais, botões e cabeçalhos.',
+            'Approved for normal text, buttons and headings.'),
       );
     }
     if (ratio >= 3.0) {
       return (
         label: tr('AA TEXTO GRANDE (≥ 3:1)', 'AA LARGE TEXT (≥ 3:1)'),
         color: AppColors.warning,
-        detail:
-            tr('Indicado apenas para títulos grandes ou ícones. Use texto escuro sobre fundos claros.', 'Suitable only for large headings or icons. Use dark text on light backgrounds.'),
+        detail: tr(
+            'Indicado apenas para títulos grandes ou ícones. Use texto escuro sobre fundos claros.',
+            'Suitable only for large headings or icons. Use dark text on light backgrounds.'),
       );
     }
     return (
       label: tr('BAIXO CONTRASTE (< 3:1)', 'LOW CONTRAST (< 3:1)'),
       color: AppColors.danger,
-      detail:
-          tr('Texto branco sobre esta cor falha na acessibilidade. O app usará texto escuro automaticamente.', 'White text on this color fails accessibility. The app will use dark text automatically.'),
+      detail: tr(
+          'Texto branco sobre esta cor falha na acessibilidade. O app usará texto escuro automaticamente.',
+          'White text on this color fails accessibility. The app will use dark text automatically.'),
     );
   }
 
@@ -102,17 +106,22 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
     final notifier = ref.read(wizardProvider.notifier);
     final config = state.config;
     final isBoutique = config.preset == PresetType.boutiqueService;
-    final nichePrimary = config.effectiveNichePack.branding.palette.primaryColor;
-    final selectedColor =
-        isBoutique && !config.useCustomSeedForBoutique ? nichePrimary : config.seedColor;
+    final nichePrimary =
+        config.effectiveNichePack.branding.palette.primaryColor;
+    final selectedColor = isBoutique && !config.useCustomSeedForBoutique
+        ? nichePrimary
+        : config.seedColor;
 
     final whiteRatio = NichePalette.contrastRatio(Colors.white, selectedColor);
-    final darkRatio = NichePalette.contrastRatio(const Color(0xFF111827), selectedColor);
-    final buttonFg = whiteRatio >= darkRatio ? Colors.white : const Color(0xFF111827);
+    final darkRatio =
+        NichePalette.contrastRatio(const Color(0xFF111827), selectedColor);
+    final buttonFg =
+        whiteRatio >= darkRatio ? Colors.white : const Color(0xFF111827);
     final wcag = _evaluateWcag(whiteRatio);
 
     final swatches = <Color>[
-      if (isBoutique && !_paletteSeeds.any((c) => c.toARGB32() == nichePrimary.toARGB32()))
+      if (isBoutique &&
+          !_paletteSeeds.any((c) => c.toARGB32() == nichePrimary.toARGB32()))
         nichePrimary,
       ..._paletteSeeds,
     ];
@@ -123,8 +132,9 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 4 • Cores, Tema & Contraste Real', 'Step 4 • Colors, Theme & Real Contrast'),
-            style: TextStyle(
+            tr('Etapa 4 • Cores, Tema & Contraste Real',
+                'Step 4 • Colors, Theme & Real Contrast'),
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -132,8 +142,9 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Toda escolha aqui é aplicada de verdade no app gerado (incluindo o Boutique Service OS, Web manifest e tema claro/escuro).', 'Every choice here is actually applied to the generated app (including Boutique Service OS, Web manifest and light/dark theme).'),
-            style: TextStyle(
+            tr('Toda escolha aqui é aplicada de verdade no app gerado (incluindo o Boutique Service OS, Web manifest e tema claro/escuro).',
+                'Every choice here is actually applied to the generated app (including Boutique Service OS, Web manifest and light/dark theme).'),
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -146,7 +157,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
               decoration: BoxDecoration(
                 color: AppColors.surfaceCard,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+                border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
@@ -156,8 +168,11 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                       children: [
                         Text(
                           config.useCustomSeedForBoutique
-                              ? tr('Paleta derivada da sua cor customizada', 'Palette derived from your custom color')
-                              : tr('Usando paleta editorial do nicho (${config.effectiveNichePack.nicheLabel})', 'Using the niche editorial palette (${config.effectiveNichePack.nicheLabel})'),
+                              ? tr('Paleta derivada da sua cor customizada',
+                                  'Palette derived from your custom color')
+                              : tr(
+                                  'Usando paleta editorial do nicho (${config.effectiveNichePack.nicheLabel})',
+                                  'Using the niche editorial palette (${config.effectiveNichePack.nicheLabel})'),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12.5,
@@ -166,8 +181,10 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          tr('Ative para substituir a paleta do nicho por tons harmônicos derivados da cor escolhida abaixo.', 'Enable to replace the niche palette with harmonious tones derived from the color chosen below.'),
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                          tr('Ative para substituir a paleta do nicho por tons harmônicos derivados da cor escolhida abaixo.',
+                              'Enable to replace the niche palette with harmonious tones derived from the color chosen below.'),
+                          style: const TextStyle(
+                              color: AppColors.textSecondary, fontSize: 11),
                         ),
                       ],
                     ),
@@ -191,7 +208,7 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
           // Primary Seed Selection + Custom Hex
           Text(
             tr('COR PRINCIPAL DO APP', 'APP PRIMARY COLOR'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -233,8 +250,10 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                         ? Icon(
                             Icons.check,
                             size: 18,
-                            color: NichePalette.contrastRatio(Colors.white, color) >=
-                                    NichePalette.contrastRatio(Colors.black, color)
+                            color: NichePalette.contrastRatio(
+                                        Colors.white, color) >=
+                                    NichePalette.contrastRatio(
+                                        Colors.black, color)
                                 ? Colors.white
                                 : Colors.black,
                           )
@@ -257,7 +276,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                     isDense: true,
                     hintText: '#0EA5E9',
                     labelText: 'Hex',
-                    labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    labelStyle: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 11),
                     filled: true,
                     fillColor: AppColors.surfaceCard,
                     contentPadding: const EdgeInsets.symmetric(
@@ -285,15 +305,17 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.dark_mode_outlined, color: AppColors.secondary, size: 20),
+                const Icon(Icons.dark_mode_outlined,
+                    color: AppColors.secondary, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        tr('Suporte a Modo Escuro (Dark Theme)', 'Dark Mode Support (Dark Theme)'),
-                        style: TextStyle(
+                        tr('Suporte a Modo Escuro (Dark Theme)',
+                            'Dark Mode Support (Dark Theme)'),
+                        style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -302,9 +324,14 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                       const SizedBox(height: 2),
                       Text(
                         config.enableDarkTheme
-                            ? tr('Gera tema claro + tema escuro (segue o sistema do celular com botão de alternância).', 'Generates light theme + dark theme (follows the phone system with a toggle button).')
-                            : tr('Força somente o tema claro editorial em qualquer aparelho.', 'Forces only the editorial light theme on any device.'),
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                            ? tr(
+                                'Gera tema claro + tema escuro (segue o sistema do celular com botão de alternância).',
+                                'Generates light theme + dark theme (follows the phone system with a toggle button).')
+                            : tr(
+                                'Força somente o tema claro editorial em qualquer aparelho.',
+                                'Forces only the editorial light theme on any device.'),
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 11),
                       ),
                     ],
                   ),
@@ -312,8 +339,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                 Switch(
                   key: const ValueKey('theme_enable_dark_switch'),
                   value: config.enableDarkTheme,
-                  onChanged: (val) =>
-                      notifier.updateConfig((c) => c.copyWith(enableDarkTheme: val)),
+                  onChanged: (val) => notifier
+                      .updateConfig((c) => c.copyWith(enableDarkTheme: val)),
                 ),
               ],
             ),
@@ -356,7 +383,7 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                         children: [
                           Text(
                             tr('Contraste c/ branco: ', 'Contrast w/ white: '),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -372,7 +399,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                           ),
                           Container(
                             key: const ValueKey('theme_wcag_badge'),
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
                               color: wcag.color.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(4),
@@ -390,8 +418,10 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        tr('${wcag.detail} (c/ texto escuro: ${darkRatio.toStringAsFixed(1)}:1)', '${wcag.detail} (w/ dark text: ${darkRatio.toStringAsFixed(1)}:1)'),
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        tr('${wcag.detail} (c/ texto escuro: ${darkRatio.toStringAsFixed(1)}:1)',
+                            '${wcag.detail} (w/ dark text: ${darkRatio.toStringAsFixed(1)}:1)'),
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 11),
                       ),
                     ],
                   ),
@@ -404,7 +434,7 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
           // Live Component Preview Box
           Text(
             tr('PRÉVIA AO VIVO', 'LIVE PREVIEW'),
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -430,7 +460,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                     Expanded(
                       child: Text(
                         isBoutique
-                            ? config.effectiveNichePack.branding.defaultBusinessName
+                            ? config
+                                .effectiveNichePack.branding.defaultBusinessName
                             : config.projectName,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -453,7 +484,8 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(tr('Ação Primária', 'Primary Action'), style: TextStyle(fontSize: 12)),
+                      child: Text(tr('Ação Primária', 'Primary Action'),
+                          style: const TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),
@@ -463,15 +495,18 @@ class _ThemeTabState extends ConsumerState<ThemeTab> {
                   decoration: BoxDecoration(
                     color: selectedColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: selectedColor.withValues(alpha: 0.35)),
+                    border: Border.all(
+                        color: selectedColor.withValues(alpha: 0.35)),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.palette_rounded, color: selectedColor, size: 18),
+                      Icon(Icons.palette_rounded,
+                          color: selectedColor, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          tr('Nav: ${config.navigationStyle.localizedLabel} • Cor: ${NichePalette.colorToHex(selectedColor)} • ${config.enableDarkTheme ? "Claro + Escuro" : "Somente Claro"}', 'Nav: ${config.navigationStyle.localizedLabel} • Color: ${NichePalette.colorToHex(selectedColor)} • ${config.enableDarkTheme ? "Light + Dark" : "Light Only"}'),
+                          tr('Nav: ${config.navigationStyle.localizedLabel} • Cor: ${NichePalette.colorToHex(selectedColor)} • ${config.enableDarkTheme ? "Claro + Escuro" : "Somente Claro"}',
+                              'Nav: ${config.navigationStyle.localizedLabel} • Color: ${NichePalette.colorToHex(selectedColor)} • ${config.enableDarkTheme ? "Light + Dark" : "Light Only"}'),
                           style: TextStyle(
                             color: isBoutique && !config.enableDarkTheme
                                 ? config.effectiveBoutiquePalette.inkColor

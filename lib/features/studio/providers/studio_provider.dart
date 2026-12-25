@@ -43,9 +43,9 @@ class StudioState {
 class StudioNotifier extends StateNotifier<StudioState> {
   StudioNotifier()
       : super(
-          StudioState(
+          const StudioState(
             nodes: [
-              const RouteNode(
+              RouteNode(
                 id: 'root',
                 path: '/',
                 title: 'Splash & AuthGuard',
@@ -55,7 +55,7 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 position: Offset(50, 220),
                 filePath: 'lib/core/router/app_router.dart',
               ),
-              const RouteNode(
+              RouteNode(
                 id: 'login',
                 path: '/auth/login',
                 title: 'LoginScreen',
@@ -66,7 +66,7 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 filePath: 'lib/features/auth/presentation/login_screen.dart',
                 parentRouteId: 'root',
               ),
-              const RouteNode(
+              RouteNode(
                 id: 'register',
                 path: '/auth/register',
                 title: 'RegisterScreen',
@@ -77,7 +77,7 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 filePath: 'lib/features/auth/presentation/register_screen.dart',
                 parentRouteId: 'login',
               ),
-              const RouteNode(
+              RouteNode(
                 id: 'dashboard',
                 path: '/dashboard',
                 title: 'DashboardScreen',
@@ -85,10 +85,11 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 icon: Icons.space_dashboard_rounded,
                 isProtected: true,
                 position: Offset(380, 360),
-                filePath: 'lib/features/dashboard/presentation/dashboard_screen.dart',
+                filePath:
+                    'lib/features/dashboard/presentation/dashboard_screen.dart',
                 parentRouteId: 'root',
               ),
-              const RouteNode(
+              RouteNode(
                 id: 'explore',
                 path: '/explore',
                 title: 'ExploreScreen',
@@ -96,10 +97,11 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 icon: Icons.explore_rounded,
                 isProtected: true,
                 position: Offset(710, 270),
-                filePath: 'lib/features/explore/presentation/explore_screen.dart',
+                filePath:
+                    'lib/features/explore/presentation/explore_screen.dart',
                 parentRouteId: 'dashboard',
               ),
-              const RouteNode(
+              RouteNode(
                 id: 'profile',
                 path: '/profile',
                 title: 'ProfileScreen',
@@ -108,7 +110,8 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 isProtected: true,
                 requiredPermissions: [DevicePermission.camera],
                 position: Offset(710, 450),
-                filePath: 'lib/features/profile/presentation/profile_screen.dart',
+                filePath:
+                    'lib/features/profile/presentation/profile_screen.dart',
                 parentRouteId: 'dashboard',
               ),
             ],

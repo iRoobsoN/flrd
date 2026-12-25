@@ -2920,7 +2920,7 @@ ConvertTo-Json -InputObject $items -Compress
         title: 'Celular conectado na USB sem Depuração ADB ativa',
         summary:
             'O Windows reconheceu "${matchingPhoneUsb.name}" apenas como armazenamento de arquivos (MTP), sem a interface de depuração ADB.',
-        steps: [
+        steps: const [
           'No celular, vá em Configurações > Sobre o telefone > Informações do software e toque 7 vezes em "Número de compilação".',
           'Entre em Configurações > Opções do desenvolvedor e ative "Depuração USB".',
           'Na notificação USB do celular, confirme o modo "Transferência de arquivos / Android Auto".',
@@ -2941,7 +2941,7 @@ ConvertTo-Json -InputObject $items -Compress
         title: 'Android SDK e ADB não encontrados neste computador',
         summary:
             'Este PC ainda não tem o Android SDK (adb.exe)${hasJava ? "" : " nem o Java JDK"} configurado para detectar ou compilar apps em celulares Android.',
-        steps: [
+        steps: const [
           'Instale o Android Studio e o Java JDK 17 (use o comando PowerShell pronto abaixo ou clique em "Baixar Android Studio").',
           'Abra o Android Studio uma vez para baixar automaticamente o Android SDK e o Platform-Tools (adb.exe).',
           'Conecte seu celular Android via cabo USB de dados com a Depuração USB ativada.',

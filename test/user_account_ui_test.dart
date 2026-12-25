@@ -40,7 +40,8 @@ void main() {
   }
 
   group('UserAccountDialog UI Tests', () {
-    testWidgets('Renders unauthenticated state with Sign In and Sign Up tabs and social buttons',
+    testWidgets(
+        'Renders unauthenticated state with Sign In and Sign Up tabs and social buttons',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -107,10 +108,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Please enter your email and password.'), findsOneWidget);
+      expect(
+          find.text('Please enter your email and password.'), findsOneWidget);
     });
 
-    testWidgets('Renders authenticated user profile card with badge, AI credits and actions',
+    testWidgets(
+        'Renders authenticated user profile card with badge, AI credits and actions',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -164,7 +167,8 @@ void main() {
   });
 
   group('CustomTitleBar User Account Pill Tests', () {
-    testWidgets('Shows [👤 Entrar] pill when unauthenticated and opens UserAccountDialog',
+    testWidgets(
+        'Shows [👤 Entrar] pill when unauthenticated and opens UserAccountDialog',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -249,7 +253,8 @@ void main() {
   });
 
   group('SettingsAndBillingDialog Multi-Device Cloud Sync Tests', () {
-    testWidgets('Reflects authenticated user email, plan badge, and cloud sync status in Tab 2',
+    testWidgets(
+        'Reflects authenticated user email, plan badge, and cloud sync status in Tab 2',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;

@@ -1366,11 +1366,11 @@ class _AndroidDebugConsolePanelState
               Text(
                 tr(
                     'O FLRD vai adicionar estas linhas em '
-                    'android/app/proguard-rules.pro (cria o arquivo se não '
-                    'existir, sem duplicar o que já estiver lá):',
+                        'android/app/proguard-rules.pro (cria o arquivo se não '
+                        'existir, sem duplicar o que já estiver lá):',
                     'FLRD will add these lines to '
-                    'android/app/proguard-rules.pro (creating the file if '
-                    'needed, without duplicating existing rules):'),
+                        'android/app/proguard-rules.pro (creating the file if '
+                        'needed, without duplicating existing rules):'),
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 8),
@@ -1382,8 +1382,7 @@ class _AndroidDebugConsolePanelState
                 ),
                 child: Text(
                   rules.join('\n'),
-                  style: const TextStyle(
-                      fontFamily: 'monospace', fontSize: 11),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
                 ),
               ),
             ],
@@ -1471,13 +1470,13 @@ class _AndroidDebugConsolePanelState
                 child: Text(
                   tr(
                       'Risco de crash em release: este projeto usa '
-                      'google_mobile_ads com minify ligado, mas faltam as '
-                      'keep rules do WorkManager. Sem elas, o app pode '
-                      'fechar ao abrir na Play Store (em debug funciona).',
+                          'google_mobile_ads com minify ligado, mas faltam as '
+                          'keep rules do WorkManager. Sem elas, o app pode '
+                          'fechar ao abrir na Play Store (em debug funciona).',
                       'Release crash risk: this project uses '
-                      'google_mobile_ads with minify on, but the WorkManager '
-                      'keep rules are missing. Without them, the app may '
-                      'close on launch from the Play Store (debug works).'),
+                          'google_mobile_ads with minify on, but the WorkManager '
+                          'keep rules are missing. Without them, the app may '
+                          'close on launch from the Play Store (debug works).'),
                   style: const TextStyle(fontSize: 11, height: 1.35),
                 ),
               ),
@@ -2863,7 +2862,7 @@ class _AndroidDebugConsolePanelState
                       icon: const Icon(Icons.terminal_rounded, size: 13),
                       label: Text(
                         tr('Executar no Terminal', 'Run in Terminal'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2899,7 +2898,7 @@ class _AndroidDebugConsolePanelState
                       icon: const Icon(Icons.copy_rounded, size: 12),
                       label: Text(
                         tr('Copiar Comando', 'Copy Command'),
-                        style: TextStyle(fontSize: 10.5),
+                        style: const TextStyle(fontSize: 10.5),
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textPrimary,
@@ -3024,7 +3023,7 @@ class _AndroidDebugConsolePanelState
                     icon: const Icon(Icons.assignment_rounded, size: 12),
                     label: Text(
                       tr('Copiar Relatório p/ IA', 'Copy Report for AI'),
-                      style: TextStyle(fontSize: 10.5),
+                      style: const TextStyle(fontSize: 10.5),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.textPrimary,
@@ -3053,7 +3052,7 @@ class _AndroidDebugConsolePanelState
                       icon: const Icon(Icons.open_in_new_rounded, size: 12),
                       label: Text(
                         tr('Baixar / Guia', 'Download / Guide'),
-                        style: TextStyle(fontSize: 10.5),
+                        style: const TextStyle(fontSize: 10.5),
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
