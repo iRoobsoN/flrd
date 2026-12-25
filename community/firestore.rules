@@ -1,0 +1,123 @@
+rules_version = '2';
+
+// FLRD Community (project flrd-community, Spark/free).
+// Deploy manually only after review:
+//   firebase deploy --only firestore:rules
+// Nothing in the app deploys this automatically.
+//
+// Trust model: badges/points are cosmetic, so a determined client may
+// inflate points slowly (bounded below). Plan, AI credits and manual
+// badges (contributor/team) are NEVER client-writable: absence of those
+// fields means the free community plan; only an admin (console/Admin SDK,
+// which bypasses rules) may add them.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // Fields a client must never create or change.
+    function noPrivilegedFields(data) {
+      return !data.keys().hasAny(
+        ['plan', 'subscriptionTier', 'aiCredits', 'aiCreditsRemaining',
+         'aiCreditsTotal', 'isPro', 'role', 'admin']);
+    }
+    // #1 Founder; #2-99 reserved (admin-granted honorary numbers, never
+    // assigned at signup); #100-1000 Early Builder; then Pioneer/Member.
+    function seniorityBadgeFor(n) {
+      return n <= 1 ? 'founder'
+        : n <= 99 ? 'honorary_founder'
+        : n <= 1000 ? 'early_builder'
+        : n <= 10000 ? 'pioneer'
+        : 'member';
+    }
+
+    // Sequential member counter. The increment is only valid inside the
+    // same commit that creates the caller's public profile with exactly
+    // that member number (getAfter), so numbers cannot be burned or
+    // invented by a rogue client.
+    match /stats/counters {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.memberCount == 1
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.memberNumber == 1;
+      allow update: if signedIn()
+        // Normal +1, or the one-time jump over the reserved #2-99 block
+        // (counter 1 -> first regular member #100).
+        && (request.resource.data.memberCount == resource.data.memberCount + 1
+            || (resource.data.memberCount >= 1
+                && resource.data.memberCount < 100
+                && request.resource.data.memberCount == 100))
+        && !exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.memberNumber
+             == request.resource.data.memberCount;
+      allow delete: if false;
+    }
+
+    // Private user doc: owner only, no privileged fields ever.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && noPrivilegedFields(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && noPrivilegedFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    // Public profile: world-readable, owner-writable within bounds.
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid)
+        && noPrivilegedFields(request.resource.data)
+        && request.resource.data.memberNumber is int
+        && request.resource.data.memberNumber >= 1
+        // The number must be the counter value after this same commit.
+        && getAfter(/databases/$(database)/documents/stats/counters).data.memberCount
+             == request.resource.data.memberNumber
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.points == 0
+        && request.resource.data.badges == [seniorityBadgeFor(request.resource.data.memberNumber)];
+      allow update: if isOwner(uid)
+        && noPrivilegedFields(request.resource.data)
+        // Identity is immutable after creation.
+        && request.resource.data.memberNumber == resource.data.memberNumber
+        && request.resource.data.createdAt == resource.data.createdAt
+        // Points only grow, at most +10 per write (cosmetic-badge bound).
+        && request.resource.data.points >= resource.data.points
+        && request.resource.data.points <= resource.data.points + 10
+        // Manual badges (contributor/team/...) can be kept if an admin
+        // granted them, never added by the client: no new badge entries.
+        && request.resource.data.badges.toSet().difference(resource.data.badges.toSet()).size() == 0;
+      allow delete: if false;
+    }
+
+    // Ups: one per giver per member, enforced by the document id
+    // {targetUid}_{giverUid}. Publicly countable, giver can undo.
+    // No self-up. Points are NOT incremented here (owner-only above);
+    // the up count is derived by querying this collection.
+    match /ups/{upId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && upId == request.resource.data.targetUid + '_' + request.auth.uid
+        && request.resource.data.giverUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.targetUid))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['targetUid', 'giverUid', 'createdAt']);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.giverUid == request.auth.uid;
+    }
+
+    // Everything else arrives in later phases with its own rules.
+    // Default deny until then.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

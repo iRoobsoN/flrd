@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../domain/user_account.dart';
 import '../providers/auth_provider.dart';
+import '../../community/domain/community_profile.dart';
+import '../../community/providers/community_provider.dart';
 import '../../../core/localization/app_strings.dart';
 
 /// Modal dialog styled with Obsidian Glass aesthetics for user authentication,
@@ -38,11 +40,20 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
   late final TabController _tabController;
 
   final TextEditingController _loginEmailController = TextEditingController();
-  final TextEditingController _loginPasswordController = TextEditingController();
+  final TextEditingController _loginPasswordController =
+      TextEditingController();
 
   final TextEditingController _signupNameController = TextEditingController();
   final TextEditingController _signupEmailController = TextEditingController();
-  final TextEditingController _signupPasswordController = TextEditingController();
+  final TextEditingController _signupPasswordController =
+      TextEditingController();
+
+  final TextEditingController _memberSearchController = TextEditingController();
+  CommunityProfile? _foundMember;
+  int? _foundUps;
+  bool _foundGivenUp = false;
+  bool _searchingMember = false;
+  String? _memberSearchMessage;
 
   bool _obscureLoginPassword = true;
   bool _obscureSignupPassword = true;
@@ -68,6 +79,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     _signupNameController.dispose();
     _signupEmailController.dispose();
     _signupPasswordController.dispose();
+    _memberSearchController.dispose();
     super.dispose();
   }
 
@@ -78,11 +90,13 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (!mounted) return;
-        AppToast.error(context, tr('Não foi possível abrir: $url', 'Could not open: $url'));
+        AppToast.error(context,
+            tr('Não foi possível abrir: $url', 'Could not open: $url'));
       }
     } catch (e) {
       if (!mounted) return;
-      AppToast.error(context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
+      AppToast.error(
+          context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
     }
   }
 
@@ -91,7 +105,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     final password = _loginPasswordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      AppToast.warning(context, tr('Por favor, informe seu email e senha.', 'Please enter your email and password.'));
+      AppToast.warning(
+          context,
+          tr('Por favor, informe seu email e senha.',
+              'Please enter your email and password.'));
       return;
     }
 
@@ -116,19 +133,22 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (email.isEmpty || password.isEmpty) {
       AppToast.warning(
         context,
-        tr('Por favor, informe email e senha para criar a conta.', 'Please enter an email and password to create your account.'),
+        tr('Por favor, informe email e senha para criar a conta.',
+            'Please enter an email and password to create your account.'),
       );
       return;
     }
 
     final success = await ref
         .read(authProvider.notifier)
-        .signUpWithEmailAndPassword(email, password, name.isNotEmpty ? name : null);
+        .signUpWithEmailAndPassword(
+            email, password, name.isNotEmpty ? name : null);
 
     if (success && mounted) {
       AppToast.success(
         context,
-        tr('Conta criada com sucesso! Seja bem-vindo ao FLRD.', 'Account created successfully! Welcome to FLRD.'),
+        tr('Conta criada com sucesso! Seja bem-vindo ao FLRD.',
+            'Account created successfully! Welcome to FLRD.'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -142,7 +162,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (success && mounted) {
       AppToast.success(
         context,
-        tr('Autenticado com sucesso via $provider!', 'Successfully authenticated via $provider!'),
+        tr('Autenticado com sucesso via $provider!',
+            'Successfully authenticated via $provider!'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -213,7 +234,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              user != null ? Icons.verified_user_rounded : Icons.lock_outline_rounded,
+              user != null
+                  ? Icons.verified_user_rounded
+                  : Icons.lock_outline_rounded,
               color: Colors.white,
               size: 20,
             ),
@@ -224,7 +247,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  user != null ? tr('Perfil da Conta FLRD', 'FLRD Account Profile') : tr('Autenticação FLRD', 'FLRD Authentication'),
+                  user != null
+                      ? tr('Perfil da Conta FLRD', 'FLRD Account Profile')
+                      : tr('Autenticação FLRD', 'FLRD Authentication'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -233,8 +258,12 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 ),
                 Text(
                   user != null
-                      ? tr('Sincronização em nuvem & Gerenciamento de Assinatura', 'Cloud Sync & Subscription Management')
-                      : tr('Acesse seus projetos e planos em qualquer dispositivo', 'Access your projects and plans on any device'),
+                      ? tr(
+                          'Sincronização em nuvem & Gerenciamento de Assinatura',
+                          'Cloud Sync & Subscription Management')
+                      : tr(
+                          'Acesse seus projetos e planos em qualquer dispositivo',
+                          'Access your projects and plans on any device'),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -244,7 +273,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 20),
+            icon: const Icon(Icons.close_rounded,
+                color: AppColors.textMuted, size: 20),
             tooltip: tr('Fechar', 'Close'),
             splashRadius: 18,
             onPressed: () => Navigator.of(context).pop(),
@@ -265,7 +295,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 18),
+          const Icon(Icons.error_outline_rounded,
+              color: AppColors.danger, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -278,7 +309,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.danger),
+            icon: const Icon(Icons.close_rounded,
+                size: 14, color: AppColors.danger),
             splashRadius: 14,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -313,7 +345,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             indicatorSize: TabBarIndicatorSize.tab,
             labelColor: Colors.white,
             unselectedLabelColor: AppColors.textMuted,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            labelStyle:
+                const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             tabs: [
               Tab(
                 child: FittedBox(
@@ -383,13 +416,15 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
                 onPressed: isLoading ? null : () => _handleOAuthLogin('Google'),
-                icon: const Icon(Icons.language_rounded, size: 16, color: AppColors.secondary),
+                icon: const Icon(Icons.language_rounded,
+                    size: 16, color: AppColors.secondary),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -405,13 +440,15 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
                 onPressed: isLoading ? null : () => _handleOAuthLogin('GitHub'),
-                icon: const Icon(Icons.code_rounded, size: 16, color: AppColors.textPrimary),
+                icon: const Icon(Icons.code_rounded,
+                    size: 16, color: AppColors.textPrimary),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -448,11 +485,14 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
           enabled: !isLoading,
           suffixIcon: IconButton(
             icon: Icon(
-              _obscureLoginPassword ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+              _obscureLoginPassword
+                  ? Icons.visibility_rounded
+                  : Icons.visibility_off_rounded,
               size: 16,
               color: AppColors.textMuted,
             ),
-            onPressed: () => setState(() => _obscureLoginPassword = !_obscureLoginPassword),
+            onPressed: () =>
+                setState(() => _obscureLoginPassword = !_obscureLoginPassword),
           ),
         ),
         const SizedBox(height: 16),
@@ -461,14 +501,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 13),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           onPressed: isLoading ? null : _handleSignIn,
           child: isLoading
               ? const SizedBox(
                   height: 16,
                   width: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
                 )
               : Text(
                   tr('Entrar', 'Sign In'),
@@ -501,18 +543,22 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         const SizedBox(height: 10),
         _buildTextField(
           controller: _signupPasswordController,
-          label: tr('Senha (mínimo 6 caracteres)', 'Password (minimum 6 characters)'),
+          label: tr(
+              'Senha (mínimo 6 caracteres)', 'Password (minimum 6 characters)'),
           hint: '••••••••',
           icon: Icons.lock_outline_rounded,
           obscureText: _obscureSignupPassword,
           enabled: !isLoading,
           suffixIcon: IconButton(
             icon: Icon(
-              _obscureSignupPassword ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+              _obscureSignupPassword
+                  ? Icons.visibility_rounded
+                  : Icons.visibility_off_rounded,
               size: 16,
               color: AppColors.textMuted,
             ),
-            onPressed: () => setState(() => _obscureSignupPassword = !_obscureSignupPassword),
+            onPressed: () => setState(
+                () => _obscureSignupPassword = !_obscureSignupPassword),
           ),
         ),
         const SizedBox(height: 14),
@@ -521,14 +567,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             backgroundColor: AppColors.secondary,
             foregroundColor: AppColors.background,
             padding: const EdgeInsets.symmetric(vertical: 13),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           onPressed: isLoading ? null : _handleSignUp,
           child: isLoading
               ? const SizedBox(
                   height: 16,
                   width: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.background),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: AppColors.background),
                 )
               : Text(
                   tr('Criar Conta', 'Create Account'),
@@ -555,14 +603,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        labelStyle:
+            const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         hintText: hint,
         hintStyle: const TextStyle(color: AppColors.textMuted),
         prefixIcon: Icon(icon, size: 16, color: AppColors.secondary),
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: AppColors.surfaceCard,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.border),
@@ -582,6 +632,235 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
   // ---------------------------------------------------------------------------
   // USER PROFILE CARD (AUTHENTICATED)
   // ---------------------------------------------------------------------------
+
+  Widget _buildCommunityBadge() {
+    final profileAsync = ref.watch(communityProfileProvider);
+    return profileAsync.when(
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          tr('Carregando perfil da comunidade…', 'Loading community profile…'),
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+        ),
+      ),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (profile) {
+        if (profile == null) return const SizedBox.shrink();
+        final years = profile.accountAgeYears();
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${profile.seniority.label} · ${profile.tier.label}',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      years > 0
+                          ? '${profile.memberSinceLabel} · ${tr('$years ano(s) de FLRD', '$years year(s) of FLRD')}'
+                          : profile.memberSinceLabel,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                tr('${profile.points} pts', '${profile.points} pts'),
+                style: const TextStyle(
+                  color: AppColors.secondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _searchMember(UserAccount user) async {
+    final number = int.tryParse(_memberSearchController.text.trim());
+    if (number == null || number <= 0) return;
+    setState(() {
+      _searchingMember = true;
+      _memberSearchMessage = null;
+      _foundMember = null;
+    });
+    final service = ref.read(communityServiceProvider);
+    final profile =
+        await service.fetchByMemberNumber(number, idToken: user.idToken);
+    if (!mounted) return;
+    if (profile == null) {
+      setState(() {
+        _searchingMember = false;
+        _memberSearchMessage = (number >= 2 && number <= 99)
+            ? tr('Número #$number é reservado e ainda não tem dono.',
+                'Number #$number is reserved and unclaimed.')
+            : tr('Nenhum membro #$number ainda.', 'No member #$number yet.');
+      });
+      return;
+    }
+    final ups = await service.countUps(profile.uid, idToken: user.idToken);
+    final given = await service.hasGivenUp(user, profile.uid);
+    if (!mounted) return;
+    setState(() {
+      _searchingMember = false;
+      _foundMember = profile;
+      _foundUps = ups;
+      _foundGivenUp = given;
+    });
+  }
+
+  Future<void> _toggleUp(UserAccount user) async {
+    final target = _foundMember;
+    if (target == null) return;
+    final result =
+        await ref.read(communityServiceProvider).toggleUp(user, target.uid);
+    if (!mounted || result == null) return;
+    setState(() {
+      _foundGivenUp = result;
+      _foundUps = (_foundUps ?? 0) + (result ? 1 : -1);
+    });
+  }
+
+  Widget _buildMemberSearch(UserAccount user) {
+    final found = _foundMember;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Qual o ID dele no FLRD?', "What's their FLRD ID?"),
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _memberSearchController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    hintText: tr('Ex.: 135', 'E.g. 135'),
+                    prefixText: '# ',
+                    isDense: true,
+                  ),
+                  onSubmitted: (_) => _searchMember(user),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _searchingMember ? null : () => _searchMember(user),
+                child: Text(_searchingMember
+                    ? tr('Buscando…', 'Searching…')
+                    : tr('Buscar', 'Search')),
+              ),
+            ],
+          ),
+          if (_memberSearchMessage != null) ...[
+            const SizedBox(height: 10),
+            Text(_memberSearchMessage!,
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+          ],
+          if (found != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '#${found.memberNumber} · ${found.displayName}',
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        '${found.seniority.label} · ${found.tier.label} · ${found.memberSinceLabel}',
+                        style: const TextStyle(
+                            color: AppColors.textMuted, fontSize: 11),
+                      ),
+                      if (found.githubUrl != null)
+                        InkWell(
+                          onTap: () => _openUrl(found.githubUrl!),
+                          child: Text(found.githubUrl!,
+                              style: const TextStyle(
+                                  color: AppColors.secondary, fontSize: 11)),
+                        ),
+                      for (final project in found.projects)
+                        InkWell(
+                          onTap: () => _openUrl(project),
+                          child: Text(project,
+                              style: const TextStyle(
+                                  color: AppColors.secondary, fontSize: 11)),
+                        ),
+                    ],
+                  ),
+                ),
+                Column(
+                  children: [
+                    Text('${_foundUps ?? 0}',
+                        style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold)),
+                    Text(tr('ups', 'ups'),
+                        style: const TextStyle(
+                            color: AppColors.textMuted, fontSize: 10)),
+                  ],
+                ),
+              ],
+            ),
+            if (found.uid != user.uid) ...[
+              const SizedBox(height: 10),
+              ElevatedButton.icon(
+                onPressed: () => _toggleUp(user),
+                icon: Icon(
+                    _foundGivenUp ? Icons.thumb_up : Icons.thumb_up_outlined,
+                    size: 16),
+                label: Text(_foundGivenUp
+                    ? tr('Você deu um up', 'You gave an up')
+                    : tr('Dar um up', 'Give an up')),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _buildLoggedInProfile(UserAccount user, bool isLoading) {
     final progress = user.aiCreditsTotal > 0
@@ -672,13 +951,15 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                             Clipboard.setData(ClipboardData(text: user.uid));
                             AppToast.success(
                               context,
-                              tr('UID copiado para a área de transferência!', 'UID copied to clipboard!'),
+                              tr('UID copiado para a área de transferência!',
+                                  'UID copied to clipboard!'),
                               duration: const Duration(seconds: 2),
                             );
                           },
                           child: const Padding(
                             padding: EdgeInsets.all(2),
-                            child: Icon(Icons.copy_rounded, size: 12, color: AppColors.textMuted),
+                            child: Icon(Icons.copy_rounded,
+                                size: 12, color: AppColors.textMuted),
                           ),
                         ),
                       ],
@@ -733,7 +1014,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     Text(
                       user.subscriptionTier.badgeLabel,
                       style: TextStyle(
-                        color: user.isPro ? AppColors.secondary : AppColors.textPrimary,
+                        color: user.isPro
+                            ? AppColors.secondary
+                            : AppColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -741,8 +1024,12 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     const SizedBox(height: 2),
                     Text(
                       user.isPro
-                          ? tr('Sincronização em nuvem ativa em todos os seus computadores.', 'Cloud sync active on all your computers.')
-                          : tr('Plano comunitário com limite padrão de gerações.', 'Community plan with the standard generation limit.'),
+                          ? tr(
+                              'Sincronização em nuvem ativa em todos os seus computadores.',
+                              'Cloud sync active on all your computers.')
+                          : tr(
+                              'Plano comunitário com limite padrão de gerações.',
+                              'Community plan with the standard generation limit.'),
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 11,
@@ -754,6 +1041,13 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             ],
           ),
         ),
+        const SizedBox(height: 14),
+
+        // Community member badge (number, seniority, tier). Hidden in
+        // mock mode / on failure; never blocks the rest of the dialog.
+        _buildCommunityBadge(),
+        const SizedBox(height: 14),
+        _buildMemberSearch(user),
         const SizedBox(height: 14),
 
         // AI Credits Counter Card
@@ -783,7 +1077,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        tr('⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} Gerações de IA restantes neste mês', '⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} AI generations remaining this month'),
+                        tr('⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} Gerações de IA restantes neste mês',
+                            '⚡ ${user.aiCreditsRemaining} / ${user.aiCreditsTotal} AI generations remaining this month'),
                         style: const TextStyle(
                           color: AppColors.secondary,
                           fontSize: 11,
@@ -820,15 +1115,20 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   backgroundColor: AppColors.surfaceHover,
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
-                onPressed: () => _openUrl(MonetizationConfig.stripeCustomerPortalUrl),
-                icon: const Icon(Icons.manage_accounts_rounded, size: 16, color: AppColors.secondary),
+                onPressed: () =>
+                    _openUrl(MonetizationConfig.stripeCustomerPortalUrl),
+                icon: const Icon(Icons.manage_accounts_rounded,
+                    size: 16, color: AppColors.secondary),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    tr('Gerenciar Assinatura (Stripe)', 'Manage Subscription (Stripe)'),
+                    tr('Gerenciar Assinatura (Stripe)',
+                        'Manage Subscription (Stripe)'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -839,9 +1139,12 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
-                  side: BorderSide(color: AppColors.danger.withValues(alpha: 0.5)),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  side: BorderSide(
+                      color: AppColors.danger.withValues(alpha: 0.5)),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
                 onPressed: isLoading
                     ? null
@@ -850,12 +1153,14 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                         if (mounted) {
                           AppToast.info(
                             context,
-                            tr('Sessão encerrada com sucesso.', 'Signed out successfully.'),
+                            tr('Sessão encerrada com sucesso.',
+                                'Signed out successfully.'),
                             duration: const Duration(seconds: 2),
                           );
                         }
                       },
-                icon: const Icon(Icons.logout_rounded, size: 16, color: AppColors.danger),
+                icon: const Icon(Icons.logout_rounded,
+                    size: 16, color: AppColors.danger),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(

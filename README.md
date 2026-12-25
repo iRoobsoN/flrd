@@ -52,6 +52,7 @@ Most scaffolding tools stop at generation. FLRD also helps when the project stop
 - **Embedded terminal** — Multi-tab interactive shells (PowerShell/CMD/system shell) inside the studio, with command history, so fixes can be applied without leaving the app.
 - **Package & permission hub** — See current dependencies first, browse pub.dev on demand, and audit native permissions in one place.
 - **Firebase hub** — Diagnose a project's Firebase setup, then provision Auth, Firestore, Hosting and more through an ordered plan with risk labels, dry-run deploys and console-guided steps. Billing is never enabled automatically.
+- **Community badges** — Sequential member numbers with Founder/Early Builder/Pioneer seniority badges and Bronze-to-Diamond contribution tiers, backed by a free Firebase Spark project over REST (see [community/README.md](community/README.md)). Inert until configured with `--dart-define`.
 - **AI-first agent skills** — FLRD ships [agent skills](skills/README.md) that teach your coding agent to work in FLRD the safe way: verify before claiming, stop at the exact human step, and treat the real device as ground truth.
 
 ## Quick start

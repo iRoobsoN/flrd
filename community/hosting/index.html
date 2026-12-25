@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLRD Community</title>
+<meta name="description" content="Perfil público de membro da comunidade FLRD. Qual seu ID do FLRD?">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#0b0f14; color:#e6edf3; min-height:100vh;
+         display:flex; flex-direction:column; align-items:center; padding:32px 16px; }
+  header { text-align:center; margin-bottom:24px; }
+  header h1 { margin:0; font-size:28px; letter-spacing:.5px; }
+  header p { margin:6px 0 0; color:#8b98a5; }
+  form { display:flex; gap:8px; margin-bottom:24px; }
+  input { background:#12181f; border:1px solid #26313c; color:#e6edf3; border-radius:10px;
+          padding:10px 14px; font-size:16px; width:180px; }
+  button { background:#1f6feb; border:0; color:#fff; border-radius:10px;
+           padding:10px 18px; font-size:16px; cursor:pointer; }
+  button:hover { background:#388bfd; }
+  .card { background:#12181f; border:1px solid #26313c; border-radius:16px;
+          padding:28px; width:100%; max-width:420px; text-align:center; }
+  .avatar { width:88px; height:88px; border-radius:50%; margin:0 auto 12px;
+            background:#1f6feb; display:flex; align-items:center; justify-content:center;
+            font-size:36px; font-weight:700; overflow:hidden; }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .number { font-size:44px; font-weight:800; line-height:1; }
+  .name { font-size:20px; margin-top:6px; }
+  .since { color:#8b98a5; margin-top:4px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 4px; }
+  .badge { background:#1a232e; border:1px solid #2d3a47; border-radius:999px; padding:6px 12px; font-size:14px; }
+  .stats { display:flex; justify-content:center; gap:28px; margin-top:18px; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:#8b98a5; font-size:13px; }
+  .links { margin-top:18px; display:flex; flex-direction:column; gap:8px; }
+  .links a { color:#58a6ff; text-decoration:none; word-break:break-all; }
+  .muted { color:#8b98a5; }
+  footer { margin-top:28px; color:#5b6b7a; font-size:13px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ FLRD Community</h1>
+  <p>Qual seu ID do FLRD?</p>
+</header>
+<form id="search">
+  <input id="q" inputmode="numeric" placeholder="Ex.: 135" aria-label="Número do membro">
+  <button type="submit">Buscar</button>
+</form>
+<main id="out"><p class="muted">Digite um número de membro para ver o perfil.</p></main>
+<footer>FLRD — Flutter Rapid Deployment · perfil público da comunidade</footer>
+<script>
+const PROJECT = 'flrd-community';
+const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const BADGES = {
+  founder: '🏛️ Fundador', honorary_founder: '🏛️ Fundador Honorário',
+  early_builder: '🚀 Early Builder', pioneer: '🧭 Pioneiro', member: '🌱 Membro',
+  contributor: '🛠️ Contribuidor', team: '⭐ Equipe'
+};
+const TIERS = [[10000,'💠 Diamante'],[2000,'💠 Platina'],[500,'🥇 Ouro'],[100,'🥈 Prata'],[0,'🥉 Bronze']];
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = f => f?.stringValue ?? (f?.integerValue !== undefined ? Number(f.integerValue) : undefined);
+
+async function runQuery(collection, field, value) {
+  const r = await fetch(`${BASE}:runQuery`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({structuredQuery: {
+      from: [{collectionId: collection}],
+      where: {fieldFilter: {field: {fieldPath: field}, op: 'EQUAL',
+        value: typeof value === 'number' ? {integerValue: String(value)} : {stringValue: value}}},
+      limit: 500
+    }})
+  });
+  if (!r.ok) throw new Error('query ' + r.status);
+  const rows = await r.json();
+  return rows.filter(x => x.document).map(x => x.document);
+}
+
+async function show(number) {
+  const out = document.getElementById('out');
+  out.innerHTML = '<p class="muted">Carregando…</p>';
+  try {
+    const docs = await runQuery('publicProfiles', 'memberNumber', number);
+    if (!docs.length) {
+      out.innerHTML = `<div class="card"><div class="number">#${esc(number)}</div>
+        <p class="muted">${number >= 2 && number <= 99
+          ? 'Número reservado. Ainda sem dono — concedido a membros valiosos da comunidade.'
+          : 'Nenhum membro com esse número ainda.'}</p></div>`;
+      return;
+    }
+    const doc = docs[0], f = doc.fields || {};
+    const uid = doc.name.split('/').pop();
+    const name = val(f.displayName) || 'FLRD Developer';
+    const points = val(f.points) || 0;
+    const badges = (f.badges?.arrayValue?.values || []).map(v => v.stringValue);
+    const created = f.createdAt?.timestampValue ? new Date(f.createdAt.timestampValue) : null;
+    const tier = TIERS.find(([min]) => points >= min)[1];
+    let ups = 0;
+    try { ups = (await runQuery('ups', 'targetUid', uid)).length; } catch (_) {}
+    const links = [];
+    if (val(f.githubUrl)) links.push(`<a href="${esc(val(f.githubUrl))}" rel="noopener">GitHub</a>`);
+    if (val(f.siteUrl)) links.push(`<a href="${esc(val(f.siteUrl))}" rel="noopener">Site</a>`);
+    const projects = (f.projects?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean);
+    for (const p of projects) links.push(`<a href="${esc(p)}" rel="noopener">${esc(p.replace('https://github.com/',''))}</a>`);
+    out.innerHTML = `<div class="card">
+      <div class="avatar">${val(f.photoUrl) ? `<img src="${esc(val(f.photoUrl))}" alt="">` : esc(name.slice(0,1).toUpperCase())}</div>
+      <div class="number">#${esc(number)}</div>
+      <div class="name">${esc(name)}</div>
+      ${created ? `<div class="since">membro desde ${MONTHS[created.getMonth()]}/${created.getFullYear()}</div>` : ''}
+      <div class="badges">${badges.map(b => `<span class="badge">${esc(BADGES[b] || b)}</span>`).join('')}
+        <span class="badge">${esc(tier)}</span></div>
+      <div class="stats">
+        <div class="stat"><b>${ups}</b><span>ups recebidos</span></div>
+        <div class="stat"><b>${points}</b><span>pontos</span></div>
+      </div>
+      ${links.length ? `<div class="links">${links.join('')}</div>` : ''}
+    </div>`;
+    document.title = `#${number} ${name} · FLRD Community`;
+  } catch (e) {
+    out.innerHTML = '<p class="muted">Não consegui carregar esse perfil agora. Tenta de novo em instantes.</p>';
+  }
+}
+
+document.getElementById('search').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = parseInt(document.getElementById('q').value, 10);
+  if (n > 0) { history.pushState(null, '', '/u/' + n); show(n); }
+});
+const m = location.pathname.match(/^\/u\/(\d+)\/?$/);
+if (m) { document.getElementById('q').value = m[1]; show(parseInt(m[1], 10)); }
+</script>
+</body>
+</html>
