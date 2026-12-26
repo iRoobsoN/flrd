@@ -1,7 +1,7 @@
 name: flrd
 description: "FLRD - visual desktop studio and agent CLI to scaffold, inspect and evolve Flutter apps."
 publish_to: "none"
-version: 0.5.1
+version: 0.5.1+1
 
 environment:
   sdk: ">=3.2.0 <4.0.0"
