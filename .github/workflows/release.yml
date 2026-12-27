@@ -39,7 +39,7 @@ jobs:
         run: >
           flutter build windows --release
           --dart-define=FLRD_FIREBASE_PROJECT_ID=flrd-community
-          --dart-define=FIREBASE_API_KEY=AIzaSyBM48U-u1IUE4LMBwr9f9MBprRoUqhnxUI
+          --dart-define=FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY }}
 
       - name: Bundle Visual C++ Runtime DLLs
         shell: pwsh
