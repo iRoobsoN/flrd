@@ -10,6 +10,7 @@ import '../providers/auth_provider.dart';
 import '../../community/domain/community_profile.dart';
 import '../../community/providers/community_provider.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 
 /// Modal dialog styled with Obsidian Glass aesthetics for user authentication,
 /// registration, account profile inspection, tier badges, and Stripe billing portal access.
@@ -99,13 +100,17 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (!mounted) return;
-        AppToast.error(context,
-            tr('Não foi possível abrir: $url', 'Could not open: $url'));
+        AppToast.error(
+            context,
+            tr('Não foi possível abrir: $url', 'Could not open: $url',
+                'No se pudo abrir: $url'));
       }
     } catch (e) {
       if (!mounted) return;
       AppToast.error(
-          context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
+          context,
+          tr('Erro ao abrir link: $e', 'Error opening link: $e',
+              'Error al abrir el enlace: $e'));
     }
   }
 
@@ -116,8 +121,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (email.isEmpty || password.isEmpty) {
       AppToast.warning(
           context,
-          tr('Por favor, informe seu email e senha.',
-              'Please enter your email and password.'));
+          tr(
+              'Por favor, informe seu email e senha.',
+              'Please enter your email and password.',
+              'Por favor, ingresa tu correo y contraseña.'));
       return;
     }
 
@@ -128,7 +135,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (success && mounted) {
       AppToast.success(
         context,
-        tr('Login efetuado com sucesso!', 'Signed in successfully!'),
+        tr('Login efetuado com sucesso!', 'Signed in successfully!',
+            '¡Inicio de sesión exitoso!'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -142,8 +150,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (email.isEmpty || password.isEmpty) {
       AppToast.warning(
         context,
-        tr('Por favor, informe email e senha para criar a conta.',
-            'Please enter an email and password to create your account.'),
+        tr(
+            'Por favor, informe email e senha para criar a conta.',
+            'Please enter an email and password to create your account.',
+            'Por favor, ingresa un correo y contraseña para crear tu cuenta.'),
       );
       return;
     }
@@ -156,8 +166,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     if (success && mounted) {
       AppToast.success(
         context,
-        tr('Conta criada com sucesso! Seja bem-vindo ao FLRD.',
-            'Account created successfully! Welcome to FLRD.'),
+        tr(
+            'Conta criada com sucesso! Seja bem-vindo ao FLRD.',
+            'Account created successfully! Welcome to FLRD.',
+            '¡Cuenta creada con éxito! Bienvenido a FLRD.'),
         duration: const Duration(seconds: 2),
       );
     }
@@ -165,6 +177,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final authState = ref.watch(authProvider);
     final user = authState.user;
 
@@ -242,8 +255,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
               children: [
                 Text(
                   user != null
-                      ? tr('Perfil da Conta FLRD', 'FLRD Account Profile')
-                      : tr('Autenticação FLRD', 'FLRD Authentication'),
+                      ? tr('Perfil da Conta FLRD', 'FLRD Account Profile',
+                          'Perfil de Cuenta FLRD')
+                      : tr('Autenticação FLRD', 'FLRD Authentication',
+                          'Autenticación FLRD'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -252,11 +267,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 ),
                 Text(
                   user != null
-                      ? tr('Identidade na comunidade FLRD (opcional)',
-                          'FLRD community identity (optional)')
+                      ? tr(
+                          'Identidade na comunidade FLRD (opcional)',
+                          'FLRD community identity (optional)',
+                          'Identidad en la comunidad FLRD (opcional)',
+                        )
                       : tr(
                           'Acesse seus projetos e planos em qualquer dispositivo',
-                          'Access your projects and plans on any device'),
+                          'Access your projects and plans on any device',
+                          'Accede a tus proyectos y planes en cualquier dispositivo',
+                        ),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -268,7 +288,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
           IconButton(
             icon: const Icon(Icons.close_rounded,
                 color: AppColors.textMuted, size: 20),
-            tooltip: tr('Fechar', 'Close'),
+            tooltip: tr('Fechar', 'Close', 'Cerrar'),
             splashRadius: 18,
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -349,7 +369,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     children: [
                       const Icon(Icons.login_rounded, size: 15),
                       const SizedBox(width: 6),
-                      Text(tr('🔑 Entrar', '🔑 Sign In')),
+                      Text(tr('🔑 Entrar', '🔑 Sign In', '🔑 Iniciar Sesión')),
                     ],
                   ),
                 ),
@@ -362,7 +382,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     children: [
                       const Icon(Icons.person_add_alt_1_rounded, size: 15),
                       const SizedBox(width: 6),
-                      Text(tr('✨ Criar Conta', '✨ Sign Up')),
+                      Text(tr('✨ Criar Conta', '✨ Sign Up', '✨ Crear Cuenta')),
                     ],
                   ),
                 ),
@@ -389,7 +409,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
-                tr('ou continue com', 'or continue with'),
+                tr('ou continue com', 'or continue with', 'o continúa con'),
                 style: TextStyle(
                   color: AppColors.textMuted.withValues(alpha: 0.8),
                   fontSize: 11,
@@ -423,7 +443,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    tr('🌐 Google (em breve)', '🌐 Google (soon)'),
+                    tr(
+                      '🌐 Google (em breve)',
+                      '🌐 Google (soon)',
+                      '🌐 Google (pronto)',
+                    ),
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w600),
                   ),
@@ -448,7 +472,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    tr('🐱 GitHub (em breve)', '🐱 GitHub (soon)'),
+                    tr(
+                      '🐱 GitHub (em breve)',
+                      '🐱 GitHub (soon)',
+                      '🐱 GitHub (pronto)',
+                    ),
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w600),
                   ),
@@ -467,15 +495,15 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       children: [
         _buildTextField(
           controller: _loginEmailController,
-          label: tr('E-mail', 'Email'),
-          hint: tr('exemplo@flrd.dev', 'example@flrd.dev'),
+          label: tr('E-mail', 'Email', 'Correo electrónico'),
+          hint: tr('exemplo@flrd.dev', 'example@flrd.dev', 'ejemplo@flrd.dev'),
           icon: Icons.alternate_email_rounded,
           enabled: !isLoading,
         ),
         const SizedBox(height: 12),
         _buildTextField(
           controller: _loginPasswordController,
-          label: tr('Senha', 'Password'),
+          label: tr('Senha', 'Password', 'Contraseña'),
           hint: '••••••••',
           icon: Icons.lock_outline_rounded,
           obscureText: _obscureLoginPassword,
@@ -510,7 +538,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                       strokeWidth: 2, color: Colors.white),
                 )
               : Text(
-                  tr('Entrar', 'Sign In'),
+                  tr('Entrar', 'Sign In', 'Iniciar Sesión'),
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 13),
                 ),
@@ -525,7 +553,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       children: [
         _buildTextField(
           controller: _signupNameController,
-          label: tr('Nome de Exibição (Opcional)', 'Display Name (Optional)'),
+          label: tr('Nome de Exibição (Opcional)', 'Display Name (Optional)',
+              'Nombre Visible (Opcional)'),
           hint: 'Robson Dev',
           icon: Icons.badge_outlined,
           enabled: !isLoading,
@@ -533,7 +562,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         const SizedBox(height: 10),
         _buildTextField(
           controller: _signupEmailController,
-          label: tr('E-mail', 'Email'),
+          label: tr('E-mail', 'Email', 'Correo electrónico'),
           hint: 'dev@flrd.dev',
           icon: Icons.alternate_email_rounded,
           enabled: !isLoading,
@@ -542,7 +571,9 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         _buildTextField(
           controller: _signupPasswordController,
           label: tr(
-              'Senha (mínimo 6 caracteres)', 'Password (minimum 6 characters)'),
+              'Senha (mínimo 6 caracteres)',
+              'Password (minimum 6 characters)',
+              'Contraseña (mínimo 6 caracteres)'),
           hint: '••••••••',
           icon: Icons.lock_outline_rounded,
           obscureText: _obscureSignupPassword,
@@ -577,7 +608,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                       strokeWidth: 2, color: AppColors.background),
                 )
               : Text(
-                  tr('Criar Conta', 'Create Account'),
+                  tr('Criar Conta', 'Create Account', 'Crear Cuenta'),
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 13),
                 ),
@@ -638,7 +669,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       loading: () => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
-          tr('Carregando perfil da comunidade…', 'Loading community profile…'),
+          tr(
+            'Carregando perfil da comunidade…',
+            'Loading community profile…',
+            'Cargando perfil de la comunidad…',
+          ),
           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
         ),
       ),
@@ -679,7 +714,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                         const SizedBox(height: 2),
                         Text(
                           years > 0
-                              ? '${profile.memberSinceLabel} · ${tr('$years ano(s) de FLRD', '$years year(s) of FLRD')}'
+                              ? '${profile.memberSinceLabel} · ${tr('$years ano(s) de FLRD', '$years year(s) of FLRD', '$years año(s) de FLRD')}'
                               : profile.memberSinceLabel,
                           style: const TextStyle(
                             color: AppColors.textMuted,
@@ -690,7 +725,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     ),
                   ),
                   Text(
-                    tr('${profile.points} pts', '${profile.points} pts'),
+                    tr(
+                      '${profile.points} pts',
+                      '${profile.points} pts',
+                      '${profile.points} pts',
+                    ),
                     style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 12,
@@ -725,7 +764,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            tr('Seu perfil público', 'Your public profile'),
+            tr(
+              'Seu perfil público',
+              'Your public profile',
+              'Tu perfil público',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
@@ -735,21 +778,35 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
           const SizedBox(height: 10),
           TextField(
             controller: _githubController,
-            decoration: deco('GitHub', 'https://github.com/voce'),
+            decoration: deco(
+              'GitHub',
+              tr(
+                'https://github.com/voce',
+                'https://github.com/you',
+                'https://github.com/tu-usuario',
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _siteController,
-            decoration: deco(tr('Site', 'Website'), 'https://…'),
+            decoration: deco(tr('Site', 'Website', 'Sitio web'), 'https://…'),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _projectsController,
             maxLines: 3,
             decoration: deco(
-              tr('Projetos (um link por linha, máx. 6)',
-                  'Projects (one link per line, max 6)'),
-              'https://github.com/voce/projeto',
+              tr(
+                'Projetos (um link por linha, máx. 6)',
+                'Projects (one link per line, max 6)',
+                'Proyectos (un enlace por línea, máx. 6)',
+              ),
+              tr(
+                'https://github.com/voce/projeto',
+                'https://github.com/you/project',
+                'https://github.com/tu-usuario/proyecto',
+              ),
             ),
           ),
           if (_linksMessage != null) ...[
@@ -762,8 +819,12 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
           ElevatedButton(
             onPressed: _savingLinks ? null : _saveLinks,
             child: Text(_savingLinks
-                ? tr('Salvando…', 'Saving…')
-                : tr('Salvar perfil público', 'Save public profile')),
+                ? tr('Salvando…', 'Saving…', 'Guardando…')
+                : tr(
+                    'Salvar perfil público',
+                    'Save public profile',
+                    'Guardar perfil público',
+                  )),
           ),
         ],
       ),
@@ -787,10 +848,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
     setState(() {
       _savingLinks = false;
       _linksMessage = ok
-          ? tr('Perfil salvo. Veja em flrd-community.web.app',
-              'Profile saved. See it at flrd-community.web.app')
-          : tr('Não salvou. Confira se os links começam com https://',
-              'Not saved. Check links start with https://');
+          ? tr(
+              'Perfil salvo. Veja em flrd-community.web.app',
+              'Profile saved. See it at flrd-community.web.app',
+              'Perfil guardado. Míralo en flrd-community.web.app',
+            )
+          : tr(
+              'Não salvou. Confira se os links começam com https://',
+              'Not saved. Check links start with https://',
+              'No se guardó. Verifica que los enlaces comiencen con https://',
+            );
     });
     if (ok) ref.invalidate(communityProfileProvider);
   }
@@ -813,9 +880,16 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
       setState(() {
         _searchingMember = false;
         _memberSearchMessage = (number >= 2 && number <= 99)
-            ? tr('Número #$number é reservado e ainda não tem dono.',
-                'Number #$number is reserved and unclaimed.')
-            : tr('Nenhum membro #$number ainda.', 'No member #$number yet.');
+            ? tr(
+                'Número #$number é reservado e ainda não tem dono.',
+                'Number #$number is reserved and unclaimed.',
+                'El número #$number está reservado y aún no tiene dueño.',
+              )
+            : tr(
+                'Nenhum membro #$number ainda.',
+                'No member #$number yet.',
+                'Aún no hay ningún miembro #$number.',
+              );
       });
       return;
     }
@@ -857,7 +931,11 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            tr('Qual o ID dele no FLRD?', "What's their FLRD ID?"),
+            tr(
+              'Qual o ID dele no FLRD?',
+              "What's their FLRD ID?",
+              '¿Cuál es su ID en FLRD?',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
@@ -873,7 +951,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
-                    hintText: tr('Ex.: 135', 'E.g. 135'),
+                    hintText: tr('Ex.: 135', 'E.g. 135', 'Ej.: 135'),
                     prefixText: '# ',
                     isDense: true,
                   ),
@@ -884,8 +962,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
               ElevatedButton(
                 onPressed: _searchingMember ? null : () => _searchMember(user),
                 child: Text(_searchingMember
-                    ? tr('Buscando…', 'Searching…')
-                    : tr('Buscar', 'Search')),
+                    ? tr('Buscando…', 'Searching…', 'Buscando…')
+                    : tr('Buscar', 'Search', 'Buscar')),
               ),
             ],
           ),
@@ -940,7 +1018,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                             color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.bold)),
-                    Text(tr('ups', 'ups'),
+                    Text(tr('ups', 'ups', 'ups'),
                         style: const TextStyle(
                             color: AppColors.textMuted, fontSize: 10)),
                   ],
@@ -955,8 +1033,8 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                     _foundGivenUp ? Icons.thumb_up : Icons.thumb_up_outlined,
                     size: 16),
                 label: Text(_foundGivenUp
-                    ? tr('Você deu um up', 'You gave an up')
-                    : tr('Dar um up', 'Give an up')),
+                    ? tr('Você deu um up', 'You gave an up', 'Diste un up')
+                    : tr('Dar um up', 'Give an up', 'Dar un up')),
               ),
             ],
           ],
@@ -1050,8 +1128,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                             Clipboard.setData(ClipboardData(text: user.uid));
                             AppToast.success(
                               context,
-                              tr('UID copiado para a área de transferência!',
-                                  'UID copied to clipboard!'),
+                              tr(
+                                  'UID copiado para a área de transferência!',
+                                  'UID copied to clipboard!',
+                                  '¡UID copiado al portapapeles!'),
                               duration: const Duration(seconds: 2),
                             );
                           },
@@ -1094,8 +1174,10 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
                   if (mounted) {
                     AppToast.info(
                       context,
-                      tr('Sessão encerrada com sucesso.',
-                          'Signed out successfully.'),
+                      tr(
+                          'Sessão encerrada com sucesso.',
+                          'Signed out successfully.',
+                          'Sesión cerrada con éxito.'),
                       duration: const Duration(seconds: 2),
                     );
                   }
@@ -1103,7 +1185,7 @@ class _UserAccountDialogState extends ConsumerState<UserAccountDialog>
           icon: const Icon(Icons.logout_rounded,
               size: 16, color: AppColors.danger),
           label: Text(
-            tr('Desconectar', 'Sign Out'),
+            tr('Desconectar', 'Sign Out', 'Cerrar Sesión'),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),

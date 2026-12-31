@@ -8,6 +8,7 @@ import '../../models/template_submission.dart';
 import '../../providers/marketplace_provider.dart';
 import '../../services/template_guardian_service.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 
 class PublishTemplateDialog extends ConsumerStatefulWidget {
   final String? initialProjectPath;
@@ -90,7 +91,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
 
     final submission = TemplateSubmissionData(
       title: _titleController.text.trim().isEmpty
-          ? tr('Meu Template', 'My Template')
+          ? tr('Meu Template', 'My Template', 'Mi Plantilla')
           : _titleController.text.trim(),
       authorName: _authorController.text.trim(),
       githubHandle: _githubController.text.trim(),
@@ -120,7 +121,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
   Future<void> _generatePackage() async {
     final submission = TemplateSubmissionData(
       title: _titleController.text.trim().isEmpty
-          ? tr('Meu Template', 'My Template')
+          ? tr('Meu Template', 'My Template', 'Mi Plantilla')
           : _titleController.text.trim(),
       authorName: _authorController.text.trim(),
       githubHandle: _githubController.text.trim(),
@@ -161,6 +162,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
@@ -249,8 +251,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Publicar Template no Marketplace FLRD',
-                      'Publish Template on the FLRD Marketplace'),
+                  tr(
+                      'Publicar Template no Marketplace FLRD',
+                      'Publish Template on the FLRD Marketplace',
+                      'Publicar Plantilla en el Marketplace de FLRD'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -258,8 +262,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                   ),
                 ),
                 Text(
-                  tr('Curadoria oficial com piso de preço anti-prostituição e verificação estrutural anti-plágio.',
-                      'Official curation with an anti-undercutting price floor and structural anti-plagiarism verification.'),
+                  tr(
+                      'Curadoria oficial com piso de preço anti-prostituição e verificação estrutural anti-plágio.',
+                      'Official curation with an anti-undercutting price floor and structural anti-plagiarism verification.',
+                      'Curaduría oficial con piso de precio contra competencia desleal y verificación estructural antiplagio.'),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 12,
@@ -291,8 +297,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              tr('Compromisso de Valor: Para proteger o ecossistema, os templates possuem preços mínimos por categoria e auditoria de AST para barrar clones com alteração trivial.',
-                  'Value Commitment: To protect the ecosystem, templates have minimum prices per category and AST auditing to block clones with trivial changes.'),
+              tr(
+                  'Compromisso de Valor: Para proteger o ecossistema, os templates possuem preços mínimos por categoria e auditoria de AST para barrar clones com alteração trivial.',
+                  'Value Commitment: To protect the ecosystem, templates have minimum prices per category and AST auditing to block clones with trivial changes.',
+                  'Compromiso de Valor: Para proteger el ecosistema, las plantillas tienen precios mínimos por categoría y auditoría AST para bloquear clones con cambios triviales.'),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -314,10 +322,12 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _titleController,
-                label: tr('Título Comercial do Template',
-                    'Commercial Template Title'),
-                hint: tr(
-                    'Ex: NovaBank FinTech Pro', 'E.g.: NovaBank FinTech Pro'),
+                label: tr(
+                    'Título Comercial do Template',
+                    'Commercial Template Title',
+                    'Título Comercial de la Plantilla'),
+                hint: tr('Ex: NovaBank FinTech Pro',
+                    'E.g.: NovaBank FinTech Pro', 'Ej.: NovaBank FinTech Pro'),
                 icon: Icons.title_rounded,
               ),
             ),
@@ -325,8 +335,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _pathController,
-                label: tr('Pasta Local do Projeto', 'Local Project Folder'),
-                hint: tr('c:/meus_projetos/meu_app', 'c:/my_projects/my_app'),
+                label: tr('Pasta Local do Projeto', 'Local Project Folder',
+                    'Carpeta Local del Proyecto'),
+                hint: tr('c:/meus_projetos/meu_app', 'c:/my_projects/my_app',
+                    'c:/mis_proyectos/mi_app'),
                 icon: Icons.folder_open_rounded,
               ),
             ),
@@ -338,8 +350,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _authorController,
-                label: tr('Nome do Autor / Criador', 'Author / Creator Name'),
-                hint: tr('Ex: Maria Silva', 'E.g.: Jane Doe'),
+                label: tr('Nome do Autor / Criador', 'Author / Creator Name',
+                    'Nombre del Autor / Creador'),
+                hint:
+                    tr('Ex: Maria Silva', 'E.g.: Jane Doe', 'Ej.: María Silva'),
                 icon: Icons.person_outline_rounded,
               ),
             ),
@@ -347,8 +361,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _githubController,
-                label: tr('Usuário do GitHub', 'GitHub Handle'),
-                hint: tr('Ex: maria-dev', 'E.g.: jane-dev'),
+                label: tr(
+                    'Usuário do GitHub', 'GitHub Handle', 'Usuario de GitHub'),
+                hint: tr('Ex: maria-dev', 'E.g.: jane-dev', 'Ej.: maria-dev'),
                 icon: Icons.code_rounded,
               ),
             ),
@@ -356,9 +371,12 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             Expanded(
               child: _buildTextField(
                 controller: _payoutController,
-                label: tr('Conta de Recebimento (Pix / PayPal)',
-                    'Payout Account (Pix / PayPal)'),
-                hint: tr('seu-email@gmail.com', 'your-email@gmail.com'),
+                label: tr(
+                    'Conta de Recebimento (Pix / PayPal)',
+                    'Payout Account (Pix / PayPal)',
+                    'Cuenta de Cobro (Pix / PayPal)'),
+                hint: tr('seu-email@gmail.com', 'your-email@gmail.com',
+                    'tu-correo@gmail.com'),
                 icon: Icons.payments_outlined,
               ),
             ),
@@ -382,8 +400,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Categoria & Regra de Piso de Preço',
-                'Category & Price Floor Rule'),
+            tr(
+                'Categoria & Regra de Piso de Preço',
+                'Category & Price Floor Rule',
+                'Categoría y Regla de Piso de Precio'),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
@@ -438,8 +458,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            tr('Piso: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD',
-                                'Floor: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD'),
+                            tr(
+                                'Piso: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD',
+                                'Floor: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD',
+                                'Piso: \$${tier.minimumPriceUsd.toStringAsFixed(0)} USD'),
                             style: const TextStyle(
                               color: AppColors.secondary,
                               fontSize: 11,
@@ -476,8 +498,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                     fontWeight: FontWeight.bold,
                   ),
                   decoration: InputDecoration(
-                    labelText: tr(
-                        'Preço Pretendido (\$ USD)', 'Asking Price (\$ USD)'),
+                    labelText: tr('Preço Pretendido (\$ USD)',
+                        'Asking Price (\$ USD)', 'Precio Deseado (\$ USD)'),
                     prefixText: '\$ ',
                     labelStyle: const TextStyle(
                         color: AppColors.textMuted, fontSize: 12),
@@ -508,7 +530,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tr('Seu Repasse (75%)', 'Your Payout (75%)'),
+                              tr('Seu Repasse (75%)', 'Your Payout (75%)',
+                                  'Tu Pago (75%)'),
                               style: const TextStyle(
                                   color: AppColors.textMuted, fontSize: 11),
                             ),
@@ -528,7 +551,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tr('Taxa FLRD (25%)', 'FLRD Fee (25%)'),
+                              tr('Taxa FLRD (25%)', 'FLRD Fee (25%)',
+                                  'Comisión FLRD (25%)'),
                               style: const TextStyle(
                                   color: AppColors.textMuted, fontSize: 11),
                             ),
@@ -548,7 +572,8 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tr('Piso Exigido', 'Required Floor'),
+                              tr('Piso Exigido', 'Required Floor',
+                                  'Piso Requerido'),
                               style: const TextStyle(
                                   color: AppColors.textMuted, fontSize: 11),
                             ),
@@ -589,8 +614,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr('Preço abaixo do piso (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Ajuste o valor para prosseguir com a submissão.',
-                          'Price below the floor (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Adjust the amount to proceed with submission.'),
+                      tr(
+                          'Preço abaixo do piso (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Ajuste o valor para prosseguir com a submissão.',
+                          'Price below the floor (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Adjust the amount to proceed with submission.',
+                          'Precio por debajo del piso (\$${_selectedTier.minimumPriceUsd.toStringAsFixed(0)} USD). Ajusta el monto para continuar con el envío.'),
                       style: const TextStyle(
                           color: AppColors.danger, fontSize: 11),
                     ),
@@ -612,8 +639,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
           children: [
             Expanded(
               child: Text(
-                tr('Auditoria de Segurança & Anti-Plágio',
-                    'Security & Anti-Plagiarism Audit'),
+                tr(
+                    'Auditoria de Segurança & Anti-Plágio',
+                    'Security & Anti-Plagiarism Audit',
+                    'Auditoría de Seguridad y Antiplagio'),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -641,8 +670,9 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                     )
                   : const Icon(Icons.security_rounded, size: 16),
               label: Text(_isAuditing
-                  ? tr('Auditando...', 'Auditing...')
-                  : tr('Executar Auditoria', 'Run Audit')),
+                  ? tr('Auditando...', 'Auditing...', 'Auditando...')
+                  : tr(
+                      'Executar Auditoria', 'Run Audit', 'Ejecutar Auditoría')),
             ),
           ],
         ),
@@ -678,10 +708,14 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                     const SizedBox(width: 10),
                     Text(
                       _auditResult!.isValid
-                          ? tr('Auditoria Aprovada com Sucesso!',
-                              'Audit Passed Successfully!')
-                          : tr('Pendências Encontradas na Auditoria',
-                              'Issues Found in the Audit'),
+                          ? tr(
+                              'Auditoria Aprovada com Sucesso!',
+                              'Audit Passed Successfully!',
+                              '¡Auditoría Aprobada con Éxito!')
+                          : tr(
+                              'Pendências Encontradas na Auditoria',
+                              'Issues Found in the Audit',
+                              'Problemas Encontrados en la Auditoría'),
                       style: TextStyle(
                         color: _auditResult!.isValid
                             ? AppColors.success
@@ -694,22 +728,27 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                 ),
                 const SizedBox(height: 10),
                 _buildAuditCheckRow(
-                  label:
-                      tr('Piso de Preço Respeitado', 'Price Floor Respected'),
+                  label: tr('Piso de Preço Respeitado', 'Price Floor Respected',
+                      'Piso de Precio Respetado'),
                   passed: _auditResult!.priceFloorMet,
                 ),
                 _buildAuditCheckRow(
-                  label: tr('Segurança & Ausência de Chaves Privadas',
-                      'Security & No Private Keys'),
+                  label: tr(
+                      'Segurança & Ausência de Chaves Privadas',
+                      'Security & No Private Keys',
+                      'Seguridad y Ausencia de Claves Privadas'),
                   passed: _auditResult!.securityPassed,
                 ),
                 _buildAuditCheckRow(
-                  label: tr('Originalidade & Anti-Plágio (< 70% similaridade)',
-                      'Originality & Anti-Plagiarism (< 70% similarity)'),
+                  label: tr(
+                      'Originalidade & Anti-Plágio (< 70% similaridade)',
+                      'Originality & Anti-Plagiarism (< 70% similarity)',
+                      'Originalidad y Antiplagio (< 70% de similitud)'),
                   passed: _auditResult!.originalityPassed,
                   extra: tr(
                       'Similaridade máxima: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%',
-                      'Maximum similarity: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%'),
+                      'Maximum similarity: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%',
+                      'Similitud máxima: ${(_auditResult!.similarityScore * 100).toStringAsFixed(1)}%'),
                 ),
                 if (_auditResult!.errors.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -739,8 +778,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             ),
             child: Center(
               child: Text(
-                tr('Clique em "Executar Auditoria" para validar conformidade com as regras do marketplace.',
-                    'Click "Run Audit" to validate compliance with the marketplace rules.'),
+                tr(
+                    'Clique em "Executar Auditoria" para validar conformidade com as regras do marketplace.',
+                    'Click "Run Audit" to validate compliance with the marketplace rules.',
+                    'Haz clic en "Ejecutar Auditoría" para validar el cumplimiento de las reglas del marketplace.'),
                 style:
                     const TextStyle(color: AppColors.textMuted, fontSize: 12),
               ),
@@ -763,8 +804,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    tr('Manifesto de titularidade assinado gerado em .flrd/manifest.json! Pronto para empacotamento.',
-                        'Signed ownership manifest generated at .flrd/manifest.json! Ready for packaging.'),
+                    tr(
+                        'Manifesto de titularidade assinado gerado em .flrd/manifest.json! Pronto para empacotamento.',
+                        'Signed ownership manifest generated at .flrd/manifest.json! Ready for packaging.',
+                        '¡Manifiesto de titularidad firmado generado en .flrd/manifest.json! Listo para empaquetar.'),
                     style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 12,
@@ -853,7 +896,7 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
         children: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(tr('Cancelar', 'Cancel'),
+            child: Text(tr('Cancelar', 'Cancel', 'Cancelar'),
                 style: const TextStyle(color: AppColors.textMuted)),
           ),
           ElevatedButton.icon(
@@ -867,8 +910,10 @@ class _PublishTemplateDialogState extends ConsumerState<PublishTemplateDialog> {
             ),
             icon: const Icon(Icons.rocket_launch_rounded, size: 16),
             label: Text(
-              tr('Gerar Manifesto & Empacotar (.flrdpkg)',
-                  'Generate Manifest & Package (.flrdpkg)'),
+              tr(
+                  'Gerar Manifesto & Empacotar (.flrdpkg)',
+                  'Generate Manifest & Package (.flrdpkg)',
+                  'Generar Manifiesto y Empaquetar (.flrdpkg)'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

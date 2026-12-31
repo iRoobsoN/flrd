@@ -87,6 +87,7 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
     title: () => tr(
       'Crash ao abrir: WorkManager/Room removido pelo R8',
       'Crash on launch: WorkManager/Room stripped by R8',
+      'Fallo al abrir: WorkManager/Room eliminado por R8',
     ),
     cause: () => tr(
       'O app morre antes da primeira tela. O google_mobile_ads traz o '
@@ -98,6 +99,10 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
           'build R8 removes the WorkDatabase_Impl constructor, which Room '
           'creates by reflection. Debug works; the Play Store build closes '
           'on launch.',
+      'La app se cierra antes de la primera pantalla. google_mobile_ads trae '
+          'WorkManager (con su base de datos Room) y en la compilación release '
+          'con minify, R8 elimina el constructor de WorkDatabase_Impl, que Room '
+          'crea por reflexión. En debug funciona; en Play Store se cierra al abrir.',
     ),
     fixSteps: () => tr(
       'Adicione as keep rules do WorkManager em '
@@ -107,6 +112,10 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
       'Add the WorkManager keep rules to '
           'android/app/proguard-rules.pro ("Apply fix" button), build a new '
           'release and test by opening the installed app before publishing.',
+      'Agrega las keep rules de WorkManager en '
+          'android/app/proguard-rules.pro (botón "Aplicar solución"), genera '
+          'una nueva compilación release y prueba abriendo la app instalada '
+          'antes de publicar.',
     ),
     keepRules: workManagerKeepRules,
   ),
@@ -120,6 +129,7 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
     title: () => tr(
       'Crash ao abrir: banco Room removido pelo R8',
       'Crash on launch: Room database stripped by R8',
+      'Fallo al abrir: base Room eliminada por R8',
     ),
     cause: () => tr(
       'O Room cria a implementação do banco (classe *_Impl) por '
@@ -128,6 +138,9 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
       'Room creates the database implementation (*_Impl class) by '
           'reflection, but R8 in the release build removed its constructor. '
           'Debug works; release closes on launch.',
+      'Room crea la implementación de la base de datos (clase *_Impl) por '
+          'reflexión, pero R8 en la compilación release eliminó su constructor. '
+          'En debug funciona; en release se cierra al abrir.',
     ),
     fixSteps: () => tr(
       'Adicione a keep rule da classe *_Impl citada em '
@@ -136,6 +149,9 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
       'Add the keep rule for the cited *_Impl class to '
           'android/app/proguard-rules.pro ("Apply fix" button), build a new '
           'release and test by opening the installed app.',
+      'Agrega la keep rule de la clase *_Impl citada en '
+          'android/app/proguard-rules.pro (botón "Aplicar solución"), genera '
+          'una nueva compilación release y prueba abriendo la app instalada.',
     ),
     keepRuleForCapture: (implClass) => '-keep class $implClass { <init>(); }',
   ),
@@ -152,6 +168,7 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
     title: () => tr(
       'Crash ao abrir: inicialização Android (App Startup)',
       'Crash on launch: Android initialization (App Startup)',
+      'Fallo al abrir: inicialización Android (App Startup)',
     ),
     cause: () => tr(
       'Um componente Android que inicializa sozinho ao abrir o app '
@@ -162,6 +179,10 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
           '(via App Startup) failed before the first screen. The '
           '"Caused by:" line right below in Logcat names the component — '
           'without it there is no safe automatic fix.',
+      'Un componente Android que se inicializa solo al abrir la app '
+          '(vía App Startup) falló antes de la primera pantalla. La línea '
+          '"Caused by:" debajo en Logcat nombra el componente — sin '
+          'ella no es posible corregir de forma segura.',
     ),
     fixSteps: () => tr(
       'Capture o Logcat completo do crash (botão Logcat do FLRD) e '
@@ -170,6 +191,9 @@ final List<NativeCrashSignature> nativeCrashCatalog = [
       'Capture the full crash Logcat (FLRD Logcat button) and look for '
           'the first "Caused by:" line. If it is WorkDatabase or another '
           '*_Impl class, FLRD recognizes it and offers the fix.',
+      'Captura el Logcat completo del fallo (botón Logcat de FLRD) y '
+          'busca la primera línea "Caused by:". Si es WorkDatabase u otra '
+          'clase *_Impl, FLRD la reconoce y ofrece la solución.',
     ),
   ),
 ];

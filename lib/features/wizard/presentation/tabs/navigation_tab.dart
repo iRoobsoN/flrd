@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -10,6 +11,7 @@ class NavigationTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(wizardProvider);
     final notifier = ref.read(wizardProvider.notifier);
 
@@ -19,7 +21,11 @@ class NavigationTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 3 • Navegação do Aplicativo', 'Step 3 • App Navigation'),
+            tr(
+              'Etapa 3 • Navegação do Aplicativo',
+              'Step 3 • App Navigation',
+              'Paso 3 • Navegación de la Aplicación',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -28,8 +34,11 @@ class NavigationTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Escolha como o usuário troca de tela entre as principais seções do aplicativo.',
-                'Choose how the user moves between the main sections of the app.'),
+            tr(
+              'Escolha como o usuário troca de tela entre as principais seções do aplicativo.',
+              'Choose how the user moves between the main sections of the app.',
+              'Elige cómo el usuario cambia de pantalla entre las principales secciones de la aplicación.',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -244,11 +253,10 @@ class _NavigationOptionCardState extends State<_NavigationOptionCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      widget.navStyle.title,
+                      widget.navStyle.localizedDescription,
                       style: const TextStyle(
                         color: AppColors.textMuted,
-                        fontFamily: 'monospace',
-                        fontSize: 10.5,
+                        fontSize: 11,
                       ),
                     ),
                   ],

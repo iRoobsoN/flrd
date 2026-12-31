@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:process_run/process_run.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 import '../../../core/services/flutter_sdk_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -58,8 +59,11 @@ class WizardScreen extends ConsumerWidget {
       AppToast.error(
         context,
         validationErr ??
-            tr('Conclua todas as etapas (pendente: ${firstPending.localizedTitle}) antes de criar o projeto.',
-                'Complete all steps (pending: ${firstPending.localizedTitle}) before creating the project.'),
+            tr(
+              'Conclua todas as etapas (pendente: ${firstPending.localizedTitle}) antes de criar o projeto.',
+              'Complete all steps (pending: ${firstPending.localizedTitle}) before creating the project.',
+              'Completa todos los pasos (pendiente: ${firstPending.localizedTitle}) antes de crear el proyecto.',
+            ),
       );
       return;
     }
@@ -68,7 +72,13 @@ class WizardScreen extends ConsumerWidget {
     if (nameError != null) {
       ref.read(wizardProvider.notifier).setStep(WizardStep.project);
       AppToast.error(
-          context, tr('Nome inválido: $nameError', 'Invalid name: $nameError'));
+        context,
+        tr(
+          'Nome inválido: $nameError',
+          'Invalid name: $nameError',
+          'Nombre inválido: $nameError',
+        ),
+      );
       return;
     }
 
@@ -76,9 +86,13 @@ class WizardScreen extends ConsumerWidget {
     if (orgError != null) {
       ref.read(wizardProvider.notifier).setStep(WizardStep.project);
       AppToast.error(
-          context,
-          tr('Organization ID inválido: $orgError',
-              'Invalid Organization ID: $orgError'));
+        context,
+        tr(
+          'Organization ID inválido: $orgError',
+          'Invalid Organization ID: $orgError',
+          'ID de organización inválido: $orgError',
+        ),
+      );
       return;
     }
 
@@ -109,6 +123,7 @@ class WizardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(wizardProvider);
 
     return Scaffold(
@@ -195,18 +210,36 @@ class _GenerationProgressDialogState
     // If no path was selected, provide a friendly dry-run simulation
     if (config.outputPath.isEmpty) {
       final simSteps = [
-        tr('⚡ [MODO DRY-RUN] Validando configuração...',
-            '⚡ [DRY-RUN MODE] Validating configuration...'),
-        tr('📦 Simulando flutter create para "${config.projectName}" (${config.orgId})...',
-            '📦 Simulating flutter create for "${config.projectName}" (${config.orgId})...'),
-        tr('🛡️ Permissões injetadas: ${config.permissions.map((p) => p.localizedName).join(", ")}',
-            '🛡️ Injected permissions: ${config.permissions.map((p) => p.localizedName).join(", ")}'),
-        tr('🎨 Cor principal configurada: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (Contraste AAA)',
-            '🎨 Seed Color configured: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (AAA Contrast)'),
-        tr('🧭 Layout de navegação: ${config.navigationStyle.localizedLabel}',
-            '🧭 Navigation layout: ${config.navigationStyle.localizedLabel}'),
-        tr('🚀 Geração validada! Selecione uma pasta de destino para gravar os arquivos no disco.',
-            '🚀 Generation validated! Select a target folder to write files to disk.'),
+        tr(
+          '⚡ [MODO DRY-RUN] Validando configuração...',
+          '⚡ [DRY-RUN MODE] Validating configuration...',
+          '⚡ [MODO DRY-RUN] Validando configuración...',
+        ),
+        tr(
+          '📦 Simulando flutter create para "${config.projectName}" (${config.orgId})...',
+          '📦 Simulating flutter create for "${config.projectName}" (${config.orgId})...',
+          '📦 Simulando flutter create para "${config.projectName}" (${config.orgId})...',
+        ),
+        tr(
+          '🛡️ Permissões injetadas: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+          '🛡️ Injected permissions: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+          '🛡️ Permisos inyectados: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+        ),
+        tr(
+          '🎨 Cor principal configurada: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (Contraste AAA)',
+          '🎨 Seed Color configured: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (AAA Contrast)',
+          '🎨 Color principal configurado: #${config.seedColor.toARGB32().toRadixString(16).substring(2)} (Contraste AAA)',
+        ),
+        tr(
+          '🧭 Layout de navegação: ${config.navigationStyle.localizedLabel}',
+          '🧭 Navigation layout: ${config.navigationStyle.localizedLabel}',
+          '🧭 Diseño de navegación: ${config.navigationStyle.localizedLabel}',
+        ),
+        tr(
+          '🚀 Geração validada! Selecione uma pasta de destino para gravar os arquivos no disco.',
+          '🚀 Generation validated! Select a target folder to write files to disk.',
+          '🚀 ¡Generación validada! Selecciona una carpeta de destino para escribir los archivos en el disco.',
+        ),
       ];
 
       for (final step in simSteps) {
@@ -265,6 +298,7 @@ class _GenerationProgressDialogState
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
@@ -320,12 +354,21 @@ class _GenerationProgressDialogState
                       Text(
                         _isComplete
                             ? (_isSuccess
-                                ? tr('Projeto Gerado com Sucesso!',
-                                    'Project Successfully Generated!')
-                                : tr('A Geração Encontrou Erros',
-                                    'Generation Encountered Errors'))
-                            : tr('Gerando Projeto Flutter...',
-                                'Generating Flutter Project...'),
+                                ? tr(
+                                    'Projeto Gerado com Sucesso!',
+                                    'Project Successfully Generated!',
+                                    '¡Proyecto Generado con Éxito!',
+                                  )
+                                : tr(
+                                    'A Geração Encontrou Erros',
+                                    'Generation Encountered Errors',
+                                    'La Generación Encontró Errores',
+                                  ))
+                            : tr(
+                                'Gerando Projeto Flutter...',
+                                'Generating Flutter Project...',
+                                'Generando Proyecto Flutter...',
+                              ),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 16,
@@ -338,12 +381,19 @@ class _GenerationProgressDialogState
                             ? (_isSuccess
                                 ? tr(
                                     'Todos os templates, permissões e configurações foram aplicados.',
-                                    'All templates, permissions and configs have been applied.')
-                                : tr('Revise os logs de erro abaixo.',
-                                    'Please review the error logs below.'))
+                                    'All templates, permissions and configs have been applied.',
+                                    'Se aplicaron todas las plantillas, permisos y configuraciones.',
+                                  )
+                                : tr(
+                                    'Revise os logs de erro abaixo.',
+                                    'Please review the error logs below.',
+                                    'Revisa los registros de error a continuación.',
+                                  ))
                             : tr(
                                 'Aguarde enquanto o FLRD cria a estrutura do seu aplicativo.',
-                                'Please wait while FLRD scaffolds your application.'),
+                                'Please wait while FLRD scaffolds your application.',
+                                'Espera mientras FLRD crea la estructura de tu aplicación.',
+                              ),
                         style: const TextStyle(
                             color: AppColors.textSecondary, fontSize: 12),
                       ),
@@ -376,8 +426,11 @@ class _GenerationProgressDialogState
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            tr('Preparando pipeline de criação...',
-                                'Preparing scaffolding pipeline...'),
+                            tr(
+                              'Preparando pipeline de criação...',
+                              'Preparing scaffolding pipeline...',
+                              'Preparando pipeline de creación...',
+                            ),
                             style: const TextStyle(
                                 color: AppColors.textMuted, fontSize: 12),
                           ),
@@ -412,7 +465,7 @@ class _GenerationProgressDialogState
                     onPressed: () => Navigator.of(context).pop(),
                     style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary),
-                    child: Text(tr('Fechar', 'Close')),
+                    child: Text(tr('Fechar', 'Close', 'Cerrar')),
                   ),
                   if (_isSuccess && _generatedProject != null) ...[
                     const SizedBox(width: 8),
@@ -428,7 +481,8 @@ class _GenerationProgressDialogState
                         );
                       },
                       icon: const Icon(Icons.alt_route_rounded, size: 16),
-                      label: Text(tr('Abrir no Studio', 'Open in Studio')),
+                      label: Text(tr('Abrir no Studio', 'Open in Studio',
+                          'Abrir en Studio')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.secondary,
                         side: const BorderSide(color: AppColors.secondary),
@@ -458,13 +512,17 @@ class _GenerationProgressDialogState
                       } else {
                         AppToast.info(
                           context,
-                          tr('Abrir projeto no terminal: code $targetPath',
-                              'Open project in terminal: code $targetPath'),
+                          tr(
+                            'Abrir projeto no terminal: code $targetPath',
+                            'Open project in terminal: code $targetPath',
+                            'Abrir proyecto en la terminal: code $targetPath',
+                          ),
                         );
                       }
                     },
                     icon: const Icon(Icons.code_rounded, size: 16),
-                    label: Text(tr('Abrir no VS Code', 'Open in VS Code')),
+                    label: Text(tr('Abrir no VS Code', 'Open in VS Code',
+                        'Abrir en VS Code')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,

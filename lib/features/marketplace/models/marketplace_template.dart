@@ -88,9 +88,22 @@ class MarketplaceTemplate {
   }
 
   bool get isFree => !isLocked && priceUsd == 0.0;
+
   String get formattedPrice => isLocked
-      ? tr('EM BREVE', 'COMING SOON')
+      ? tr('EM BREVE', 'COMING SOON', 'PRÓXIMAMENTE')
       : isFree
-          ? tr('GRÁTIS', 'FREE')
+          ? tr('GRÁTIS', 'FREE', 'GRATIS')
           : '\$${priceUsd.toStringAsFixed(0)} USD';
+
+  String get localizedCategory => switch (category) {
+        'Whitelabel' => tr(
+            'Negócio de Serviço',
+            'Service Business',
+            'Negocio de Servicios',
+          ),
+        'Utility' => tr('Utilitário', 'Utility', 'Utilidad'),
+        'SaaS' => 'SaaS',
+        'Enterprise' => tr('Corporativo', 'Enterprise', 'Empresarial'),
+        _ => category,
+      };
 }

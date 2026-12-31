@@ -60,6 +60,7 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
   @override
   Widget build(BuildContext context) {
     final sdk = ref.watch(flutterSdkProvider);
+    final lang = ref.watch(appLanguageProvider);
     final strings = ref.watch(appStringsProvider);
 
     final isReady = sdk.isInstalled;
@@ -139,10 +140,14 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                             isReady
                                 ? tr(
                                     'Ambiente host validado e pronto para operações de build.',
-                                    'Host environment is validated and ready for build operations.')
+                                    'Host environment is validated and ready for build operations.',
+                                    'Entorno anfitrión validado y listo para operaciones de compilación.',
+                                  )
                                 : tr(
                                     'Flutter SDK não encontrado no PATH do seu sistema.',
-                                    'Flutter SDK was not found in your system PATH.'),
+                                    'Flutter SDK was not found in your system PATH.',
+                                    'No se encontró el Flutter SDK en el PATH de tu sistema.',
+                                  ),
                             style: TextStyle(
                               color: isReady
                                   ? AppColors.success
@@ -196,8 +201,7 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                               .withValues(alpha: 0.3)),
                                     ),
                                     child: Text(
-                                      tr('Flutter ${sdk.version ?? "Pronto"}',
-                                          'Flutter ${sdk.version ?? "Ready"}'),
+                                      'Flutter ${sdk.localizedVersion(lang)}',
                                       style: const TextStyle(
                                         color: AppColors.success,
                                         fontSize: 11,
@@ -207,8 +211,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    tr('Detectado & Ativo',
-                                        'Detected & Active'),
+                                    tr(
+                                      'Detectado & Ativo',
+                                      'Detected & Active',
+                                      'Detectado y Activo',
+                                    ),
                                     style: const TextStyle(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
@@ -218,8 +225,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                tr('Local do Executável:',
-                                    'Executable Location:'),
+                                tr(
+                                  'Local do Executável:',
+                                  'Executable Location:',
+                                  'Ubicación del Ejecutable:',
+                                ),
                                 style: const TextStyle(
                                   color: AppColors.textMuted,
                                   fontSize: 11,
@@ -228,7 +238,7 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               ),
                               const SizedBox(height: 4),
                               SelectableText(
-                                sdk.sdkPath ?? 'flutter',
+                                sdk.localizedSdkPath(lang),
                                 style: const TextStyle(
                                   fontFamily: 'monospace',
                                   fontSize: 12,
@@ -240,8 +250,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          tr('Todos os recursos do host estão ativos: scaffolding com flutter create, resolução de dependências, injeção AST e ponte com o terminal do VS Code.',
-                              'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.'),
+                          tr(
+                            'Todos os recursos do host estão ativos: scaffolding com flutter create, resolução de dependências, injeção AST e ponte com o terminal do VS Code.',
+                            'All host features are active: flutter create scaffolding, dependency resolution, AST injection, and VS Code terminal bridging.',
+                            'Todas las funciones del host están activas: generación con flutter create, resolución de dependencias, inyección AST y puente con la terminal de VS Code.',
+                          ),
                           style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
@@ -262,8 +275,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr('Por que o Flutter SDK é necessário?',
-                                    'Why is the Flutter SDK required?'),
+                                tr(
+                                  'Por que o Flutter SDK é necessário?',
+                                  'Why is the Flutter SDK required?',
+                                  '¿Por qué es necesario el Flutter SDK?',
+                                ),
                                 style: const TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 13,
@@ -272,8 +288,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                tr('O FLRD usa sua Flutter CLI local para gerar arquivos em clean architecture, resolver dependências do pubspec e configurar permissões de plataforma em disco. A UI, o AI Studio e o Architecture Explorer continuam totalmente funcionais.',
-                                    'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.'),
+                                tr(
+                                  'O FLRD usa sua Flutter CLI local para gerar arquivos em clean architecture, resolver dependências do pubspec e configurar permissões de plataforma em disco. A UI, o AI Studio e o Architecture Explorer continuam totalmente funcionais.',
+                                  'FLRD uses your local Flutter CLI to generate clean architecture files, resolve pubspec dependencies, and configure platform permissions on disk. The UI, AI Studio, and Architecture Explorer remain fully functional.',
+                                  'FLRD usa tu Flutter CLI local para generar archivos en clean architecture, resolver dependencias de pubspec y configurar permisos de plataforma en disco. La interfaz, el AI Studio y el Architecture Explorer siguen siendo totalmente funcionales.',
+                                ),
                                 style: const TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
@@ -284,8 +303,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          tr('Guia Rápido de Configuração em 3 Passos:',
-                              '3-Step Quick Setup Guide:'),
+                          tr(
+                            'Guia Rápido de Configuração em 3 Passos:',
+                            '3-Step Quick Setup Guide:',
+                            'Guía Rápida de Configuración en 3 Pasos:',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12,
@@ -295,29 +317,44 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                         const SizedBox(height: 8),
                         _buildStepRow(
                           step: '1',
-                          title: tr('Baixe o arquivo do Flutter SDK',
-                              'Download the Flutter SDK archive'),
+                          title: tr(
+                            'Baixe o arquivo do Flutter SDK',
+                            'Download the Flutter SDK archive',
+                            'Descarga el archivo del Flutter SDK',
+                          ),
                           desc: tr(
-                              'Pegue o pacote oficial para Windows, macOS ou Linux em docs.flutter.dev.',
-                              'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.'),
+                            'Pegue o pacote oficial para Windows, macOS ou Linux em docs.flutter.dev.',
+                            'Get the official bundle for Windows, macOS or Linux from docs.flutter.dev.',
+                            'Obtén el paquete oficial para Windows, macOS o Linux en docs.flutter.dev.',
+                          ),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '2',
-                          title: tr('Extraia para uma pasta limpa',
-                              'Extract to a clean folder'),
+                          title: tr(
+                            'Extraia para uma pasta limpa',
+                            'Extract to a clean folder',
+                            'Extrae en una carpeta limpia',
+                          ),
                           desc: tr(
-                              'Recomendado: C:\\src\\flutter (evite pastas que exigem direitos de admin, como Program Files).',
-                              'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).'),
+                            'Recomendado: C:\\src\\flutter (evite pastas que exigem direitos de admin, como Program Files).',
+                            'Recommended: C:\\src\\flutter (avoid folders requiring admin rights like Program Files).',
+                            'Recomendado: C:\\src\\flutter (evita carpetas que requieran permisos de administrador, como Program Files).',
+                          ),
                         ),
                         const SizedBox(height: 6),
                         _buildStepRow(
                           step: '3',
-                          title: tr('Adicione ao PATH do Sistema',
-                              'Add to System PATH'),
+                          title: tr(
+                            'Adicione ao PATH do Sistema',
+                            'Add to System PATH',
+                            'Agrega al PATH del Sistema',
+                          ),
                           desc: tr(
-                              'Adicione C:\\src\\flutter\\bin às suas Variáveis de Ambiente e clique em "Verificar Novamente".',
-                              'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".'),
+                            'Adicione C:\\src\\flutter\\bin às suas Variáveis de Ambiente e clique em "Verificar Novamente".',
+                            'Add C:\\src\\flutter\\bin to your Environment Variables, then click "Re-check System".',
+                            'Agrega C:\\src\\flutter\\bin a tus Variables de Entorno y luego haz clic en "Verificar Nuevamente".',
+                          ),
                         ),
                       ],
                     ],
@@ -403,8 +440,11 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                           TextButton(
                             onPressed: widget.onProceedDryRun,
                             child: Text(
-                              tr('Continuar em Modo Dry-Run',
-                                  'Continue in Dry-Run Mode'),
+                              tr(
+                                'Continuar em Modo Dry-Run',
+                                'Continue in Dry-Run Mode',
+                                'Continuar en Modo Dry-Run',
+                              ),
                               style: const TextStyle(
                                   color: AppColors.textMuted, fontSize: 11),
                             ),
@@ -420,8 +460,10 @@ class _FlutterSdkDialogState extends ConsumerState<FlutterSdkDialog> {
                                 borderRadius: BorderRadius.circular(8)),
                           ),
                           onPressed: () => Navigator.of(context).pop(),
-                          child: Text(tr('Fechar', 'Close'),
-                              style: const TextStyle(fontSize: 12)),
+                          child: Text(
+                            tr('Fechar', 'Close', 'Cerrar'),
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ),
                       ],
                     ),

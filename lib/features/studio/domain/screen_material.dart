@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_strings.dart';
 import '../models/route_node.dart';
 import '../../wizard/models/project_config.dart';
 
@@ -22,34 +23,68 @@ enum ScreenMaterialType {
   switchTile,
   checkboxTile;
 
-  String get displayName {
-    switch (this) {
-      case ScreenMaterialType.appBar:
-        return 'Barra Superior (AppBar)';
-      case ScreenMaterialType.textInput:
-        return 'Campo de Texto';
-      case ScreenMaterialType.passwordInput:
-        return 'Campo de Senha';
-      case ScreenMaterialType.primaryButton:
-        return 'Botão Primário';
-      case ScreenMaterialType.secondaryButton:
-        return 'Botão Secundário';
-      case ScreenMaterialType.socialButton:
-        return 'Login Social';
-      case ScreenMaterialType.headerText:
-        return 'Título (Header)';
-      case ScreenMaterialType.subtitleText:
-        return 'Subtítulo';
-      case ScreenMaterialType.containerCard:
-        return 'Glass Card';
-      case ScreenMaterialType.icon:
-        return 'Ícone';
-      case ScreenMaterialType.switchTile:
-        return 'Interruptor (Switch)';
-      case ScreenMaterialType.checkboxTile:
-        return 'Termos (Checkbox)';
-    }
-  }
+  String get displayName => switch (this) {
+        ScreenMaterialType.appBar => tr(
+            'Barra Superior (AppBar)',
+            'Top Bar (AppBar)',
+            'Barra Superior (AppBar)',
+          ),
+        ScreenMaterialType.textInput => tr(
+            'Campo de Texto',
+            'Text Field',
+            'Campo de Texto',
+          ),
+        ScreenMaterialType.passwordInput => tr(
+            'Campo de Senha',
+            'Password Field',
+            'Campo de Contraseña',
+          ),
+        ScreenMaterialType.primaryButton => tr(
+            'Botão Primário',
+            'Primary Button',
+            'Botón Primario',
+          ),
+        ScreenMaterialType.secondaryButton => tr(
+            'Botão Secundário',
+            'Secondary Button',
+            'Botón Secundario',
+          ),
+        ScreenMaterialType.socialButton => tr(
+            'Login Social',
+            'Social Login',
+            'Inicio de Sesión Social',
+          ),
+        ScreenMaterialType.headerText => tr(
+            'Título (Header)',
+            'Title (Header)',
+            'Título (Encabezado)',
+          ),
+        ScreenMaterialType.subtitleText => tr(
+            'Subtítulo',
+            'Subtitle',
+            'Subtítulo',
+          ),
+        ScreenMaterialType.containerCard => tr(
+            'Card de Vidro',
+            'Glass Card',
+            'Tarjeta de Cristal',
+          ),
+        ScreenMaterialType.icon => tr(
+            'Ícone',
+            'Icon',
+            'Ícono',
+          ),
+        ScreenMaterialType.switchTile => tr(
+            'Interruptor (Switch)',
+            'Switch Toggle',
+            'Interruptor (Switch)',
+          ),
+        ScreenMaterialType.checkboxTile => tr(
+            'Termos (Checkbox)',
+            'Terms (Checkbox)',
+            'Términos (Casilla)',
+          ),
+      };
 
   IconData get defaultIcon {
     switch (this) {
@@ -109,34 +144,24 @@ enum ScreenMaterialType {
     }
   }
 
-  String get shortChipLabel {
-    switch (this) {
-      case ScreenMaterialType.appBar:
-        return 'AppBar';
-      case ScreenMaterialType.textInput:
-        return 'Input';
-      case ScreenMaterialType.passwordInput:
-        return 'Senha';
-      case ScreenMaterialType.primaryButton:
-        return 'Botão';
-      case ScreenMaterialType.secondaryButton:
-        return 'Outlined';
-      case ScreenMaterialType.socialButton:
-        return 'Social';
-      case ScreenMaterialType.headerText:
-        return 'Título';
-      case ScreenMaterialType.subtitleText:
-        return 'Subtítulo';
-      case ScreenMaterialType.containerCard:
-        return 'Card';
-      case ScreenMaterialType.icon:
-        return 'Ícone';
-      case ScreenMaterialType.switchTile:
-        return 'Switch';
-      case ScreenMaterialType.checkboxTile:
-        return 'Termos';
-    }
-  }
+  String get shortChipLabel => switch (this) {
+        ScreenMaterialType.appBar => 'AppBar',
+        ScreenMaterialType.textInput => tr('Campo', 'Input', 'Campo'),
+        ScreenMaterialType.passwordInput =>
+          tr('Senha', 'Password', 'Contraseña'),
+        ScreenMaterialType.primaryButton => tr('Botão', 'Button', 'Botón'),
+        ScreenMaterialType.secondaryButton =>
+          tr('Secundário', 'Outlined', 'Secundario'),
+        ScreenMaterialType.socialButton => 'Social',
+        ScreenMaterialType.headerText => tr('Título', 'Title', 'Título'),
+        ScreenMaterialType.subtitleText =>
+          tr('Subtítulo', 'Subtitle', 'Subtítulo'),
+        ScreenMaterialType.containerCard => tr('Card', 'Card', 'Tarjeta'),
+        ScreenMaterialType.icon => tr('Ícone', 'Icon', 'Ícono'),
+        ScreenMaterialType.switchTile =>
+          tr('Interruptor', 'Switch', 'Interruptor'),
+        ScreenMaterialType.checkboxTile => tr('Termos', 'Terms', 'Términos'),
+      };
 }
 
 const _materialSentinel = Object();
@@ -299,109 +324,173 @@ class ScreenMaterialItem {
 // =============================================================================
 
 /// Pre-configured catalog of components users can click or drag-and-drop into their screen.
-final List<ScreenMaterialItem> availableMaterialPalette = [
-  const ScreenMaterialItem(
-    id: 'palette_app_bar',
-    type: ScreenMaterialType.appBar,
-    label: 'Barra Superior',
-    hint: 'AppBar com título e ações',
-    note: null,
-    leadingIcon: Icons.arrow_back_rounded,
-    leadingIconName: 'arrow_back_rounded',
-    actionIcons: [Icons.notifications_outlined, Icons.more_vert_rounded],
-    actionIconNames: ['notifications_outlined', 'more_vert_rounded'],
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_header_text',
-    type: ScreenMaterialType.headerText,
-    label: 'Título de Destaque',
-    hint: 'Tipografia grande para o topo da tela',
-    note: null,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_subtitle_text',
-    type: ScreenMaterialType.subtitleText,
-    label: 'Subtítulo explicativo',
-    hint: 'Texto descritivo em tom atenuado',
-    note: null,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_text_input',
-    type: ScreenMaterialType.textInput,
-    label: 'Campo de Texto',
-    hint: 'Digite aqui...',
-    note: null,
-    icon: Icons.edit_note_rounded,
-    iconName: 'edit_note_rounded',
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_password_input',
-    type: ScreenMaterialType.passwordInput,
-    label: 'Senha de Acesso',
-    hint: '••••••••',
-    note: null,
-    icon: Icons.lock_outline_rounded,
-    iconName: 'lock_outline_rounded',
-    isPassword: true,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_primary_button',
-    type: ScreenMaterialType.primaryButton,
-    label: 'Ação Principal',
-    hint: 'Botão elevado de destaque',
-    note: null,
-    icon: Icons.arrow_forward_rounded,
-    iconName: 'arrow_forward_rounded',
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_secondary_button',
-    type: ScreenMaterialType.secondaryButton,
-    label: 'Ação Secundária',
-    hint: 'Botão outlined com borda sutil',
-    note: null,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_social_button',
-    type: ScreenMaterialType.socialButton,
-    label: 'Continuar com Google',
-    hint: 'Autenticação rápida com provedor externo',
-    note: null,
-    icon: Icons.g_mobiledata_rounded,
-    iconName: 'g_mobiledata_rounded',
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_container_card',
-    type: ScreenMaterialType.containerCard,
-    label: 'Container Obsidian Card',
-    hint: 'Card com fundo de vidro translúcido',
-    note: null,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_icon',
-    type: ScreenMaterialType.icon,
-    label: 'Ícone Ilustrativo',
-    hint: 'Glifo vetorial para ilustração da tela',
-    note: null,
-    icon: Icons.stars_rounded,
-    iconName: 'stars_rounded',
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_switch_tile',
-    type: ScreenMaterialType.switchTile,
-    label: 'Lembrar configurações',
-    hint: 'Interruptor on/off booleano',
-    note: null,
-    initialValue: true,
-  ),
-  const ScreenMaterialItem(
-    id: 'palette_checkbox_tile',
-    type: ScreenMaterialType.checkboxTile,
-    label: 'Aceito os Termos de Serviço',
-    hint: 'Caixa de seleção de termos e políticas',
-    note: null,
-    initialValue: true,
-  ),
-];
+List<ScreenMaterialItem> get availableMaterialPalette => [
+      ScreenMaterialItem(
+        id: 'palette_app_bar',
+        type: ScreenMaterialType.appBar,
+        label: tr('Barra Superior', 'Top Bar', 'Barra Superior'),
+        hint: tr(
+          'AppBar com título e ações',
+          'AppBar with title and actions',
+          'AppBar con título y acciones',
+        ),
+        note: null,
+        leadingIcon: Icons.arrow_back_rounded,
+        leadingIconName: 'arrow_back_rounded',
+        actionIcons: const [
+          Icons.notifications_outlined,
+          Icons.more_vert_rounded
+        ],
+        actionIconNames: const ['notifications_outlined', 'more_vert_rounded'],
+      ),
+      ScreenMaterialItem(
+        id: 'palette_header_text',
+        type: ScreenMaterialType.headerText,
+        label: tr('Título de Destaque', 'Headline Title', 'Título Destacado'),
+        hint: tr(
+          'Tipografia grande para o topo da tela',
+          'Large typography for the top of the screen',
+          'Tipografía grande para la parte superior de la pantalla',
+        ),
+        note: null,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_subtitle_text',
+        type: ScreenMaterialType.subtitleText,
+        label: tr(
+          'Subtítulo explicativo',
+          'Explanatory subtitle',
+          'Subtítulo explicativo',
+        ),
+        hint: tr(
+          'Texto descritivo em tom atenuado',
+          'Descriptive text in a muted tone',
+          'Texto descriptivo en tono atenuado',
+        ),
+        note: null,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_text_input',
+        type: ScreenMaterialType.textInput,
+        label: tr('Campo de Texto', 'Text Field', 'Campo de Texto'),
+        hint: tr('Digite aqui...', 'Type here...', 'Escribe aquí...'),
+        note: null,
+        icon: Icons.edit_note_rounded,
+        iconName: 'edit_note_rounded',
+      ),
+      ScreenMaterialItem(
+        id: 'palette_password_input',
+        type: ScreenMaterialType.passwordInput,
+        label: tr('Senha de Acesso', 'Access Password', 'Contraseña de Acceso'),
+        hint: '••••••••',
+        note: null,
+        icon: Icons.lock_outline_rounded,
+        iconName: 'lock_outline_rounded',
+        isPassword: true,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_primary_button',
+        type: ScreenMaterialType.primaryButton,
+        label: tr('Ação Principal', 'Primary Action', 'Acción Principal'),
+        hint: tr(
+          'Botão elevado de destaque',
+          'Prominent elevated button',
+          'Botón elevado destacado',
+        ),
+        note: null,
+        icon: Icons.arrow_forward_rounded,
+        iconName: 'arrow_forward_rounded',
+      ),
+      ScreenMaterialItem(
+        id: 'palette_secondary_button',
+        type: ScreenMaterialType.secondaryButton,
+        label: tr('Ação Secundária', 'Secondary Action', 'Acción Secundaria'),
+        hint: tr(
+          'Botão outlined com borda sutil',
+          'Outlined button with subtle border',
+          'Botón con contorno y borde sutil',
+        ),
+        note: null,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_social_button',
+        type: ScreenMaterialType.socialButton,
+        label: tr(
+          'Continuar com Google',
+          'Continue with Google',
+          'Continuar con Google',
+        ),
+        hint: tr(
+          'Autenticação rápida com provedor externo',
+          'Quick sign-in with external provider',
+          'Autenticación rápida con proveedor externo',
+        ),
+        note: null,
+        icon: Icons.g_mobiledata_rounded,
+        iconName: 'g_mobiledata_rounded',
+      ),
+      ScreenMaterialItem(
+        id: 'palette_container_card',
+        type: ScreenMaterialType.containerCard,
+        label: tr(
+          'Card Obsidian',
+          'Obsidian Card Container',
+          'Tarjeta Obsidian',
+        ),
+        hint: tr(
+          'Card com fundo de vidro translúcido',
+          'Card with translucent glass background',
+          'Tarjeta con fondo de cristal translúcido',
+        ),
+        note: null,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_icon',
+        type: ScreenMaterialType.icon,
+        label:
+            tr('Ícone Ilustrativo', 'Illustrative Icon', 'Ícono Ilustrativo'),
+        hint: tr(
+          'Glifo vetorial para ilustração da tela',
+          'Vector glyph for screen illustration',
+          'Glifo vectorial para ilustrar la pantalla',
+        ),
+        note: null,
+        icon: Icons.stars_rounded,
+        iconName: 'stars_rounded',
+      ),
+      ScreenMaterialItem(
+        id: 'palette_switch_tile',
+        type: ScreenMaterialType.switchTile,
+        label: tr(
+          'Lembrar configurações',
+          'Remember settings',
+          'Recordar configuración',
+        ),
+        hint: tr(
+          'Interruptor liga/desliga booleano',
+          'Boolean on/off toggle switch',
+          'Interruptor booleano de encendido/apagado',
+        ),
+        note: null,
+        initialValue: true,
+      ),
+      ScreenMaterialItem(
+        id: 'palette_checkbox_tile',
+        type: ScreenMaterialType.checkboxTile,
+        label: tr(
+          'Aceito os Termos de Serviço',
+          'I accept the Terms of Service',
+          'Acepto los Términos de Servicio',
+        ),
+        hint: tr(
+          'Caixa de seleção de termos e políticas',
+          'Checkbox for terms and policies',
+          'Casilla de verificación de términos y políticas',
+        ),
+        note: null,
+        initialValue: true,
+      ),
+    ];
 
 // =============================================================================
 // SCREEN MATERIAL CODE UPDATER & SYNCHRONIZER
@@ -636,7 +725,8 @@ class ScreenMaterialCodeUpdater {
           ? code.substring(openParen + 1, closeParen)
           : code.substring(openParen + 1);
 
-      String title = routeTitle ?? 'App Bar';
+      String title =
+          routeTitle ?? tr('Barra Superior', 'App Bar', 'Barra Superior');
       final titleMatch = RegExp(
         r'''title:\s*(?:const\s+)?Text\s*\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(appBarSnippet);
@@ -705,7 +795,7 @@ class ScreenMaterialCodeUpdater {
       final snippet = code.substring(openParen + 1, closeParen);
       consumedRanges.add([m.start, closeParen + 1]);
 
-      String label = 'Campo de Texto';
+      String label = tr('Campo de Texto', 'Text Field', 'Campo de Texto');
       final labelMatch = RegExp(
         r'''labelText:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(snippet);
@@ -736,6 +826,7 @@ class ScreenMaterialCodeUpdater {
       final isPassword = (isObscure != null && isObscure.group(1) != 'false') ||
           label.toLowerCase().contains('senha') ||
           label.toLowerCase().contains('password') ||
+          label.toLowerCase().contains('contraseña') ||
           (prefixName != null && prefixName.contains('lock'));
 
       final note = _extractPrecedingNote(code, m.start);
@@ -777,7 +868,7 @@ class ScreenMaterialCodeUpdater {
 
       final btnTypeStr = m.group(1)!;
 
-      String label = 'Botão';
+      String label = tr('Botão', 'Button', 'Botón');
       final textMatch = RegExp(
         r'''Text\s*\(\s*(?:const\s+)?(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(snippet);
@@ -839,7 +930,7 @@ class ScreenMaterialCodeUpdater {
       final snippet = code.substring(openParen + 1, closeParen);
       consumedRanges.add([m.start, closeParen + 1]);
 
-      String label = 'Opção';
+      String label = tr('Opção', 'Option', 'Opción');
       final labelMatch = RegExp(
         r'''title:\s*(?:const\s+)?Text\s*\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(snippet);
@@ -874,7 +965,8 @@ class ScreenMaterialCodeUpdater {
       final snippet = code.substring(openParen + 1, closeParen);
       consumedRanges.add([m.start, closeParen + 1]);
 
-      String label = 'Termos e Condições';
+      String label = tr(
+          'Termos e Condições', 'Terms & Conditions', 'Términos y Condiciones');
       final labelMatch = RegExp(
         r'''title:\s*(?:const\s+)?Text\s*\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(snippet);
@@ -913,7 +1005,8 @@ class ScreenMaterialCodeUpdater {
 
       consumedRanges.add([m.start, closeParen + 1]);
 
-      String label = 'Glass Card Container';
+      String label = tr('Container Glass Card', 'Glass Card Container',
+          'Contenedor Glass Card');
       final textMatch = RegExp(
         r'''Text\s*\(\s*(?:const\s+)?(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")''',
       ).firstMatch(snippet);
@@ -945,13 +1038,15 @@ class ScreenMaterialCodeUpdater {
           openParen != -1 ? _findMatchingParen(code, openParen) : -1;
       final iconName = m.group(1)!;
       final note = _extractPrecedingNote(code, m.start);
+      final readableIcon = iconName.replaceAll('_', ' ');
       matches.add(_ExtractedSnippet(
         start: m.start,
         end: closeParen != -1 ? closeParen + 1 : m.end,
         item: ScreenMaterialItem(
           id: 'icon_${matches.length}',
           type: ScreenMaterialType.icon,
-          label: 'Ícone ${iconName.replaceAll('_', ' ')}',
+          label: tr('Ícone $readableIcon', 'Icon $readableIcon',
+              'Ícono $readableIcon'),
           note: note,
           icon: _resolveIcon(iconName),
           iconName: iconName,
@@ -1285,7 +1380,7 @@ $trailingSection''';
                     ),
                     SizedBox(height: 8),
                     Text(
-                      '${_escape(item.hint ?? "Conteúdo do Card")}',
+                      '${_escape(item.hint ?? tr('Conteúdo do Card', 'Card Content', 'Contenido de la Tarjeta'))}',
                       style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     ),
                   ],
@@ -2241,112 +2336,185 @@ $argIndent),''';
     PresetType? preset,
   }) {
     final buffer = StringBuffer();
-    buffer.writeln(
+    buffer.writeln(tr(
       'Crie uma tela Flutter profissional e completa para a rota "${node.path}" (${node.title}).',
-    );
-    buffer.writeln(
-      'Descrição do fluxo: ${node.subtitle.isNotEmpty ? node.subtitle : "Fluxo principal da aplicação"}.',
-    );
+      'Create a complete, professional Flutter screen for route "${node.path}" (${node.title}).',
+      'Crea una pantalla Flutter profesional y completa para la ruta "${node.path}" (${node.title}).',
+    ));
+    final flowDesc = node.subtitle.isNotEmpty
+        ? node.subtitle
+        : tr(
+            'Fluxo principal da aplicação',
+            'Main application flow',
+            'Flujo principal de la aplicación',
+          );
+    buffer.writeln(tr(
+      'Descrição do fluxo: $flowDesc.',
+      'Flow description: $flowDesc.',
+      'Descripción del flujo: $flowDesc.',
+    ));
     if (preset != null) {
-      buffer.writeln(
-          'Preset de Arquitetura: ${preset.name} (${preset.tagline}).');
+      buffer.writeln(tr(
+        'Preset de Arquitetura: ${preset.name} (${preset.localizedTagline}).',
+        'Architecture Preset: ${preset.name} (${preset.localizedTagline}).',
+        'Plantilla de Arquitectura: ${preset.name} (${preset.localizedTagline}).',
+      ));
     }
     if (node.isProtected) {
-      buffer.writeln(
-          'Esta rota é protegida por autenticação (AuthGuard ativado).');
+      buffer.writeln(tr(
+        'Esta rota é protegida por autenticação (AuthGuard ativado).',
+        'This route is protected by authentication (AuthGuard enabled).',
+        'Esta ruta está protegida por autenticación (AuthGuard activado).',
+      ));
     }
     if (node.requiredPermissions.isNotEmpty) {
-      final perms = node.requiredPermissions.map((p) => p.name).join(', ');
-      buffer.writeln('Permissões de hardware necessárias: $perms.');
+      final perms =
+          node.requiredPermissions.map((p) => p.localizedName).join(', ');
+      buffer.writeln(tr(
+        'Permissões de hardware necessárias: $perms.',
+        'Required hardware permissions: $perms.',
+        'Permisos de hardware requeridos: $perms.',
+      ));
     }
 
     if (existingRoutes != null && existingRoutes.isNotEmpty) {
-      buffer.writeln('\n### App Navigation Graph & Available Routes:');
-      buffer.writeln(
+      buffer.writeln(tr(
+        '\n### Grafo de Navegação & Rotas Disponíveis:',
+        '\n### App Navigation Graph & Available Routes:',
+        '\n### Grafo de Navegación y Rutas Disponibles:',
+      ));
+      buffer.writeln(tr(
         'A aplicação possui as seguintes rotas cadastradas. Use context.go() ou context.push() para navegar entre elas quando apropriado:',
-      );
+        'The application has the following registered routes. Use context.go() or context.push() to navigate between them when appropriate:',
+        'La aplicación tiene las siguientes rutas registradas. Usa context.go() o context.push() para navegar entre ellas cuando corresponda:',
+      ));
       for (final r in existingRoutes) {
-        final protectedFlag = r.isProtected ? ' [Protegida]' : '';
+        final protectedFlag = r.isProtected
+            ? tr(' [Protegida]', ' [Protected]', ' [Protegida]')
+            : '';
+        final fallbackSubtitle =
+            tr('Tela do app', 'App screen', 'Pantalla de la app');
         buffer.writeln(
-            '- ${r.title} ("${r.path}")$protectedFlag: ${r.subtitle.isNotEmpty ? r.subtitle : "Tela do app"}');
+          '- ${r.title} ("${r.path}")$protectedFlag: ${r.subtitle.isNotEmpty ? r.subtitle : fallbackSubtitle}',
+        );
       }
     }
 
-    buffer.writeln(
+    buffer.writeln(tr(
       '\nA tela deve conter e organizar harmonicamente os seguintes materiais e componentes definidos pelo usuário:',
-    );
+      '\nThe screen must contain and harmoniously organize the following user-defined materials and components:',
+      '\nLa pantalla debe contener y organizar armoniosamente los siguientes materiales y componentes definidos por el usuario:',
+    ));
 
     if (materials.isEmpty) {
-      buffer.writeln(
+      buffer.writeln(tr(
         '- Estruture uma tela moderna de acordo com a proposta da rota.',
-      );
+        '- Structure a modern screen matching the route purpose.',
+        '- Estructura una pantalla moderna acorde al propósito de la ruta.',
+      ));
     } else {
       for (int i = 0; i < materials.length; i++) {
         final item = materials[i];
         final num = i + 1;
-        final noteSuffix = (item.note != null && item.note!.trim().isNotEmpty)
-            ? ' (Nota do Usuário: "${item.note!.trim()}")'
+        final trimmedNote = item.note?.trim() ?? '';
+        final noteSuffix = trimmedNote.isNotEmpty
+            ? tr(
+                ' (Nota do Usuário: "$trimmedNote")',
+                ' (User Note: "$trimmedNote")',
+                ' (Nota del Usuario: "$trimmedNote")',
+              )
             : '';
         switch (item.type) {
           case ScreenMaterialType.appBar:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Barra Superior (AppBar): Título "${item.label}" com botão de retorno e ações.$noteSuffix',
-            );
+              '$num. Top Bar (AppBar): Title "${item.label}" with back button and actions.$noteSuffix',
+              '$num. Barra Superior (AppBar): Título "${item.label}" con botón de regreso y acciones.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.headerText:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Título de Destaque (Header): "${item.label}" com tipografia proeminente.$noteSuffix',
-            );
+              '$num. Highlight Header: "${item.label}" with prominent typography.$noteSuffix',
+              '$num. Título Destacado (Header): "${item.label}" con tipografía prominente.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.subtitleText:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Subtítulo: "${item.label}" com estilo atenuado.$noteSuffix',
-            );
+              '$num. Subtitle: "${item.label}" with muted styling.$noteSuffix',
+              '$num. Subtítulo: "${item.label}" con estilo atenuado.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.textInput:
-            buffer.writeln(
-              '$num. Campo de Texto: Label "${item.label}"${item.hint != null ? ', placeholder "${item.hint}"' : ''}.$noteSuffix',
-            );
+            final hintPart = item.hint != null
+                ? tr(
+                    ', placeholder "${item.hint}"',
+                    ', placeholder "${item.hint}"',
+                    ', texto de ayuda "${item.hint}"',
+                  )
+                : '';
+            buffer.writeln(tr(
+              '$num. Campo de Texto: Rótulo "${item.label}"$hintPart.$noteSuffix',
+              '$num. Text Field: Label "${item.label}"$hintPart.$noteSuffix',
+              '$num. Campo de Texto: Etiqueta "${item.label}"$hintPart.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.passwordInput:
-            buffer.writeln(
-              '$num. Campo de Senha: Label "${item.label}" com ocultação de caracteres e botão de alternar visibilidade.$noteSuffix',
-            );
+            buffer.writeln(tr(
+              '$num. Campo de Senha: Rótulo "${item.label}" com ocultação de caracteres e botão de alternar visibilidade.$noteSuffix',
+              '$num. Password Field: Label "${item.label}" with character masking and visibility toggle button.$noteSuffix',
+              '$num. Campo de Contraseña: Etiqueta "${item.label}" con ocultación de caracteres y botón para alternar visibilidad.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.primaryButton:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Botão Primário: "${item.label}" como chamada principal para ação.$noteSuffix',
-            );
+              '$num. Primary Button: "${item.label}" as primary call to action.$noteSuffix',
+              '$num. Botón Primario: "${item.label}" como llamada principal a la acción.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.secondaryButton:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Botão Secundário: "${item.label}" em estilo outlined/texto.$noteSuffix',
-            );
+              '$num. Secondary Button: "${item.label}" in outlined/text style.$noteSuffix',
+              '$num. Botón Secundario: "${item.label}" en estilo outlined/texto.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.socialButton:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Botão Social: "${item.label}" para login rápido.$noteSuffix',
-            );
+              '$num. Social Button: "${item.label}" for quick sign-in.$noteSuffix',
+              '$num. Botón Social: "${item.label}" para inicio de sesión rápido.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.containerCard:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Glass Container Card: Card "${item.label}" com bordas arredondadas e efeito translúcido.$noteSuffix',
-            );
+              '$num. Glass Container Card: Card "${item.label}" with rounded borders and translucent effect.$noteSuffix',
+              '$num. Tarjeta Glass Container: Tarjeta "${item.label}" con bordes redondeados y efecto translúcido.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.icon:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Ícone Ilustrativo: Ícone de destaque.$noteSuffix',
-            );
+              '$num. Illustrative Icon: Highlight icon.$noteSuffix',
+              '$num. Ícono Ilustrativo: Ícono destacado.$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.switchTile:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Interruptor (Switch): Toggle para "${item.label}".$noteSuffix',
-            );
+              '$num. Switch Toggle: Toggle for "${item.label}".$noteSuffix',
+              '$num. Interruptor (Switch): Interruptor para "${item.label}".$noteSuffix',
+            ));
             break;
           case ScreenMaterialType.checkboxTile:
-            buffer.writeln(
+            buffer.writeln(tr(
               '$num. Termos/Confirmação (Checkbox): Checkbox para "${item.label}".$noteSuffix',
-            );
+              '$num. Terms/Confirmation (Checkbox): Checkbox for "${item.label}".$noteSuffix',
+              '$num. Términos/Confirmación (Checkbox): Casilla para "${item.label}".$noteSuffix',
+            ));
             break;
         }
       }
@@ -2355,29 +2523,48 @@ $argIndent),''';
           .where((m) => m.note != null && m.note!.trim().isNotEmpty)
           .toList();
       if (notedItems.isNotEmpty) {
-        buffer.writeln('\n### User Component Notes & Behavioral Prompts:');
+        buffer.writeln(tr(
+          '\n### Notas de Componentes & Instruções do Usuário:',
+          '\n### User Component Notes & Behavioral Prompts:',
+          '\n### Notas de Componentes e Instrucciones del Usuario:',
+        ));
         for (final item in notedItems) {
-          buffer.writeln(
-            "- Component: ${item.displayName} -> User Note: '${item.note!.trim()}'",
-          );
+          final n = item.note!.trim();
+          buffer.writeln(tr(
+            "- Componente: ${item.displayName} -> Nota do Usuário: '$n'",
+            "- Component: ${item.displayName} -> User Note: '$n'",
+            "- Componente: ${item.displayName} -> Nota del Usuario: '$n'",
+          ));
         }
       }
     }
 
-    buffer.writeln('\nDiretrizes de Implementação:');
-    buffer.writeln(
+    buffer.writeln(tr(
+      '\nDiretrizes de Implementação:',
+      '\nImplementation Guidelines:',
+      '\nDirectrices de Implementación:',
+    ));
+    buffer.writeln(tr(
       '- Utilize a paleta de cores Obsidian Glass (AppColors: background, surfaceCard, primary, border, textPrimary, textSecondary).',
-    );
-    buffer.writeln(
+      '- Use the Obsidian Glass color palette (AppColors: background, surfaceCard, primary, border, textPrimary, textSecondary).',
+      '- Utiliza la paleta de colores Obsidian Glass (AppColors: background, surfaceCard, primary, border, textPrimary, textSecondary).',
+    ));
+    buffer.writeln(tr(
       '- Aplique Clean Architecture, validações reativas, feedback com SnackBar e estados de carregamento elegantes.',
-    );
-    buffer.writeln(
+      '- Apply Clean Architecture, reactive validations, SnackBar feedback, and polished loading states.',
+      '- Aplica Clean Architecture, validaciones reactivas, avisos con SnackBar y estados de carga cuidados.',
+    ));
+    buffer.writeln(tr(
       '- Garanta responsividade e suporte a rolagem (SingleChildScrollView) para evitar RenderFlex overflow.',
-    );
+      '- Ensure responsiveness and scroll support (SingleChildScrollView) to prevent RenderFlex overflow.',
+      '- Garantiza diseño responsivo y desplazamiento (SingleChildScrollView) para evitar desbordamientos RenderFlex.',
+    ));
     if (existingRoutes != null && existingRoutes.isNotEmpty) {
-      buffer.writeln(
+      buffer.writeln(tr(
         '- Conecte botões e ações de navegação às rotas reais do projeto usando GoRouter (ex: context.go(\'...\') ou context.push(\'...\')).',
-      );
+        '- Wire buttons and navigation actions to real project routes using GoRouter (e.g. context.go(\'...\') or context.push(\'...\')).',
+        '- Conecta botones y acciones de navegación a las rutas reales del proyecto usando GoRouter (ej.: context.go(\'...\') o context.push(\'...\')).',
+      ));
     }
 
     return buffer.toString();
@@ -2392,45 +2579,71 @@ $argIndent),''';
     PresetType? preset,
   }) {
     final buffer = StringBuffer();
-    buffer.writeln(
+    buffer.writeln(tr(
       'Gere um widget Flutter completo, reativo e elegante para o componente "${material.label}" (${material.type.displayName}).',
-    );
+      'Generate a complete, reactive, and polished Flutter widget for component "${material.label}" (${material.type.displayName}).',
+      'Genera un widget Flutter completo, reactivo y cuidado para el componente "${material.label}" (${material.type.displayName}).',
+    ));
     if (routeNode != null) {
-      buffer.writeln(
+      buffer.writeln(tr(
         'Contexto da Tela: Rota "${routeNode.path}" (${routeNode.title}) - ${routeNode.subtitle}.',
-      );
+        'Screen Context: Route "${routeNode.path}" (${routeNode.title}) - ${routeNode.subtitle}.',
+        'Contexto de Pantalla: Ruta "${routeNode.path}" (${routeNode.title}) - ${routeNode.subtitle}.',
+      ));
     }
     if (preset != null) {
-      buffer.writeln(
-          'Arquitetura do Projeto: ${preset.name} (${preset.tagline}).');
+      buffer.writeln(tr(
+        'Arquitetura do Projeto: ${preset.name} (${preset.localizedTagline}).',
+        'Project Architecture: ${preset.name} (${preset.localizedTagline}).',
+        'Arquitectura del Proyecto: ${preset.name} (${preset.localizedTagline}).',
+      ));
     }
 
     if (material.note != null && material.note!.trim().isNotEmpty) {
-      buffer.writeln(
-          '\n### Instrução Comportamental do Usuário (Nota Específica):');
+      buffer.writeln(tr(
+        '\n### Instrução Comportamental do Usuário (Nota Específica):',
+        '\n### User Behavioral Instruction (Specific Note):',
+        '\n### Instrucción de Comportamiento del Usuario (Nota Específica):',
+      ));
       buffer.writeln('"${material.note!.trim()}"');
-      buffer.writeln(
+      buffer.writeln(tr(
         'Implemente rigorosamente o comportamento, interatividade e animações descritos nesta instrução.',
-      );
+        'Strictly implement the behavior, interactivity, and animations described in this instruction.',
+        'Implementa estrictamente el comportamiento, la interactividad y las animaciones descritas en esta instrucción.',
+      ));
     }
 
     if (existingRoutes != null && existingRoutes.isNotEmpty) {
-      buffer.writeln('\n### Rotas do App Disponíveis para Ações de Navegação:');
+      buffer.writeln(tr(
+        '\n### Rotas do App Disponíveis para Ações de Navegação:',
+        '\n### Available App Routes for Navigation Actions:',
+        '\n### Rutas de la App Disponibles para Acciones de Navegación:',
+      ));
       for (final r in existingRoutes) {
         buffer.writeln('- ${r.title}: "${r.path}"');
       }
     }
 
-    buffer.writeln('\nRequisitos do Widget:');
-    buffer.writeln(
+    buffer.writeln(tr(
+      '\nRequisitos do Widget:',
+      '\nWidget Requirements:',
+      '\nRequisitos del Widget:',
+    ));
+    buffer.writeln(tr(
       '- Estilo visual: Obsidian Glass Design System (fundo escuro, bordas translúcidas, cores AppColors).',
-    );
-    buffer.writeln(
+      '- Visual style: Obsidian Glass Design System (dark background, translucent borders, AppColors palette).',
+      '- Estilo visual: Sistema de Diseño Obsidian Glass (fondo oscuro, bordes translúcidos, paleta AppColors).',
+    ));
+    buffer.writeln(tr(
       '- Reatividade: Gerencie estado interno (StatefulWidget) se houver interatividade (hover, toggle, validação, loading).',
-    );
-    buffer.writeln(
+      '- Reactivity: Manage internal state (StatefulWidget) whenever interactive (hover, toggle, validation, loading).',
+      '- Reactividad: Gestiona estado interno (StatefulWidget) si hay interactividad (hover, interruptor, validación, carga).',
+    ));
+    buffer.writeln(tr(
       '- Auto-contido: Deve ser um widget pronto para ser embutido ou utilizado como componente reutilizável.',
-    );
+      '- Self-contained: Must be a standalone widget ready to embed or reuse as a component.',
+      '- Autocontenido: Debe ser un widget listo para integrarse o reutilizarse como componente.',
+    ));
 
     return buffer.toString();
   }

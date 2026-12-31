@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../../../core/localization/app_strings.dart';
 import '../../studio/models/connected_device.dart';
 import '../../studio/services/diagnostic_code_fix_service.dart';
 import 'gemini_ai_service.dart';
@@ -339,19 +340,27 @@ class DartVerificationService {
     String? flutterExecutablePath,
   }) async {
     if (kIsWeb && processRunner == null) {
-      return const DartVerificationResult(
+      return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'Verificação Dart via CLI indisponível no ambiente Web.',
+        errorSummary: tr(
+          'Verificação Dart via CLI indisponível no ambiente Web.',
+          'Dart CLI verification is unavailable on Web.',
+          'La verificación de Dart por CLI no está disponible en Web.',
+        ),
       );
     }
 
     final cleanRoot = projectPath.trim();
     if (cleanRoot.isEmpty) {
-      return const DartVerificationResult(
+      return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'Caminho do projeto não informado.',
+        errorSummary: tr(
+          'Caminho do projeto não informado.',
+          'Project path not provided.',
+          'Ruta del proyecto no proporcionada.',
+        ),
       );
     }
 
@@ -360,7 +369,11 @@ class DartVerificationService {
       return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'Pasta do projeto não encontrada: $projectPath',
+        errorSummary: tr(
+          'Pasta do projeto não encontrada: $projectPath',
+          'Project folder not found: $projectPath',
+          'Carpeta del proyecto no encontrada: $projectPath',
+        ),
       );
     }
 
@@ -369,7 +382,11 @@ class DartVerificationService {
       return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'pubspec.yaml não encontrado em $canonicalRoot',
+        errorSummary: tr(
+          'pubspec.yaml não encontrado em $canonicalRoot',
+          'pubspec.yaml not found in $canonicalRoot',
+          'pubspec.yaml no encontrado en $canonicalRoot',
+        ),
       );
     }
 
@@ -407,11 +424,14 @@ class DartVerificationService {
       }
 
       if (relativeTargets.isEmpty) {
-        return const DartVerificationResult(
+        return DartVerificationResult(
           passed: false,
           skipped: true,
-          errorSummary:
-              'Nenhum arquivo .dart válido encontrado dentro do projeto para verificação.',
+          errorSummary: tr(
+            'Nenhum arquivo .dart válido encontrado dentro do projeto para verificação.',
+            'No valid .dart files found inside the project for verification.',
+            'No se encontraron archivos .dart válidos dentro del proyecto para verificación.',
+          ),
         );
       }
     }
@@ -424,11 +444,14 @@ class DartVerificationService {
     );
 
     if (executable == null || executable.trim().isEmpty) {
-      return const DartVerificationResult(
+      return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary:
-            'Flutter SDK não encontrado no PATH do sistema. Verificação estática ignorada.',
+        errorSummary: tr(
+          'Flutter SDK não encontrado no PATH do sistema. Verificação estática ignorada.',
+          'Flutter SDK not found in system PATH. Static verification skipped.',
+          'Flutter SDK no encontrado en el PATH del sistema. Verificación estática omitida.',
+        ),
       );
     }
 
@@ -450,14 +473,21 @@ class DartVerificationService {
       return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary:
-            'Falha ao executar Flutter SDK ($executable): ${e.message}',
+        errorSummary: tr(
+          'Falha ao executar Flutter SDK ($executable): ${e.message}',
+          'Failed to run Flutter SDK ($executable): ${e.message}',
+          'Error al ejecutar Flutter SDK ($executable): ${e.message}',
+        ),
       );
     } catch (e) {
       return DartVerificationResult(
         passed: false,
         skipped: true,
-        errorSummary: 'Erro inesperado ao executar flutter analyze: $e',
+        errorSummary: tr(
+          'Erro inesperado ao executar flutter analyze: $e',
+          'Unexpected error while running flutter analyze: $e',
+          'Error inesperado al ejecutar flutter analyze: $e',
+        ),
       );
     }
 
@@ -475,8 +505,11 @@ class DartVerificationService {
         passed: false,
         skipped: true,
         rawOutput: combinedOutput,
-        errorSummary:
-            'Executável Flutter indisponível ($executable): $combinedOutput',
+        errorSummary: tr(
+          'Executável Flutter indisponível ($executable): $combinedOutput',
+          'Flutter executable unavailable ($executable): $combinedOutput',
+          'Ejecutable de Flutter no disponible ($executable): $combinedOutput',
+        ),
       );
     }
 
@@ -549,9 +582,21 @@ class DartVerificationService {
       final affectedLocation = _firstAffectedLocation(initialResult.errors);
       final issueTitle = initialResult.errors.isNotEmpty
           ? (initialResult.errors.length == 1
-              ? 'Erro de análise Dart: ${initialResult.errors.first.message}'
-              : 'Erros de análise Dart (${initialResult.errors.length}): ${initialResult.errors.first.message}')
-          : 'Falha na verificação estática Dart (flutter analyze)';
+              ? tr(
+                  'Erro de análise Dart: ${initialResult.errors.first.message}',
+                  'Dart analysis error: ${initialResult.errors.first.message}',
+                  'Error de análisis Dart: ${initialResult.errors.first.message}',
+                )
+              : tr(
+                  'Erros de análise Dart (${initialResult.errors.length}): ${initialResult.errors.first.message}',
+                  'Dart analysis errors (${initialResult.errors.length}): ${initialResult.errors.first.message}',
+                  'Errores de análisis Dart (${initialResult.errors.length}): ${initialResult.errors.first.message}',
+                ))
+          : tr(
+              'Falha na verificação estática Dart (flutter analyze)',
+              'Dart static verification failed (flutter analyze)',
+              'Falló la verificación estática de Dart (flutter analyze)',
+            );
 
       final baseDiagnostic = AndroidBuildDiagnostic(
         issueType: AndroidBuildIssueType.dartCompileError,
@@ -890,7 +935,11 @@ class DartVerificationService {
       if (errors.length == 1) {
         return '$loc${first.message}';
       }
-      return '${errors.length} erro(s) Dart encontrados — $loc${first.message}';
+      return tr(
+        '${errors.length} erro(s) Dart encontrados — $loc${first.message}',
+        '${errors.length} Dart error(s) found — $loc${first.message}',
+        '${errors.length} error(es) de Dart encontrados — $loc${first.message}',
+      );
     }
 
     final firstLine = rawOutput
@@ -900,7 +949,11 @@ class DartVerificationService {
     if (firstLine.isNotEmpty) {
       return '$firstLine (exitCode=$exitCode)';
     }
-    return 'flutter analyze falhou com código de saída $exitCode.';
+    return tr(
+      'flutter analyze falhou com código de saída $exitCode.',
+      'flutter analyze failed with exit code $exitCode.',
+      'flutter analyze falló con el código de salida $exitCode.',
+    );
   }
 
   static String? _resolveProjectBackupDir({

@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
+
+import '../../../core/localization/app_strings.dart';
 import '../../ai/services/dart_verification_service.dart';
 import '../../ai/services/gemini_ai_service.dart';
 import '../models/connected_device.dart';
@@ -212,11 +215,20 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       firstSummary = '$loc${first.message}'.trim();
     } else {
       final fallback = verify.errorSummary?.trim() ?? '';
-      firstSummary =
-          fallback.isNotEmpty ? fallback : 'falha na análise estática Dart.';
+      firstSummary = fallback.isNotEmpty
+          ? fallback
+          : tr(
+              'falha na análise estática Dart.',
+              'Dart static analysis failed.',
+              'falló el análisis estático de Dart.',
+            );
     }
 
-    return '⚠️ flutter analyze reportou ${verify.errors.length} erro(s) após o patch: $firstSummary — use Reverter Patches se necessário.';
+    return tr(
+      '⚠️ flutter analyze reportou ${verify.errors.length} erro(s) após o patch: $firstSummary — use Reverter Patches se necessário.',
+      '⚠️ flutter analyze reported ${verify.errors.length} error(s) after patching: $firstSummary — use Revert Patches if needed.',
+      '⚠️ flutter analyze reportó ${verify.errors.length} error(es) después del parche: $firstSummary — usa Revertir Parches si es necesario.',
+    );
   }
 
   void _appendLog(
@@ -235,7 +247,9 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       _currentRunLines.add(clean);
       if (_currentRunLines.length > _maxLogEntries) {
         _currentRunLines.removeRange(
-            0, _currentRunLines.length - _maxLogEntries);
+          0,
+          _currentRunLines.length - _maxLogEntries,
+        );
       }
     }
 
@@ -309,8 +323,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       final elapsedSeconds =
           wallSeconds > minTickSeconds ? wallSeconds : minTickSeconds;
       final elapsedLabel = _formatElapsedSeconds(elapsedSeconds);
-      final msg =
-          'Compilação Gradle/C++/CMake em andamento ($elapsedLabel) — módulos nativos podem compilar em silêncio...';
+      final msg = tr(
+        'Compilação Gradle/C++/CMake em andamento ($elapsedLabel) — módulos nativos podem compilar em silêncio...',
+        'Gradle/C++/CMake build in progress ($elapsedLabel) — native modules may compile silently...',
+        'Compilación Gradle/C++/CMake en curso ($elapsedLabel) — los módulos nativos pueden compilar en silencio...',
+      );
       state = state.copyWith(progressMessage: msg);
       _appendLog('⏳ $msg', isSystem: true);
     });
@@ -327,8 +344,10 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         lower.contains('lost connection to device') ||
         lower.contains('target kernel_snapshot_program failed') ||
         lower.contains('execution failed for task') ||
-        RegExp(r'\.dart:\d+(?::\d+)?:\s*error:', caseSensitive: false)
-            .hasMatch(line) ||
+        RegExp(
+          r'\.dart:\d+(?::\d+)?:\s*error:',
+          caseSensitive: false,
+        ).hasMatch(line) ||
         lower.contains('failed to link shaders') ||
         lower.contains('pipeline create failed') ||
         lower.contains('vkcmdbindpipeline') ||
@@ -358,14 +377,17 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         lower.contains('failure: build failed with an exception') ||
         lower.contains('execution failed for task') ||
         lower.contains('target kernel_snapshot_program failed') ||
-        RegExp(r'\.dart:\d+(?::\d+)?:\s*error:', caseSensitive: false)
-            .hasMatch(joined) ||
+        RegExp(
+          r'\.dart:\d+(?::\d+)?:\s*error:',
+          caseSensitive: false,
+        ).hasMatch(joined) ||
         lower.contains('compile against a higher android sdk version') ||
         lower.contains('requires android sdk version') ||
         lower.contains('failed with exit code') ||
         lower.contains('cmake error') ||
         lower.contains(
-            'cmake was unable to find a build program corresponding to') ||
+          'cmake was unable to find a build program corresponding to',
+        ) ||
         lower.contains('cmake_make_program is not set') ||
         lower.contains('unable to find library -lkernel32') ||
         lower.contains('unable to find library -lmingw32') ||
@@ -435,13 +457,20 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
           status: DeviceRunStatus.error,
           activeAppId: null,
           progressMessage: null,
-          errorMessage: state.errorMessage ?? 'App failed to start',
+          errorMessage: state.errorMessage ??
+              tr(
+                'O app falhou ao iniciar.',
+                'App failed to start.',
+                'La aplicación no pudo iniciarse.',
+              ),
         );
       }
-      unawaited(_evaluateBuildFailureDiagnostics(
-        generation: _launchGeneration,
-        forceErrorStatus: true,
-      ));
+      unawaited(
+        _evaluateBuildFailureDiagnostics(
+          generation: _launchGeneration,
+          forceErrorStatus: true,
+        ),
+      );
       return;
     }
 
@@ -456,14 +485,20 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
           progressMessage: null,
           errorMessage: state.buildDiagnostic?.title ??
               state.errorMessage ??
-              'Conexão perdida com o dispositivo.',
+              tr(
+                'Conexão perdida com o dispositivo.',
+                'Lost connection to device.',
+                'Se perdió la conexión con el dispositivo.',
+              ),
         );
       }
-      unawaited(_evaluateBuildFailureDiagnostics(
-        generation: _launchGeneration,
-        forceErrorStatus: true,
-        allowEnrichExisting: true,
-      ));
+      unawaited(
+        _evaluateBuildFailureDiagnostics(
+          generation: _launchGeneration,
+          forceErrorStatus: true,
+          allowEnrichExisting: true,
+        ),
+      );
       return;
     }
 
@@ -594,8 +629,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       final isScanError =
           diagnostic.issueType == AndroidConnectionIssueType.scanError;
       if (isScanError) {
-        _appendLog('Erro ao buscar aparelhos Android: ${diagnostic.summary}',
-            isError: true);
+        _appendLog(
+          tr(
+            'Erro ao buscar aparelhos Android: ${diagnostic.summary}',
+            'Error scanning Android devices: ${diagnostic.summary}',
+            'Error al buscar dispositivos Android: ${diagnostic.summary}',
+          ),
+          isError: true,
+        );
       }
 
       state = state.copyWith(
@@ -607,7 +648,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       );
     } catch (e) {
       if (!mounted) return;
-      _appendLog('Erro ao buscar aparelhos Android: $e', isError: true);
+      _appendLog(
+        tr(
+          'Erro ao buscar aparelhos Android: $e',
+          'Error scanning Android devices: $e',
+          'Error al buscar dispositivos Android: $e',
+        ),
+        isError: true,
+      );
       state = state.copyWith(
         status: state.isActiveSession ? previousStatus : DeviceRunStatus.idle,
         errorMessage: e.toString(),
@@ -644,7 +692,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     final effectiveRunMode = runMode ?? state.runMode;
     if (kIsWeb) {
       _appendLog(
-        'Execução direta em dispositivo Android requer o aplicativo Desktop (Windows/macOS/Linux).',
+        tr(
+          'Execução direta em dispositivo Android requer o aplicativo Desktop (Windows/macOS/Linux).',
+          'Direct execution on an Android device requires the Desktop app (Windows/macOS/Linux).',
+          'La ejecución directa en un dispositivo Android requiere la aplicación de escritorio (Windows/macOS/Linux).',
+        ),
         isError: true,
       );
       return false;
@@ -654,7 +706,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (targetDevice == null) {
       state = state.copyWith(
         status: DeviceRunStatus.error,
-        errorMessage: 'Nenhum aparelho Android selecionado.',
+        errorMessage: tr(
+          'Nenhum aparelho Android selecionado.',
+          'No Android device selected.',
+          'Ningún dispositivo Android seleccionado.',
+        ),
       );
       return false;
     }
@@ -662,13 +718,13 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     final projectDir = Directory(projectPath);
     final pubspecFile = File(p.join(projectPath, 'pubspec.yaml'));
     if (!projectDir.existsSync() || !pubspecFile.existsSync()) {
-      final msg =
-          'Projeto Flutter inválido ou sem pubspec.yaml em: $projectPath';
-      _appendLog(msg, isError: true);
-      state = state.copyWith(
-        status: DeviceRunStatus.error,
-        errorMessage: msg,
+      final msg = tr(
+        'Projeto Flutter inválido ou sem pubspec.yaml em: $projectPath',
+        'Invalid Flutter project or missing pubspec.yaml at: $projectPath',
+        'Proyecto Flutter inválido o sin pubspec.yaml en: $projectPath',
       );
+      _appendLog(msg, isError: true);
+      state = state.copyWith(status: DeviceRunStatus.error, errorMessage: msg);
       return false;
     }
 
@@ -697,7 +753,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       vmServiceUri: null,
       devToolsUri: null,
       liveDeviceScreen: null,
-      progressMessage: 'Preparando build para ${targetDevice.name}...',
+      progressMessage: tr(
+        'Preparando build para ${targetDevice.name}...',
+        'Preparing build for ${targetDevice.name}...',
+        'Preparando compilación para ${targetDevice.name}...',
+      ),
       errorMessage: null,
       buildDiagnostic: null,
       isApplyingBuildFix: false,
@@ -705,20 +765,24 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     );
 
     if (preservedLogs.isNotEmpty) {
-      _appendLog(
-        '────────────────────────────────────────',
-        isSystem: true,
-      );
+      _appendLog('────────────────────────────────────────', isSystem: true);
     }
 
     _appendLog(
-      '🚀 Launching app (${effectiveRunMode.label}) on ${targetDevice.displayLabel} (${targetDevice.id})...',
+      tr(
+        '🚀 Lançando app (${effectiveRunMode.label}) no ${targetDevice.displayLabel} (${targetDevice.id})...',
+        '🚀 Launching app (${effectiveRunMode.label}) on ${targetDevice.displayLabel} (${targetDevice.id})...',
+        '🚀 Iniciando app (${effectiveRunMode.label}) en ${targetDevice.displayLabel} (${targetDevice.id})...',
+      ),
       isSystem: true,
     );
     if (!effectiveRunMode.supportsHotReload) {
       _appendLog(
-        'ℹ️ ${effectiveRunMode.label} mode: Hot Reload is unavailable. '
-        'Use the Logcat button to capture crashes from this build.',
+        tr(
+          'ℹ️ Modo ${effectiveRunMode.label}: Hot Reload indisponível. Use o botão Logcat para capturar crashes desta build.',
+          'ℹ️ ${effectiveRunMode.label} mode: Hot Reload is unavailable. Use the Logcat button to capture crashes from this build.',
+          'ℹ️ Modo ${effectiveRunMode.label}: Hot Reload no disponible. Usa el botón Logcat para capturar fallos de esta compilación.',
+        ),
         isSystem: true,
       );
     }
@@ -769,83 +833,104 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         },
       );
 
-      unawaited(proc.exitCode.then((code) async {
-        if (!mounted || _process != proc) return;
-        // Allow buffered stdout/stderr chunks to flush through LineSplitter
-        // before tearing down subscriptions and classifying build/runtime failures.
-        if (!stdoutDone.isCompleted || !stderrDone.isCompleted) {
-          final drainCompleter = Completer<void>();
-          _exitDrainTimer?.cancel();
-          _exitDrainTimer = Timer(const Duration(milliseconds: 25), () {
-            if (!drainCompleter.isCompleted) drainCompleter.complete();
-          });
-          unawaited(
-            Future.wait([stdoutDone.future, stderrDone.future]).then((_) {
-              _exitDrainTimer?.cancel();
-              _exitDrainTimer = null;
+      unawaited(
+        proc.exitCode.then((code) async {
+          if (!mounted || _process != proc) return;
+          // Allow buffered stdout/stderr chunks to flush through LineSplitter
+          // before tearing down subscriptions and classifying build/runtime failures.
+          if (!stdoutDone.isCompleted || !stderrDone.isCompleted) {
+            final drainCompleter = Completer<void>();
+            _exitDrainTimer?.cancel();
+            _exitDrainTimer = Timer(const Duration(milliseconds: 25), () {
               if (!drainCompleter.isCompleted) drainCompleter.complete();
-            }),
-          );
-          await drainCompleter.future;
-        }
-        if (!mounted || _process != proc) return;
-        final wasRunning = state.isActiveSession;
-        _cleanupSubscriptions();
-        _process = null;
-
-        final hasCrashLogs = _hasFatalBuildFailureInCurrentRun();
-        final failedLaunchOrCrash = !_userRequestedStop &&
-            ((code != 0 &&
-                    (wasRunning || !_hasActiveAppStarted || hasCrashLogs)) ||
-                (hasCrashLogs && state.buildDiagnostic == null));
-
-        if (failedLaunchOrCrash) {
-          if (state.status != DeviceRunStatus.error || code != 0) {
-            _appendLog(
-              '❌ Processo encerrado com código $code. O terminal permanece aberto para diagnóstico.',
-              isError: true,
-            );
-          }
-          state = state.copyWith(
-            status: DeviceRunStatus.error,
-            activeAppId: null,
-            liveDeviceScreen: null,
-            progressMessage: null,
-            errorMessage: state.buildDiagnostic?.title ??
-                state.errorMessage ??
-                'Processo encerrado com código $code.',
-          );
-          if (!_evaluatedCurrentRunFailure || state.buildDiagnostic == null) {
+            });
             unawaited(
-              _evaluateBuildFailureDiagnostics(
-                generation: runGeneration,
-                projectPath: normalizedProjectPath,
-                forceErrorStatus: true,
-                allowEnrichExisting: true,
-              ),
+              Future.wait([stdoutDone.future, stderrDone.future]).then((_) {
+                _exitDrainTimer?.cancel();
+                _exitDrainTimer = null;
+                if (!drainCompleter.isCompleted) drainCompleter.complete();
+              }),
+            );
+            await drainCompleter.future;
+          }
+          if (!mounted || _process != proc) return;
+          final wasRunning = state.isActiveSession;
+          _cleanupSubscriptions();
+          _process = null;
+
+          final hasCrashLogs = _hasFatalBuildFailureInCurrentRun();
+          final failedLaunchOrCrash = !_userRequestedStop &&
+              ((code != 0 &&
+                      (wasRunning || !_hasActiveAppStarted || hasCrashLogs)) ||
+                  (hasCrashLogs && state.buildDiagnostic == null));
+
+          if (failedLaunchOrCrash) {
+            if (state.status != DeviceRunStatus.error || code != 0) {
+              _appendLog(
+                tr(
+                  '❌ Processo encerrado com código $code. O terminal permanece aberto para diagnóstico.',
+                  '❌ Process exited with code $code. The terminal stays open for diagnostics.',
+                  '❌ El proceso finalizó con código $code. La terminal permanece abierta para diagnóstico.',
+                ),
+                isError: true,
+              );
+            }
+            state = state.copyWith(
+              status: DeviceRunStatus.error,
+              activeAppId: null,
+              liveDeviceScreen: null,
+              progressMessage: null,
+              errorMessage: state.buildDiagnostic?.title ??
+                  state.errorMessage ??
+                  tr(
+                    'Processo encerrado com código $code.',
+                    'Process exited with code $code.',
+                    'El proceso finalizó con código $code.',
+                  ),
+            );
+            if (!_evaluatedCurrentRunFailure || state.buildDiagnostic == null) {
+              unawaited(
+                _evaluateBuildFailureDiagnostics(
+                  generation: runGeneration,
+                  projectPath: normalizedProjectPath,
+                  forceErrorStatus: true,
+                  allowEnrichExisting: true,
+                ),
+              );
+            }
+          } else if (state.status != DeviceRunStatus.error) {
+            if (wasRunning) {
+              _appendLog(
+                tr(
+                  '⏹️ Conexão/execução encerrada (código $code). O terminal permanece ativo.',
+                  '⏹️ Connection/execution ended (code $code). The terminal remains active.',
+                  '⏹️ Conexión/ejecución finalizada (código $code). La terminal permanece activa.',
+                ),
+                isSystem: true,
+              );
+            }
+            state = state.copyWith(
+              status: DeviceRunStatus.idle,
+              activeAppId: null,
+              liveDeviceScreen: null,
+              progressMessage: null,
             );
           }
-        } else if (state.status != DeviceRunStatus.error) {
-          if (wasRunning) {
-            _appendLog(
-              '⏹️ Conexão/execução encerrada (código $code). O terminal permanece ativo.',
-              isSystem: true,
-            );
-          }
-          state = state.copyWith(
-            status: DeviceRunStatus.idle,
-            activeAppId: null,
-            liveDeviceScreen: null,
-            progressMessage: null,
-          );
-        }
-      }));
+        }),
+      );
 
       return true;
     } catch (e) {
       if (!mounted) return false;
       _stopBuildHeartbeat();
-      _appendLog('❌ Falha ao iniciar flutter run: $e', isError: true);
+      _appendLog(
+        tr(
+          '❌ Falha ao iniciar flutter run: $e',
+          '❌ Failed to start flutter run: $e',
+          '❌ Error al iniciar flutter run: $e',
+        ),
+        isError: true,
+      );
       state = state.copyWith(
         status: DeviceRunStatus.error,
         errorMessage: e.toString(),
@@ -870,7 +955,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       final method = id is int ? _pendingRpcMethods.remove(id) : null;
       final error = parsed['error'];
       if (error != null) {
-        _appendLog('❌ Erro ($method): $error', isError: true);
+        _appendLog(
+          tr(
+            '❌ Erro ($method): $error',
+            '❌ Error ($method): $error',
+            '❌ Error ($method): $error',
+          ),
+          isError: true,
+        );
         if (state.status == DeviceRunStatus.reloading) {
           state = state.copyWith(status: DeviceRunStatus.running);
         }
@@ -881,12 +973,22 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       if (method == 'app.restart') {
         if (result is Map && result['code'] != null && result['code'] != 0) {
           _appendLog(
-            '⚠️ Hot Reload falhou: ${result['message'] ?? result['code']}',
+            tr(
+              '⚠️ Hot Reload falhou: ${result['message'] ?? result['code']}',
+              '⚠️ Hot Reload failed: ${result['message'] ?? result['code']}',
+              '⚠️ Falló el Hot Reload: ${result['message'] ?? result['code']}',
+            ),
             isError: true,
           );
         } else {
+          final deviceLabel = state.selectedDevice?.name ??
+              tr('dispositivo', 'device', 'dispositivo');
           _appendLog(
-            '⚡ Hot Reload concluído no ${state.selectedDevice?.name ?? "dispositivo"}!',
+            tr(
+              '⚡ Hot Reload concluído no $deviceLabel!',
+              '⚡ Hot Reload completed on $deviceLabel!',
+              '⚡ ¡Hot Reload completado en $deviceLabel!',
+            ),
             isSystem: true,
           );
         }
@@ -933,7 +1035,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         final wsUri = params['wsUri']?.toString();
         state = state.copyWith(vmServiceUri: wsUri);
         if (wsUri != null) {
-          _appendLog('🔌 VM Service ativo: $wsUri', isSystem: true);
+          _appendLog(
+            tr(
+              '🔌 VM Service ativo: $wsUri',
+              '🔌 VM Service active: $wsUri',
+              '🔌 VM Service activo: $wsUri',
+            ),
+            isSystem: true,
+          );
           _startLiveScreenTracking(wsUri);
         }
         break;
@@ -955,8 +1064,16 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         );
         _appendLog(
           state.supportsHotReload
-              ? '✅ App running live on ${state.selectedDevice?.name ?? "Android"}! Saved edits apply via Hot Reload.'
-              : '✅ App running (${state.runMode.label}) on ${state.selectedDevice?.name ?? "Android"}! Hot Reload is off in this mode.',
+              ? tr(
+                  '✅ App em execução em tempo real no ${state.selectedDevice?.name ?? "Android"}! Edições salvas serão aplicadas via Hot Reload.',
+                  '✅ App running live on ${state.selectedDevice?.name ?? "Android"}! Saved edits apply via Hot Reload.',
+                  '✅ ¡App ejecutándose en tiempo real en ${state.selectedDevice?.name ?? "Android"}! Los cambios guardados se aplicarán vía Hot Reload.',
+                )
+              : tr(
+                  '✅ App em execução (${state.runMode.label}) no ${state.selectedDevice?.name ?? "Android"}! O Hot Reload fica desativado neste modo.',
+                  '✅ App running (${state.runMode.label}) on ${state.selectedDevice?.name ?? "Android"}! Hot Reload is off in this mode.',
+                  '✅ ¡App en ejecución (${state.runMode.label}) en ${state.selectedDevice?.name ?? "Android"}! Hot Reload está desactivado en este modo.',
+                ),
           isSystem: true,
         );
         if (_liveScreenTracker != null) {
@@ -992,7 +1109,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         }
         if (stopErr != null && stopErr.isNotEmpty) {
           _appendLog(
-            '❌ Sessão encerrada com erro: $stopErr (terminal mantido aberto).',
+            tr(
+              '❌ Sessão encerrada com erro: $stopErr (terminal mantido aberto).',
+              '❌ Session ended with error: $stopErr (terminal kept open).',
+              '❌ Sesión finalizada con error: $stopErr (terminal mantenida abierta).',
+            ),
             isError: true,
           );
           state = state.copyWith(
@@ -1002,16 +1123,26 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
             progressMessage: null,
             errorMessage: stopErr,
           );
-          unawaited(_evaluateBuildFailureDiagnostics(
-            generation: _launchGeneration,
-            forceErrorStatus: true,
-            allowEnrichExisting: true,
-          ));
+          unawaited(
+            _evaluateBuildFailureDiagnostics(
+              generation: _launchGeneration,
+              forceErrorStatus: true,
+              allowEnrichExisting: true,
+            ),
+          );
         } else if (_hasFatalBuildFailureInCurrentRun()) {
           _appendLog(
             _hasActiveAppStarted
-                ? '❌ App encerrado inesperadamente após erro/crash em runtime. Terminal mantido aberto para diagnóstico.'
-                : '❌ Build/instalação falhou antes de iniciar no dispositivo. Terminal mantido aberto para diagnóstico.',
+                ? tr(
+                    '❌ App encerrado inesperadamente após erro/crash em runtime. Terminal mantido aberto para diagnóstico.',
+                    '❌ App closed unexpectedly after a runtime error/crash. Terminal kept open for diagnostics.',
+                    '❌ La app se cerró inesperadamente tras un error/fallo en tiempo de ejecución. Terminal mantenida abierta para diagnóstico.',
+                  )
+                : tr(
+                    '❌ Build/instalação falhou antes de iniciar no dispositivo. Terminal mantido aberto para diagnóstico.',
+                    '❌ Build/install failed before starting on the device. Terminal kept open for diagnostics.',
+                    '❌ La compilación/instalación falló antes de iniciar en el dispositivo. Terminal mantenida abierta para diagnóstico.',
+                  ),
             isError: true,
           );
           state = state.copyWith(
@@ -1021,17 +1152,31 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
             progressMessage: null,
             errorMessage: state.buildDiagnostic?.title ??
                 (_hasActiveAppStarted
-                    ? 'App encerrado após falha em execução.'
-                    : 'Falha ao iniciar app no dispositivo.'),
+                    ? tr(
+                        'App encerrado após falha em execução.',
+                        'App closed after a runtime failure.',
+                        'La app se cerró tras un fallo en ejecución.',
+                      )
+                    : tr(
+                        'Falha ao iniciar app no dispositivo.',
+                        'Failed to start app on the device.',
+                        'Error al iniciar la app en el dispositivo.',
+                      )),
           );
-          unawaited(_evaluateBuildFailureDiagnostics(
-            generation: _launchGeneration,
-            forceErrorStatus: true,
-            allowEnrichExisting: true,
-          ));
+          unawaited(
+            _evaluateBuildFailureDiagnostics(
+              generation: _launchGeneration,
+              forceErrorStatus: true,
+              allowEnrichExisting: true,
+            ),
+          );
         } else {
           _appendLog(
-            '⏹️ App encerrado no dispositivo. Terminal mantido aberto.',
+            tr(
+              '⏹️ App encerrado no dispositivo. Terminal mantido aberto.',
+              '⏹️ App stopped on the device. Terminal kept open.',
+              '⏹️ App detenida en el dispositivo. Terminal mantenida abierta.',
+            ),
             isSystem: true,
           );
           state = state.copyWith(
@@ -1071,7 +1216,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     try {
       proc.stdin.write(payload);
     } catch (e) {
-      _appendLog('Erro ao enviar comando ($method): $e', isError: true);
+      _appendLog(
+        tr(
+          'Erro ao enviar comando ($method): $e',
+          'Error sending command ($method): $e',
+          'Error al enviar el comando ($method): $e',
+        ),
+        isError: true,
+      );
     }
   }
 
@@ -1091,7 +1243,19 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     state = state.copyWith(status: DeviceRunStatus.reloading);
-    _appendLog('⚡ Executando Hot Reload ($reason)...', isSystem: true);
+    final reasonLabel = switch (reason) {
+      'manual' => tr('manual', 'manual', 'manual'),
+      'save' => tr('ao salvar', 'on save', 'al guardar'),
+      _ => reason,
+    };
+    _appendLog(
+      tr(
+        '⚡ Executando Hot Reload ($reasonLabel)...',
+        '⚡ Running Hot Reload ($reasonLabel)...',
+        '⚡ Ejecutando Hot Reload ($reasonLabel)...',
+      ),
+      isSystem: true,
+    );
     _sendRpcCommand('app.restart', {
       'appId': appId,
       'fullRestart': false,
@@ -1115,7 +1279,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     state = state.copyWith(status: DeviceRunStatus.reloading);
-    _appendLog('🔄 Executando Hot Restart...', isSystem: true);
+    _appendLog(
+      tr(
+        '🔄 Executando Hot Restart...',
+        '🔄 Running Hot Restart...',
+        '🔄 Ejecutando Hot Restart...',
+      ),
+      isSystem: true,
+    );
     _sendRpcCommand('app.restart', {
       'appId': appId,
       'fullRestart': true,
@@ -1178,7 +1349,14 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
     if (!mounted) return;
     if (!silent) {
-      _appendLog('⏹️ Debug no aparelho encerrado.', isSystem: true);
+      _appendLog(
+        tr(
+          '⏹️ Debug no aparelho encerrado.',
+          '⏹️ Device debugging stopped.',
+          '⏹️ Depuración en el dispositivo finalizada.',
+        ),
+        isSystem: true,
+      );
       state = state.copyWith(
         status: DeviceRunStatus.idle,
         activeAppId: null,
@@ -1273,10 +1451,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       );
       unawaited(proc.stderr.drain<void>().catchError((_) {}));
 
-      state = state.copyWith(
-        isLogcatActive: true,
-        logcatPackageId: packageId,
-      );
+      state = state.copyWith(isLogcatActive: true, logcatPackageId: packageId);
       _appendLog(
         '📋 Logcat capture started for $packageId on ${device.name}. '
         'Open the app on the device; crashes will appear here. '
@@ -1326,7 +1501,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
     state = state.copyWith(isApplyingBuildFix: true);
     _appendLog(
-      '🛠️ Configurando `flutter config --jdk-dir="$targetPath"`...',
+      tr(
+        '🛠️ Configurando `flutter config --jdk-dir="$targetPath"`...',
+        '🛠️ Configuring `flutter config --jdk-dir="$targetPath"`...',
+        '🛠️ Configurando `flutter config --jdk-dir="$targetPath"`...',
+      ),
       isSystem: true,
     );
 
@@ -1336,14 +1515,22 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (!ok) {
       state = state.copyWith(isApplyingBuildFix: false);
       _appendLog(
-        '❌ Não foi possível aplicar `--jdk-dir`. Execute no terminal: flutter config --jdk-dir="$targetPath"',
+        tr(
+          '❌ Não foi possível aplicar `--jdk-dir`. Execute no terminal: flutter config --jdk-dir="$targetPath"',
+          '❌ Could not apply `--jdk-dir`. Run in terminal: flutter config --jdk-dir="$targetPath"',
+          '❌ No se pudo aplicar `--jdk-dir`. Ejecuta en la terminal: flutter config --jdk-dir="$targetPath"',
+        ),
         isError: true,
       );
       return false;
     }
 
     _appendLog(
-      '✅ JDK compatível salvo no Flutter! Relançando app no dispositivo...',
+      tr(
+        '✅ JDK compatível salvo no Flutter! Relançando app no dispositivo...',
+        '✅ Compatible JDK saved in Flutter! Relaunching app on the device...',
+        '✅ ¡JDK compatible guardado en Flutter! Relanzando la app en el dispositivo...',
+      ),
       isSystem: true,
     );
     state = state.copyWith(
@@ -1379,7 +1566,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
     if (diagnostic.canFixCmakeHostToolchain) {
       _appendLog(
-        '🛠️ Configurando HOST_C_COMPILER / glslc no CMakeLists.txt...',
+        tr(
+          '🛠️ Configurando HOST_C_COMPILER / glslc no CMakeLists.txt...',
+          '🛠️ Configuring HOST_C_COMPILER / glslc in CMakeLists.txt...',
+          '🛠️ Configurando HOST_C_COMPILER / glslc en CMakeLists.txt...',
+        ),
         isSystem: true,
       );
       final patched = await _service.applyWindowsHostToolchainCmakeFix(
@@ -1390,7 +1581,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       if (!patched) {
         state = state.copyWith(isApplyingBuildFix: false);
         _appendLog(
-          '❌ Não foi possível atualizar android/app/src/main/cpp/CMakeLists.txt.',
+          tr(
+            '❌ Não foi possível atualizar android/app/src/main/cpp/CMakeLists.txt.',
+            '❌ Could not update android/app/src/main/cpp/CMakeLists.txt.',
+            '❌ No se pudo actualizar android/app/src/main/cpp/CMakeLists.txt.',
+          ),
           isError: true,
         );
         return false;
@@ -1398,7 +1593,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     _appendLog(
-      '🛑 Encerrando Gradle Daemon antigo para carregar INCLUDE / LIB / PATH atualizados...',
+      tr(
+        '🛑 Encerrando Gradle Daemon antigo para carregar INCLUDE / LIB / PATH atualizados...',
+        '🛑 Stopping old Gradle Daemon to load updated INCLUDE / LIB / PATH...',
+        '🛑 Deteniendo el antiguo Gradle Daemon para cargar INCLUDE / LIB / PATH actualizados...',
+      ),
       isSystem: true,
     );
     await _service.stopProjectGradleDaemons(projectPath: projectPath);
@@ -1406,7 +1605,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
 
     if (diagnostic.canClearCxxCache) {
       _appendLog(
-        '🧹 Limpando cache android/app/.cxx...',
+        tr(
+          '🧹 Limpando cache android/app/.cxx...',
+          '🧹 Clearing android/app/.cxx cache...',
+          '🧹 Limpiando caché android/app/.cxx...',
+        ),
         isSystem: true,
       );
       final cleared = await _service.clearAndroidCxxCache(projectPath);
@@ -1414,7 +1617,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       if (!cleared) {
         state = state.copyWith(isApplyingBuildFix: false);
         _appendLog(
-          '❌ Não foi possível limpar android/app/.cxx (verifique se nenhum processo trava a pasta).',
+          tr(
+            '❌ Não foi possível limpar android/app/.cxx (verifique se nenhum processo trava a pasta).',
+            '❌ Could not clear android/app/.cxx (make sure no process is locking the folder).',
+            '❌ No se pudo limpiar android/app/.cxx (verifica que ningún proceso bloquee la carpeta).',
+          ),
           isError: true,
         );
         return false;
@@ -1422,7 +1629,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     }
 
     _appendLog(
-      '✅ Ambiente CMake atualizado! Relançando app com PATH/Ninja/MSVC atualizados...',
+      tr(
+        '✅ Ambiente CMake atualizado! Relançando app com PATH/Ninja/MSVC atualizados...',
+        '✅ CMake environment updated! Relaunching app with updated PATH/Ninja/MSVC...',
+        '✅ ¡Entorno CMake actualizado! Relanzando la app con PATH/Ninja/MSVC actualizados...',
+      ),
       isSystem: true,
     );
     state = state.copyWith(
@@ -1440,14 +1651,22 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     final effectiveProject = (projectPath ?? state.projectPath)?.trim();
     final previousDeviceId = state.selectedDevice?.id;
     _appendLog(
-      '🔄 Re-detectando dispositivos Android conectados via ADB...',
+      tr(
+        '🔄 Re-detectando dispositivos Android conectados via ADB...',
+        '🔄 Re-detecting Android devices connected via ADB...',
+        '🔄 Redetectando dispositivos Android conectados vía ADB...',
+      ),
       isSystem: true,
     );
     await scanDevices();
     if (!mounted) return false;
     if (state.devices.isEmpty) {
       _appendLog(
-        '⚠️ Nenhum aparelho Android pronto detectado ainda. Verifique o cabo USB e tente novamente.',
+        tr(
+          '⚠️ Nenhum aparelho Android pronto detectado ainda. Verifique o cabo USB e tente novamente.',
+          '⚠️ No ready Android device detected yet. Check the USB cable and try again.',
+          '⚠️ Aún no se detectó ningún dispositivo Android listo. Revisa el cable USB e inténtalo de nuevo.',
+        ),
         isError: true,
       );
       return false;
@@ -1518,9 +1737,19 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       );
 
       state = state.copyWith(buildDiagnostic: updatedDiag);
+      final patchNote = mergedPatches.isNotEmpty
+          ? tr(
+              ' (${mergedPatches.length} patch(es) pronto(s))',
+              ' (${mergedPatches.length} patch(es) ready)',
+              ' (${mergedPatches.length} parche(s) listo(s))',
+            )
+          : '';
       _appendLog(
-        '🤖 Análise de IA concluída para: ${diagnostic.title}'
-        '${mergedPatches.isNotEmpty ? " (${mergedPatches.length} patch(es) prontos)" : ""}',
+        tr(
+          '🤖 Análise de IA concluída para: ${diagnostic.title}$patchNote',
+          '🤖 AI analysis completed for: ${diagnostic.title}$patchNote',
+          '🤖 Análisis de IA completado para: ${diagnostic.title}$patchNote',
+        ),
         isSystem: true,
       );
       _appendResolutionBlock(
@@ -1535,7 +1764,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         state = state.copyWith(
           buildDiagnostic: current.copyWith(
             isGeneratingAiFix: false,
-            aiFixError: 'Falha ao analisar erro com IA: $e',
+            aiFixError: tr(
+              'Falha ao analisar erro com IA: $e',
+              'Failed to analyze error with AI: $e',
+              'Error al analizar el fallo con IA: $e',
+            ),
           ),
         );
       }
@@ -1553,23 +1786,35 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     final diagnostic = state.buildDiagnostic;
     final effectiveProject = (projectPath ?? state.projectPath ?? '').trim();
     if (diagnostic == null || state.isApplyingBuildFix) {
-      return const AppPatchApplyResult(
+      return AppPatchApplyResult(
         appliedCount: 0,
-        errorMessage: 'Nenhum diagnóstico ativo ou aplicação em andamento.',
+        errorMessage: tr(
+          'Nenhum diagnóstico ativo ou aplicação em andamento.',
+          'No active diagnostic or patch application already in progress.',
+          'No hay ningún diagnóstico activo o ya hay una aplicación en curso.',
+        ),
       );
     }
 
     final toApply = selectedPatches ?? diagnostic.suggestedPatches;
     if (toApply.isEmpty) {
-      return const AppPatchApplyResult(
+      return AppPatchApplyResult(
         appliedCount: 0,
-        errorMessage: 'Nenhum patch disponível para aplicar.',
+        errorMessage: tr(
+          'Nenhum patch disponível para aplicar.',
+          'No patches available to apply.',
+          'No hay parches disponibles para aplicar.',
+        ),
       );
     }
 
     state = state.copyWith(isApplyingBuildFix: true);
     _appendLog(
-      '🛠️ Aplicando ${toApply.length} correção(ões) no projeto...',
+      tr(
+        '🛠️ Aplicando ${toApply.length} correção(ões) no projeto...',
+        '🛠️ Applying ${toApply.length} fix(es) to the project...',
+        '🛠️ Aplicando ${toApply.length} corrección(es) en el proyecto...',
+      ),
       isSystem: true,
     );
 
@@ -1582,26 +1827,41 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (!result.isSuccess) {
       state = state.copyWith(isApplyingBuildFix: false);
       _appendLog(
-        '❌ ${result.errorMessage ?? "Falha ao aplicar patches."}',
+        '❌ ${result.errorMessage ?? tr('Falha ao aplicar patches.', 'Failed to apply patches.', 'Error al aplicar los parches.')}',
         isError: true,
       );
       return result;
     }
 
     for (final file in result.modifiedFiles) {
-      _appendLog('✅ Correção aplicada em: $file',
-          isSystem: true, isResolution: true);
+      _appendLog(
+        tr(
+          '✅ Correção aplicada em: $file',
+          '✅ Fix applied to: $file',
+          '✅ Corrección aplicada en: $file',
+        ),
+        isSystem: true,
+        isResolution: true,
+      );
     }
     if (result.backupDir != null) {
       _appendLog(
-        '💾 Backup salvo em: ${result.backupDir}',
+        tr(
+          '💾 Backup salvo em: ${result.backupDir}',
+          '💾 Backup saved to: ${result.backupDir}',
+          '💾 Copia de seguridad guardada en: ${result.backupDir}',
+        ),
         isSystem: true,
         isResolution: true,
       );
     }
     if (result.clearedCxxCache) {
       _appendLog(
-        '🧹 Cache nativo .cxx limpo para garantir recompilação C++/Vulkan.',
+        tr(
+          '🧹 Cache nativo .cxx limpo para garantir recompilação C++/Vulkan.',
+          '🧹 Native .cxx cache cleared to ensure C++/Vulkan recompilation.',
+          '🧹 Caché nativa .cxx limpiada para asegurar la recompilación C++/Vulkan.',
+        ),
         isSystem: true,
         isResolution: true,
       );
@@ -1619,7 +1879,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       if (!mounted) return result;
       if (verify.passed) {
         _appendLog(
-          '✅ Verificação flutter analyze aprovada em ${modifiedDartFiles.length} arquivo(s) Dart.',
+          tr(
+            '✅ Verificação flutter analyze aprovada em ${modifiedDartFiles.length} arquivo(s) Dart.',
+            '✅ flutter analyze check passed on ${modifiedDartFiles.length} Dart file(s).',
+            '✅ Verificación de flutter analyze aprobada en ${modifiedDartFiles.length} archivo(s) Dart.',
+          ),
           isSystem: true,
           isResolution: true,
         );
@@ -1641,7 +1905,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       buildDiagnostic: diagnostic.copyWith(
         suggestedPatches: remainingPatches,
         lastAppliedBackupDir: result.backupDir,
-        appliedFixSummary: 'Aplicado em: ${result.modifiedFiles.join(", ")}',
+        appliedFixSummary: tr(
+          'Aplicado em: ${result.modifiedFiles.join(", ")}',
+          'Applied to: ${result.modifiedFiles.join(", ")}',
+          'Aplicado en: ${result.modifiedFiles.join(", ")}',
+        ),
       ),
     );
 
@@ -1649,7 +1917,11 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
         effectiveProject.isNotEmpty &&
         state.selectedDevice != null) {
       _appendLog(
-        '🚀 Relançando projeto no aparelho após aplicar correções...',
+        tr(
+          '🚀 Relançando projeto no aparelho após aplicar correções...',
+          '🚀 Relaunching project on the device after applying fixes...',
+          '🚀 Relanzando el proyecto en el dispositivo tras aplicar las correcciones...',
+        ),
         isSystem: true,
       );
       await launchProject(effectiveProject, device: state.selectedDevice);
@@ -1680,14 +1952,22 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
     if (restored.isEmpty) {
       state = state.copyWith(isApplyingBuildFix: false);
       _appendLog(
-        '⚠️ Não foi possível restaurar o backup de patches.',
+        tr(
+          '⚠️ Não foi possível restaurar o backup de patches.',
+          '⚠️ Could not restore the patch backup.',
+          '⚠️ No se pudo restaurar la copia de seguridad de los parches.',
+        ),
         isError: true,
       );
       return false;
     }
 
     _appendLog(
-      '↩️ Backup restaurado em: ${restored.join(", ")}',
+      tr(
+        '↩️ Backup restaurado em: ${restored.join(", ")}',
+        '↩️ Backup restored to: ${restored.join(", ")}',
+        '↩️ Copia de seguridad restaurada en: ${restored.join(", ")}',
+      ),
       isSystem: true,
       isResolution: true,
     );
@@ -1721,7 +2001,13 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       projectPath: targetProject,
     );
     if (res.filePath != null) {
-      _appendLog('📸 Captura de tela salva em: ${res.filePath}');
+      _appendLog(
+        tr(
+          '📸 Captura de tela salva em: ${res.filePath}',
+          '📸 Screenshot saved to: ${res.filePath}',
+          '📸 Captura de pantalla guardada en: ${res.filePath}',
+        ),
+      );
     } else if (res.errorMessage != null) {
       _appendLog('⚠️ ${res.errorMessage}', isError: true);
     }
@@ -1758,10 +2044,7 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
       }
     });
     unawaited(
-      tracker.start(
-        vmServiceUri: wsUri,
-        projectPath: state.projectPath,
-      ),
+      tracker.start(vmServiceUri: wsUri, projectPath: state.projectPath),
     );
   }
 
@@ -1808,26 +2091,31 @@ class AndroidDebugNotifier extends StateNotifier<AndroidDebugState> {
   }
 }
 
-final androidDeviceRunnerServiceProvider =
-    Provider<AndroidDeviceRunnerService>((ref) {
-  return AndroidDeviceRunnerService();
-});
+final androidDeviceRunnerServiceProvider = Provider<AndroidDeviceRunnerService>(
+  (ref) {
+    return AndroidDeviceRunnerService();
+  },
+);
 
 final aiDiagnosticHttpClientProvider = Provider<http.Client?>((ref) => null);
 
 final diagnosticVerificationProcessRunnerProvider =
     Provider<VerificationProcessRunner?>((ref) => null);
 
-final liveScreenTrackerFactoryProvider =
-    Provider<LiveScreenTrackerFactory?>((ref) => null);
+final liveScreenTrackerFactoryProvider = Provider<LiveScreenTrackerFactory?>(
+  (ref) => null,
+);
 
 final androidDebugProvider =
     StateNotifierProvider<AndroidDebugNotifier, AndroidDebugState>((ref) {
   final service = ref.watch(androidDeviceRunnerServiceProvider);
   final httpClient = ref.watch(aiDiagnosticHttpClientProvider);
-  final verificationRunner =
-      ref.watch(diagnosticVerificationProcessRunnerProvider);
-  final liveScreenTrackerFactory = ref.watch(liveScreenTrackerFactoryProvider);
+  final verificationRunner = ref.watch(
+    diagnosticVerificationProcessRunnerProvider,
+  );
+  final liveScreenTrackerFactory = ref.watch(
+    liveScreenTrackerFactoryProvider,
+  );
   return AndroidDebugNotifier(
     service,
     aiHttpClient: httpClient,

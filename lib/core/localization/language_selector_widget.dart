@@ -15,7 +15,12 @@ class LanguageSelectorWidget extends ConsumerWidget {
     final notifier = ref.read(appLanguageProvider.notifier);
 
     return PopupMenuButton<AppLanguage>(
-      tooltip: 'Alterar Idioma / Switch Language',
+      tooltip: trFor(
+        currentLang,
+        'Alterar Idioma',
+        'Switch Language',
+        'Cambiar Idioma',
+      ),
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(

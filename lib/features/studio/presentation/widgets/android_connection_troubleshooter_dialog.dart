@@ -9,6 +9,7 @@ import '../../../../core/widgets/flutter_doctor_dialog.dart';
 import '../../models/connected_device.dart';
 import '../../providers/android_debug_provider.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 
 /// Modal assistant that shows real-time USB, ADB, Android SDK, and Java JDK
 /// diagnostics alongside step-by-step instructions to unblock physical device debugging.
@@ -28,9 +29,13 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
     await Clipboard.setData(ClipboardData(text: command));
     if (!context.mounted) return;
     AppToast.success(
-        context,
-        tr('Comando copiado para a área de transferência!',
-            'Command copied to clipboard!'));
+      context,
+      tr(
+        'Comando copiado para a área de transferência!',
+        'Command copied to clipboard!',
+        '¡Comando copiado al portapapeles!',
+      ),
+    );
   }
 
   Future<void> _openExternalUrl(BuildContext context, String url) async {
@@ -43,19 +48,30 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
       );
       if (!launched && context.mounted) {
         AppToast.error(
-            context,
-            tr('Não foi possível abrir o link: $url',
-                'Could not open the link: $url'));
+          context,
+          tr(
+            'Não foi possível abrir o link: $url',
+            'Could not open the link: $url',
+            'No se pudo abrir el enlace: $url',
+          ),
+        );
       }
     } catch (e) {
       if (!context.mounted) return;
-      AppToast.error(context,
-          tr('Erro ao abrir navegador: $e', 'Error opening browser: $e'));
+      AppToast.error(
+        context,
+        tr(
+          'Erro ao abrir navegador: $e',
+          'Error opening browser: $e',
+          'Error al abrir el navegador: $e',
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(androidDebugProvider);
     final notifier = ref.read(androidDebugProvider.notifier);
     final isScanning = state.status == DeviceRunStatus.scanning;
@@ -68,16 +84,27 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
               ? AndroidConnectionIssueType.none
               : AndroidConnectionIssueType.noDeviceConnected,
           title: hasConnectedDevices
-              ? tr('Aparelho Android pronto para depuração',
-                  'Android device ready for debugging')
-              : tr('Nenhum aparelho Android pronto ainda',
-                  'No Android device ready yet'),
+              ? tr(
+                  'Aparelho Android pronto para depuração',
+                  'Android device ready for debugging',
+                  'Dispositivo Android listo para depuración',
+                )
+              : tr(
+                  'Nenhum aparelho Android pronto ainda',
+                  'No Android device ready yet',
+                  'Ningún dispositivo Android listo todavía',
+                ),
           summary: hasConnectedDevices
-              ? tr('Dispositivo detectado e autorizado pelo Flutter.',
-                  'Device detected and authorized by Flutter.')
+              ? tr(
+                  'Dispositivo detectado e autorizado pelo Flutter.',
+                  'Device detected and authorized by Flutter.',
+                  'Dispositivo detectado y autorizado por Flutter.',
+                )
               : tr(
                   'Clique em "Testar Conexão Novamente" para diagnosticar USB, ADB e SDK.',
-                  'Click "Test Connection Again" to diagnose USB, ADB, and SDK.'),
+                  'Click "Test Connection Again" to diagnose USB, ADB, and SDK.',
+                  'Haz clic en "Probar Conexión de Nuevo" para diagnosticar USB, ADB y SDK.',
+                ),
         );
 
     final accentColor = hasConnectedDevices
@@ -193,8 +220,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Assistente de Conexão Android (USB / ADB)',
-                      'Android Connection Assistant (USB / ADB)'),
+                  tr(
+                    'Assistente de Conexão Android (USB / ADB)',
+                    'Android Connection Assistant (USB / ADB)',
+                    'Asistente de Conexión Android (USB / ADB)',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 15,
@@ -204,8 +234,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   diagnostic.detectedUsbDeviceName ??
-                      tr('Diagnóstico automático do celular, drivers USB, ADB e SDK',
-                          'Automatic diagnosis of the phone, USB drivers, ADB, and SDK'),
+                      tr(
+                        'Diagnóstico automático do celular, drivers USB, ADB e SDK',
+                        'Automatic diagnosis of the phone, USB drivers, ADB, and SDK',
+                        'Diagnóstico automático del teléfono, controladores USB, ADB y SDK',
+                      ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -221,7 +254,7 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded, size: 18),
             color: AppColors.textSecondary,
-            tooltip: tr('Fechar', 'Close'),
+            tooltip: tr('Fechar', 'Close', 'Cerrar'),
           ),
         ],
       ),
@@ -235,13 +268,18 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
   }) {
     final hasConnected = state.devices.isNotEmpty;
     final bannerTitle = hasConnected
-        ? tr('${state.devices.first.name} conectado e pronto!',
-            '${state.devices.first.name} connected and ready!')
+        ? tr(
+            '${state.devices.first.name} conectado e pronto!',
+            '${state.devices.first.name} connected and ready!',
+            '¡${state.devices.first.name} conectado y listo!',
+          )
         : diagnostic.title;
     final bannerSummary = hasConnected
         ? tr(
             'O aparelho já está liberado para depuração em tempo real no Studio. Feche esta janela e clique em ▶ ${state.devices.first.name}.',
-            'The device is already cleared for real-time debugging in Studio. Close this window and click ▶ ${state.devices.first.name}.')
+            'The device is already cleared for real-time debugging in Studio. Close this window and click ▶ ${state.devices.first.name}.',
+            'El dispositivo ya está habilitado para depuración en tiempo real en Studio. Cierra esta ventana y haz clic en ▶ ${state.devices.first.name}.',
+          )
         : diagnostic.summary;
 
     return Container(
@@ -296,7 +334,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          tr('O que verificamos neste PC:', 'What we checked on this PC:'),
+          tr(
+            'O que verificamos neste PC:',
+            'What we checked on this PC:',
+            'Lo que verificamos en este PC:',
+          ),
           style: const TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11.5,
@@ -330,7 +372,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          tr('Como resolver (passo a passo):', 'How to fix it (step by step):'),
+          tr(
+            'Como resolver (passo a passo):',
+            'How to fix it (step by step):',
+            'Cómo resolverlo (paso a paso):',
+          ),
           style: const TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11.5,
@@ -415,8 +461,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  tr('Comando rápido no PowerShell / Terminal:',
-                      'Quick command in PowerShell / Terminal:'),
+                  tr(
+                    'Comando rápido no PowerShell / Terminal:',
+                    'Quick command in PowerShell / Terminal:',
+                    'Comando rápido en PowerShell / Terminal:',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11.5,
@@ -429,7 +478,8 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
                     'android_troubleshooter_copy_command_button'),
                 onPressed: () => _copyCommand(context, command),
                 icon: const Icon(Icons.copy_rounded, size: 14),
-                label: Text(tr('Copiar Comando', 'Copy Command')),
+                label: Text(
+                    tr('Copiar Comando', 'Copy Command', 'Copiar Comando')),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.secondary,
                   padding: const EdgeInsets.symmetric(
@@ -506,20 +556,31 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
                       if (ok) {
                         AppToast.success(
                           context,
-                          tr('Android SDK vinculado no Flutter! Testando aparelho...',
-                              'Android SDK linked in Flutter! Testing device...'),
+                          tr(
+                            'Android SDK vinculado no Flutter! Testando aparelho...',
+                            'Android SDK linked in Flutter! Testing device...',
+                            '¡Android SDK vinculado en Flutter! Probando dispositivo...',
+                          ),
                         );
                       } else {
                         AppToast.error(
                           context,
-                          tr('Não foi possível executar flutter config --android-sdk.',
-                              'Could not run flutter config --android-sdk.'),
+                          tr(
+                            'Não foi possível executar flutter config --android-sdk.',
+                            'Could not run flutter config --android-sdk.',
+                            'No se pudo ejecutar flutter config --android-sdk.',
+                          ),
                         );
                       }
                     },
               icon: const Icon(Icons.build_rounded, size: 15),
               label: Text(
-                  tr('Configurar SDK no Flutter', 'Configure SDK in Flutter')),
+                tr(
+                  'Configurar SDK no Flutter',
+                  'Configure SDK in Flutter',
+                  'Configurar SDK en Flutter',
+                ),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.secondary,
                 side: BorderSide(
@@ -534,7 +595,9 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
               onPressed: () => _openExternalUrl(context, diagnostic.actionUrl!),
               icon: const Icon(Icons.open_in_new_rounded, size: 15),
               label: Text(
-                  diagnostic.actionUrlLabel ?? tr('Abrir Guia', 'Open Guide')),
+                diagnostic.actionUrlLabel ??
+                    tr('Abrir Guia', 'Open Guide', 'Abrir Guía'),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.secondary,
                 side: BorderSide(
@@ -547,7 +610,7 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
               key: const ValueKey('android_troubleshooter_done_button'),
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.check_rounded, size: 16),
-              label: Text(tr('Concluir', 'Done')),
+              label: Text(tr('Concluir', 'Done', 'Listo')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.success,
                 foregroundColor: Colors.black,
@@ -565,8 +628,11 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
                       if (next.devices.isNotEmpty) {
                         AppToast.success(
                           context,
-                          tr('${next.devices.first.name} detectado e pronto!',
-                              '${next.devices.first.name} detected and ready!'),
+                          tr(
+                            '${next.devices.first.name} detectado e pronto!',
+                            '${next.devices.first.name} detected and ready!',
+                            '¡${next.devices.first.name} detectado y listo!',
+                          ),
                         );
                       }
                     },
@@ -582,8 +648,12 @@ class AndroidConnectionTroubleshooterDialog extends ConsumerWidget {
                   : const Icon(Icons.refresh_rounded, size: 16),
               label: Text(
                 isScanning
-                    ? tr('Testando...', 'Testing...')
-                    : tr('Testar Conexão Novamente', 'Test Connection Again'),
+                    ? tr('Testando...', 'Testing...', 'Probando...')
+                    : tr(
+                        'Testar Conexão Novamente',
+                        'Test Connection Again',
+                        'Probar Conexión de Nuevo',
+                      ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

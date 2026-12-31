@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../services/warning_hunter_service.dart';
 
@@ -8,7 +10,7 @@ import '../../services/warning_hunter_service.dart';
 /// mostra o diff de cada correção segura para revisão e só aplica o que
 /// o usuário confirmar. Depois de aplicar, oferece rodar o analyze de
 /// novo para confirmar que sumiu de verdade.
-class WarningHunterCard extends StatefulWidget {
+class WarningHunterCard extends ConsumerStatefulWidget {
   const WarningHunterCard({
     super.key,
     required this.result,
@@ -27,10 +29,10 @@ class WarningHunterCard extends StatefulWidget {
   final VoidCallback? onDismiss;
 
   @override
-  State<WarningHunterCard> createState() => _WarningHunterCardState();
+  ConsumerState<WarningHunterCard> createState() => _WarningHunterCardState();
 }
 
-class _WarningHunterCardState extends State<WarningHunterCard> {
+class _WarningHunterCardState extends ConsumerState<WarningHunterCard> {
   final Set<WarningFix> _selected = {};
   bool _applying = false;
   int? _appliedCount;
@@ -53,6 +55,7 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final result = widget.result;
     final manual = result.warnings
         .where((w) => !result.fixes.any((f) => f.warning == w))
@@ -77,12 +80,16 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
               Expanded(
                 child: Text(
                   tr(
-                      'Caçadora de warnings: ${result.warnings.length} '
-                          'encontrado(s), ${result.fixableCount} com correção '
-                          'segura, ${result.manualCount} para revisar na mão',
-                      'Warning hunter: ${result.warnings.length} '
-                          'found, ${result.fixableCount} with a safe '
-                          'fix, ${result.manualCount} to review manually'),
+                    'Caçadora de warnings: ${result.warnings.length} '
+                        'encontrado(s), ${result.fixableCount} com correção '
+                        'segura, ${result.manualCount} para revisar na mão',
+                    'Warning hunter: ${result.warnings.length} '
+                        'found, ${result.fixableCount} with a safe '
+                        'fix, ${result.manualCount} to review manually',
+                    'Cazador de advertencias: ${result.warnings.length} '
+                        'encontrada(s), ${result.fixableCount} con corrección '
+                        'segura, ${result.manualCount} para revisar manualmente',
+                  ),
                   style: const TextStyle(
                     color: AppColors.warning,
                     fontSize: 12,
@@ -160,10 +167,12 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
               ),
               label: Text(
                 _applying
-                    ? tr('Aplicando...', 'Applying...')
+                    ? tr('Aplicando...', 'Applying...', 'Aplicando...')
                     : tr(
                         'Aplicar ${_selected.length} correção(ões) revisada(s)',
-                        'Apply ${_selected.length} reviewed fix(es)'),
+                        'Apply ${_selected.length} reviewed fix(es)',
+                        'Aplicar ${_selected.length} corrección(es) revisada(s)',
+                      ),
               ),
             )
           else
@@ -172,10 +181,13 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
                 Expanded(
                   child: Text(
                     tr(
-                        '$_appliedCount correção(ões) aplicada(s) na origem. '
-                            'Rode o analyze de novo para confirmar.',
-                        '$_appliedCount fix(es) applied at the source. '
-                            'Run analyze again to confirm.'),
+                      '$_appliedCount correção(ões) aplicada(s) na origem. '
+                          'Rode o analyze de novo para confirmar.',
+                      '$_appliedCount fix(es) applied at the source. '
+                          'Run analyze again to confirm.',
+                      '$_appliedCount corrección(es) aplicada(s) en el origen. '
+                          'Ejecuta analyze de nuevo para confirmar.',
+                    ),
                     style: const TextStyle(fontSize: 11),
                   ),
                 ),
@@ -184,7 +196,8 @@ class _WarningHunterCardState extends State<WarningHunterCard> {
                     key: const ValueKey('warning_hunter_reanalyze_button'),
                     onPressed: widget.onReanalyze,
                     icon: const Icon(Icons.fact_check_rounded, size: 14),
-                    label: Text(tr('Analisar de novo', 'Analyze again')),
+                    label: Text(tr('Analisar de novo', 'Analyze again',
+                        'Analizar de nuevo')),
                   ),
               ],
             ),

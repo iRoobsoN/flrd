@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../projects/models/registered_project.dart';
@@ -66,6 +67,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
   ProviderContainer? _observedContainer;
   ProviderSubscription<AiSettingsState>? _aiSettingsSubscription;
+  ProviderSubscription<AppLanguage>? _languageSubscription;
   AiSettingsState _fallbackAiSettings = const AiSettingsState();
 
   bool _isPlanning = false;
@@ -130,6 +132,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   @override
   void dispose() {
     _aiSettingsSubscription?.close();
+    _languageSubscription?.close();
     _widgetPromptController.dispose();
     _placementController.dispose();
     _apiKeyController.dispose();
@@ -152,6 +155,8 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
     _aiSettingsSubscription?.close();
     _aiSettingsSubscription = null;
+    _languageSubscription?.close();
+    _languageSubscription = null;
     _observedContainer = container;
 
     if (container != null) {
@@ -162,6 +167,13 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
         (previous, next) {
           if (!mounted) return;
           _syncControllerWithSettings(next);
+          setState(() {});
+        },
+      );
+      _languageSubscription = container.listen<AppLanguage>(
+        appLanguageProvider,
+        (previous, next) {
+          if (!mounted) return;
           setState(() {});
         },
       );
@@ -245,15 +257,21 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
       setState(() {
         _isEditingApiKey = true;
         _aiErrorBannerMessage = tr(
-            'Informe uma chave Gemini API válida para ativar o modo BYOK.',
-            'Enter a valid Gemini API key to enable BYOK mode.');
+          'Informe uma chave Gemini API válida para ativar o modo BYOK.',
+          'Enter a valid Gemini API key to enable BYOK mode.',
+          'Ingresa una clave de API de Gemini válida para activar el modo BYOK.',
+        );
         _aiErrorIsKeyWarning = true;
       });
       _apiKeyFocusNode.requestFocus();
       AppToast.warning(
-          context,
-          tr('Digite uma chave Gemini API válida.',
-              'Enter a valid Gemini API key.'));
+        context,
+        tr(
+          'Digite uma chave Gemini API válida.',
+          'Enter a valid Gemini API key.',
+          'Ingresa una clave de API de Gemini válida.',
+        ),
+      );
       return;
     }
 
@@ -266,9 +284,13 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
       }
     });
     AppToast.success(
-        context,
-        tr('Chave Gemini (BYOK) salva com sucesso.',
-            'Gemini (BYOK) key saved successfully.'));
+      context,
+      tr(
+        'Chave Gemini (BYOK) salva com sucesso.',
+        'Gemini (BYOK) key saved successfully.',
+        'Clave de Gemini (BYOK) guardada con éxito.',
+      ),
+    );
   }
 
   void _clearInlineApiKey() {
@@ -292,10 +314,16 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   String _statusIndicatorText(AiSettingsState settings) {
     if (!settings.hasApiKey) {
       return tr(
-          '🔑 Chave Gemini (BYOK) necessária', '🔑 Gemini (BYOK) key required');
+        '🔑 Chave Gemini (BYOK) necessária',
+        '🔑 Gemini (BYOK) key required',
+        '🔑 Clave de Gemini (BYOK) necesaria',
+      );
     }
-    return tr('⚡ BYOK Ativo · ${_modelDisplayLabel(settings.selectedModel)}',
-        '⚡ BYOK Active · ${_modelDisplayLabel(settings.selectedModel)}');
+    return tr(
+      '⚡ BYOK Ativo · ${_modelDisplayLabel(settings.selectedModel)}',
+      '⚡ BYOK Active · ${_modelDisplayLabel(settings.selectedModel)}',
+      '⚡ BYOK Activo · ${_modelDisplayLabel(settings.selectedModel)}',
+    );
   }
 
   String get _resolvedScreenFilePath {
@@ -312,8 +340,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     if (prompt.isEmpty) {
       AppToast.warning(
         context,
-        tr('Por favor, digite uma ideia de widget.',
-            'Please enter a widget idea.'),
+        tr(
+          'Por favor, digite uma ideia de widget.',
+          'Please enter a widget idea.',
+          'Por favor, escribe una idea de widget.',
+        ),
         duration: const Duration(seconds: 2),
       );
       _promptFocusNode.requestFocus();
@@ -330,15 +361,20 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
         _variations = [];
         _expandedCodeIndices.clear();
         _aiErrorBannerMessage = tr(
-            'Chave Gemini (BYOK) necessária. Configure e salve sua chave API acima antes de planejar widgets com IA.',
-            'Gemini (BYOK) key required. Set up and save your API key above before planning widgets with AI.');
+          'Chave Gemini (BYOK) necessária. Configure e salve sua chave API acima antes de planejar widgets com IA.',
+          'Gemini (BYOK) key required. Set up and save your API key above before planning widgets with AI.',
+          'Clave de Gemini (BYOK) necesaria. Configura y guarda tu clave de API arriba antes de planificar widgets con IA.',
+        );
         _aiErrorIsKeyWarning = true;
       });
       _apiKeyFocusNode.requestFocus();
       AppToast.warning(
         context,
-        tr('Configure sua chave Gemini (BYOK) antes de continuar.',
-            'Set up your Gemini (BYOK) key before continuing.'),
+        tr(
+          'Configure sua chave Gemini (BYOK) antes de continuar.',
+          'Set up your Gemini (BYOK) key before continuing.',
+          'Configura tu clave de Gemini (BYOK) antes de continuar.',
+        ),
       );
       return;
     }
@@ -390,8 +426,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     if (outcome.source != AiResultSource.liveAi || outcome.data == null) {
       final isKeyMissing = outcome.source == AiResultSource.unconfiguredKey;
       final message = outcome.errorMessage ??
-          tr('Não foi possível gerar o plano de execução com Gemini.',
-              'Could not generate the execution plan with Gemini.');
+          tr(
+            'Não foi possível gerar o plano de execução com Gemini.',
+            'Could not generate the execution plan with Gemini.',
+            'No se pudo generar el plan de ejecución con Gemini.',
+          );
       setState(() {
         _isPlanning = false;
         _isEditingApiKey = isKeyMissing ? true : _isEditingApiKey;
@@ -456,15 +495,21 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
       setState(() {
         _isEditingApiKey = true;
         _aiErrorBannerMessage = tr(
-            'Chave Gemini (BYOK) necessária para gerar o código pelo plano.',
-            'Gemini (BYOK) key required to generate code from the plan.');
+          'Chave Gemini (BYOK) necessária para gerar o código pelo plano.',
+          'Gemini (BYOK) key required to generate code from the plan.',
+          'Clave de Gemini (BYOK) necesaria para generar código a partir del plan.',
+        );
         _aiErrorIsKeyWarning = true;
       });
       _apiKeyFocusNode.requestFocus();
       AppToast.warning(
-          context,
-          tr('Configure sua chave Gemini (BYOK) primeiro.',
-              'Set up your Gemini (BYOK) key first.'));
+        context,
+        tr(
+          'Configure sua chave Gemini (BYOK) primeiro.',
+          'Set up your Gemini (BYOK) key first.',
+          'Configura tu clave de Gemini (BYOK) primero.',
+        ),
+      );
       return;
     }
 
@@ -493,8 +538,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     if (outcome.source != AiResultSource.liveAi || outcome.data == null) {
       final isKeyMissing = outcome.source == AiResultSource.unconfiguredKey;
       final message = outcome.errorMessage ??
-          tr('Falha ao gerar o código do widget a partir do plano.',
-              'Failed to generate the widget code from the plan.');
+          tr(
+            'Falha ao gerar o código do widget a partir do plano.',
+            'Failed to generate the widget code from the plan.',
+            'Error al generar el código del widget a partir del plan.',
+          );
       setState(() {
         _isGeneratingFromPlan = false;
         _isEditingApiKey = isKeyMissing ? true : _isEditingApiKey;
@@ -582,8 +630,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
     if (!result.success || result.updatedScreenCode == null) {
       final errorMsg = result.errorMessage ??
-          tr('Não foi possível inserir "${variation.title}" na tela.',
-              'Could not insert "${variation.title}" into the screen.');
+          tr(
+            'Não foi possível inserir "${variation.title}" na tela.',
+            'Could not insert "${variation.title}" into the screen.',
+            'No se pudo insertar "${variation.title}" en la pantalla.',
+          );
       setState(() {
         _isInjecting = false;
         _aiErrorBannerMessage = errorMsg;
@@ -660,8 +711,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           ? result.modifiedFiles.join(', ')
           : widget.node.filePath;
       final createdInfo = result.createdFiles.isNotEmpty
-          ? tr(' · Criado: ${result.createdFiles.join(', ')}',
-              ' · Created: ${result.createdFiles.join(', ')}')
+          ? tr(
+              ' · Criado: ${result.createdFiles.join(', ')}',
+              ' · Created: ${result.createdFiles.join(', ')}',
+              ' · Creado: ${result.createdFiles.join(', ')}',
+            )
           : '';
       final anchorInfo = (result.resolvedAnchorDescription != null &&
               result.resolvedAnchorDescription!.isNotEmpty)
@@ -670,15 +724,21 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
       AppToast.success(
         context,
-        tr('Widget "${variation.title}" inserido em $modifiedInfo$createdInfo$anchorInfo.',
-            'Widget "${variation.title}" inserted into $modifiedInfo$createdInfo$anchorInfo.'),
+        tr(
+          'Widget "${variation.title}" inserido em $modifiedInfo$createdInfo$anchorInfo.',
+          'Widget "${variation.title}" inserted into $modifiedInfo$createdInfo$anchorInfo.',
+          'Widget "${variation.title}" insertado en $modifiedInfo$createdInfo$anchorInfo.',
+        ),
         duration: const Duration(seconds: 4),
       );
     } else if (verificationResult.rolledBack) {
       AppToast.warning(
         context,
-        tr('Alterações revertidas após erro de análise Dart.',
-            'Changes reverted after a Dart analysis error.'),
+        tr(
+          'Alterações revertidas após erro de análise Dart.',
+          'Changes reverted after a Dart analysis error.',
+          'Cambios revertidos tras un error de análisis Dart.',
+        ),
         duration: const Duration(seconds: 4),
       );
     } else {
@@ -687,8 +747,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           : 1;
       AppToast.warning(
         context,
-        tr('Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.',
-            'Analyzer found $errCount error(s). Use "Revert Changes" if needed.'),
+        tr(
+          'Analyzer encontrou $errCount erro(s). Use "Reverter Alterações" se necessário.',
+          'Analyzer found $errCount error(s). Use "Revert Changes" if needed.',
+          'Analyzer encontró $errCount error(es). Usa "Revertir Cambios" si es necesario.',
+        ),
         duration: const Duration(seconds: 4),
       );
     }
@@ -744,8 +807,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
     AppToast.info(
       context,
-      tr('Alterações revertidas para o backup (${restored.length} arquivo(s) restaurado(s)).',
-          'Changes reverted to the backup (${restored.length} file(s) restored).'),
+      tr(
+        'Alterações revertidas para o backup (${restored.length} arquivo(s) restaurado(s)).',
+        'Changes reverted to the backup (${restored.length} file(s) restored).',
+        'Cambios revertidos desde el respaldo (${restored.length} archivo(s) restaurado(s)).',
+      ),
       duration: const Duration(seconds: 3),
     );
   }
@@ -945,153 +1011,173 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   Future<void> _showEditNoteDialog(ScreenMaterialItem item, int index) async {
     final currentNote = _getEffectiveNote(item, index) ?? '';
     final controller = TextEditingController(text: currentNote);
+    final hasProviderScope = _observedContainer != null;
+
+    Widget buildDialog(BuildContext dialogContext) {
+      return AlertDialog(
+        backgroundColor: AppColors.backgroundSecondary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: item.type.accentColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                item.icon ?? item.type.defaultIcon,
+                size: 16,
+                color: item.type.accentColor,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr(
+                      'Anotação / Prompt do Widget',
+                      'Widget Note / Prompt',
+                      'Nota / Prompt del Widget',
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.displayName,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(
+                'Descreva como este componente deve se comportar, estilos visuais, interações ou estados com IA:',
+                'Describe how this component should behave, its visual styles, interactions, or states for the AI:',
+                'Describe cómo debe comportarse este componente, sus estilos visuales, interacciones o estados para la IA:',
+              ),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('material_note_text_field'),
+              controller: controller,
+              maxLines: 4,
+              autofocus: true,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+              ),
+              decoration: InputDecoration(
+                hintText: tr(
+                  'Ex: Botão azul que troca de cor quando toco nele...',
+                  'E.g.: Blue button that changes color when I tap it...',
+                  'Ej.: Botón azul que cambia de color al tocarlo...',
+                ),
+                hintStyle: TextStyle(
+                  color: AppColors.textMuted.withValues(alpha: 0.6),
+                  fontSize: 11.5,
+                ),
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: AppColors.borderSubtle),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: AppColors.primary),
+                ),
+                contentPadding: const EdgeInsets.all(12),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          if (currentNote.isNotEmpty)
+            TextButton.icon(
+              key: const ValueKey('material_note_dialog_clear'),
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _updateMaterialNote(item, index, null);
+              },
+              icon: const Icon(Icons.delete_outline_rounded,
+                  size: 14, color: AppColors.danger),
+              label: Text(
+                tr('Remover Nota', 'Remove Note', 'Eliminar Nota'),
+                style: const TextStyle(color: AppColors.danger, fontSize: 12),
+              ),
+            ),
+          TextButton(
+            key: const ValueKey('material_note_dialog_cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(
+              tr('Cancelar', 'Cancel', 'Cancelar'),
+              style:
+                  const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
+          ),
+          ElevatedButton(
+            key: const ValueKey('material_note_dialog_save'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            ),
+            onPressed: () {
+              final newText = controller.text.trim();
+              Navigator.of(dialogContext).pop();
+              _updateMaterialNote(
+                  item, index, newText.isEmpty ? null : newText);
+            },
+            child: Text(
+              tr('Salvar Nota', 'Save Note', 'Guardar Nota'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      );
+    }
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: AppColors.backgroundSecondary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.borderSubtle),
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          actionsPadding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: item.type.accentColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  item.icon ?? item.type.defaultIcon,
-                  size: 16,
-                  color: item.type.accentColor,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('Anotação / Prompt do Widget', 'Widget Note / Prompt'),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.displayName,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('Descreva como este componente deve se comportar, estilos visuais, interações ou estados com IA:',
-                    'Describe how this component should behave, its visual styles, interactions, or states for the AI:'),
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11.5,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const ValueKey('material_note_text_field'),
-                controller: controller,
-                maxLines: 4,
-                autofocus: true,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                ),
-                decoration: InputDecoration(
-                  hintText: tr(
-                      'Ex: Botão azul que troca de cor quando toco nele...',
-                      'E.g.: Blue button that changes color when I tap it...'),
-                  hintStyle: TextStyle(
-                    color: AppColors.textMuted.withValues(alpha: 0.6),
-                    fontSize: 11.5,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.borderSubtle),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary),
-                  ),
-                  contentPadding: const EdgeInsets.all(12),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            if (currentNote.isNotEmpty)
-              TextButton.icon(
-                key: const ValueKey('material_note_dialog_clear'),
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  _updateMaterialNote(item, index, null);
-                },
-                icon: const Icon(Icons.delete_outline_rounded,
-                    size: 14, color: AppColors.danger),
-                label: Text(
-                  tr('Remover Nota', 'Remove Note'),
-                  style: const TextStyle(color: AppColors.danger, fontSize: 12),
-                ),
-              ),
-            TextButton(
-              key: const ValueKey('material_note_dialog_cancel'),
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                tr('Cancelar', 'Cancel'),
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 12),
-              ),
-            ),
-            ElevatedButton(
-              key: const ValueKey('material_note_dialog_save'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              ),
-              onPressed: () {
-                final newText = controller.text.trim();
-                Navigator.of(dialogContext).pop();
-                _updateMaterialNote(
-                    item, index, newText.isEmpty ? null : newText);
-              },
-              child: Text(
-                tr('Salvar Nota', 'Save Note'),
-                style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
+        if (!hasProviderScope) {
+          return buildDialog(dialogContext);
+        }
+        return Consumer(
+          builder: (ctx, ref, _) {
+            ref.watch(appLanguageProvider);
+            return buildDialog(ctx);
+          },
         );
       },
     );
@@ -1135,8 +1221,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                tr('Widgets nesta Tela (${materials.length})',
-                    'Widgets on this Screen (${materials.length})'),
+                tr(
+                  'Widgets nesta Tela (${materials.length})',
+                  'Widgets on this Screen (${materials.length})',
+                  'Widgets en esta Pantalla (${materials.length})',
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -1202,8 +1291,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 color: Colors.white,
               ),
               label: Text(
-                tr('✨ Refinar Tela Inteira com IA',
-                    '✨ Refine Entire Screen with AI'),
+                tr(
+                  '✨ Refinar Tela Inteira com IA',
+                  '✨ Refine Entire Screen with AI',
+                  '✨ Refinar Pantalla Completa con IA',
+                ),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -1256,8 +1348,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           ),
           const SizedBox(height: 8),
           Text(
-            tr('Nenhum widget nesta tela ainda',
-                'No widgets on this screen yet'),
+            tr(
+              'Nenhum widget nesta tela ainda',
+              'No widgets on this screen yet',
+              'Aún no hay widgets en esta pantalla',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
@@ -1266,8 +1361,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           ),
           const SizedBox(height: 4),
           Text(
-            tr('Descreva sua ideia no Criador com IA acima para gerar e inserir widgets!',
-                'Describe your idea in the AI Creator above to generate and insert widgets!'),
+            tr(
+              'Descreva sua ideia no Criador com IA acima para gerar e inserir widgets!',
+              'Describe your idea in the AI Creator above to generate and insert widgets!',
+              '¡Describe tu idea en el Creador con IA de arriba para generar e insertar widgets!',
+            ),
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
           ),
@@ -1279,10 +1377,13 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
   Widget _buildWidgetCreatorSection() {
     final settings = _aiSettings;
     final headerBadgeText = _variations.isNotEmpty
-        ? tr('${_variations.length} pronta${_variations.length > 1 ? 's' : ''}',
-            '${_variations.length} ready')
+        ? tr(
+            '${_variations.length} pronta${_variations.length > 1 ? 's' : ''}',
+            '${_variations.length} ready',
+            '${_variations.length} lista${_variations.length > 1 ? 's' : ''}',
+          )
         : _activePlan != null
-            ? tr('Plano Pronto', 'Plan Ready')
+            ? tr('Plano Pronto', 'Plan Ready', 'Plan Listo')
             : 'Gemini 2.5 · Plan-First';
 
     return Container(
@@ -1315,7 +1416,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  tr('Criador de Widgets com IA', 'AI Widget Creator'),
+                  tr(
+                    'Criador de Widgets com IA',
+                    'AI Widget Creator',
+                    'Creador de Widgets con IA',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1367,8 +1472,10 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
             ),
             decoration: InputDecoration(
               hintText: tr(
-                  'Descreva sua ideia de widget (ex: Relógio digital interativo, Foto de perfil com moldura oval, Card de faturamento mensal)...',
-                  'Describe your widget idea (e.g.: Interactive digital clock, Profile photo with oval frame, Monthly revenue card)...'),
+                'Descreva sua ideia de widget (ex: Relógio digital interativo, Foto de perfil com moldura oval, Card de faturamento mensal)...',
+                'Describe your widget idea (e.g.: Interactive digital clock, Profile photo with oval frame, Monthly revenue card)...',
+                'Describe tu idea de widget (ej.: Reloj digital interactivo, Foto de perfil con marco ovalado, Tarjeta de ingresos mensuales)...',
+              ),
               hintStyle: TextStyle(
                 color: AppColors.textMuted.withValues(alpha: 0.65),
                 fontSize: 11.5,
@@ -1411,31 +1518,68 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
             child: Row(
               children: [
                 _buildInspirationChip(
-                  label: tr('👤 Foto de Perfil & Boas-Vindas',
-                      '👤 Profile Photo & Welcome'),
-                  prompt:
-                      'foto de perfil do usuário logado com moldura oval e boas-vindas',
+                  label: tr(
+                    '👤 Foto de Perfil & Boas-Vindas',
+                    '👤 Profile Photo & Welcome',
+                    '👤 Foto de Perfil y Bienvenida',
+                  ),
+                  prompt: tr(
+                    'foto de perfil do usuário logado com moldura oval e boas-vindas',
+                    'signed-in user profile photo with oval frame and welcome greeting',
+                    'foto de perfil del usuario conectado con marco ovalado y saludo de bienvenida',
+                  ),
                 ),
                 const SizedBox(width: 6),
                 _buildInspirationChip(
-                  label: tr('📊 Faturamento & Lucro', '📊 Revenue & Profit'),
-                  prompt: 'Card de faturamento mensal e lucro',
+                  label: tr(
+                    '📊 Faturamento & Lucro',
+                    '📊 Revenue & Profit',
+                    '📊 Ingresos y Ganancias',
+                  ),
+                  prompt: tr(
+                    'Card de faturamento mensal e lucro',
+                    'Monthly revenue and profit card',
+                    'Tarjeta de ingresos mensuales y ganancias',
+                  ),
                 ),
                 const SizedBox(width: 6),
                 _buildInspirationChip(
-                  label: tr('⚽ Bola Pingando (Física/Animação)',
-                      '⚽ Bouncing Ball (Physics/Animation)'),
-                  prompt: 'Uma bola que fica pingando com física e animação',
+                  label: tr(
+                    '⚽ Bola Pingando (Física/Animação)',
+                    '⚽ Bouncing Ball (Physics/Animation)',
+                    '⚽ Pelota Rebotando (Física/Animación)',
+                  ),
+                  prompt: tr(
+                    'Uma bola que fica pingando com física e animação',
+                    'A bouncing ball with physics and animation',
+                    'Una pelota que rebota con física y animación',
+                  ),
                 ),
                 const SizedBox(width: 6),
                 _buildInspirationChip(
-                  label: tr('💳 Seletor Pix/Cartão', '💳 Pix/Card Selector'),
-                  prompt: 'Seletor de pagamento rápido com chave Pix e cartão',
+                  label: tr(
+                    '💳 Seletor Pix/Cartão',
+                    '💳 Pix/Card Selector',
+                    '💳 Selector Pix/Tarjeta',
+                  ),
+                  prompt: tr(
+                    'Seletor de pagamento rápido com chave Pix e cartão',
+                    'Quick payment selector with Pix key and card',
+                    'Selector de pago rápido con clave Pix y tarjeta',
+                  ),
                 ),
                 const SizedBox(width: 6),
                 _buildInspirationChip(
-                  label: tr('🔍 Busca com Filtro', '🔍 Search with Filter'),
-                  prompt: 'Barra de busca moderna com filtro e chips rápidos',
+                  label: tr(
+                    '🔍 Busca com Filtro',
+                    '🔍 Search with Filter',
+                    '🔍 Búsqueda con Filtro',
+                  ),
+                  prompt: tr(
+                    'Barra de busca moderna com filtro e chips rápidos',
+                    'Modern search bar with filter and quick chips',
+                    'Barra de búsqueda moderna con filtro y chips rápidos',
+                  ),
                 ),
               ],
             ),
@@ -1454,15 +1598,19 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
             ),
             decoration: InputDecoration(
               labelText: tr(
-                  'Onde deseja posicionar na tela? (com suas palavras)',
-                  'Where do you want to place it on the screen? (in your own words)'),
+                'Onde deseja posicionar na tela? (com suas palavras)',
+                'Where do you want to place it on the screen? (in your own words)',
+                '¿Dónde deseas ubicarlo en la pantalla? (con tus palabras)',
+              ),
               labelStyle: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
               hintText: tr(
-                  'Ex: logo abaixo do card Welcome, no topo da tela, ou em arquivo separado',
-                  'E.g.: right below the Welcome card, at the top of the screen, or in a separate file'),
+                'Ex: logo abaixo do card Welcome, no topo da tela, ou em arquivo separado',
+                'E.g.: right below the Welcome card, at the top of the screen, or in a separate file',
+                'Ej.: justo debajo de la tarjeta Welcome, en la parte superior de la pantalla o en un archivo separado',
+              ),
               hintStyle: TextStyle(
                 color: AppColors.textMuted.withValues(alpha: 0.65),
                 fontSize: 11,
@@ -1529,10 +1677,16 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                   : const Icon(Icons.architecture_rounded, size: 16),
               label: Text(
                 _isPlanning
-                    ? tr('Planejando com Gemini 2.5...',
-                        'Planning with Gemini 2.5...')
-                    : tr('Planejar Widget (Gemini 2.5)',
-                        'Plan Widget (Gemini 2.5)'),
+                    ? tr(
+                        'Planejando com Gemini 2.5...',
+                        'Planning with Gemini 2.5...',
+                        'Planificando con Gemini 2.5...',
+                      )
+                    : tr(
+                        'Planejar Widget (Gemini 2.5)',
+                        'Plan Widget (Gemini 2.5)',
+                        'Planificar Widget (Gemini 2.5)',
+                      ),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -1571,10 +1725,16 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 Expanded(
                   child: Text(
                     _variations.length == 1
-                        ? tr('Prévia Gerada pelo Plano:',
-                            'Preview Generated from the Plan:')
-                        : tr('Variações Geradas (${_variations.length}):',
-                            'Generated Variations (${_variations.length}):'),
+                        ? tr(
+                            'Prévia Gerada pelo Plano:',
+                            'Preview Generated from the Plan:',
+                            'Vista Previa Generada por el Plan:',
+                          )
+                        : tr(
+                            'Variações Geradas (${_variations.length}):',
+                            'Generated Variations (${_variations.length}):',
+                            'Variaciones Generadas (${_variations.length}):',
+                          ),
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11.5,
@@ -1682,8 +1842,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  tr('Chave salva: ${_maskApiKey(settings.apiKey!)}',
-                      'Saved key: ${_maskApiKey(settings.apiKey!)}'),
+                  tr(
+                    'Chave salva: ${_maskApiKey(settings.apiKey!)}',
+                    'Saved key: ${_maskApiKey(settings.apiKey!)}',
+                    'Clave guardada: ${_maskApiKey(settings.apiKey!)}',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 10.5,
@@ -1711,7 +1874,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     color: AppColors.secondary,
                   ),
                   label: Text(
-                    tr('Alterar Chave', 'Change Key'),
+                    tr('Alterar Chave', 'Change Key', 'Cambiar Clave'),
                     style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10.5,
@@ -1734,7 +1897,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     color: AppColors.danger,
                   ),
                   label: Text(
-                    tr('Remover', 'Remove'),
+                    tr('Remover', 'Remove', 'Eliminar'),
                     style: const TextStyle(
                       color: AppColors.danger,
                       fontSize: 10.5,
@@ -1759,8 +1922,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 fontFamily: 'monospace',
               ),
               decoration: InputDecoration(
-                labelText:
-                    tr('Chave Gemini API (BYOK)', 'Gemini API Key (BYOK)'),
+                labelText: tr(
+                  'Chave Gemini API (BYOK)',
+                  'Gemini API Key (BYOK)',
+                  'Clave Gemini API (BYOK)',
+                ),
                 labelStyle: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
@@ -1816,7 +1982,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                   onPressed: _saveInlineApiKey,
                   icon: const Icon(Icons.save_rounded, size: 13),
                   label: Text(
-                    tr('Salvar Chave', 'Save Key'),
+                    tr('Salvar Chave', 'Save Key', 'Guardar Clave'),
                     style: const TextStyle(
                         fontSize: 11, fontWeight: FontWeight.bold),
                   ),
@@ -1837,7 +2003,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                       });
                     },
                     child: Text(
-                      tr('Cancelar', 'Cancel'),
+                      tr('Cancelar', 'Cancel', 'Cancelar'),
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11,
@@ -1854,7 +2020,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     ),
                     onPressed: _clearInlineApiKey,
                     child: Text(
-                      tr('Remover', 'Remove'),
+                      tr('Remover', 'Remove', 'Eliminar'),
                       style: const TextStyle(
                         color: AppColors.danger,
                         fontSize: 11,
@@ -1945,8 +2111,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 if (_activePlan != null && !_aiErrorIsKeyWarning) ...[
                   const SizedBox(height: 6),
                   Text(
-                    tr('Seu plano foi mantido. Você pode tentar gerar de novo sem replanejar.',
-                        'Your plan was kept. You can try generating again without replanning.'),
+                    tr(
+                      'Seu plano foi mantido. Você pode tentar gerar de novo sem replanejar.',
+                      'Your plan was kept. You can try generating again without replanning.',
+                      'Tu plan se mantuvo. Puedes intentar generar de nuevo sin replanificar.',
+                    ),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 10.5,
@@ -1969,7 +2138,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     onPressed: _isGeneratingFromPlan ? null : _generateFromPlan,
                     icon: const Icon(Icons.refresh_rounded, size: 13),
                     label: Text(
-                      tr('Tentar gerar de novo', 'Try generating again'),
+                      tr(
+                        'Tentar gerar de novo',
+                        'Try generating again',
+                        'Intentar generar de nuevo',
+                      ),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -2013,15 +2186,23 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     final placementDescription = plan.visualAnchorDescription.trim().isNotEmpty
         ? plan.visualAnchorDescription.trim()
         : plan.insertionAnchorHint;
-    final targetStrategyText = plan.placementStrategy ==
-            AiPlanPlacementStrategy.inlineInScreen
-        ? tr('Inline na tela (${plan.targetFilePath ?? widget.node.filePath})',
-            'Inline on screen (${plan.targetFilePath ?? widget.node.filePath})')
-        : (plan.extractedWidgetFilePath != null &&
-                plan.extractedWidgetFilePath!.trim().isNotEmpty)
-            ? plan.extractedWidgetFilePath!
-            : tr('Arquivo separado (${_previewWidgetFileName(plan)})',
-                'Separate file (${_previewWidgetFileName(plan)})');
+    final targetPath = plan.targetFilePath ?? widget.node.filePath;
+    final previewFile = _previewWidgetFileName(plan);
+    final targetStrategyText =
+        plan.placementStrategy == AiPlanPlacementStrategy.inlineInScreen
+            ? tr(
+                'Inline na tela ($targetPath)',
+                'Inline on screen ($targetPath)',
+                'En línea en la pantalla ($targetPath)',
+              )
+            : (plan.extractedWidgetFilePath != null &&
+                    plan.extractedWidgetFilePath!.trim().isNotEmpty)
+                ? plan.extractedWidgetFilePath!
+                : tr(
+                    'Arquivo separado ($previewFile)',
+                    'Separate file ($previewFile)',
+                    'Archivo separado ($previewFile)',
+                  );
 
     return Container(
       key: const ValueKey('widget_execution_plan_card'),
@@ -2057,8 +2238,10 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 ),
                 child: Text(
                   isApproved
-                      ? tr('✅ Plano Aprovado', '✅ Plan Approved')
-                      : tr('📋 Plano de Execução', '📋 Execution Plan'),
+                      ? tr('✅ Plano Aprovado', '✅ Plan Approved',
+                          '✅ Plan Aprobado')
+                      : tr('📋 Plano de Execução', '📋 Execution Plan',
+                          '📋 Plan de Ejecución'),
                   style: TextStyle(
                     color: isApproved ? AppColors.success : AppColors.secondary,
                     fontSize: 10,
@@ -2136,7 +2319,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Onde será inserido:', 'Where it will be inserted:'),
+                  tr(
+                    'Onde será inserido:',
+                    'Where it will be inserted:',
+                    'Dónde se insertará:',
+                  ),
                   style: const TextStyle(
                     color: AppColors.secondary,
                     fontSize: 10.5,
@@ -2154,8 +2341,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  tr('Destino: $targetStrategyText · Âncora: ${plan.insertionAnchorHint}',
-                      'Target: $targetStrategyText · Anchor: ${plan.insertionAnchorHint}'),
+                  tr(
+                    'Destino: $targetStrategyText · Âncora: ${plan.insertionAnchorHint}',
+                    'Target: $targetStrategyText · Anchor: ${plan.insertionAnchorHint}',
+                    'Destino: $targetStrategyText · Ancla: ${plan.insertionAnchorHint}',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -2168,7 +2358,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           if (plan.stateFields.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildPlanChipsGroup(
-              title: tr('Estado:', 'State:'),
+              title: tr('Estado:', 'State:', 'Estado:'),
               items: plan.stateFields,
               monospace: true,
             ),
@@ -2176,22 +2366,25 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           if (plan.interactions.isNotEmpty) ...[
             const SizedBox(height: 6),
             _buildPlanChipsGroup(
-              title: tr('Interações:', 'Interactions:'),
+              title: tr('Interações:', 'Interactions:', 'Interacciones:'),
               items: plan.interactions,
             ),
           ],
           if (plan.requiredImports.isNotEmpty) ...[
             const SizedBox(height: 6),
             _buildPlanChipsGroup(
-              title: 'Imports:',
+              title: tr('Imports:', 'Imports:', 'Importaciones:'),
               items: plan.requiredImports,
               monospace: true,
             ),
           ],
           const SizedBox(height: 6),
           Text(
-            tr('Dependências: ${plan.requiredPackages.isEmpty ? 'Nenhuma externa (Flutter SDK)' : plan.requiredPackages.join(', ')}',
-                'Dependencies: ${plan.requiredPackages.isEmpty ? 'No external ones (Flutter SDK)' : plan.requiredPackages.join(', ')}'),
+            tr(
+              'Dependências: ${plan.requiredPackages.isEmpty ? 'Nenhuma externa (Flutter SDK)' : plan.requiredPackages.join(', ')}',
+              'Dependencies: ${plan.requiredPackages.isEmpty ? 'No external ones (Flutter SDK)' : plan.requiredPackages.join(', ')}',
+              'Dependencias: ${plan.requiredPackages.isEmpty ? 'Ninguna externa (Flutter SDK)' : plan.requiredPackages.join(', ')}',
+            ),
             style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 10,
@@ -2216,7 +2409,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 onPressed: _isGeneratingFromPlan ? null : _replanWidget,
                 icon: const Icon(Icons.tune_rounded, size: 13),
                 label: Text(
-                  tr('Ajustar / Replanejar', 'Adjust / Replan'),
+                  tr(
+                    'Ajustar / Replanejar',
+                    'Adjust / Replan',
+                    'Ajustar / Replanificar',
+                  ),
                   style: const TextStyle(
                       fontSize: 11, fontWeight: FontWeight.w600),
                 ),
@@ -2247,9 +2444,16 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     : const Icon(Icons.code_rounded, size: 14),
                 label: Text(
                   _isGeneratingFromPlan
-                      ? tr('Gerando código...', 'Generating code...')
+                      ? tr(
+                          'Gerando código...',
+                          'Generating code...',
+                          'Generando código...',
+                        )
                       : tr(
-                          'Gerar Código pelo Plano', 'Generate Code from Plan'),
+                          'Gerar Código pelo Plano',
+                          'Generate Code from Plan',
+                          'Generar Código según el Plan',
+                        ),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -2338,18 +2542,27 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     if (isReverted) {
       bannerColor = AppColors.warning;
       bannerIcon = Icons.undo_rounded;
-      bannerTitle =
-          tr('Alterações revertidas com segurança', 'Changes safely reverted');
+      bannerTitle = tr(
+        'Alterações revertidas com segurança',
+        'Changes safely reverted',
+        'Cambios revertidos con seguridad',
+      );
     } else if (hasAnalyzerFailure) {
       bannerColor = AppColors.warning;
       bannerIcon = Icons.warning_amber_rounded;
-      bannerTitle = tr('Widget inserido com erros no analyzer',
-          'Widget inserted with analyzer errors');
+      bannerTitle = tr(
+        'Widget inserido com erros no analyzer',
+        'Widget inserted with analyzer errors',
+        'Widget insertado con errores en el analizador',
+      );
     } else {
       bannerColor = AppColors.success;
       bannerIcon = Icons.check_circle_rounded;
-      bannerTitle =
-          tr('Arquivos atualizados com segurança', 'Files safely updated');
+      bannerTitle = tr(
+        'Arquivos atualizados com segurança',
+        'Files safely updated',
+        'Archivos actualizados con seguridad',
+      );
     }
 
     final int errorCount = verification != null
@@ -2402,8 +2615,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     color: AppColors.success.withValues(alpha: 0.45)),
               ),
               child: Text(
-                tr('✅ Verificado (flutter analyze)',
-                    '✅ Verified (flutter analyze)'),
+                tr(
+                  '✅ Verificado (flutter analyze)',
+                  '✅ Verified (flutter analyze)',
+                  '✅ Verificado (flutter analyze)',
+                ),
                 style: const TextStyle(
                   color: AppColors.success,
                   fontSize: 10,
@@ -2414,8 +2630,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
             if ((verification?.repairPatchesApplied ?? 0) > 0) ...[
               const SizedBox(height: 4),
               Text(
-                tr('🔧 Auto-reparo aplicou ${verification?.repairPatchesApplied ?? 0} correção(ões)',
-                    '🔧 Auto-repair applied ${verification?.repairPatchesApplied ?? 0} fix(es)'),
+                tr(
+                  '🔧 Auto-reparo aplicou ${verification?.repairPatchesApplied ?? 0} correção(ões)',
+                  '🔧 Auto-repair applied ${verification?.repairPatchesApplied ?? 0} fix(es)',
+                  '🔧 La autorreparación aplicó ${verification?.repairPatchesApplied ?? 0} corrección(es)',
+                ),
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 10,
@@ -2434,8 +2653,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     color: AppColors.warning.withValues(alpha: 0.45)),
               ),
               child: Text(
-                tr('↩️ Alterações revertidas via backup',
-                    '↩️ Changes reverted from backup'),
+                tr(
+                  '↩️ Alterações revertidas via backup',
+                  '↩️ Changes reverted from backup',
+                  '↩️ Cambios revertidos desde el respaldo',
+                ),
                 style: const TextStyle(
                   color: AppColors.warning,
                   fontSize: 10,
@@ -2455,8 +2677,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
               ),
               child: Text(
-                tr('⚠️ Analyzer encontrou $errorCount erro(s)',
-                    '⚠️ Analyzer found $errorCount error(s)'),
+                tr(
+                  '⚠️ Analyzer encontrou $errorCount erro(s)',
+                  '⚠️ Analyzer found $errorCount error(s)',
+                  '⚠️ El analizador encontró $errorCount error(es)',
+                ),
                 style: const TextStyle(
                   color: AppColors.danger,
                   fontSize: 10,
@@ -2519,8 +2744,12 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     : const Icon(Icons.undo_rounded, size: 13),
                 label: Text(
                   _isRevertingBackup
-                      ? tr('Revertendo...', 'Reverting...')
-                      : tr('↩️ Reverter Alterações', '↩️ Revert Changes'),
+                      ? tr('Revertendo...', 'Reverting...', 'Revirtiendo...')
+                      : tr(
+                          '↩️ Reverter Alterações',
+                          '↩️ Revert Changes',
+                          '↩️ Revertir Cambios',
+                        ),
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
@@ -2531,8 +2760,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           ] else if (isSkipped) ...[
             const SizedBox(height: 4),
             Text(
-              tr('ℹ️ Verificação estática (flutter analyze) ignorada neste ambiente.',
-                  'ℹ️ Static verification (flutter analyze) skipped in this environment.'),
+              tr(
+                'ℹ️ Verificação estática (flutter analyze) ignorada neste ambiente.',
+                'ℹ️ Static verification (flutter analyze) skipped in this environment.',
+                'ℹ️ Verificación estática (flutter analyze) omitida en este entorno.',
+              ),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10,
@@ -2542,8 +2774,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           if (!isReverted && result.createdFiles.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              tr('Criados: ${result.createdFiles.join(', ')}',
-                  'Created: ${result.createdFiles.join(', ')}'),
+              tr(
+                'Criados: ${result.createdFiles.join(', ')}',
+                'Created: ${result.createdFiles.join(', ')}',
+                'Creados: ${result.createdFiles.join(', ')}',
+              ),
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 10,
@@ -2554,8 +2789,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           if (!isReverted && result.modifiedFiles.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              tr('Modificados: ${result.modifiedFiles.join(', ')}',
-                  'Modified: ${result.modifiedFiles.join(', ')}'),
+              tr(
+                'Modificados: ${result.modifiedFiles.join(', ')}',
+                'Modified: ${result.modifiedFiles.join(', ')}',
+                'Modificados: ${result.modifiedFiles.join(', ')}',
+              ),
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 10,
@@ -2568,8 +2806,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               result.resolvedAnchorDescription!.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              tr('Âncora: ${result.resolvedAnchorDescription}',
-                  'Anchor: ${result.resolvedAnchorDescription}'),
+              tr(
+                'Âncora: ${result.resolvedAnchorDescription}',
+                'Anchor: ${result.resolvedAnchorDescription}',
+                'Ancla: ${result.resolvedAnchorDescription}',
+              ),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10,
@@ -2708,8 +2949,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
           if (effectivePlan != null) ...[
             const SizedBox(height: 6),
             Text(
-              tr('Alinhado ao plano: ${effectivePlan.sanitizedWidgetName} · ${effectivePlan.visualAnchorDescription.isNotEmpty ? effectivePlan.visualAnchorDescription : effectivePlan.insertionAnchorHint}',
-                  'Aligned with the plan: ${effectivePlan.sanitizedWidgetName} · ${effectivePlan.visualAnchorDescription.isNotEmpty ? effectivePlan.visualAnchorDescription : effectivePlan.insertionAnchorHint}'),
+              tr(
+                'Alinhado ao plano: ${effectivePlan.sanitizedWidgetName} · ${effectivePlan.visualAnchorDescription.isNotEmpty ? effectivePlan.visualAnchorDescription : effectivePlan.insertionAnchorHint}',
+                'Aligned with the plan: ${effectivePlan.sanitizedWidgetName} · ${effectivePlan.visualAnchorDescription.isNotEmpty ? effectivePlan.visualAnchorDescription : effectivePlan.insertionAnchorHint}',
+                'Alineado al plan: ${effectivePlan.sanitizedWidgetName} · ${effectivePlan.visualAnchorDescription.isNotEmpty ? effectivePlan.visualAnchorDescription : effectivePlan.insertionAnchorHint}',
+              ),
               style: const TextStyle(
                 color: AppColors.secondary,
                 fontSize: 10.5,
@@ -2745,8 +2989,9 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                 },
                 child: Text(
                   isCodeExpanded
-                      ? tr('👁️ Ocultar Código', '👁️ Hide Code')
-                      : tr('👁️ Ver Código', '👁️ View Code'),
+                      ? tr('👁️ Ocultar Código', '👁️ Hide Code',
+                          '👁️ Ocultar Código')
+                      : tr('👁️ Ver Código', '👁️ View Code', '👁️ Ver Código'),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -2768,9 +3013,16 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                     _isInjecting ? null : () => _insertVariation(variation),
                 child: Text(
                   _isInjecting
-                      ? tr('Inserindo na tela...', 'Inserting into screen...')
-                      : tr('✅ Inserir Widget na Tela',
-                          '✅ Insert Widget into Screen'),
+                      ? tr(
+                          'Inserindo na tela...',
+                          'Inserting into screen...',
+                          'Insertando en la pantalla...',
+                        )
+                      : tr(
+                          '✅ Inserir Widget na Tela',
+                          '✅ Insert Widget into Screen',
+                          '✅ Insertar Widget en la Pantalla',
+                        ),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -2829,7 +3081,13 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
 
     final buffer = StringBuffer();
     if (missingImports.isNotEmpty) {
-      buffer.writeln('// Imports requeridos:');
+      buffer.writeln(
+        tr(
+          '// Imports requeridos:',
+          '// Required imports:',
+          '// Importaciones requeridas:',
+        ),
+      );
       for (final statement in missingImports) {
         buffer.writeln(statement);
       }
@@ -2843,7 +3101,13 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
     final callSite = variation.callSiteSnippet?.trim();
     if (callSite != null && callSite.isNotEmpty) {
       buffer.writeln();
-      buffer.writeln('// Call-site na tela:');
+      buffer.writeln(
+        tr(
+          '// Call-site na tela:',
+          '// Screen call-site:',
+          '// Punto de llamada en la pantalla:',
+        ),
+      );
       buffer.writeln(callSite);
     }
 
@@ -2952,7 +3216,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          tr('💬 Nota', '💬 Note'),
+                          tr('💬 Nota', '💬 Note', '💬 Nota'),
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontSize: 9.5,
@@ -2969,7 +3233,7 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               // Up Arrow Button
               IconButton(
                 key: ValueKey('material_up_$index'),
-                tooltip: tr('Mover para cima', 'Move up'),
+                tooltip: tr('Mover para cima', 'Move up', 'Mover hacia arriba'),
                 icon: const Icon(Icons.arrow_upward_rounded, size: 14),
                 color: index > 0
                     ? AppColors.textSecondary
@@ -2983,7 +3247,8 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               // Down Arrow Button
               IconButton(
                 key: ValueKey('material_down_$index'),
-                tooltip: tr('Mover para baixo', 'Move down'),
+                tooltip:
+                    tr('Mover para baixo', 'Move down', 'Mover hacia abajo'),
                 icon: const Icon(Icons.arrow_downward_rounded, size: 14),
                 color: index < totalCount - 1
                     ? AppColors.textSecondary
@@ -3000,7 +3265,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
               // Delete Button (Trash icon)
               IconButton(
                 key: ValueKey('material_delete_$index'),
-                tooltip: tr('Remover da tela', 'Remove from screen'),
+                tooltip: tr(
+                  'Remover da tela',
+                  'Remove from screen',
+                  'Quitar de la pantalla',
+                ),
                 icon: const Icon(Icons.delete_outline_rounded, size: 14),
                 color: AppColors.danger.withValues(alpha: 0.85),
                 padding: EdgeInsets.zero,
@@ -3113,8 +3382,11 @@ class _ScreenMaterialsBuilderState extends State<ScreenMaterialsBuilder> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              tr('✨ Refinar este Widget com IA',
-                                  '✨ Refine this Widget with AI'),
+                              tr(
+                                '✨ Refinar este Widget com IA',
+                                '✨ Refine this Widget with AI',
+                                '✨ Refinar este Widget con IA',
+                              ),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,

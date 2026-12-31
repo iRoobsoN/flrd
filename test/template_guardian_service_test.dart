@@ -245,7 +245,7 @@ void main() {
         knownTemplates: [],
       );
       expect(resultNan.isValid, isFalse);
-      expect(resultNan.errors.any((e) => e.contains('inválido')), isTrue);
+      expect(resultNan.errors.any((e) => e.contains('invalid')), isTrue);
 
       const infSubmission = TemplateSubmissionData(
         title: 'Infinite Pricing Kit',
@@ -263,7 +263,7 @@ void main() {
         knownTemplates: [],
       );
       expect(resultInf.isValid, isFalse);
-      expect(resultInf.errors.any((e) => e.contains('inválido')), isTrue);
+      expect(resultInf.errors.any((e) => e.contains('invalid')), isTrue);
 
       const negSubmission = TemplateSubmissionData(
         title: 'Negative Pricing Kit',

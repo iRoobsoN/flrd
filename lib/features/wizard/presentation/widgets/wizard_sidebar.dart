@@ -79,8 +79,11 @@ class WizardSidebar extends ConsumerWidget {
                     if (!moved) {
                       AppToast.info(
                         context,
-                        tr('Conclua a etapa atual (${state.currentStep.localizedTitle}) clicando em Continuar antes de avançar.',
-                            'Complete the current step (${state.currentStep.localizedTitle}) by clicking Continue before moving on.'),
+                        tr(
+                          'Conclua a etapa atual (${state.currentStep.localizedTitle}) clicando em Continuar antes de avançar.',
+                          'Complete the current step (${state.currentStep.localizedTitle}) by clicking Continue before moving on.',
+                          'Completa el paso actual (${state.currentStep.localizedTitle}) haciendo clic en Continuar antes de avanzar.',
+                        ),
                       );
                     }
                   },

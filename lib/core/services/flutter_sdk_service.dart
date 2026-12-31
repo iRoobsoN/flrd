@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../localization/app_strings.dart';
 
 class FlutterSdkStatus {
   final bool isInstalled;
@@ -45,6 +46,33 @@ class FlutterSdkStatus {
         sdkPath: 'Browser Environment',
         isChecking: false,
       );
+
+  String localizedVersion(AppLanguage lang) {
+    final raw = version;
+    if (raw == null || raw == 'Ready') {
+      return trFor(lang, 'Pronto', 'Ready', 'Listo');
+    }
+    if (raw == 'Web Sandbox') {
+      return trFor(lang, 'Sandbox Web', 'Web Sandbox', 'Sandbox Web');
+    }
+    return raw;
+  }
+
+  String localizedSdkPath(AppLanguage lang) {
+    final raw = sdkPath;
+    if (raw == null) {
+      return 'flutter';
+    }
+    if (raw == 'Browser Environment') {
+      return trFor(
+        lang,
+        'Ambiente do Navegador',
+        'Browser Environment',
+        'Entorno del Navegador',
+      );
+    }
+    return raw;
+  }
 }
 
 class FlutterSdkNotifier extends StateNotifier<FlutterSdkStatus> {
@@ -103,7 +131,11 @@ class FlutterSdkNotifier extends StateNotifier<FlutterSdkStatus> {
         if (!locatorFound) {
           if (mounted) {
             state = FlutterSdkStatus.missing(
-              error: 'Flutter executable not found in system PATH ($e).',
+              error: tr(
+                'Executável do Flutter não encontrado no PATH do sistema ($e).',
+                'Flutter executable not found in system PATH ($e).',
+                'Ejecutable de Flutter no encontrado en el PATH del sistema ($e).',
+              ),
             );
           }
           return;
@@ -136,7 +168,11 @@ class FlutterSdkNotifier extends StateNotifier<FlutterSdkStatus> {
       } else {
         if (mounted) {
           state = FlutterSdkStatus.missing(
-            error: 'Flutter executable not found in system PATH.',
+            error: tr(
+              'Executável do Flutter não encontrado no PATH do sistema.',
+              'Flutter executable not found in system PATH.',
+              'Ejecutable de Flutter no encontrado en el PATH del sistema.',
+            ),
           );
         }
       }

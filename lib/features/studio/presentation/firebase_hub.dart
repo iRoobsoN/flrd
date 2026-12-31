@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../projects/models/registered_project.dart';
@@ -142,10 +143,15 @@ class _FirebaseHubState extends State<FirebaseHub> {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  Future<void> _copy(String text, String toastPt, String toastEn) async {
+  Future<void> _copy(
+    String text,
+    String toastPt,
+    String toastEn,
+    String toastEs,
+  ) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    AppToast.show(context, message: tr(toastPt, toastEn));
+    AppToast.show(context, message: tr(toastPt, toastEn, toastEs));
   }
 
   Future<void> _runSelected() async {
@@ -159,6 +165,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
         message: tr(
           'Corrija o formulário antes de executar: ${errors.values.first}',
           'Fix the form before running: ${errors.values.first}',
+          'Corrige el formulario antes de ejecutar: ${errors.values.first}',
         ),
       );
       return;
@@ -173,6 +180,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
         message: tr(
           'Nenhum passo executável selecionado.',
           'No executable step selected.',
+          'Ningún paso ejecutable seleccionado.',
         ),
       );
       return;
@@ -190,6 +198,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
         tr(
           '--- Executando ${plan.length} passo(s) ---',
           '--- Running ${plan.length} step(s) ---',
+          '--- Ejecutando ${plan.length} paso(s) ---',
         ),
       );
     });
@@ -207,12 +216,18 @@ class _FirebaseHubState extends State<FirebaseHub> {
         if (result.output.isNotEmpty) _log.add(result.output);
         _log.add(
           result.success
-              ? tr('✓ ${step.title()}', '✓ ${step.title()}')
+              ? tr(
+                  '✓ ${step.title()}',
+                  '✓ ${step.title()}',
+                  '✓ ${step.title()}',
+                )
               : tr(
                   '✗ ${step.title()} (código ${result.exitCode}). '
                       'Parando aqui para não empilhar erro.',
                   '✗ ${step.title()} (exit ${result.exitCode}). '
                       'Stopping here so errors do not pile up.',
+                  '✗ ${step.title()} (código ${result.exitCode}). '
+                      'Deteniendo aquí para no acumular errores.',
                 ),
         );
       });
@@ -234,7 +249,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
         return AlertDialog(
           backgroundColor: AppColors.surface,
           title: Text(
-            tr('Confirmar execução', 'Confirm run'),
+            tr('Confirmar execução', 'Confirm run', 'Confirmar ejecución'),
             style: const TextStyle(color: AppColors.textPrimary),
           ),
           content: SizedBox(
@@ -250,6 +265,8 @@ class _FirebaseHubState extends State<FirebaseHub> {
                           'na sua conta Google ou publicam deploy:',
                       'These steps change local files, create resources on '
                           'your Google account, or deploy:',
+                      'Estos pasos modifican archivos locales, crean recursos '
+                          'en tu cuenta de Google o publican despliegues:',
                     ),
                     style: const TextStyle(color: AppColors.textSecondary),
                   ),
@@ -257,7 +274,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   for (final step in risky) ...[
                     Text(
                       '• ${step.title()}'
-                      '${step.requiresBlaze ? tr(' (exige Blaze/billing)', ' (requires Blaze/billing)') : ''}',
+                      '${step.requiresBlaze ? tr(' (exige Blaze/billing)', ' (requires Blaze/billing)', ' (requiere Blaze/facturación)') : ''}',
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
@@ -282,10 +299,12 @@ class _FirebaseHubState extends State<FirebaseHub> {
                         ? tr(
                             'Deploy em dry-run: valida sem publicar.',
                             'Deploy dry-run on: validates without publishing.',
+                            'Despliegue en dry-run: valida sin publicar.',
                           )
                         : tr(
                             'Dry-run desligado: o deploy publica de verdade.',
                             'Dry-run off: deploy really publishes.',
+                            'Dry-run desactivado: el despliegue publica de verdad.',
                           ),
                     style: TextStyle(
                       color:
@@ -300,11 +319,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(tr('Cancelar', 'Cancel')),
+              child: Text(tr('Cancelar', 'Cancel', 'Cancelar')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(tr('Executar', 'Run')),
+              child: Text(tr('Executar', 'Run', 'Ejecutar')),
             ),
           ],
         );
@@ -315,6 +334,12 @@ class _FirebaseHubState extends State<FirebaseHub> {
 
   @override
   Widget build(BuildContext context) {
+    return LanguageReactiveBuilder(
+      builder: (context) => _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -325,6 +350,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
             tr(
               'Não consegui diagnosticar o projeto.',
               'Could not diagnose the project.',
+              'No se pudo diagnosticar el proyecto.',
             ),
       );
     }
@@ -350,6 +376,9 @@ class _FirebaseHubState extends State<FirebaseHub> {
               'This folder does not look like a Flutter project (no '
                   'pubspec.yaml with sdk: flutter). Open the right project '
                   'before provisioning.',
+              'Esta carpeta no parece un proyecto Flutter (sin pubspec.yaml '
+                  'con sdk: flutter). Abre el proyecto correcto antes de '
+                  'aprovisionar.',
             ),
           ),
         if (diagnosis.firebaseOptionsIsPlaceholder)
@@ -365,6 +394,10 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   '(${diagnosis.projectIdFromOptions ?? 'no projectId'}): '
                   'the app runs offline/mocked until the '
                   '"flutterfire configure" step generates the real config.',
+              'firebase_options.dart sigue siendo un marcador '
+                  '(${diagnosis.projectIdFromOptions ?? 'sin projectId'}): '
+                  'la app corre en modo offline/simulado hasta que '
+                  '"flutterfire configure" genere la configuración real.',
             ),
           ),
         if (firebaseTool != null && !firebaseTool.installed)
@@ -376,6 +409,8 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   'npm install -g firebase-tools e reabra esta aba.',
               'Firebase CLI not found. Install it with '
                   'npm install -g firebase-tools and reopen this tab.',
+              'Firebase CLI no encontrada. Instálala con '
+                  'npm install -g firebase-tools y vuelve a abrir esta pestaña.',
             ),
           ),
         if (firebaseTool != null &&
@@ -389,6 +424,8 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   'O passo de login do plano abre o navegador para autorizar.',
               'Firebase CLI installed, but no signed-in account detected. '
                   'The login step in the plan opens the browser to authorize.',
+              'Firebase CLI instalada, pero no se detectó ninguna cuenta '
+                  'conectada. El paso de acceso del plan abre el navegador para autorizar.',
             ),
           ),
         const SizedBox(height: 4),
@@ -414,7 +451,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _load,
-            child: Text(tr('Tentar de novo', 'Try again')),
+            child: Text(tr('Tentar de novo', 'Try again', 'Intentar de nuevo')),
           ),
         ],
       ),
@@ -439,6 +476,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 tr(
                   'Firebase — provisionamento guiado',
                   'Firebase — guided provisioning',
+                  'Firebase — aprovisionamiento guiado',
                 ),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
@@ -453,12 +491,16 @@ class _FirebaseHubState extends State<FirebaseHub> {
                             '${diagnosis.effectiveProjectId ?? ''}.',
                         'Real configuration detected for '
                             '${diagnosis.effectiveProjectId ?? ''}.',
+                        'Configuración real detectada para '
+                            '${diagnosis.effectiveProjectId ?? ''}.',
                       )
                     : tr(
                         'Diagnóstico local + plano confirmado antes de '
                             'qualquer alteração na nuvem.',
                         'Local diagnosis + confirmed plan before any cloud '
                             'change.',
+                        'Diagnóstico local + plan confirmado antes de '
+                            'cualquier cambio en la nube.',
                       ),
                 style: const TextStyle(
                   color: AppColors.textMuted,
@@ -469,7 +511,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
           ),
         ),
         IconButton(
-          tooltip: tr('Recarregar diagnóstico', 'Reload diagnosis'),
+          tooltip: tr(
+            'Recarregar diagnóstico',
+            'Reload diagnosis',
+            'Recargar diagnóstico',
+          ),
           onPressed: _running ? null : _load,
           icon: const Icon(
             Icons.refresh_rounded,
@@ -481,7 +527,9 @@ class _FirebaseHubState extends State<FirebaseHub> {
             onPressed: () =>
                 _openUrl(_service.consoleUrl(projectId, 'overview')),
             icon: const Icon(Icons.open_in_new_rounded, size: 14),
-            label: Text(tr('Console Firebase', 'Firebase console')),
+            label: Text(
+              tr('Console Firebase', 'Firebase console', 'Consola de Firebase'),
+            ),
           ),
       ],
     );
@@ -516,22 +564,23 @@ class _FirebaseHubState extends State<FirebaseHub> {
   }
 
   Widget _buildStatusCards(FirebaseProjectDiagnosis diagnosis) {
-    String yesNo(bool value) => value ? tr('sim', 'yes') : tr('não', 'no');
+    String yesNo(bool value) =>
+        value ? tr('sim', 'yes', 'sí') : tr('não', 'no', 'no');
     final cards = <(String, String, bool)>[
       (
-        tr('Pacotes Firebase', 'Firebase packages'),
+        tr('Pacotes Firebase', 'Firebase packages', 'Paquetes Firebase'),
         diagnosis.firebasePackages.isEmpty
-            ? tr('nenhum', 'none')
+            ? tr('nenhum', 'none', 'ninguno')
             : diagnosis.firebasePackages.join(', '),
         diagnosis.firebasePackages.isNotEmpty,
       ),
       (
         'firebase_options.dart',
         !diagnosis.firebaseOptionsExists
-            ? tr('ausente', 'missing')
+            ? tr('ausente', 'missing', 'ausente')
             : diagnosis.firebaseOptionsIsPlaceholder
-                ? tr('placeholder', 'placeholder')
-                : tr('real', 'real'),
+                ? tr('placeholder', 'placeholder', 'marcador')
+                : tr('real', 'real', 'real'),
         diagnosis.isConfigured,
       ),
       (
@@ -543,12 +592,12 @@ class _FirebaseHubState extends State<FirebaseHub> {
         'firebase.json',
         diagnosis.firebaseJsonExists
             ? diagnosis.firebaseJsonServices.join(', ')
-            : tr('ausente', 'missing'),
+            : tr('ausente', 'missing', 'ausente'),
         diagnosis.firebaseJsonExists,
       ),
       (
         '.firebaserc',
-        diagnosis.firebasercProjectId ?? tr('ausente', 'missing'),
+        diagnosis.firebasercProjectId ?? tr('ausente', 'missing', 'ausente'),
         diagnosis.firebasercProjectId != null,
       ),
       (
@@ -567,19 +616,20 @@ class _FirebaseHubState extends State<FirebaseHub> {
         diagnosis.functionsPackageExists,
       ),
       (
-        tr('Package Android', 'Android package'),
-        diagnosis.androidApplicationId ?? tr('não detectado', 'not detected'),
+        tr('Package Android', 'Android package', 'Paquete Android'),
+        diagnosis.androidApplicationId ??
+            tr('não detectado', 'not detected', 'no detectado'),
         diagnosis.androidApplicationId != null,
       ),
       for (final tool in _tools)
         (
           tool.id,
           tool.installed
-              ? (tool.version ?? tr('instalado', 'installed')) +
+              ? (tool.version ?? tr('instalado', 'installed', 'instalado')) +
                   (tool.loggedInAccountMasked != null
                       ? ' • ${tool.loggedInAccountMasked}'
                       : '')
-              : tr('não encontrado', 'not found'),
+              : tr('não encontrado', 'not found', 'no encontrado'),
           tool.installed,
         ),
     ];
@@ -659,7 +709,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Projeto e serviços', 'Project and services'),
+            tr(
+              'Projeto e serviços',
+              'Project and services',
+              'Proyecto y servicios',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
@@ -677,7 +731,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   controller: _projectIdCtrl,
                   onChanged: (_) => setState(() {}),
                   decoration: decoration(
-                    tr('Firebase Project ID', 'Firebase Project ID'),
+                    tr(
+                      'Firebase Project ID',
+                      'Firebase Project ID',
+                      'Firebase Project ID',
+                    ),
                     errors['projectId'],
                     'brilhocar-saas',
                   ),
@@ -689,7 +747,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   controller: _displayNameCtrl,
                   onChanged: (_) => setState(() {}),
                   decoration: decoration(
-                    tr('Nome de exibição', 'Display name'),
+                    tr(
+                      'Nome de exibição',
+                      'Display name',
+                      'Nombre visible',
+                    ),
                     errors['displayName'],
                   ),
                 ),
@@ -703,6 +765,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                     tr(
                       'Região (Firestore/Functions)',
                       'Region (Firestore/Functions)',
+                      'Región (Firestore/Functions)',
                     ),
                     errors['region'],
                     'southamerica-east1',
@@ -718,6 +781,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                     tr(
                       'Domínio customizado (opcional)',
                       'Custom domain (optional)',
+                      'Dominio personalizado (opcional)',
                     ),
                     errors['customDomain'],
                     'app.empresa.com.br',
@@ -737,13 +801,16 @@ class _FirebaseHubState extends State<FirebaseHub> {
                     'create the TXT/A records in your DNS and Firebase '
                     'issues the SSL certificate. FLRD does not change '
                     'your DNS.',
+                'El dominio personalizado se conecta en la consola de Hosting; '
+                    'crea los registros TXT/A en tu DNS y Firebase emite el '
+                    'certificado SSL. FLRD no modifica tu DNS.',
               ),
               style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ],
           const SizedBox(height: 14),
           Text(
-            tr('Plataformas', 'Platforms'),
+            tr('Plataformas', 'Platforms', 'Plataformas'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -771,7 +838,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
           if (errors['platforms'] != null) _fieldError(errors['platforms']!),
           const SizedBox(height: 14),
           Text(
-            tr('Serviços', 'Services'),
+            tr('Serviços', 'Services', 'Servicios'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -812,6 +879,9 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 'Cloud Functions requires the Blaze plan (billing enabled, '
                     'pay as you go). Auth, Firestore, Storage, Hosting and '
                     'FCM work on the free plan within quotas.',
+                'Cloud Functions requiere el plan Blaze (facturación activa, '
+                    'pago por uso). Auth, Firestore, Storage, Hosting y FCM '
+                    'funcionan en el plan gratuito dentro de las cuotas.',
               ),
               style: const TextStyle(color: AppColors.warning, fontSize: 12),
             ),
@@ -825,6 +895,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 tr(
                   'Deploy em dry-run (validar sem publicar)',
                   'Deploy dry-run (validate without publishing)',
+                  'Despliegue en dry-run (validar sin publicar)',
                 ),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
@@ -835,6 +906,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 tr(
                   'Recomendado: desligue só quando for publicar de verdade.',
                   'Recommended: turn off only when really publishing.',
+                  'Recomendado: desactívalo solo cuando vayas a publicar de verdad.',
                 ),
                 style:
                     const TextStyle(color: AppColors.textMuted, fontSize: 12),
@@ -861,19 +933,19 @@ class _FirebaseHubState extends State<FirebaseHub> {
   ({String label, Color color}) _kindBadge(FirebaseStepKind kind) {
     return switch (kind) {
       FirebaseStepKind.readOnly => (
-          label: tr('somente leitura', 'read-only'),
+          label: tr('somente leitura', 'read-only', 'solo lectura'),
           color: AppColors.secondary,
         ),
       FirebaseStepKind.local => (
-          label: tr('local', 'local'),
+          label: tr('local', 'local', 'local'),
           color: AppColors.primary,
         ),
       FirebaseStepKind.cloudMutation => (
-          label: tr('altera a nuvem', 'cloud change'),
+          label: tr('altera a nuvem', 'cloud change', 'cambio en la nube'),
           color: AppColors.warning,
         ),
       FirebaseStepKind.consoleGuided => (
-          label: tr('guiado no console', 'console-guided'),
+          label: tr('guiado no console', 'console-guided', 'guiado en consola'),
           color: AppColors.textSecondary,
         ),
       FirebaseStepKind.deploy => (label: 'deploy', color: AppColors.danger),
@@ -895,7 +967,11 @@ class _FirebaseHubState extends State<FirebaseHub> {
             children: [
               Expanded(
                 child: Text(
-                  tr('Plano de provisionamento', 'Provisioning plan'),
+                  tr(
+                    'Plano de provisionamento',
+                    'Provisioning plan',
+                    'Plan de aprovisionamiento',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
@@ -914,8 +990,12 @@ class _FirebaseHubState extends State<FirebaseHub> {
                     : const Icon(Icons.play_arrow_rounded, size: 16),
                 label: Text(
                   _running
-                      ? tr('Executando...', 'Running...')
-                      : tr('Executar selecionados', 'Run selected'),
+                      ? tr('Executando...', 'Running...', 'Ejecutando...')
+                      : tr(
+                          'Executar selecionados',
+                          'Run selected',
+                          'Ejecutar seleccionados',
+                        ),
                 ),
               ),
             ],
@@ -927,6 +1007,8 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   'mexem em arquivo pedem confirmação antes de rodar.',
               'Review each step. Steps that change the cloud, deploy, or '
                   'touch local files ask for confirmation before running.',
+              'Revisa cada paso. Los pasos que modifican la nube, publican o '
+                  'editan archivos piden confirmación antes de ejecutarse.',
             ),
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
@@ -982,12 +1064,16 @@ class _FirebaseHubState extends State<FirebaseHub> {
                     _chip(badge.label, badge.color),
                     if (step.requiresConfirmation)
                       _chip(
-                        tr('pede confirmação', 'asks confirmation'),
+                        tr(
+                          'pede confirmação',
+                          'asks confirmation',
+                          'pide confirmación',
+                        ),
                         AppColors.warning,
                       ),
                     if (step.requiresBlaze)
                       _chip(
-                        tr('exige Blaze', 'requires Blaze'),
+                        tr('exige Blaze', 'requires Blaze', 'requiere Blaze'),
                         AppColors.danger,
                       ),
                   ],
@@ -1003,7 +1089,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 if (step.skipCondition != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    tr('Pulo: ', 'Skip: ') + step.skipCondition!(),
+                    tr('Pulo: ', 'Skip: ', 'Omitir: ') + step.skipCondition!(),
                     style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 12,
@@ -1035,11 +1121,13 @@ class _FirebaseHubState extends State<FirebaseHub> {
                         ),
                       ),
                       IconButton(
-                        tooltip: tr('Copiar comando', 'Copy command'),
+                        tooltip: tr(
+                            'Copiar comando', 'Copy command', 'Copiar comando'),
                         onPressed: () => _copy(
                           step.displayCommand,
                           'Comando copiado.',
                           'Command copied.',
+                          'Comando copiado.',
                         ),
                         icon: const Icon(
                           Icons.copy_rounded,
@@ -1055,7 +1143,13 @@ class _FirebaseHubState extends State<FirebaseHub> {
                   OutlinedButton.icon(
                     onPressed: () => _openUrl(step.consoleUrl!),
                     icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                    label: Text(tr('Abrir no console', 'Open in console')),
+                    label: Text(
+                      tr(
+                        'Abrir no console',
+                        'Open in console',
+                        'Abrir en la consola',
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -1094,7 +1188,7 @@ class _FirebaseHubState extends State<FirebaseHub> {
             children: [
               Expanded(
                 child: Text(
-                  tr('Log de execução', 'Run log'),
+                  tr('Log de execução', 'Run log', 'Registro de ejecución'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
@@ -1103,9 +1197,13 @@ class _FirebaseHubState extends State<FirebaseHub> {
                 ),
               ),
               IconButton(
-                tooltip: tr('Copiar log', 'Copy log'),
-                onPressed: () =>
-                    _copy(_log.join('\n'), 'Log copiado.', 'Log copied.'),
+                tooltip: tr('Copiar log', 'Copy log', 'Copiar registro'),
+                onPressed: () => _copy(
+                  _log.join('\n'),
+                  'Log copiado.',
+                  'Log copied.',
+                  'Registro copiado.',
+                ),
                 icon: const Icon(
                   Icons.copy_rounded,
                   size: 16,

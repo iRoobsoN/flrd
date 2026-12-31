@@ -1,32 +1,49 @@
+import '../../../core/localization/app_strings.dart';
+
 enum TemplateTier {
-  microKit(
-    label: 'Micro-Módulo / Componente',
-    minimumPriceUsd: 15.0,
-    description:
-        'Componentes avançados, dashboards pontuais ou widgets complexos isolados.',
-  ),
-  starterKit(
-    label: 'Starter Kit / MVP Base',
-    minimumPriceUsd: 29.0,
-    description:
-        'Aplicações completas com autenticação, navegação e estrutura de dados pronta.',
-  ),
-  fullApp(
-    label: 'Full App Comercial / Enterprise',
-    minimumPriceUsd: 49.0,
-    description:
-        'Sistemas robustos de nível comercial (Fintechs, Deliveries, E-commerce, Saúde).',
-  );
+  microKit(minimumPriceUsd: 15.0),
+  starterKit(minimumPriceUsd: 29.0),
+  fullApp(minimumPriceUsd: 49.0);
 
-  final String label;
   final double minimumPriceUsd;
-  final String description;
 
-  const TemplateTier({
-    required this.label,
-    required this.minimumPriceUsd,
-    required this.description,
-  });
+  const TemplateTier({required this.minimumPriceUsd});
+
+  String get label => switch (this) {
+        TemplateTier.microKit => tr(
+            'Micro-Módulo / Componente',
+            'Micro-Module / Component',
+            'Micro-Módulo / Componente',
+          ),
+        TemplateTier.starterKit => tr(
+            'Starter Kit / MVP Base',
+            'Starter Kit / Base MVP',
+            'Starter Kit / MVP Base',
+          ),
+        TemplateTier.fullApp => tr(
+            'App Completo Comercial / Corporativo',
+            'Commercial / Enterprise Full App',
+            'App Completa Comercial / Empresarial',
+          ),
+      };
+
+  String get description => switch (this) {
+        TemplateTier.microKit => tr(
+            'Componentes avançados, dashboards pontuais ou widgets complexos isolados.',
+            'Advanced components, focused dashboards, or standalone complex widgets.',
+            'Componentes avanzados, paneles puntuales o widgets complejos aislados.',
+          ),
+        TemplateTier.starterKit => tr(
+            'Aplicações completas com autenticação, navegação e estrutura de dados pronta.',
+            'Complete applications with authentication, navigation, and ready-to-use data structure.',
+            'Aplicaciones completas con autenticación, navegación y estructura de datos lista.',
+          ),
+        TemplateTier.fullApp => tr(
+            'Sistemas robustos de nível comercial (Fintechs, Deliveries, E-commerce, Saúde).',
+            'Robust commercial-grade systems (Fintechs, Delivery, E-commerce, Healthcare).',
+            'Sistemas robustos de nivel comercial (Fintechs, Delivery, E-commerce, Salud).',
+          ),
+      };
 }
 
 class TemplateFingerprint {

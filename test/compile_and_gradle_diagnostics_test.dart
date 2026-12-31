@@ -242,12 +242,12 @@ android {
         final terminalLines =
             DiagnosticCodeFixService.formatTerminalResolutionLines(enriched);
         expect(
-          terminalLines.any((l) => l.contains('SUGESTÃO DE RESOLUÇÃO')),
+          terminalLines.any((l) => l.contains('RESOLUTION SUGGESTION')),
           isTrue,
         );
         expect(
           terminalLines.any(
-            (l) => l.contains('Patches prontos para aplicar (3)'),
+            (l) => l.contains('Patches ready to apply (3)'),
           ),
           isTrue,
         );
@@ -573,7 +573,7 @@ android {
         expect(
           debugState.logs.any(
             (l) =>
-                l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO'),
+                l.isResolution && l.message.contains('RESOLUTION SUGGESTION'),
           ),
           isTrue,
         );

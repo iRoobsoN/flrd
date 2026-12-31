@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../ai/providers/ai_settings_provider.dart';
@@ -45,6 +46,7 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(androidDebugProvider);
     final notifier = ref.read(androidDebugProvider.notifier);
     final shellCount = ref.watch(
@@ -74,14 +76,18 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
           _ToolbarActionPill(
             key: const ValueKey('android_scan_devices_button'),
             icon: isScanning ? Icons.sync_rounded : Icons.usb_rounded,
-            label:
-                isScanning ? tr('Buscando...', 'Searching...') : 'Android USB',
+            label: isScanning
+                ? tr('Buscando...', 'Searching...', 'Buscando...')
+                : 'Android USB',
             tooltip: hasDetectedIssue
                 ? tr(
                     '${diagnostic.title} (clique para diagnosticar e resolver)',
-                    '${diagnostic.title} (click to diagnose and fix)')
-                : tr('Detectar aparelhos Android conectados via USB/ADB',
-                    'Detect Android devices connected via USB/ADB'),
+                    '${diagnostic.title} (click to diagnose and fix)',
+                    '${diagnostic.title} (haz clic para diagnosticar y resolver)')
+                : tr(
+                    'Detectar aparelhos Android conectados via USB/ADB',
+                    'Detect Android devices connected via USB/ADB',
+                    'Detectar dispositivos Android conectados por USB/ADB'),
             accentColor: isScanning
                 ? AppColors.secondary
                 : hasDetectedIssue
@@ -109,8 +115,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
                     if (updated.devices.isNotEmpty) {
                       AppToast.success(
                         context,
-                        tr('${updated.devices.first.name} conectado e pronto!',
-                            '${updated.devices.first.name} connected and ready!'),
+                        tr(
+                            '${updated.devices.first.name} conectado e pronto!',
+                            '${updated.devices.first.name} connected and ready!',
+                            '¡${updated.devices.first.name} conectado y listo!'),
                       );
                     } else {
                       await AndroidConnectionTroubleshooterDialog.show(context);
@@ -124,8 +132,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
               icon: hasDetectedIssue
                   ? Icons.warning_amber_rounded
                   : Icons.help_outline_rounded,
-              tooltip: tr('Assistente de Conexão Android: ${diagnostic.title}',
-                  'Android Connection Assistant: ${diagnostic.title}'),
+              tooltip: tr(
+                  'Assistente de Conexão Android: ${diagnostic.title}',
+                  'Android Connection Assistant: ${diagnostic.title}',
+                  'Asistente de Conexión Android: ${diagnostic.title}'),
               color: hasDetectedIssue
                   ? AppColors.warning
                   : AppColors.textSecondary,
@@ -166,8 +176,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
         _ToolbarIconButton(
           key: const ValueKey('android_refresh_devices_button'),
           icon: Icons.refresh_rounded,
-          tooltip: tr('Atualizar aparelhos Android conectados',
-              'Refresh connected Android devices'),
+          tooltip: tr(
+              'Atualizar aparelhos Android conectados',
+              'Refresh connected Android devices',
+              'Actualizar dispositivos Android conectados'),
           color: isScanning ? AppColors.secondary : AppColors.textSecondary,
           onPressed: isScanning ? null : notifier.scanDevices,
         ),
@@ -182,8 +194,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
           icon: Icons.play_arrow_rounded,
           label: '▶ ${selected.name}',
           tooltip: tr(
-              'Lançar (${state.runMode.label}) no ${selected.displayLabel}',
-              'Launch (${state.runMode.label}) on ${selected.displayLabel}'),
+            'Lançar (${state.runMode.label}) no ${selected.displayLabel}',
+            'Launch (${state.runMode.label}) on ${selected.displayLabel}',
+            'Lanzar (${state.runMode.label}) en ${selected.displayLabel}',
+          ),
           accentColor: AppColors.success,
           textColor: AppColors.success,
           backgroundColor: AppColors.success.withValues(alpha: 0.14),
@@ -203,7 +217,8 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
           const SizedBox(width: 4),
           Tooltip(
             message: state.errorMessage ??
-                tr('Erro ao executar no Android', 'Error running on Android'),
+                tr('Erro ao executar no Android', 'Error running on Android',
+                    'Error al ejecutar en Android'),
             child: InkWell(
               key: const ValueKey('android_error_badge'),
               onTap: onToggleConsole ?? notifier.dismissError,
@@ -230,8 +245,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
         _ToolbarIconButton(
           key: const ValueKey('android_screenshot_button'),
           icon: Icons.camera_alt_rounded,
-          tooltip: tr('Capturar tela do aparelho conectado',
-              'Capture connected device screen'),
+          tooltip: tr(
+              'Capturar tela do aparelho conectado',
+              'Capture connected device screen',
+              'Capturar pantalla del dispositivo conectado'),
           color: AppColors.primary,
           onPressed: () async {
             final res = await notifier.captureDeviceScreenshot(
@@ -243,8 +260,10 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
                 SnackBar(
                   content: Text(
                     res.errorMessage ??
-                        tr('Não foi possível capturar a tela.',
-                            'Could not capture the screen.'),
+                        tr(
+                            'Não foi possível capturar a tela.',
+                            'Could not capture the screen.',
+                            'No se pudo capturar la pantalla.'),
                   ),
                 ),
               );
@@ -255,7 +274,8 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
               builder: (ctx) => AlertDialog(
                 backgroundColor: AppColors.surface,
                 title: Text(
-                  tr('Captura do Aparelho', 'Device Screenshot'),
+                  tr('Captura do Aparelho', 'Device Screenshot',
+                      'Captura del Dispositivo'),
                   style: const TextStyle(
                       color: AppColors.textPrimary, fontSize: 15),
                 ),
@@ -289,7 +309,7 @@ class AndroidDebugToolbarControls extends ConsumerWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(tr('Fechar', 'Close')),
+                    child: Text(tr('Fechar', 'Close', 'Cerrar')),
                   ),
                 ],
               ),
@@ -333,13 +353,24 @@ class _ActiveSessionControls extends StatelessWidget {
     };
     final modeLabel = state.runMode.label;
     final statusLabel = switch (state.status) {
-      DeviceRunStatus.launching => tr('Lançando $modeLabel • $deviceName',
-          'Launching $modeLabel • $deviceName'),
-      DeviceRunStatus.reloading =>
-        tr('Reload... • $deviceName', 'Reloading... • $deviceName'),
+      DeviceRunStatus.launching => tr(
+          'Lançando $modeLabel • $deviceName',
+          'Launching $modeLabel • $deviceName',
+          'Lanzando $modeLabel • $deviceName',
+        ),
+      DeviceRunStatus.reloading => tr(
+          'Reload... • $deviceName',
+          'Reloading... • $deviceName',
+          'Recargando... • $deviceName',
+        ),
       _ => state.runMode == FlutterRunMode.debug
-          ? tr('Ao Vivo • $deviceName', 'Live • $deviceName')
-          : tr('$modeLabel • $deviceName', '$modeLabel • $deviceName'),
+          ? tr('Ao Vivo • $deviceName', 'Live • $deviceName',
+              'En Vivo • $deviceName')
+          : tr(
+              '$modeLabel • $deviceName',
+              '$modeLabel • $deviceName',
+              '$modeLabel • $deviceName',
+            ),
     };
     final canTriggerReload = state.supportsHotReload &&
         state.activeAppId != null &&
@@ -389,11 +420,15 @@ class _ActiveSessionControls extends StatelessWidget {
           key: const ValueKey('android_hot_reload_button'),
           icon: Icons.bolt_rounded,
           tooltip: state.supportsHotReload
-              ? tr('Hot Reload no aparelho conectado',
-                  'Hot Reload on the connected device')
+              ? tr(
+                  'Hot Reload no aparelho conectado',
+                  'Hot Reload on the connected device',
+                  'Hot Reload en el dispositivo conectado')
               : tr(
                   'Hot Reload só existe no modo Debug (atual: ${state.runMode.label})',
-                  'Hot Reload is only available in Debug mode (current: ${state.runMode.label})'),
+                  'Hot Reload is only available in Debug mode (current: ${state.runMode.label})',
+                  'Hot Reload solo está disponible en modo Debug (actual: ${state.runMode.label})',
+                ),
           color: canTriggerReload ? AppColors.warning : AppColors.textMuted,
           backgroundColor: canTriggerReload
               ? AppColors.warning.withValues(alpha: 0.12)
@@ -410,11 +445,15 @@ class _ActiveSessionControls extends StatelessWidget {
           key: const ValueKey('android_hot_restart_button'),
           icon: Icons.restart_alt_rounded,
           tooltip: state.supportsHotReload
-              ? tr('Hot Restart (reinicia estado do app)',
-                  'Hot Restart (resets app state)')
+              ? tr(
+                  'Hot Restart (reinicia estado do app)',
+                  'Hot Restart (resets app state)',
+                  'Hot Restart (reinicia el estado de la app)')
               : tr(
                   'Hot Restart só existe no modo Debug (atual: ${state.runMode.label})',
-                  'Hot Restart is only available in Debug mode (current: ${state.runMode.label})'),
+                  'Hot Restart is only available in Debug mode (current: ${state.runMode.label})',
+                  'Hot Restart solo está disponible en modo Debug (actual: ${state.runMode.label})',
+                ),
           color: canTriggerReload ? AppColors.secondary : AppColors.textMuted,
           onPressed: canTriggerReload ? notifier.hotRestart : null,
         ),
@@ -422,8 +461,10 @@ class _ActiveSessionControls extends StatelessWidget {
         _ToolbarIconButton(
           key: const ValueKey('android_screenshot_button'),
           icon: Icons.camera_alt_rounded,
-          tooltip: tr('Capturar tela do aparelho conectado',
-              'Capture connected device screen'),
+          tooltip: tr(
+              'Capturar tela do aparelho conectado',
+              'Capture connected device screen',
+              'Capturar pantalla del dispositivo conectado'),
           color: AppColors.primary,
           onPressed: () async {
             final res = await notifier.captureDeviceScreenshot(
@@ -435,8 +476,10 @@ class _ActiveSessionControls extends StatelessWidget {
                 SnackBar(
                   content: Text(
                     res.errorMessage ??
-                        tr('Não foi possível capturar a tela.',
-                            'Could not capture the screen.'),
+                        tr(
+                            'Não foi possível capturar a tela.',
+                            'Could not capture the screen.',
+                            'No se pudo capturar la pantalla.'),
                   ),
                 ),
               );
@@ -447,7 +490,8 @@ class _ActiveSessionControls extends StatelessWidget {
               builder: (ctx) => AlertDialog(
                 backgroundColor: AppColors.surface,
                 title: Text(
-                  tr('Captura do Aparelho', 'Device Screenshot'),
+                  tr('Captura do Aparelho', 'Device Screenshot',
+                      'Captura del Dispositivo'),
                   style: const TextStyle(
                       color: AppColors.textPrimary, fontSize: 15),
                 ),
@@ -481,7 +525,7 @@ class _ActiveSessionControls extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(tr('Fechar', 'Close')),
+                    child: Text(tr('Fechar', 'Close', 'Cerrar')),
                   ),
                 ],
               ),
@@ -507,8 +551,10 @@ class _ActiveSessionControls extends StatelessWidget {
         _ToolbarIconButton(
           key: const ValueKey('android_stop_button'),
           icon: Icons.stop_rounded,
-          tooltip: tr('Encerrar sessão no aparelho Android',
-              'End session on the Android device'),
+          tooltip: tr(
+              'Encerrar sessão no aparelho Android',
+              'End session on the Android device',
+              'Finalizar sesión en el dispositivo Android'),
           color: AppColors.danger,
           backgroundColor: AppColors.danger.withValues(alpha: 0.14),
           borderColor: AppColors.danger.withValues(alpha: 0.5),
@@ -532,6 +578,7 @@ class _RunModeSelector extends StatelessWidget {
       message: tr(
         'Modo de execução: ${mode.label}. ${mode.description}',
         'Run mode: ${mode.label}. ${mode.description}',
+        'Modo de ejecución: ${mode.label}. ${mode.description}',
       ),
       child: PopupMenuButton<FlutterRunMode>(
         key: const ValueKey('android_run_mode_selector'),
@@ -650,10 +697,12 @@ class _LogcatToggleButton extends StatelessWidget {
           ? tr(
               'Parar captura de logcat (${state.logcatPackageId ?? ''})',
               'Stop logcat capture (${state.logcatPackageId ?? ''})',
+              'Detener captura de logcat (${state.logcatPackageId ?? ''})',
             )
           : tr(
               'Capturar logcat do app (crashes da versão instalada, sem reinstalar)',
               'Capture app logcat (crashes from the installed build, no reinstall)',
+              'Capturar logcat de la app (fallos de la versión instalada, sin reinstalar)',
             ),
       color: active ? AppColors.warning : AppColors.textSecondary,
       backgroundColor:
@@ -684,8 +733,10 @@ class _DeviceSelectorMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tr('Selecionar aparelho Android (${selected.displayLabel})',
-          'Select Android device (${selected.displayLabel})'),
+      message: tr(
+          'Selecionar aparelho Android (${selected.displayLabel})',
+          'Select Android device (${selected.displayLabel})',
+          'Seleccionar dispositivo Android (${selected.displayLabel})'),
       child: PopupMenuButton<ConnectedAndroidDevice>(
         key: const ValueKey('android_device_selector'),
         color: AppColors.surfaceCard,
@@ -721,8 +772,10 @@ class _DeviceSelectorMenu extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          tr('${device.id} • ${device.isEmulator ? "Emulador" : "USB Físico"} • ${device.sdk}',
-                              '${device.id} • ${device.isEmulator ? "Emulator" : "Physical USB"} • ${device.sdk}'),
+                          tr(
+                              '${device.id} • ${device.isEmulator ? "Emulador" : "USB Físico"} • ${device.sdk}',
+                              '${device.id} • ${device.isEmulator ? "Emulator" : "Physical USB"} • ${device.sdk}',
+                              '${device.id} • ${device.isEmulator ? "Emulador" : "USB Físico"} • ${device.sdk}'),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10,
@@ -803,10 +856,14 @@ class _ConsoleToggleButton extends StatelessWidget {
             ? AppColors.secondary
             : AppColors.textSecondary;
     final tooltip = isConsoleOpen
-        ? tr('Ocultar terminal persistente (sessões continuam ativas)',
-            'Hide persistent terminal (sessions stay active)')
-        : tr('Abrir terminal persistente / console Android',
-            'Open persistent terminal / Android console');
+        ? tr(
+            'Ocultar terminal persistente (sessões continuam ativas)',
+            'Hide persistent terminal (sessions stay active)',
+            'Ocultar terminal persistente (las sesiones siguen activas)')
+        : tr(
+            'Abrir terminal persistente / console Android',
+            'Open persistent terminal / Android console',
+            'Abrir terminal persistente / consola Android');
 
     if (shellCount > 0) {
       return _ToolbarActionPill(
@@ -1307,8 +1364,10 @@ class _AndroidDebugConsolePanelState
                   isDense: true,
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                  hintText: tr('Filtrar linhas do log... (Esc fecha)',
-                      'Filter log lines... (Esc closes)'),
+                  hintText: tr(
+                      'Filtrar linhas do log... (Esc fecha)',
+                      'Filter log lines... (Esc closes)',
+                      'Filtrar líneas del registro... (Esc cierra)'),
                   hintStyle: const TextStyle(
                       color: AppColors.textMuted, fontSize: 10.5),
                 ),
@@ -1320,7 +1379,7 @@ class _AndroidDebugConsolePanelState
                   _searchController.clear();
                   setState(() => _searchQuery = '');
                 },
-                child: Text(tr('Limpar', 'Clear'),
+                child: Text(tr('Limpar', 'Clear', 'Limpiar'),
                     style: const TextStyle(fontSize: 10.5)),
               ),
             IconButton(
@@ -1334,7 +1393,7 @@ class _AndroidDebugConsolePanelState
               },
               icon: const Icon(Icons.close_rounded, size: 13),
               color: AppColors.textSecondary,
-              tooltip: tr('Fechar busca', 'Close search'),
+              tooltip: tr('Fechar busca', 'Close search', 'Cerrar búsqueda'),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
             ),
@@ -1355,8 +1414,10 @@ class _AndroidDebugConsolePanelState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(tr('Aplicar correção?', 'Apply fix?'),
-            style: const TextStyle(fontSize: 15)),
+        title: Text(
+          tr('Aplicar correção?', 'Apply fix?', '¿Aplicar solución?'),
+          style: const TextStyle(fontSize: 15),
+        ),
         content: SizedBox(
           width: 520,
           child: Column(
@@ -1365,12 +1426,16 @@ class _AndroidDebugConsolePanelState
             children: [
               Text(
                 tr(
-                    'O FLRD vai adicionar estas linhas em '
-                        'android/app/proguard-rules.pro (cria o arquivo se não '
-                        'existir, sem duplicar o que já estiver lá):',
-                    'FLRD will add these lines to '
-                        'android/app/proguard-rules.pro (creating the file if '
-                        'needed, without duplicating existing rules):'),
+                  'O FLRD vai adicionar estas linhas em '
+                      'android/app/proguard-rules.pro (cria o arquivo se não '
+                      'existir, sem duplicar o que já estiver lá):',
+                  'FLRD will add these lines to '
+                      'android/app/proguard-rules.pro (creating the file if '
+                      'needed, without duplicating existing rules):',
+                  'FLRD agregará estas líneas en '
+                      'android/app/proguard-rules.pro (crea el archivo si no '
+                      'existe, sin duplicar reglas existentes):',
+                ),
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 8),
@@ -1391,12 +1456,14 @@ class _AndroidDebugConsolePanelState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(tr('Cancelar', 'Cancel')),
+            child: Text(tr('Cancelar', 'Cancel', 'Cancelar')),
           ),
           FilledButton(
             key: const ValueKey('confirm_apply_keep_rules_button'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(tr('Aplicar correção', 'Apply fix')),
+            child: Text(
+              tr('Aplicar correção', 'Apply fix', 'Aplicar solución'),
+            ),
           ),
         ],
       ),
@@ -1418,16 +1485,25 @@ class _AndroidDebugConsolePanelState
                 'Correção aplicada em android/app/proguard-rules.pro. '
                     'Gere um novo release e teste abrindo o app.',
                 'Fix applied to android/app/proguard-rules.pro. '
-                    'Build a new release and test by opening the app.')
-            : tr('As keep rules já estavam no proguard-rules.pro.',
-                'The keep rules were already in proguard-rules.pro.'),
+                    'Build a new release and test by opening the app.',
+                'Solución aplicada en android/app/proguard-rules.pro. '
+                    'Genera un nuevo release y prueba abriendo la app.',
+              )
+            : tr(
+                'As keep rules já estavam no proguard-rules.pro.',
+                'The keep rules were already in proguard-rules.pro.',
+                'Las keep rules ya estaban en proguard-rules.pro.',
+              ),
       );
     } catch (e) {
       if (!context.mounted) return;
       AppToast.error(
         context,
-        tr('Não consegui escrever o proguard-rules.pro: $e',
-            'Could not write proguard-rules.pro: $e'),
+        tr(
+          'Não consegui escrever o proguard-rules.pro: $e',
+          'Could not write proguard-rules.pro: $e',
+          'No se pudo escribir proguard-rules.pro: $e',
+        ),
       );
     }
   }
@@ -1469,14 +1545,19 @@ class _AndroidDebugConsolePanelState
               Expanded(
                 child: Text(
                   tr(
-                      'Risco de crash em release: este projeto usa '
-                          'google_mobile_ads com minify ligado, mas faltam as '
-                          'keep rules do WorkManager. Sem elas, o app pode '
-                          'fechar ao abrir na Play Store (em debug funciona).',
-                      'Release crash risk: this project uses '
-                          'google_mobile_ads with minify on, but the WorkManager '
-                          'keep rules are missing. Without them, the app may '
-                          'close on launch from the Play Store (debug works).'),
+                    'Risco de crash em release: este projeto usa '
+                        'google_mobile_ads com minify ligado, mas faltam as '
+                        'keep rules do WorkManager. Sem elas, o app pode '
+                        'fechar ao abrir na Play Store (em debug funciona).',
+                    'Release crash risk: this project uses '
+                        'google_mobile_ads with minify on, but the WorkManager '
+                        'keep rules are missing. Without them, the app may '
+                        'close on launch from the Play Store (debug works).',
+                    'Riesgo de fallo en release: este proyecto usa '
+                        'google_mobile_ads con minify activo, pero faltan las '
+                        'keep rules de WorkManager. Sin ellas, la app puede '
+                        'cerrarse al abrir desde Play Store (en debug funciona).',
+                  ),
                   style: const TextStyle(fontSize: 11, height: 1.35),
                 ),
               ),
@@ -1485,7 +1566,9 @@ class _AndroidDebugConsolePanelState
                 key: const ValueKey('native_crash_risk_apply_button'),
                 onPressed: () =>
                     _confirmAndApplyKeepRules(context, risk.missingRules),
-                child: Text(tr('Aplicar correção', 'Apply fix')),
+                child: Text(
+                  tr('Aplicar correção', 'Apply fix', 'Aplicar solución'),
+                ),
               ),
             ],
           ),
@@ -1508,7 +1591,7 @@ class _AndroidDebugConsolePanelState
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(tr('Explicar erro', 'Explain error'),
+        title: Text(tr('Explicar erro', 'Explain error', 'Explicar error'),
             style: const TextStyle(fontSize: 15)),
         content: SizedBox(
           width: 560,
@@ -1518,7 +1601,9 @@ class _AndroidDebugConsolePanelState
                       'Nenhum padrão de erro conhecido nas últimas linhas do log. '
                           'Se houve falha, copie a saída e cole aqui no chat que eu analiso.',
                       'No known error pattern in the last log lines. '
-                          'If something failed, copy the output and paste it here in the chat and I will analyze it.'),
+                          'If something failed, copy the output and paste it here in the chat and I will analyze it.',
+                      'No hay ningún patrón de error conocido en las últimas líneas del registro. '
+                          'Si ocurrió un fallo, copia la salida y pégala aquí en el chat para analizarla.'),
                   style: const TextStyle(fontSize: 12),
                 )
               : ErrorExplainerCard(
@@ -1532,7 +1617,7 @@ class _AndroidDebugConsolePanelState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(tr('Fechar', 'Close')),
+            child: Text(tr('Fechar', 'Close', 'Cerrar')),
           ),
         ],
       ),
@@ -1571,13 +1656,18 @@ class _AndroidDebugConsolePanelState
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
     AppToast.success(
-        context,
-        tr('Saída do terminal "${activeTab.title}" copiada.',
-            'Terminal "${activeTab.title}" output copied.'));
+      context,
+      tr(
+        'Saída do terminal "${activeTab.title}" copiada.',
+        'Terminal "${activeTab.title}" output copied.',
+        'Salida de la terminal "${activeTab.title}" copiada.',
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final debugState = ref.watch(androidDebugProvider);
     final debugNotifier = ref.read(androidDebugProvider.notifier);
     final workspace = ref.watch(terminalProvider);
@@ -1698,7 +1788,9 @@ class _AndroidDebugConsolePanelState
                       showDialog<void>(
                         context: context,
                         builder: (dialogContext) => AlertDialog(
-                          title: Text(tr('Explicar erro', 'Explain error'),
+                          title: Text(
+                              tr('Explicar erro', 'Explain error',
+                                  'Explicar error'),
                               style: const TextStyle(fontSize: 15)),
                           content: SizedBox(
                             width: 560,
@@ -1714,7 +1806,7 @@ class _AndroidDebugConsolePanelState
                             TextButton(
                               onPressed: () =>
                                   Navigator.of(dialogContext).pop(),
-                              child: Text(tr('Fechar', 'Close')),
+                              child: Text(tr('Fechar', 'Close', 'Cerrar')),
                             ),
                           ],
                         ),
@@ -1815,9 +1907,11 @@ class _AndroidDebugConsolePanelState
                       icon: const Icon(Icons.arrow_downward_rounded, size: 13),
                       label: Text(
                         _unseenLines > 0
-                            ? tr('$_unseenLines nova(s) linha(s)',
-                                '$_unseenLines new line(s)')
-                            : tr('Ir pro fim', 'Go to end'),
+                            ? tr(
+                                '$_unseenLines nova(s) linha(s)',
+                                '$_unseenLines new line(s)',
+                                '$_unseenLines línea(s) nueva(s)')
+                            : tr('Ir pro fim', 'Go to end', 'Ir al final'),
                         style: const TextStyle(fontSize: 10.5),
                       ),
                       style: FilledButton.styleFrom(
@@ -2037,8 +2131,10 @@ class _AndroidDebugConsolePanelState
                     const SizedBox(width: 4),
                   ],
                   Tooltip(
-                    message: tr('Criar novo terminal interativo',
-                        'Create new interactive terminal'),
+                    message: tr(
+                        'Criar novo terminal interativo',
+                        'Create new interactive terminal',
+                        'Crear nueva terminal interactiva'),
                     child: InkWell(
                       key: const ValueKey('terminal_add_tab_button'),
                       onTap: () => terminalNotifier.createShellTerminal(
@@ -2065,7 +2161,8 @@ class _AndroidDebugConsolePanelState
                             ),
                             const SizedBox(width: 2),
                             Text(
-                              tr('Novo Terminal', 'New Terminal'),
+                              tr('Novo Terminal', 'New Terminal',
+                                  'Nueva Terminal'),
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 10,
@@ -2083,7 +2180,8 @@ class _AndroidDebugConsolePanelState
                       key: const ValueKey('terminal_shell_menu_button'),
                       tooltip: tr(
                           'Escolher tipo de terminal (PowerShell / CMD)',
-                          'Choose terminal type (PowerShell / CMD)'),
+                          'Choose terminal type (PowerShell / CMD)',
+                          'Elegir tipo de terminal (PowerShell / CMD)'),
                       padding: EdgeInsets.zero,
                       color: AppColors.surfaceCard,
                       onSelected: (profile) =>
@@ -2105,8 +2203,10 @@ class _AndroidDebugConsolePanelState
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  tr('Novo ${profile.label}',
-                                      'New ${profile.label}'),
+                                  tr(
+                                      'Novo ${profile.label}',
+                                      'New ${profile.label}',
+                                      'Nuevo ${profile.label}'),
                                   style: const TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 11.5,
@@ -2193,8 +2293,10 @@ class _AndroidDebugConsolePanelState
                   terminalNotifier.restartShellTerminal(activeTab.id),
               icon: const Icon(Icons.restart_alt_rounded, size: 15),
               color: AppColors.textSecondary,
-              tooltip: tr('Reiniciar sessão deste terminal',
-                  'Restart this terminal session'),
+              tooltip: tr(
+                  'Reiniciar sessão deste terminal',
+                  'Restart this terminal session',
+                  'Reiniciar sesión de esta terminal'),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
             ),
@@ -2212,7 +2314,8 @@ class _AndroidDebugConsolePanelState
             },
             icon: const Icon(Icons.search_rounded, size: 14),
             color: _showSearch ? AppColors.primary : AppColors.textSecondary,
-            tooltip: tr('Buscar no log (Ctrl+F)', 'Search the log (Ctrl+F)'),
+            tooltip: tr('Buscar no log (Ctrl+F)', 'Search the log (Ctrl+F)',
+                'Buscar en el registro (Ctrl+F)'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2221,8 +2324,10 @@ class _AndroidDebugConsolePanelState
             onPressed: () => _runInInteractiveShell('flutter analyze'),
             icon: const Icon(Icons.pest_control_rounded, size: 14),
             color: AppColors.warning,
-            tooltip: tr('Caçar warnings (roda flutter analyze)',
-                'Hunt warnings (runs flutter analyze)'),
+            tooltip: tr(
+                'Caçar warnings (roda flutter analyze)',
+                'Hunt warnings (runs flutter analyze)',
+                'Buscar advertencias (ejecuta flutter analyze)'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2231,8 +2336,10 @@ class _AndroidDebugConsolePanelState
             onPressed: () => _showExplainDialog(context, activeTab, debugState),
             icon: const Icon(Icons.lightbulb_outline_rounded, size: 14),
             color: AppColors.secondary,
-            tooltip: tr('Explicar erro do log atual',
-                'Explain error in the current log'),
+            tooltip: tr(
+                'Explicar erro do log atual',
+                'Explain error in the current log',
+                'Explicar error del registro actual'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2241,8 +2348,10 @@ class _AndroidDebugConsolePanelState
             onPressed: () => _copyActiveOutput(context, activeTab, debugState),
             icon: const Icon(Icons.content_copy_rounded, size: 13.5),
             color: AppColors.textSecondary,
-            tooltip: tr('Copiar saída do terminal atual',
-                'Copy current terminal output'),
+            tooltip: tr(
+                'Copiar saída do terminal atual',
+                'Copy current terminal output',
+                'Copiar salida de la terminal actual'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2257,8 +2366,10 @@ class _AndroidDebugConsolePanelState
             },
             icon: const Icon(Icons.delete_sweep_rounded, size: 15),
             color: AppColors.textSecondary,
-            tooltip:
-                tr('Limpar saída deste terminal', 'Clear this terminal output'),
+            tooltip: tr(
+                'Limpar saída deste terminal',
+                'Clear this terminal output',
+                'Limpiar salida de esta terminal'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2273,10 +2384,14 @@ class _AndroidDebugConsolePanelState
             ),
             color: isExpanded ? AppColors.primary : AppColors.textSecondary,
             tooltip: isExpanded
-                ? tr('Restaurar altura do terminal (ou duplo clique na borda)',
-                    'Restore terminal height (or double-click the edge)')
-                : tr('Expandir terminal (ou duplo clique na borda)',
-                    'Expand terminal (or double-click the edge)'),
+                ? tr(
+                    'Restaurar altura do terminal (ou duplo clique na borda)',
+                    'Restore terminal height (or double-click the edge)',
+                    'Restaurar altura de la terminal (o doble clic en el borde)')
+                : tr(
+                    'Expandir terminal (ou duplo clique na borda)',
+                    'Expand terminal (or double-click the edge)',
+                    'Expandir terminal (o doble clic en el borde)'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2285,8 +2400,10 @@ class _AndroidDebugConsolePanelState
             onPressed: widget.onClose,
             icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 17),
             color: AppColors.textSecondary,
-            tooltip: tr('Minimizar painel (terminais continuam ativos)',
-                'Minimize panel (terminals stay active)'),
+            tooltip: tr(
+                'Minimizar painel (terminais continuam ativos)',
+                'Minimize panel (terminals stay active)',
+                'Minimizar panel (las terminales siguen activas)'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           ),
@@ -2300,31 +2417,44 @@ class _AndroidDebugConsolePanelState
     List<String> fallbackLogLines,
   ) {
     final buffer = StringBuffer();
-    buffer.writeln(tr('=== Relatório de Diagnóstico Android do FLRD ===',
-        '=== FLRD Android Diagnostic Report ==='));
-    buffer.writeln(
-        tr('Título: ${diagnostic.title}', 'Title: ${diagnostic.title}'));
-    buffer.writeln(tr('Tipo: ${diagnostic.issueType.name}',
-        'Type: ${diagnostic.issueType.name}'));
     buffer.writeln(tr(
+        '=== Relatório de Diagnóstico Android do FLRD ===',
+        '=== FLRD Android Diagnostic Report ===',
+        '=== Informe de Diagnóstico Android de FLRD ==='));
+    buffer.writeln(tr('Título: ${diagnostic.title}',
+        'Title: ${diagnostic.title}', 'Título: ${diagnostic.title}'));
+    buffer.writeln(tr(
+        'Tipo: ${diagnostic.issueType.name}',
+        'Type: ${diagnostic.issueType.name}',
+        'Tipo: ${diagnostic.issueType.name}'));
+    buffer.writeln(
+      tr(
         'Runtime crash: ${diagnostic.isRuntimeCrash ? "sim" : "não"}',
-        'Runtime crash: ${diagnostic.isRuntimeCrash ? "yes" : "no"}'));
+        'Runtime crash: ${diagnostic.isRuntimeCrash ? "yes" : "no"}',
+        'Fallo en ejecución: ${diagnostic.isRuntimeCrash ? "sí" : "no"}',
+      ),
+    );
     if (diagnostic.affectedLocation != null &&
         diagnostic.affectedLocation!.trim().isNotEmpty) {
-      buffer.writeln(tr('Local afetado: ${diagnostic.affectedLocation}',
-          'Affected location: ${diagnostic.affectedLocation}'));
+      buffer.writeln(tr(
+          'Local afetado: ${diagnostic.affectedLocation}',
+          'Affected location: ${diagnostic.affectedLocation}',
+          'Ubicación afectada: ${diagnostic.affectedLocation}'));
     }
     if (diagnostic.crashSummary != null &&
         diagnostic.crashSummary!.trim().isNotEmpty) {
-      buffer.writeln(tr('Resumo do erro: ${diagnostic.crashSummary}',
-          'Error summary: ${diagnostic.crashSummary}'));
+      buffer.writeln(tr(
+          'Resumo do erro: ${diagnostic.crashSummary}',
+          'Error summary: ${diagnostic.crashSummary}',
+          'Resumen del error: ${diagnostic.crashSummary}'));
     }
     buffer.writeln();
-    buffer.writeln(tr('Explicação:', 'Explanation:'));
+    buffer.writeln(tr('Explicação:', 'Explanation:', 'Explicación:'));
     buffer.writeln(diagnostic.explanation);
     if (diagnostic.steps.isNotEmpty) {
       buffer.writeln();
-      buffer.writeln(tr('Passos recomendados:', 'Recommended steps:'));
+      buffer.writeln(tr(
+          'Passos recomendados:', 'Recommended steps:', 'Pasos recomendados:'));
       for (final step in diagnostic.steps) {
         buffer.writeln('- $step');
       }
@@ -2334,7 +2464,8 @@ class _AndroidDebugConsolePanelState
         : fallbackLogLines;
     if (logLines.isNotEmpty) {
       buffer.writeln();
-      buffer.writeln(tr('Logs relevantes:', 'Relevant logs:'));
+      buffer.writeln(
+          tr('Logs relevantes:', 'Relevant logs:', 'Registros relevantes:'));
       for (final line in logLines) {
         buffer.writeln(line);
       }
@@ -2342,13 +2473,14 @@ class _AndroidDebugConsolePanelState
     if (diagnostic.aiFixSuggestion != null &&
         diagnostic.aiFixSuggestion!.trim().isNotEmpty) {
       buffer.writeln();
-      buffer.writeln(tr('Solução sugerida pela IA:', 'AI-suggested solution:'));
+      buffer.writeln(tr('Solução sugerida pela IA:', 'AI-suggested solution:',
+          'Solución sugerida por la IA:'));
       buffer.writeln(diagnostic.aiFixSuggestion);
     }
     if (diagnostic.suggestedPatches.isNotEmpty) {
       buffer.writeln();
-      buffer.writeln(
-          tr('Correções sugeridas nos arquivos:', 'Suggested file fixes:'));
+      buffer.writeln(tr('Correções sugeridas nos arquivos:',
+          'Suggested file fixes:', 'Correcciones sugeridas en los archivos:'));
       for (final patch in diagnostic.suggestedPatches) {
         buffer.writeln('- ${patch.relativePath}: ${patch.description}');
       }
@@ -2442,7 +2574,8 @@ class _AndroidDebugConsolePanelState
                         ),
                       ),
                       child: Text(
-                        tr('Crash em Runtime', 'Runtime Crash'),
+                        tr('Crash em Runtime', 'Runtime Crash',
+                            'Fallo en Tiempo de Ejecución'),
                         style: const TextStyle(
                           color: AppColors.danger,
                           fontSize: 9.5,
@@ -2524,8 +2657,10 @@ class _AndroidDebugConsolePanelState
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          tr('Onde: ${diagnostic.affectedLocation!}',
-                              'Where: ${diagnostic.affectedLocation!}'),
+                          tr(
+                              'Onde: ${diagnostic.affectedLocation!}',
+                              'Where: ${diagnostic.affectedLocation!}',
+                              'Dónde: ${diagnostic.affectedLocation!}'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -2658,10 +2793,12 @@ class _AndroidDebugConsolePanelState
                       ),
                       label: Text(
                         isApplyingBuildFix
-                            ? tr('Aplicando Correções...', 'Applying Fixes...')
+                            ? tr('Aplicando Correções...', 'Applying Fixes...',
+                                'Aplicando Correcciones...')
                             : tr(
                                 'Ver & Aplicar Correções (${diagnostic.suggestedPatches.length})',
-                                'View & Apply Fixes (${diagnostic.suggestedPatches.length})'),
+                                'View & Apply Fixes (${diagnostic.suggestedPatches.length})',
+                                'Ver y Aplicar Correcciones (${diagnostic.suggestedPatches.length})'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -2690,20 +2827,25 @@ class _AndroidDebugConsolePanelState
                               if (ok) {
                                 AppToast.success(
                                   context,
-                                  tr('Backup restaurado! Arquivos originais recuperados.',
-                                      'Backup restored! Original files recovered.'),
+                                  tr(
+                                      'Backup restaurado! Arquivos originais recuperados.',
+                                      'Backup restored! Original files recovered.',
+                                      '¡Respaldo restaurado! Archivos originales recuperados.'),
                                 );
                               } else {
                                 AppToast.error(
                                   context,
-                                  tr('Não foi possível restaurar o backup anterior.',
-                                      'Could not restore the previous backup.'),
+                                  tr(
+                                      'Não foi possível restaurar o backup anterior.',
+                                      'Could not restore the previous backup.',
+                                      'No se pudo restaurar el respaldo anterior.'),
                                 );
                               }
                             },
                       icon: const Icon(Icons.undo_rounded, size: 13),
                       label: Text(
-                        tr('Reverter Backup', 'Revert Backup'),
+                        tr('Reverter Backup', 'Revert Backup',
+                            'Revertir Respaldo'),
                         style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
@@ -2733,14 +2875,18 @@ class _AndroidDebugConsolePanelState
                               if (ok) {
                                 AppToast.success(
                                   context,
-                                  tr('JDK ${diagnostic.compatibleJdk!.version} configurado no Flutter! Relançando app...',
-                                      'JDK ${diagnostic.compatibleJdk!.version} configured in Flutter! Relaunching app...'),
+                                  tr(
+                                      'JDK ${diagnostic.compatibleJdk!.version} configurado no Flutter! Relançando app...',
+                                      'JDK ${diagnostic.compatibleJdk!.version} configured in Flutter! Relaunching app...',
+                                      '¡JDK ${diagnostic.compatibleJdk!.version} configurado en Flutter! Relanzando la app...'),
                                 );
                               } else {
                                 AppToast.error(
                                   context,
-                                  tr('Não foi possível aplicar --jdk-dir automaticamente.',
-                                      'Could not apply --jdk-dir automatically.'),
+                                  tr(
+                                      'Não foi possível aplicar --jdk-dir automaticamente.',
+                                      'Could not apply --jdk-dir automatically.',
+                                      'No se pudo aplicar --jdk-dir automáticamente.'),
                                 );
                               }
                             },
@@ -2754,10 +2900,12 @@ class _AndroidDebugConsolePanelState
                         isApplyingBuildFix
                             ? tr(
                                 'Configurando JDK ${diagnostic.compatibleJdk!.majorVersion}...',
-                                'Configuring JDK ${diagnostic.compatibleJdk!.majorVersion}...')
+                                'Configuring JDK ${diagnostic.compatibleJdk!.majorVersion}...',
+                                'Configurando JDK ${diagnostic.compatibleJdk!.majorVersion}...')
                             : tr(
                                 'Aplicar JDK ${diagnostic.compatibleJdk!.majorVersion} no Flutter e Rodar',
-                                'Apply JDK ${diagnostic.compatibleJdk!.majorVersion} in Flutter and Run'),
+                                'Apply JDK ${diagnostic.compatibleJdk!.majorVersion} in Flutter and Run',
+                                'Aplicar JDK ${diagnostic.compatibleJdk!.majorVersion} en Flutter y Ejecutar'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -2796,22 +2944,27 @@ class _AndroidDebugConsolePanelState
                                   diagnostic.canFixCmakeHostToolchain
                                       ? tr(
                                           'CMake ajustado para MSVC/glslc e cache .cxx limpo! Relançando app...',
-                                          'CMake adjusted for MSVC/glslc and .cxx cache cleared! Relaunching app...')
+                                          'CMake adjusted for MSVC/glslc and .cxx cache cleared! Relaunching app...',
+                                          '¡CMake ajustado para MSVC/glslc y caché .cxx limpiada! Relanzando la app...')
                                       : (diagnostic.issueType ==
                                               AndroidBuildIssueType
                                                   .cmakeMsvcEnvironmentMissing
                                           ? tr(
                                               'Gradle Daemon reiniciado com Windows SDK e cache .cxx limpo! Relançando...',
-                                              'Gradle Daemon restarted with Windows SDK and .cxx cache cleared! Relaunching...')
+                                              'Gradle Daemon restarted with Windows SDK and .cxx cache cleared! Relaunching...',
+                                              '¡Gradle Daemon reiniciado con Windows SDK y caché .cxx limpiada! Relanzando...')
                                           : tr(
                                               'Cache .cxx limpo! Relançando com Ninja e ambiente atualizados...',
-                                              '.cxx cache cleared! Relaunching with updated Ninja and environment...')),
+                                              '.cxx cache cleared! Relaunching with updated Ninja and environment...',
+                                              '¡Caché .cxx limpiada! Relanzando con Ninja y entorno actualizados...')),
                                 );
                               } else {
                                 AppToast.error(
                                   context,
-                                  tr('Não foi possível aplicar o ajuste CMake/.cxx automaticamente.',
-                                      'Could not apply the CMake/.cxx adjustment automatically.'),
+                                  tr(
+                                      'Não foi possível aplicar o ajuste CMake/.cxx automaticamente.',
+                                      'Could not apply the CMake/.cxx adjustment automatically.',
+                                      'No se pudo aplicar el ajuste de CMake/.cxx automáticamente.'),
                                 );
                               }
                             },
@@ -2823,20 +2976,27 @@ class _AndroidDebugConsolePanelState
                       ),
                       label: Text(
                         isApplyingBuildFix
-                            ? tr('Aplicando ajuste CMake...',
-                                'Applying CMake adjustment...')
+                            ? tr(
+                                'Aplicando ajuste CMake...',
+                                'Applying CMake adjustment...',
+                                'Aplicando ajuste de CMake...')
                             : (diagnostic.canFixCmakeHostToolchain
                                 ? tr(
                                     'Aplicar Fix Host MSVC/Vulkan no CMake e Rodar',
-                                    'Apply MSVC/Vulkan Host Fix in CMake and Run')
+                                    'Apply MSVC/Vulkan Host Fix in CMake and Run',
+                                    'Aplicar corrección Host MSVC/Vulkan en CMake y Ejecutar',
+                                  )
                                 : (diagnostic.issueType ==
                                         AndroidBuildIssueType
                                             .cmakeMsvcEnvironmentMissing
                                     ? tr(
                                         'Reiniciar Gradle Daemon, Limpar .cxx e Rodar',
-                                        'Restart Gradle Daemon, Clear .cxx and Run')
-                                    : tr('Limpar Cache .cxx e Rodar com Ninja',
-                                        'Clear .cxx Cache and Run with Ninja'))),
+                                        'Restart Gradle Daemon, Clear .cxx and Run',
+                                        'Reiniciar Gradle Daemon, Limpiar .cxx y Ejecutar')
+                                    : tr(
+                                        'Limpar Cache .cxx e Rodar com Ninja',
+                                        'Clear .cxx Cache and Run with Ninja',
+                                        'Limpiar Caché .cxx y Ejecutar con Ninja'))),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -2861,7 +3021,8 @@ class _AndroidDebugConsolePanelState
                       ),
                       icon: const Icon(Icons.terminal_rounded, size: 13),
                       label: Text(
-                        tr('Executar no Terminal', 'Run in Terminal'),
+                        tr('Executar no Terminal', 'Run in Terminal',
+                            'Ejecutar en la Terminal'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -2891,13 +3052,15 @@ class _AndroidDebugConsolePanelState
                         if (!context.mounted) return;
                         AppToast.success(
                           context,
-                          tr('Comando copiado: ${diagnostic.suggestedTerminalCommand}',
-                              'Command copied: ${diagnostic.suggestedTerminalCommand}'),
+                          tr(
+                              'Comando copiado: ${diagnostic.suggestedTerminalCommand}',
+                              'Command copied: ${diagnostic.suggestedTerminalCommand}',
+                              'Comando copiado: ${diagnostic.suggestedTerminalCommand}'),
                         );
                       },
                       icon: const Icon(Icons.copy_rounded, size: 12),
                       label: Text(
-                        tr('Copiar Comando', 'Copy Command'),
+                        tr('Copiar Comando', 'Copy Command', 'Copiar Comando'),
                         style: const TextStyle(fontSize: 10.5),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -2924,14 +3087,18 @@ class _AndroidDebugConsolePanelState
                               if (ok) {
                                 AppToast.success(
                                   context,
-                                  tr('Dispositivo re-detectado! Relançando app...',
-                                      'Device re-detected! Relaunching app...'),
+                                  tr(
+                                      'Dispositivo re-detectado! Relançando app...',
+                                      'Device re-detected! Relaunching app...',
+                                      '¡Dispositivo detectado de nuevo! Relanzando la app...'),
                                 );
                               } else {
                                 AppToast.error(
                                   context,
-                                  tr('Nenhum dispositivo Android detectado no ADB.',
-                                      'No Android device detected in ADB.'),
+                                  tr(
+                                      'Nenhum dispositivo Android detectado no ADB.',
+                                      'No Android device detected in ADB.',
+                                      'No se detectó ningún dispositivo Android en ADB.'),
                                 );
                               }
                             },
@@ -2943,8 +3110,10 @@ class _AndroidDebugConsolePanelState
                       ),
                       label: Text(
                         isScanningOrLaunching
-                            ? tr('Escaneando ADB...', 'Scanning ADB...')
-                            : tr('Re-detectar & Rodar', 'Re-detect & Run'),
+                            ? tr('Escaneando ADB...', 'Scanning ADB...',
+                                'Escaneando ADB...')
+                            : tr('Re-detectar & Rodar', 'Re-detect & Run',
+                                'Redetectar y Ejecutar'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -2975,8 +3144,10 @@ class _AndroidDebugConsolePanelState
                                 suggestion.trim().isNotEmpty) {
                               AppToast.success(
                                 context,
-                                tr('Diagnóstico e sugestão de correção gerados!',
-                                    'Diagnosis and fix suggestion generated!'),
+                                tr(
+                                    'Diagnóstico e sugestão de correção gerados!',
+                                    'Diagnosis and fix suggestion generated!',
+                                    '¡Diagnóstico y sugerencia de corrección generados!'),
                               );
                             }
                           },
@@ -2988,9 +3159,12 @@ class _AndroidDebugConsolePanelState
                     ),
                     label: Text(
                       diagnostic.isGeneratingAiFix
-                          ? tr('Analisando com IA...', 'Analyzing with AI...')
-                          : tr('Gerar Solução com IA',
-                              'Generate Solution with AI'),
+                          ? tr('Analisando com IA...', 'Analyzing with AI...',
+                              'Analizando con IA...')
+                          : tr(
+                              'Gerar Solução com IA',
+                              'Generate Solution with AI',
+                              'Generar Solución con IA'),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -3016,13 +3190,16 @@ class _AndroidDebugConsolePanelState
                       if (!context.mounted) return;
                       AppToast.success(
                         context,
-                        tr('Relatório completo copiado para colar na IA.',
-                            'Full report copied to paste into the AI.'),
+                        tr(
+                            'Relatório completo copiado para colar na IA.',
+                            'Full report copied to paste into the AI.',
+                            'Informe completo copiado para pegarlo en la IA.'),
                       );
                     },
                     icon: const Icon(Icons.assignment_rounded, size: 12),
                     label: Text(
-                      tr('Copiar Relatório p/ IA', 'Copy Report for AI'),
+                      tr('Copiar Relatório p/ IA', 'Copy Report for AI',
+                          'Copiar Informe para IA'),
                       style: const TextStyle(fontSize: 10.5),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -3051,7 +3228,8 @@ class _AndroidDebugConsolePanelState
                       },
                       icon: const Icon(Icons.open_in_new_rounded, size: 12),
                       label: Text(
-                        tr('Baixar / Guia', 'Download / Guide'),
+                        tr('Baixar / Guia', 'Download / Guide',
+                            'Descargar / Guía'),
                         style: const TextStyle(fontSize: 10.5),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -3071,8 +3249,10 @@ class _AndroidDebugConsolePanelState
                   diagnostic.aiFixError!.trim().isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
-                  tr('Falha na análise com IA: ${diagnostic.aiFixError!}',
-                      'AI analysis failed: ${diagnostic.aiFixError!}'),
+                  tr(
+                      'Falha na análise com IA: ${diagnostic.aiFixError!}',
+                      'AI analysis failed: ${diagnostic.aiFixError!}',
+                      'Error en el análisis con IA: ${diagnostic.aiFixError!}'),
                   style: const TextStyle(
                     color: AppColors.danger,
                     fontSize: 10.5,
@@ -3106,8 +3286,10 @@ class _AndroidDebugConsolePanelState
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
-                              tr('Análise & Solução Sugerida (IA)',
-                                  'AI Analysis & Suggested Solution'),
+                              tr(
+                                  'Análise & Solução Sugerida (IA)',
+                                  'AI Analysis & Suggested Solution',
+                                  'Análisis y Solución Sugerida (IA)'),
                               style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 10.5,
@@ -3125,8 +3307,10 @@ class _AndroidDebugConsolePanelState
                               if (!context.mounted) return;
                               AppToast.success(
                                 context,
-                                tr('Solução da IA copiada!',
-                                    'AI solution copied!'),
+                                tr(
+                                    'Solução da IA copiada!',
+                                    'AI solution copied!',
+                                    '¡Solución de la IA copiada!'),
                               );
                             },
                             borderRadius: BorderRadius.circular(4),
@@ -3145,7 +3329,8 @@ class _AndroidDebugConsolePanelState
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    tr('Copiar Solução', 'Copy Solution'),
+                                    tr('Copiar Solução', 'Copy Solution',
+                                        'Copiar Solución'),
                                     style: const TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 10,
@@ -3211,19 +3396,24 @@ class _AndroidDebugConsolePanelState
       if (!context.mounted) return;
       if (result.isSuccess) {
         final cxxInfo = result.clearedCxxCache
-            ? tr(' + cache .cxx limpo', ' + .cxx cache cleared')
+            ? tr(' + cache .cxx limpo', ' + .cxx cache cleared',
+                ' + caché .cxx limpiada')
             : '';
         AppToast.success(
           context,
-          tr('${result.appliedCount} correção(ões) aplicada(s)$cxxInfo!',
-              '${result.appliedCount} fix(es) applied$cxxInfo!'),
+          tr(
+              '${result.appliedCount} correção(ões) aplicada(s)$cxxInfo!',
+              '${result.appliedCount} fix(es) applied$cxxInfo!',
+              '¡${result.appliedCount} corrección(es) aplicada(s)$cxxInfo!'),
         );
       } else {
         AppToast.error(
           context,
           result.errorMessage ??
-              tr('Nenhum patch pôde ser aplicado.',
-                  'No patch could be applied.'),
+              tr(
+                  'Nenhum patch pôde ser aplicado.',
+                  'No patch could be applied.',
+                  'No se pudo aplicar ningún parche.'),
         );
       }
     }
@@ -3262,8 +3452,11 @@ class _AndroidDebugConsolePanelState
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              tr('Preview & Aplicação Segura de Correções',
-                                  'Preview & Safe Application of Fixes'),
+                              tr(
+                                'Preview & Aplicação Segura de Correções',
+                                'Preview & Safe Application of Fixes',
+                                'Vista Previa y Aplicación Segura de Soluciones',
+                              ),
                               style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 14,
@@ -3295,8 +3488,10 @@ class _AndroidDebugConsolePanelState
                           border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
-                          tr('Antes de editar qualquer arquivo, o FLRD cria backup automático em .flrd/backups/patch_<timestamp>/ e limpa android/app/.cxx quando houver alteração C++/CMake.',
-                              'Before editing any file, FLRD creates an automatic backup in .flrd/backups/patch_<timestamp>/ and clears android/app/.cxx when there are C++/CMake changes.'),
+                          tr(
+                              'Antes de editar qualquer arquivo, o FLRD cria backup automático em .flrd/backups/patch_<timestamp>/ e limpa android/app/.cxx quando houver alteração C++/CMake.',
+                              'Before editing any file, FLRD creates an automatic backup in .flrd/backups/patch_<timestamp>/ and clears android/app/.cxx when there are C++/CMake changes.',
+                              'Antes de editar cualquier archivo, FLRD crea una copia de seguridad automática en .flrd/backups/patch_<timestamp>/ y limpia android/app/.cxx cuando hay cambios en C++/CMake.'),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11,
@@ -3385,7 +3580,7 @@ class _AndroidDebugConsolePanelState
                                 ? null
                                 : () => Navigator.of(dialogContext).pop(),
                             child: Text(
-                              tr('Cancelar', 'Cancel'),
+                              tr('Cancelar', 'Cancel', 'Cancelar'),
                               style: const TextStyle(
                                   color: AppColors.textSecondary),
                             ),
@@ -3407,9 +3602,12 @@ class _AndroidDebugConsolePanelState
                             ),
                             label: Text(
                               isSubmitting
-                                  ? tr('Aplicando...', 'Applying...')
-                                  : tr('Aplicar Correções ($selectedCount)',
-                                      'Apply Fixes ($selectedCount)'),
+                                  ? tr('Aplicando...', 'Applying...',
+                                      'Aplicando...')
+                                  : tr(
+                                      'Aplicar Correções ($selectedCount)',
+                                      'Apply Fixes ($selectedCount)',
+                                      'Aplicar Correcciones ($selectedCount)'),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.textPrimary,
@@ -3432,8 +3630,10 @@ class _AndroidDebugConsolePanelState
                                 Icons.play_arrow_rounded,
                                 size: 15,
                               ),
-                              label: Text(tr('Aplicar e Rodar no Celular',
-                                  'Apply and Run on Phone')),
+                              label: Text(tr(
+                                  'Aplicar e Rodar no Celular',
+                                  'Apply and Run on Phone',
+                                  'Aplicar y Ejecutar en el Teléfono')),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.success,
                                 foregroundColor: Colors.white,
@@ -3569,8 +3769,10 @@ class _AndroidDebugConsolePanelState
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              tr('Shell encerrado (código ${tab.exitCode ?? 0}). O terminal permanece aberto — envie um comando ou reinicie.',
-                  'Shell exited (code ${tab.exitCode ?? 0}). The terminal stays open — send a command or restart.'),
+              tr(
+                  'Shell encerrado (código ${tab.exitCode ?? 0}). O terminal permanece aberto — envie um comando ou reinicie.',
+                  'Shell exited (code ${tab.exitCode ?? 0}). The terminal stays open — send a command or restart.',
+                  'Shell finalizado (código ${tab.exitCode ?? 0}). La terminal permanece abierta — envía un comando o reinicia.'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -3588,7 +3790,7 @@ class _AndroidDebugConsolePanelState
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
-              tr('Reiniciar', 'Restart'),
+              tr('Reiniciar', 'Restart', 'Reiniciar'),
               style: const TextStyle(
                 color: AppColors.secondary,
                 fontSize: 10.5,
@@ -3617,8 +3819,10 @@ class _AndroidDebugConsolePanelState
             runSpacing: 6,
             children: [
               Text(
-                tr('Terminal persistente pronto — execute no Android ou rode comandos abaixo.',
-                    'Persistent terminal ready — run on Android or run commands below.'),
+                tr(
+                    'Terminal persistente pronto — execute no Android ou rode comandos abaixo.',
+                    'Persistent terminal ready — run on Android or run commands below.',
+                    'Terminal persistente lista — ejecuta en Android o corre comandos abajo.'),
                 style:
                     const TextStyle(color: AppColors.textMuted, fontSize: 11),
               ),
@@ -3640,7 +3844,8 @@ class _AndroidDebugConsolePanelState
                   color: AppColors.secondary,
                 ),
                 label: Text(
-                  tr('Abrir Terminal Shell', 'Open Shell Terminal'),
+                  tr('Abrir Terminal Shell', 'Open Shell Terminal',
+                      'Abrir Terminal Shell'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 10.5,
@@ -3662,8 +3867,10 @@ class _AndroidDebugConsolePanelState
     if (visibleLogs.isEmpty) {
       return Center(
         child: Text(
-          tr('Nenhuma linha com "$_searchQuery".',
-              'No lines matching "$_searchQuery".'),
+          tr(
+              'Nenhuma linha com "$_searchQuery".',
+              'No lines matching "$_searchQuery".',
+              'No hay líneas que coincidan con "$_searchQuery".'),
           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
         ),
       );
@@ -3701,8 +3908,10 @@ class _AndroidDebugConsolePanelState
     if (tab.lines.isEmpty) {
       return Center(
         child: Text(
-          tr('Terminal interativo pronto. Digite um comando abaixo.',
-              'Interactive terminal ready. Type a command below.'),
+          tr(
+              'Terminal interativo pronto. Digite um comando abaixo.',
+              'Interactive terminal ready. Type a command below.',
+              'Terminal interactiva lista. Escribe un comando abajo.'),
           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
         ),
       );
@@ -3717,8 +3926,10 @@ class _AndroidDebugConsolePanelState
     if (visibleLines.isEmpty) {
       return Center(
         child: Text(
-          tr('Nenhuma linha com "$_searchQuery".',
-              'No lines matching "$_searchQuery".'),
+          tr(
+              'Nenhuma linha com "$_searchQuery".',
+              'No lines matching "$_searchQuery".',
+              'No hay líneas que coincidan con "$_searchQuery".'),
           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
         ),
       );
@@ -3766,13 +3977,16 @@ class _AndroidDebugConsolePanelState
         ? (debugState.isRunningOrReloading
             ? tr(
                 'r = Hot Reload · R = Hot Restart · q = Parar · ou comando CLI...',
-                'r = Hot Reload · R = Hot Restart · q = Stop · or CLI command...')
+                'r = Hot Reload · R = Hot Restart · q = Stop · or CLI command...',
+                'r = Hot Reload · R = Hot Restart · q = Detener · o comando CLI...')
             : tr(
                 'Digite um comando CLI (ex: flutter devices, adb devices, flutter doctor)...',
-                'Type a CLI command (e.g. flutter devices, adb devices, flutter doctor)...'))
+                'Type a CLI command (e.g. flutter devices, adb devices, flutter doctor)...',
+                'Escribe un comando CLI (ej.: flutter devices, adb devices, flutter doctor)...'))
         : tr(
             'Digite um comando (${activeTab.profile.label}) — Enter para executar, ↑/↓ histórico',
-            'Type a command (${activeTab.profile.label}) — Enter to run, ↑/↓ history');
+            'Type a command (${activeTab.profile.label}) — Enter to run, ↑/↓ history',
+            'Escribe un comando (${activeTab.profile.label}) — Enter para ejecutar, ↑/↓ historial');
 
     return Container(
       height: 32,
@@ -3829,7 +4043,7 @@ class _AndroidDebugConsolePanelState
             onPressed: () => _submitCommand(_commandController.text),
             icon: const Icon(Icons.keyboard_return_rounded, size: 14),
             color: AppColors.secondary,
-            tooltip: tr('Executar comando', 'Run command'),
+            tooltip: tr('Executar comando', 'Run command', 'Ejecutar comando'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
           ),
@@ -4086,13 +4300,17 @@ class _UriCopyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tr(
-          '$label: $uri (clique para copiar)', '$label: $uri (click to copy)'),
+          '$label: $uri (clique para copiar)',
+          '$label: $uri (click to copy)',
+          '$label: $uri (haz clic para copiar)'),
       child: InkWell(
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: uri));
           if (!context.mounted) return;
           AppToast.success(
-              context, tr('$label copiado: $uri', '$label copied: $uri'));
+              context,
+              tr('$label copiado: $uri', '$label copied: $uri',
+                  '$label copiado: $uri'));
         },
         borderRadius: BorderRadius.circular(4),
         child: Container(

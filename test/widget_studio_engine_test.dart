@@ -488,7 +488,7 @@ class DashboardScreen extends StatelessWidget {
 
       final input = tester.widget<TextField>(
           find.byKey(const ValueKey('widget_creator_prompt_input')));
-      expect(input.controller?.text, contains('foto de perfil'));
+      expect(input.controller?.text, contains('profile photo'));
     });
 
     testWidgets(

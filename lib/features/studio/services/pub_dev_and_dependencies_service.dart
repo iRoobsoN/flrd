@@ -8,18 +8,26 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
+import '../../../core/localization/app_strings.dart';
+
 /// Provider allowing tests to inject a fake [http.Client] for pub.dev requests.
 final pubDevHttpClientProvider = Provider<http.Client?>((ref) => null);
 
 /// Supported sorting options on the pub.dev search API.
 enum PubDevSort {
-  top('top', 'Relevância'),
-  like('like', 'Mais Curtidas'),
-  points('points', 'Maior Pontuação');
+  top('top'),
+  like('like'),
+  points('points');
 
   final String apiValue;
-  final String label;
-  const PubDevSort(this.apiValue, this.label);
+  const PubDevSort(this.apiValue);
+
+  String get label => switch (this) {
+        PubDevSort.top => tr('Relevância', 'Relevance', 'Relevancia'),
+        PubDevSort.like => tr('Mais Curtidas', 'Most Likes', 'Más Me Gusta'),
+        PubDevSort.points =>
+          tr('Maior Pontuação', 'Highest Score', 'Mayor Puntuación'),
+      };
 }
 
 /// Package metadata and pub.dev quality metrics.
@@ -229,8 +237,11 @@ class PubDevService {
           query: trimmed,
           highRatedOnly: highRatedOnly,
           favoritesOnly: favoritesOnly,
-          error:
-              'pub.dev retornou HTTP ${searchResp.statusCode}. Exibindo catálogo curado.',
+          error: tr(
+            'pub.dev retornou HTTP ${searchResp.statusCode}. Exibindo catálogo curado.',
+            'pub.dev returned HTTP ${searchResp.statusCode}. Showing curated catalog.',
+            'pub.dev devolvió HTTP ${searchResp.statusCode}. Mostrando catálogo curado.',
+          ),
         );
       }
 
@@ -272,8 +283,11 @@ class PubDevService {
         query: trimmed,
         highRatedOnly: highRatedOnly,
         favoritesOnly: favoritesOnly,
-        error:
-            'Sem conexão com pub.dev no momento (${e.runtimeType}). Exibindo recomendações offline.',
+        error: tr(
+          'Sem conexão com pub.dev no momento (${e.runtimeType}). Exibindo recomendações offline.',
+          'No connection to pub.dev right now (${e.runtimeType}). Showing offline recommendations.',
+          'Sin conexión con pub.dev en este momento (${e.runtimeType}). Mostrando recomendaciones sin conexión.',
+        ),
       );
     } finally {
       if (shouldClose) {
@@ -467,18 +481,25 @@ class PubspecDependenciesService {
 
   static PubspecDependenciesSnapshot readDependencies(String projectRoot) {
     if (kIsWeb || projectRoot.trim().isEmpty) {
-      return const PubspecDependenciesSnapshot(
+      return PubspecDependenciesSnapshot(
         exists: false,
-        errorMessage: 'Caminho do projeto indisponível.',
+        errorMessage: tr(
+          'Caminho do projeto indisponível.',
+          'Project path unavailable.',
+          'Ruta del proyecto no disponible.',
+        ),
       );
     }
 
     final file = File(p.join(p.normalize(projectRoot), 'pubspec.yaml'));
     if (!file.existsSync()) {
-      return const PubspecDependenciesSnapshot(
+      return PubspecDependenciesSnapshot(
         exists: false,
-        errorMessage:
-            'Arquivo pubspec.yaml não encontrado na pasta do projeto.',
+        errorMessage: tr(
+          'Arquivo pubspec.yaml não encontrado na pasta do projeto.',
+          'pubspec.yaml file not found in the project folder.',
+          'No se encontró el archivo pubspec.yaml en la carpeta del proyecto.',
+        ),
       );
     }
 
@@ -486,9 +507,13 @@ class PubspecDependenciesService {
       final raw = file.readAsStringSync();
       final doc = loadYaml(raw);
       if (doc is! YamlMap) {
-        return const PubspecDependenciesSnapshot(
+        return PubspecDependenciesSnapshot(
           exists: true,
-          errorMessage: 'Estrutura do pubspec.yaml inválida.',
+          errorMessage: tr(
+            'Estrutura do pubspec.yaml inválida.',
+            'Invalid pubspec.yaml structure.',
+            'Estructura de pubspec.yaml inválida.',
+          ),
         );
       }
 
@@ -505,7 +530,11 @@ class PubspecDependenciesService {
     } catch (e) {
       return PubspecDependenciesSnapshot(
         exists: true,
-        errorMessage: 'Erro ao ler pubspec.yaml: $e',
+        errorMessage: tr(
+          'Erro ao ler pubspec.yaml: $e',
+          'Error reading pubspec.yaml: $e',
+          'Error al leer pubspec.yaml: $e',
+        ),
       );
     }
   }
@@ -661,7 +690,14 @@ class PubspecDependenciesService {
     })? processRunner,
   }) async {
     if (kIsWeb || projectRoot.trim().isEmpty) {
-      return (success: false, output: 'Execução disponível apenas no Desktop.');
+      return (
+        success: false,
+        output: tr(
+          'Execução disponível apenas no Desktop.',
+          'Execution is only available on Desktop.',
+          'La ejecución solo está disponible en Escritorio.',
+        ),
+      );
     }
 
     final runner = processRunner ??
@@ -686,7 +722,14 @@ class PubspecDependenciesService {
       final text = '${res.stdout ?? ''}\n${res.stderr ?? ''}'.trim();
       return (success: res.exitCode == 0, output: text);
     } catch (e) {
-      return (success: false, output: 'Falha ao executar flutter pub get: $e');
+      return (
+        success: false,
+        output: tr(
+          'Falha ao executar flutter pub get: $e',
+          'Failed to run flutter pub get: $e',
+          'Error al ejecutar flutter pub get: $e',
+        ),
+      );
     }
   }
 }

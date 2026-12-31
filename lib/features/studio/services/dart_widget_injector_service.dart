@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../ai/models/ai_execution_plan.dart';
 import '../domain/screen_material.dart';
 import '../domain/widget_variation.dart';
@@ -70,9 +71,13 @@ class DartWidgetInjectorService {
   }) async {
     final cleanRoot = projectPath.trim();
     if (cleanRoot.isEmpty) {
-      return const DartWidgetInjectionResult(
+      return DartWidgetInjectionResult(
         success: false,
-        errorMessage: 'Caminho do projeto não informado.',
+        errorMessage: tr(
+          'Caminho do projeto não informado.',
+          'Project path not provided.',
+          'Ruta del proyecto no proporcionada.',
+        ),
       );
     }
 
@@ -80,15 +85,23 @@ class DartWidgetInjectorService {
     if (!Directory(canonicalRoot).existsSync()) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage: 'Pasta do projeto não encontrada: $projectPath',
+        errorMessage: tr(
+          'Pasta do projeto não encontrada: $projectPath',
+          'Project folder not found: $projectPath',
+          'Carpeta del proyecto no encontrada: $projectPath',
+        ),
       );
     }
 
     final trimmedScreen = screenFilePath.trim();
     if (trimmedScreen.isEmpty) {
-      return const DartWidgetInjectionResult(
+      return DartWidgetInjectionResult(
         success: false,
-        errorMessage: 'Caminho do arquivo de tela não informado.',
+        errorMessage: tr(
+          'Caminho do arquivo de tela não informado.',
+          'Screen file path not provided.',
+          'Ruta del archivo de pantalla no proporcionada.',
+        ),
       );
     }
 
@@ -98,8 +111,11 @@ class DartWidgetInjectorService {
     if (!p.isWithin(canonicalRoot, resolvedScreenPath)) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage:
-            'Caminho da tela fora do diretório do projeto: $screenFilePath',
+        errorMessage: tr(
+          'Caminho da tela fora do diretório do projeto: $screenFilePath',
+          'Screen path is outside the project directory: $screenFilePath',
+          'La ruta de la pantalla está fuera del directorio del proyecto: $screenFilePath',
+        ),
       );
     }
 
@@ -108,7 +124,11 @@ class DartWidgetInjectorService {
     if (!screenExists && currentScreenCode == null) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage: 'Arquivo de tela não encontrado: $resolvedScreenPath',
+        errorMessage: tr(
+          'Arquivo de tela não encontrado: $resolvedScreenPath',
+          'Screen file not found: $resolvedScreenPath',
+          'Archivo de pantalla no encontrado: $resolvedScreenPath',
+        ),
       );
     }
 
@@ -118,15 +138,22 @@ class DartWidgetInjectorService {
     } catch (e) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage: 'Falha ao ler arquivo de tela: $e',
+        errorMessage: tr(
+          'Falha ao ler arquivo de tela: $e',
+          'Failed to read screen file: $e',
+          'Error al leer el archivo de pantalla: $e',
+        ),
       );
     }
 
     if (originalScreenCode.trim().isEmpty) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage:
-            'Arquivo de tela vazio: nenhum ponto de inserção Dart válido encontrado em $screenFilePath.',
+        errorMessage: tr(
+          'Arquivo de tela vazio: nenhum ponto de inserção Dart válido encontrado em $screenFilePath.',
+          'Empty screen file: no valid Dart insertion point found in $screenFilePath.',
+          'Archivo de pantalla vacío: no se encontró ningún punto de inserción Dart válido en $screenFilePath.',
+        ),
       );
     }
 
@@ -197,10 +224,13 @@ class DartWidgetInjectorService {
       widgetClassName: widgetClassName,
     );
     if (callSite.isEmpty) {
-      return const DartWidgetInjectionResult(
+      return DartWidgetInjectionResult(
         success: false,
-        errorMessage:
-            'O widget gerado não possui callSiteSnippet nem dartCode válido para inserção.',
+        errorMessage: tr(
+          'O widget gerado não possui callSiteSnippet nem dartCode válido para inserção.',
+          'Generated widget has neither a valid callSiteSnippet nor dartCode for insertion.',
+          'El widget generado no tiene un callSiteSnippet ni un dartCode válido para insertar.',
+        ),
       );
     }
 
@@ -215,7 +245,11 @@ class DartWidgetInjectorService {
       return DartWidgetInjectionResult(
         success: false,
         errorMessage: anchorResult.errorMessage ??
-            'Não foi possível encontrar um ponto de inserção válido em $screenFilePath.',
+            tr(
+              'Não foi possível encontrar um ponto de inserção válido em $screenFilePath.',
+              'Could not find a valid insertion point in $screenFilePath.',
+              'No se pudo encontrar un punto de inserción válido en $screenFilePath.',
+            ),
       );
     }
 
@@ -249,8 +283,11 @@ class DartWidgetInjectorService {
     if (workingScreenCode == originalScreenCode) {
       return DartWidgetInjectionResult(
         success: false,
-        errorMessage:
-            'Nenhuma alteração aplicável foi produzida para $screenFilePath.',
+        errorMessage: tr(
+          'Nenhuma alteração aplicável foi produzida para $screenFilePath.',
+          'No applicable changes were produced for $screenFilePath.',
+          'No se produjeron cambios aplicables para $screenFilePath.',
+        ),
       );
     }
 
@@ -310,7 +347,11 @@ class DartWidgetInjectorService {
       return DartWidgetInjectionResult(
         success: false,
         backupDir: usedBackupDir,
-        errorMessage: 'Erro ao gravar arquivos modificados: $e',
+        errorMessage: tr(
+          'Erro ao gravar arquivos modificados: $e',
+          'Failed to write modified files: $e',
+          'Error al guardar los archivos modificados: $e',
+        ),
       );
     }
 
@@ -377,7 +418,11 @@ class DartWidgetInjectorService {
       if (!p.isWithin(canonicalRoot, candidate)) {
         return (
           targetPath: null,
-          error: 'Caminho do widget fora do projeto: $trimmed',
+          error: tr(
+            'Caminho do widget fora do projeto: $trimmed',
+            'Widget path is outside the project: $trimmed',
+            'La ruta del widget está fuera del proyecto: $trimmed',
+          ),
         );
       }
       if (!p.equals(candidate, resolvedScreenPath)) {
@@ -391,7 +436,11 @@ class DartWidgetInjectorService {
     if (!p.isWithin(canonicalRoot, derived)) {
       return (
         targetPath: null,
-        error: 'Caminho derivado do widget fora do projeto: $derived',
+        error: tr(
+          'Caminho derivado do widget fora do projeto: $derived',
+          'Derived widget path is outside the project: $derived',
+          'La ruta derivada del widget está fuera del proyecto: $derived',
+        ),
       );
     }
     return (targetPath: derived, error: null);
@@ -767,24 +816,29 @@ class DartWidgetInjectorService {
     if (quotedMatch != null) {
       final needle = quotedMatch.group(1)!.trim();
       if (needle.isNotEmpty) {
-        if (RegExp(r'\b(before|above|antes|acima)\b').hasMatch(lower)) {
+        if (RegExp(r'\b(before|above|antes|acima|arriba|encima)\b')
+            .hasMatch(lower)) {
           return (kind: _AnchorKind.beforeText, needle: needle);
         }
-        if (RegExp(r'\b(after|below|under|following|depois|abaixo|após|apos)\b')
+        if (RegExp(
+                r'\b(after|below|under|following|depois|abaixo|após|apos|después|despues|debajo|abajo|bajo)\b')
             .hasMatch(lower)) {
           return (kind: _AnchorKind.afterText, needle: needle);
         }
       }
     }
 
-    if (RegExp(r'\b(top of|at the top|first child|topo|in[íi]cio|primeiro)\b')
+    if (RegExp(
+            r'\b(top of|at the top|first child|topo|in[íi]cio|primeiro|principio|primero)\b')
         .hasMatch(lower)) {
       return (kind: _AnchorKind.topOfBody, needle: null);
     }
-    if (RegExp(r'\b(center|centered|centro|centralizado)\b').hasMatch(lower)) {
+    if (RegExp(r'\b(center|centered|centro|centralizado|centrado)\b')
+        .hasMatch(lower)) {
       return (kind: _AnchorKind.centerBody, needle: null);
     }
-    if (RegExp(r'\b(bottom|at the end|last child|final)\b').hasMatch(lower)) {
+    if (RegExp(r'\b(bottom|at the end|last child|final|fondo)\b')
+        .hasMatch(lower)) {
       return (kind: _AnchorKind.bottomOfColumn, needle: null);
     }
     return null;
@@ -813,8 +867,11 @@ class DartWidgetInjectorService {
         success: false,
         updatedCode: null,
         anchorDescription: null,
-        errorMessage:
-            'Método Widget build(BuildContext context) não encontrado ou com delimitadores inválidos em $screenFilePath.',
+        errorMessage: tr(
+          'Método Widget build(BuildContext context) não encontrado ou com delimitadores inválidos em $screenFilePath.',
+          'Widget build(BuildContext context) method not found or has invalid delimiters in $screenFilePath.',
+          'No se encontró el método Widget build(BuildContext context) o tiene delimitadores inválidos en $screenFilePath.',
+        ),
       );
     }
 
@@ -834,8 +891,11 @@ class DartWidgetInjectorService {
         success: false,
         updatedCode: null,
         anchorDescription: null,
-        errorMessage:
-            'Lista children: [...] desbalanceada ou inválida em $screenFilePath.',
+        errorMessage: tr(
+          'Lista children: [...] desbalanceada ou inválida em $screenFilePath.',
+          'Unbalanced or invalid children: [...] list in $screenFilePath.',
+          'Lista children: [...] desbalanceada o inválida en $screenFilePath.',
+        ),
       );
     }
 
@@ -881,8 +941,17 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: updated,
-            anchorDescription:
-                '${isAfter ? 'Inserted after' : 'Inserted before'} "$needle"',
+            anchorDescription: isAfter
+                ? tr(
+                    'Inserido depois de "$needle"',
+                    'Inserted after "$needle"',
+                    'Insertado después de "$needle"',
+                  )
+                : tr(
+                    'Inserido antes de "$needle"',
+                    'Inserted before "$needle"',
+                    'Insertado antes de "$needle"',
+                  ),
             errorMessage: null,
           );
         }
@@ -902,11 +971,21 @@ class DartWidgetInjectorService {
             placeNewFirst: directive.kind == _AnchorKind.beforeText,
           );
           if (wrapped != null) {
+            final isBefore = directive.kind == _AnchorKind.beforeText;
             return (
               success: true,
               updatedCode: wrapped,
-              anchorDescription:
-                  'Wrapped body in Column ${directive.kind == _AnchorKind.beforeText ? 'before' : 'after'} "$needle"',
+              anchorDescription: isBefore
+                  ? tr(
+                      'Corpo envolvido em Column antes de "$needle"',
+                      'Wrapped body in Column before "$needle"',
+                      'Cuerpo envuelto en Column antes de "$needle"',
+                    )
+                  : tr(
+                      'Corpo envolvido em Column depois de "$needle"',
+                      'Wrapped body in Column after "$needle"',
+                      'Cuerpo envuelto en Column después de "$needle"',
+                    ),
               errorMessage: null,
             );
           }
@@ -922,8 +1001,11 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: updated,
-            anchorDescription:
-                'Anchor "$needle" not found; inserted at bottom of main children list',
+            anchorDescription: tr(
+              'Âncora "$needle" não encontrada; inserido no final da lista principal de children',
+              'Anchor "$needle" not found; inserted at bottom of main children list',
+              'Ancla "$needle" no encontrada; insertado al final de la lista principal de children',
+            ),
             errorMessage: null,
           );
         }
@@ -940,7 +1022,11 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: updated,
-            anchorDescription: 'Inserted as first child of main children list',
+            anchorDescription: tr(
+              'Inserido como primeiro filho da lista principal de children',
+              'Inserted as first child of main children list',
+              'Insertado como primer hijo de la lista principal de children',
+            ),
             errorMessage: null,
           );
         }
@@ -956,8 +1042,11 @@ class DartWidgetInjectorService {
             return (
               success: true,
               updatedCode: wrapped,
-              anchorDescription:
-                  'Wrapped single body in Column with injected widget at top',
+              anchorDescription: tr(
+                'Corpo único envolvido em Column com widget injetado no topo',
+                'Wrapped single body in Column with injected widget at top',
+                'Cuerpo único envuelto en Column con el widget inyectado arriba',
+              ),
               errorMessage: null,
             );
           }
@@ -977,8 +1066,11 @@ class DartWidgetInjectorService {
             return (
               success: true,
               updatedCode: wrapped,
-              anchorDescription:
-                  'Wrapped Center/body child in Column(mainAxisSize: MainAxisSize.min)',
+              anchorDescription: tr(
+                'Filho de Center/body envolvido em Column(mainAxisSize: MainAxisSize.min)',
+                'Wrapped Center/body child in Column(mainAxisSize: MainAxisSize.min)',
+                'Hijo de Center/body envuelto en Column(mainAxisSize: MainAxisSize.min)',
+              ),
               errorMessage: null,
             );
           }
@@ -993,7 +1085,11 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: updated,
-            anchorDescription: 'Inserted into existing centered children list',
+            anchorDescription: tr(
+              'Inserido na lista de children centralizada existente',
+              'Inserted into existing centered children list',
+              'Insertado en la lista existente de children centrada',
+            ),
             errorMessage: null,
           );
         }
@@ -1007,8 +1103,11 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: directCenter,
-            anchorDescription:
-                'Wrapped returned Center child in Column(mainAxisSize: MainAxisSize.min)',
+            anchorDescription: tr(
+              'Filho do Center retornado envolvido em Column(mainAxisSize: MainAxisSize.min)',
+              'Wrapped returned Center child in Column(mainAxisSize: MainAxisSize.min)',
+              'Hijo del Center retornado envuelto en Column(mainAxisSize: MainAxisSize.min)',
+            ),
             errorMessage: null,
           );
         }
@@ -1025,7 +1124,11 @@ class DartWidgetInjectorService {
           return (
             success: true,
             updatedCode: updated,
-            anchorDescription: 'Inserted at bottom of main children list',
+            anchorDescription: tr(
+              'Inserido no final da lista principal de children',
+              'Inserted at bottom of main children list',
+              'Insertado al final de la lista principal de children',
+            ),
             errorMessage: null,
           );
         }
@@ -1041,8 +1144,11 @@ class DartWidgetInjectorService {
             return (
               success: true,
               updatedCode: wrapped,
-              anchorDescription:
-                  'Wrapped single body in Column(mainAxisSize: MainAxisSize.min)',
+              anchorDescription: tr(
+                'Corpo único envolvido em Column(mainAxisSize: MainAxisSize.min)',
+                'Wrapped single body in Column(mainAxisSize: MainAxisSize.min)',
+                'Cuerpo único envuelto en Column(mainAxisSize: MainAxisSize.min)',
+              ),
               errorMessage: null,
             );
           }
@@ -1054,8 +1160,11 @@ class DartWidgetInjectorService {
       success: false,
       updatedCode: null,
       anchorDescription: null,
-      errorMessage:
-          'Nenhum slot de inserção válido (children: [...] ou Scaffold body:) encontrado em $screenFilePath.',
+      errorMessage: tr(
+        'Nenhum slot de inserção válido (children: [...] ou Scaffold body:) encontrado em $screenFilePath.',
+        'No valid insertion slot (children: [...] or Scaffold body:) found in $screenFilePath.',
+        'No se encontró ningún punto de inserción válido (children: [...] o Scaffold body:) en $screenFilePath.',
+      ),
     );
   }
 

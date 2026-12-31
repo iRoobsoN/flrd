@@ -226,7 +226,7 @@ Some Flutter CLI preamble log
       expect(parsed[1].isEmulator, isFalse);
       expect(parsed[2].id, 'emulator-5554');
       expect(parsed[2].isEmulator, isTrue);
-      expect(parsed[2].displayLabel, 'Pixel 7 Emulator (Emulador)');
+      expect(parsed[2].displayLabel, 'Pixel 7 Emulator (Emulator)');
     });
 
     test(
@@ -915,9 +915,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         processRunner: (executable, arguments,
             {workingDirectory, runInShell = true}) async {
           if (executable == 'flutter') return ProcessResult(1, 0, '[]', '');
-          if (executable == 'java') {
+          if (executable == 'java')
             return ProcessResult(2, 0, 'openjdk 17', '');
-          }
           if (executable == adbPath) {
             return ProcessResult(
               3,
@@ -943,9 +942,8 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         processRunner: (executable, arguments,
             {workingDirectory, runInShell = true}) async {
           if (executable == 'flutter') return ProcessResult(1, 0, '[]', '');
-          if (executable == 'java') {
+          if (executable == 'java')
             return ProcessResult(2, 0, 'openjdk 17', '');
-          }
           if (executable == adbPath) {
             return ProcessResult(3, 0, 'List of devices attached\n', '');
           }
@@ -2540,14 +2538,13 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
 
         expect(
           notifier.state.logs.any(
-            (e) =>
-                e.message.contains('Compilação Gradle/C++/CMake em andamento'),
+            (e) => e.message.contains('Gradle/C++/CMake build in progress'),
           ),
           isTrue,
         );
 
         final countBeforeStarted = notifier.state.logs
-            .where((e) => e.message.contains('Compilação Gradle/C++/CMake'))
+            .where((e) => e.message.contains('Gradle/C++/CMake build'))
             .length;
 
         proc.emitStdoutLine('[{"event":"app.start","params":{"appId":"1"}}]');
@@ -2559,11 +2556,11 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
         // count stays frozen across further intervals. Comparing to
         // the pre-start snapshot raced the 45ms timer under load.
         final countAfterStarted = notifier.state.logs
-            .where((e) => e.message.contains('Compilação Gradle/C++/CMake'))
+            .where((e) => e.message.contains('Gradle/C++/CMake build'))
             .length;
         await Future<void>.delayed(const Duration(milliseconds: 120));
         final countLater = notifier.state.logs
-            .where((e) => e.message.contains('Compilação Gradle/C++/CMake'))
+            .where((e) => e.message.contains('Gradle/C++/CMake build'))
             .length;
         expect(countLater, equals(countAfterStarted));
 
@@ -2653,7 +2650,7 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
     );
 
     test(
-      'returns structured Portuguese offline engineering fallback without API key or on HTTP error',
+      'returns structured localized offline engineering fallback without API key or on HTTP error',
       () async {
         final offline = await GeminiAiService.diagnoseAndSuggestAppFix(
           projectPath: '',
@@ -2666,7 +2663,7 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           apiKey: null,
         );
 
-        expect(offline, contains('Causa Raiz'));
+        expect(offline, contains('Root Cause'));
         expect(offline.toLowerCase(), contains('vulkan'));
         expect(
           offline,
@@ -2683,9 +2680,9 @@ PIX8001                device product:shiba model:Pixel_8 device:shiba transport
           apiKey: 'fake-key',
           httpClient: failingClient,
         );
-        expect(httpFallback, contains('Causa Raiz'));
+        expect(httpFallback, contains('Root Cause'));
         expect(httpFallback.toLowerCase(),
-            anyOf(contains('memória'), contains('vram')));
+            anyOf(contains('memory'), contains('vram')));
       },
     );
   });
@@ -3344,7 +3341,7 @@ void ggml_vk_load_shaders() {
         final debugState = container.read(androidDebugProvider);
         expect(
           debugState.logs.any((l) =>
-              l.isResolution && l.message.contains('SUGESTÃO DE RESOLUÇÃO')),
+              l.isResolution && l.message.contains('RESOLUTION SUGGESTION')),
           isTrue,
         );
         expect(
@@ -3486,7 +3483,7 @@ void ggml_vk_load_shaders() {
         expect(tab.diagnostic, isNotNull);
         expect(
           tab.lines.any((l) =>
-              l.isResolution && l.text.contains('SUGESTÃO DE RESOLUÇÃO')),
+              l.isResolution && l.text.contains('RESOLUTION SUGGESTION')),
           isTrue,
         );
         expect(

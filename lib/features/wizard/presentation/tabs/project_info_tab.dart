@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../models/project_name_validator.dart';
@@ -76,13 +77,13 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
         final desktop = p.join(home, 'Desktop').replaceAll('\\', '/');
         final docs = p.join(home, 'Documents').replaceAll('\\', '/');
         shortcuts.add((
-          label: 'Desktop',
+          label: tr('Área de Trabalho', 'Desktop', 'Escritorio'),
           path: desktop,
           icon: Icons.desktop_windows_rounded,
           color: AppColors.primary,
         ));
         shortcuts.add((
-          label: 'Documents',
+          label: tr('Documentos', 'Documents', 'Documentos'),
           path: docs,
           icon: Icons.folder_special_rounded,
           color: AppColors.success,
@@ -107,8 +108,11 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
       if (mounted) {
         AppToast.info(
           context,
-          tr('No navegador, use os atalhos abaixo ou digite um caminho (ex.: C:/Projects).',
-              'In the browser, use the shortcuts below or type a path (e.g. C:/Projects).'),
+          tr(
+            'No navegador, use os atalhos abaixo ou digite um caminho (ex.: C:/Projects).',
+            'In the browser, use the shortcuts below or type a path (e.g. C:/Projects).',
+            'En el navegador, usa los accesos directos de abajo o escribe una ruta (ej.: C:/Projects).',
+          ),
           duration: const Duration(seconds: 4),
         );
       }
@@ -117,8 +121,11 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
 
     try {
       final result = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: tr('Selecione a pasta onde criar o projeto',
-            'Select the folder where the project will be created'),
+        dialogTitle: tr(
+          'Selecione a pasta onde criar o projeto',
+          'Select the folder where the project will be created',
+          'Selecciona la carpeta donde se creará el proyecto',
+        ),
       );
       if (result != null && result.trim().isNotEmpty) {
         _applyOutputPath(result);
@@ -130,17 +137,26 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final notifier = ref.read(wizardProvider.notifier);
     final trimmedPath = _pathController.text.trim();
     final trimmedName = _nameController.text.trim();
     final pathError = (_pathTouched && trimmedPath.isEmpty)
-        ? tr('Escolha ou digite uma pasta de destino.',
-            'Choose or type a destination folder.')
+        ? tr(
+            'Escolha ou digite uma pasta de destino.',
+            'Choose or type a destination folder.',
+            'Elige o escribe una carpeta de destino.',
+          )
         : null;
     final orgIsExample = _orgController.text.trim() == 'com.example';
     final previewFullPath = trimmedPath.isNotEmpty
         ? p
-            .join(trimmedPath, trimmedName.isEmpty ? 'meu_app' : trimmedName)
+            .join(
+              trimmedPath,
+              trimmedName.isEmpty
+                  ? tr('meu_app', 'my_app', 'mi_app')
+                  : trimmedName,
+            )
             .replaceAll('\\', '/')
         : null;
 
@@ -150,7 +166,11 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 1 • Identidade do Projeto', 'Step 1 • Project Identity'),
+            tr(
+              'Etapa 1 • Identidade do Projeto',
+              'Step 1 • Project Identity',
+              'Paso 1 • Identidad del Proyecto',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -159,8 +179,11 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Defina o nome interno do pacote, o identificador da empresa e onde a pasta do projeto será criada no seu computador.',
-                'Set the internal package name, the company identifier and where the project folder will be created on your computer.'),
+            tr(
+              'Defina o nome interno do pacote, o identificador da empresa e onde a pasta do projeto será criada no seu computador.',
+              'Set the internal package name, the company identifier and where the project folder will be created on your computer.',
+              'Define el nombre interno del paquete, el identificador de la empresa y dónde se creará la carpeta del proyecto en tu computadora.',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -171,12 +194,21 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
           // Project Name Input
           _FormField(
             fieldKey: const ValueKey('wizard_project_name_input'),
-            label:
-                tr('NOME DO PROJETO (SNAKE_CASE)', 'PROJECT NAME (SNAKE_CASE)'),
-            hint: tr('ex.: meu_app_delivery', 'e.g. my_delivery_app'),
+            label: tr(
+              'NOME DO PROJETO (SNAKE_CASE)',
+              'PROJECT NAME (SNAKE_CASE)',
+              'NOMBRE DEL PROYECTO (SNAKE_CASE)',
+            ),
+            hint: tr(
+              'ex.: meu_app_delivery',
+              'e.g. my_delivery_app',
+              'ej.: mi_app_delivery',
+            ),
             helperText: tr(
-                'Use letras minúsculas, números e underline (padrão oficial Dart/Flutter).',
-                'Use lowercase letters, numbers and underscores (official Dart/Flutter standard).'),
+              'Use letras minúsculas, números e underline (padrão oficial Dart/Flutter).',
+              'Use lowercase letters, numbers and underscores (official Dart/Flutter standard).',
+              'Usa letras minúsculas, números y guiones bajos (estándar oficial de Dart/Flutter).',
+            ),
             errorText: _nameTouched
                 ? ProjectNameValidator.validate(_nameController.text)
                 : null,
@@ -191,17 +223,27 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
           // Organization / Bundle ID Input
           _FormField(
             fieldKey: const ValueKey('wizard_org_id_input'),
-            label: tr('ORGANIZAÇÃO / APPLICATION ID (DOMÍNIO REVERSO)',
-                'ORGANIZATION / APPLICATION ID (REVERSE DOMAIN)'),
-            hint: tr('ex.: com.suaempresa, dev.seuapp',
-                'e.g. com.yourcompany, dev.yourapp'),
+            label: tr(
+              'ORGANIZAÇÃO / APPLICATION ID (DOMÍNIO REVERSO)',
+              'ORGANIZATION / APPLICATION ID (REVERSE DOMAIN)',
+              'ORGANIZACIÓN / APPLICATION ID (DOMINIO INVERSO)',
+            ),
+            hint: tr(
+              'ex.: com.suaempresa, dev.seuapp',
+              'e.g. com.yourcompany, dev.yourapp',
+              'ej.: com.tuempresa, dev.tuapp',
+            ),
             helperText: orgIsExample
                 ? tr(
                     '⚠ com.example é só um exemplo: troque pelo seu domínio antes de publicar nas lojas.',
-                    '⚠ com.example is just a placeholder: use your own domain before publishing to the stores.')
+                    '⚠ com.example is just a placeholder: use your own domain before publishing to the stores.',
+                    '⚠ com.example es solo un ejemplo: cámbialo por tu dominio antes de publicar en las tiendas.',
+                  )
                 : tr(
                     'Identificador único usado na Play Store (Android) e App Store (iOS).',
-                    'Unique identifier used on the Play Store (Android) and App Store (iOS).'),
+                    'Unique identifier used on the Play Store (Android) and App Store (iOS).',
+                    'Identificador único usado en Play Store (Android) y App Store (iOS).',
+                  ),
             errorText: _orgTouched
                 ? OrgIdValidator.validate(_orgController.text)
                 : null,
@@ -218,8 +260,11 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr('PASTA DE DESTINO (OBRIGATÓRIO)',
-                    'DESTINATION FOLDER (REQUIRED)'),
+                tr(
+                  'PASTA DE DESTINO (OBRIGATÓRIO)',
+                  'DESTINATION FOLDER (REQUIRED)',
+                  'CARPETA DE DESTINO (OBLIGATORIO)',
+                ),
                 style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11,
@@ -260,7 +305,8 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
                     onPressed: _pickFolder,
                     icon:
                         const Icon(Icons.drive_folder_upload_rounded, size: 16),
-                    label: Text(tr('Escolher Pasta', 'Choose Folder')),
+                    label: Text(tr(
+                        'Escolher Pasta', 'Choose Folder', 'Elegir Carpeta')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surfaceHover,
                       foregroundColor: AppColors.textPrimary,
@@ -280,11 +326,16 @@ class _ProjectInfoTabState extends ConsumerState<ProjectInfoTab> {
               const SizedBox(height: 6),
               Text(
                 previewFullPath != null
-                    ? tr('Será criado em: $previewFullPath',
-                        'Will be created at: $previewFullPath')
+                    ? tr(
+                        'Será criado em: $previewFullPath',
+                        'Will be created at: $previewFullPath',
+                        'Se creará en: $previewFullPath',
+                      )
                     : tr(
                         'Uma subpasta com o nome do projeto será criada dentro dessa pasta.',
-                        'A subfolder with the project name will be created inside this folder.'),
+                        'A subfolder with the project name will be created inside this folder.',
+                        'Se creará una subcarpeta con el nombre del proyecto dentro de esta carpeta.',
+                      ),
                 style: TextStyle(
                   color: previewFullPath != null
                       ? AppColors.secondary

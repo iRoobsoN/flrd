@@ -256,7 +256,7 @@ void main() {
       expect(exitedTab1.exitCode, 1);
       expect(
         exitedTab1.lines.last.text,
-        contains('O terminal permanece aberto'),
+        contains('Terminal remains open'),
       );
 
       // Sending a new command into exited tab1 transparently restarts shell.
@@ -437,7 +437,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining('Terminal mantido aberto'),
+          find.textContaining('Terminal kept open'),
           findsOneWidget,
         );
 
@@ -451,7 +451,7 @@ void main() {
           find.byKey(const ValueKey('android_debug_console_panel')),
           findsOneWidget,
         );
-        expect(find.textContaining('código 1'), findsWidgets);
+        expect(find.textContaining('code 1'), findsWidgets);
 
         // 5. Create two extra persistent shell terminals using "+ Novo Terminal".
         await tester.tap(find.byKey(const ValueKey('terminal_add_tab_button')));

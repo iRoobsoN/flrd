@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../localization/app_strings.dart';
+import '../localization/doctor_strings.dart';
+
 /// Represents the health status of a FLRD Doctor environment component.
 enum DoctorItemStatus {
   healthy,
@@ -20,6 +23,9 @@ class DoctorItem {
   final String? solutionGuidance;
   final String? actionCommand;
   final String? actionUrl;
+  final LocalizedText? localizedTitle;
+  final LocalizedText? localizedDetails;
+  final LocalizedText? localizedSolutionGuidance;
 
   const DoctorItem({
     required this.id,
@@ -29,7 +35,36 @@ class DoctorItem {
     this.solutionGuidance,
     this.actionCommand,
     this.actionUrl,
+    this.localizedTitle,
+    this.localizedDetails,
+    this.localizedSolutionGuidance,
   });
+
+  /// Creates a [DoctorItem] backed by [LocalizedText] bundles so both direct
+  /// string fields (resolved in [AppStrings.current]) and dynamic UI rendering
+  /// via [titleFor]/[detailsFor]/[solutionGuidanceFor] stay strictly in one language.
+  factory DoctorItem.localized({
+    required String id,
+    required LocalizedText title,
+    required DoctorItemStatus status,
+    required LocalizedText details,
+    LocalizedText? solutionGuidance,
+    String? actionCommand,
+    String? actionUrl,
+  }) {
+    return DoctorItem(
+      id: id,
+      title: title.resolve(),
+      status: status,
+      details: details.resolve(),
+      solutionGuidance: solutionGuidance?.resolve(),
+      actionCommand: actionCommand,
+      actionUrl: actionUrl,
+      localizedTitle: title,
+      localizedDetails: details,
+      localizedSolutionGuidance: solutionGuidance,
+    );
+  }
 
   bool get isHealthy => status == DoctorItemStatus.healthy;
   bool get isWarning => status == DoctorItemStatus.warning;
@@ -39,6 +74,15 @@ class DoctorItem {
       (actionCommand != null && actionCommand!.trim().isNotEmpty) ||
       (actionUrl != null && actionUrl!.trim().isNotEmpty);
 
+  String titleFor(AppLanguage language) =>
+      localizedTitle?.resolve(language) ?? title;
+
+  String detailsFor(AppLanguage language) =>
+      localizedDetails?.resolve(language) ?? details;
+
+  String? solutionGuidanceFor(AppLanguage language) =>
+      localizedSolutionGuidance?.resolve(language) ?? solutionGuidance;
+
   DoctorItem copyWith({
     String? id,
     String? title,
@@ -47,6 +91,9 @@ class DoctorItem {
     String? solutionGuidance,
     String? actionCommand,
     String? actionUrl,
+    LocalizedText? localizedTitle,
+    LocalizedText? localizedDetails,
+    LocalizedText? localizedSolutionGuidance,
   }) {
     return DoctorItem(
       id: id ?? this.id,
@@ -56,6 +103,12 @@ class DoctorItem {
       solutionGuidance: solutionGuidance ?? this.solutionGuidance,
       actionCommand: actionCommand ?? this.actionCommand,
       actionUrl: actionUrl ?? this.actionUrl,
+      localizedTitle:
+          localizedTitle ?? (title != null ? null : this.localizedTitle),
+      localizedDetails:
+          localizedDetails ?? (details != null ? null : this.localizedDetails),
+      localizedSolutionGuidance: localizedSolutionGuidance ??
+          (solutionGuidance != null ? null : this.localizedSolutionGuidance),
     );
   }
 
@@ -72,6 +125,7 @@ class DoctorReport {
   final List<DoctorItem> items;
   final String? rawOutput;
   final String? error;
+  final LocalizedText? localizedError;
 
   const DoctorReport({
     this.isScanning = false,
@@ -80,7 +134,11 @@ class DoctorReport {
     this.items = const [],
     this.rawOutput,
     this.error,
+    this.localizedError,
   });
+
+  String? errorFor(AppLanguage language) =>
+      localizedError?.resolve(language) ?? error;
 
   factory DoctorReport.initial() => const DoctorReport(
         isScanning: false,
@@ -97,21 +155,23 @@ class DoctorReport {
       );
 
   /// Pre-flight report when Flutter SDK is missing from the system PATH.
-  factory DoctorReport.missingSdk({String? error}) {
+  factory DoctorReport.missingSdk({
+    String? error,
+    LocalizedText? localizedError,
+  }) {
     final isWindows = Platform.isWindows;
-    final item = DoctorItem(
+    final item = DoctorItem.localized(
       id: 'flutter_sdk',
-      title: 'Flutter SDK',
+      title: DoctorStrings.missingSdkTitle,
       status: DoctorItemStatus.missing,
-      details: 'Flutter executable was not found in your system PATH.\n'
-          'The Flutter SDK is required to build, test, and run your desktop and mobile applications.',
-      solutionGuidance:
-          'Download and extract the Flutter SDK into a directory without spaces '
-          '(e.g. C:\\src\\flutter on Windows or ~/flutter on macOS/Linux), '
-          'then append its "bin" directory to your system PATH environment variable.',
+      details: DoctorStrings.missingSdkDetails,
+      solutionGuidance: DoctorStrings.missingSdkGuidance,
       actionCommand: isWindows ? 'winget install Google.Flutter' : null,
       actionUrl: 'https://docs.flutter.dev/get-started/install',
     );
+
+    final resolvedLocalizedError = localizedError ??
+        (error == null ? DoctorStrings.missingSdkDefaultError : null);
 
     return DoctorReport(
       isScanning: false,
@@ -119,30 +179,29 @@ class DoctorReport {
       totalCount: 1,
       items: [item],
       rawOutput: 'Flutter executable not found in PATH.',
-      error: error ??
-          'Flutter SDK is not installed or not available in system PATH.',
+      error: error ?? resolvedLocalizedError?.resolve(),
+      localizedError: resolvedLocalizedError,
     );
   }
 
   /// Report for Web Sandbox environments where native shell execution is unavailable.
   factory DoctorReport.webSandbox() {
-    const items = [
-      DoctorItem(
+    final items = [
+      DoctorItem.localized(
         id: 'flutter_web',
-        title: 'Flutter Web Sandbox',
+        title: DoctorStrings.webSandboxTitle,
         status: DoctorItemStatus.healthy,
-        details: 'Running within web preview sandbox environment.',
-        solutionGuidance:
-            'Full native compilation tools require desktop execution.',
+        details: DoctorStrings.webSandboxDetails,
+        solutionGuidance: DoctorStrings.webSandboxGuidance,
       ),
-      DoctorItem(
+      DoctorItem.localized(
         id: 'browser_engine',
-        title: 'Browser Runtime & CanvasKit',
+        title: DoctorStrings.browserRuntimeTitle,
         status: DoctorItemStatus.healthy,
-        details: 'Chromium / CanvasKit rendering engine active.',
+        details: DoctorStrings.browserRuntimeDetails,
       ),
     ];
-    return const DoctorReport(
+    return DoctorReport(
       isScanning: false,
       healthyCount: 2,
       totalCount: 2,
@@ -181,60 +240,58 @@ class DoctorReport {
   int get missingCount =>
       items.where((item) => item.status == DoctorItemStatus.missing).length;
 
-  /// Formats a human-readable Markdown checklist separating ready vs pending items.
-  String toChecklistMarkdown({bool pt = true}) {
+  /// Formats a human-readable Markdown checklist separating ready vs pending items
+  /// in the requested [language] (or legacy [pt] flag, defaulting to [AppStrings.current]).
+  String toChecklistMarkdown({bool? pt, AppLanguage? language}) {
+    final effectiveLang = language ??
+        (pt != null
+            ? (pt ? AppLanguage.pt : AppLanguage.en)
+            : AppStrings.current);
+    final ds = DoctorStrings(effectiveLang);
     final ready = healthyItems;
     final pending = pendingItems;
     final buf = StringBuffer()
-      ..writeln(
-        pt
-            ? '# FLRD Doctor — Diagnóstico do PC ($healthyCount/$totalCount prontos • $scorePercentage%)'
-            : '# FLRD Doctor — PC Environment Checklist ($healthyCount/$totalCount ready • $scorePercentage%)',
-      )
+      ..writeln(ds.checklistTitle(healthyCount, totalCount, scorePercentage))
       ..writeln()
-      ..writeln(pt
-          ? '## ✅ Já Prontos no PC (${ready.length})'
-          : '## ✅ Ready on This PC (${ready.length})');
+      ..writeln(ds.checklistReadyHeading(ready.length));
 
     if (ready.isEmpty) {
-      buf.writeln(pt
-          ? '- Nenhum componente pronto ainda.'
-          : '- No healthy components yet.');
+      buf.writeln(ds.checklistNoReady);
     } else {
       for (final item in ready) {
-        final firstLine = item.details
+        final title = item.titleFor(effectiveLang);
+        final firstLine = item
+            .detailsFor(effectiveLang)
             .split('\n')
             .map((l) => l.trim())
             .firstWhere((l) => l.isNotEmpty, orElse: () => '');
-        buf.writeln(firstLine.isNotEmpty
-            ? '- [x] **${item.title}** — $firstLine'
-            : '- [x] **${item.title}**');
+        buf.writeln(
+          firstLine.isNotEmpty
+              ? '- [x] **$title** — $firstLine'
+              : '- [x] **$title**',
+        );
       }
     }
 
     buf
       ..writeln()
-      ..writeln(pt
-          ? '## ⚠️ Pendentes (${pending.length})'
-          : '## ⚠️ Pending Setup (${pending.length})');
+      ..writeln(ds.checklistPendingHeading(pending.length));
 
     if (pending.isEmpty) {
-      buf.writeln(pt
-          ? '- Nenhuma pendência encontrada neste PC.'
-          : '- No pending items.');
+      buf.writeln(ds.checklistNoPending);
     } else {
       for (final item in pending) {
-        final tag = item.isMissing
-            ? (pt ? 'Faltando' : 'Missing')
-            : (pt ? 'Aviso' : 'Warning');
-        buf.writeln('- [ ] **[$tag] ${item.title}**');
-        if (item.solutionGuidance != null &&
-            item.solutionGuidance!.trim().isNotEmpty) {
-          buf.writeln('  - Solução: ${item.solutionGuidance!.trim()}');
+        final title = item.titleFor(effectiveLang);
+        final tag = item.isMissing ? ds.statusMissing : ds.statusWarning;
+        buf.writeln('- [ ] **[$tag] $title**');
+        final guidance = item.solutionGuidanceFor(effectiveLang);
+        if (guidance != null && guidance.trim().isNotEmpty) {
+          buf.writeln('  - ${ds.checklistSolutionPrefix}: ${guidance.trim()}');
         }
         if (item.actionCommand != null &&
             item.actionCommand!.trim().isNotEmpty) {
-          buf.writeln('  - Comando: `${item.actionCommand!.trim()}`');
+          buf.writeln(
+              '  - ${ds.checklistCommandPrefix}: `${item.actionCommand!.trim()}`');
         }
       }
     }
@@ -249,6 +306,7 @@ class DoctorReport {
     List<DoctorItem>? items,
     String? rawOutput,
     String? error,
+    LocalizedText? localizedError,
   }) {
     return DoctorReport(
       isScanning: isScanning ?? this.isScanning,
@@ -257,6 +315,8 @@ class DoctorReport {
       items: items ?? this.items,
       rawOutput: rawOutput ?? this.rawOutput,
       error: error ?? this.error,
+      localizedError:
+          localizedError ?? (error != null ? null : this.localizedError),
     );
   }
 }
@@ -320,7 +380,8 @@ class DoctorAnalyzer {
 
       if (!flutterFoundInPath) {
         final missingReport = DoctorReport.missingSdk(
-          error: 'Flutter executable not found in system PATH.',
+          error: DoctorStrings.flutterNotFoundPathError.resolve(),
+          localizedError: DoctorStrings.flutterNotFoundPathError,
         );
         if (!includeExtendedPcChecks) {
           return missingReport;
@@ -343,8 +404,10 @@ class DoctorAnalyzer {
       final combinedOutput = '$stdoutText\n$stderrText'.trim();
 
       if (combinedOutput.isEmpty && doctorRes.exitCode != 0) {
+        final exitErr = DoctorStrings.doctorExitError(doctorRes.exitCode);
         final missingReport = DoctorReport.missingSdk(
-          error: 'Flutter doctor exited with code ${doctorRes.exitCode}.',
+          error: exitErr.resolve(),
+          localizedError: exitErr,
         );
         if (!includeExtendedPcChecks) {
           return missingReport;
@@ -358,15 +421,17 @@ class DoctorAnalyzer {
 
       final parsedReport = parseDoctorOutput(combinedOutput);
       if (parsedReport.items.isEmpty) {
+        final locErr = combinedOutput.isNotEmpty
+            ? DoctorStrings.couldNotParseDoctorOutput
+            : DoctorStrings.emptyDoctorOutput;
         return DoctorReport(
           isScanning: false,
           healthyCount: 0,
           totalCount: 0,
           items: const [],
           rawOutput: combinedOutput,
-          error: combinedOutput.isNotEmpty
-              ? 'Could not parse flutter doctor output.'
-              : 'Doctor output was empty.',
+          error: locErr.resolve(),
+          localizedError: locErr,
         );
       }
 
@@ -427,23 +492,21 @@ class DoctorAnalyzer {
       final res = await runner('git', ['--version'], runInShell: true);
       final out = '${res.stdout ?? ''} ${res.stderr ?? ''}'.trim();
       if (res.exitCode == 0 && out.isNotEmpty) {
-        return DoctorItem(
+        return DoctorItem.localized(
           id: 'git_cli',
-          title: 'Git CLI (Controle de Versão & Pacotes)',
+          title: DoctorStrings.gitTitle,
           status: DoctorItemStatus.healthy,
-          details:
-              '• $out\n• Necessário para pub get de repositórios Git e submódulos nativos.',
+          details: DoctorStrings.gitHealthyDetails(out),
         );
       }
     } catch (_) {}
 
-    return DoctorItem(
+    return DoctorItem.localized(
       id: 'git_cli',
-      title: 'Git CLI (Controle de Versão & Pacotes)',
+      title: DoctorStrings.gitTitle,
       status: DoctorItemStatus.missing,
-      details: '✗ Git não encontrado no PATH do sistema.',
-      solutionGuidance:
-          'Instale o Git para clonar dependências pub/git e submódulos C/C++ (ex.: ggml / stable-diffusion).',
+      details: DoctorStrings.gitMissingDetails,
+      solutionGuidance: DoctorStrings.gitMissingGuidance,
       actionCommand: Platform.isWindows ? 'winget install Git.Git' : null,
       actionUrl: 'https://git-scm.com/downloads',
     );
@@ -501,15 +564,12 @@ class DoctorAnalyzer {
     final compatibleJdk = _findFirstCompatibleLtsJdk(env);
 
     if (activeMajor != null && activeMajor >= 17 && activeMajor <= 21) {
-      final sourceLabel = configuredJdkDir != null
-          ? '• Configurado no Flutter (--jdk-dir): $configuredJdkDir'
-          : '• Detectado no PATH / Android Studio JBR';
-      return DoctorItem(
+      return DoctorItem.localized(
         id: 'java_jdk_lts',
-        title: 'Java / JDK Compatível (Gradle Android)',
+        title: DoctorStrings.javaJdkTitle,
         status: DoctorItemStatus.healthy,
         details:
-            '• Java LTS $activeMajor ativo e compatível com Gradle 8.x/9.x\n$sourceLabel',
+            DoctorStrings.javaHealthyDetails(activeMajor, configuredJdkDir),
       );
     }
 
@@ -517,16 +577,18 @@ class DoctorAnalyzer {
       final fixCmd = compatibleJdk != null
           ? 'flutter config --jdk-dir="${compatibleJdk.path}"'
           : null;
-      return DoctorItem(
+      return DoctorItem.localized(
         id: 'java_jdk_lts',
-        title: 'Java / JDK Compatível (Gradle Android)',
+        title: DoctorStrings.javaJdkTitle,
         status: DoctorItemStatus.warning,
-        details:
-            '• Java ativo no momento: $activeMajor (incompatível com Gradle 8.x padrão).\n'
-            '${compatibleJdk != null ? "• JDK compatível já encontrado no PC: Java ${compatibleJdk.major} em ${compatibleJdk.path}" : "• Nenhum JDK 17/21 LTS encontrado automaticamente."}',
-        solutionGuidance: compatibleJdk != null
-            ? 'Você já tem o JDK ${compatibleJdk.major} instalado neste PC! Aponte o Flutter para ele usando o comando abaixo para evitar erro do Gradle.'
-            : 'Instale o Eclipse Temurin JDK 17 ou 21 (LTS) e aponte com `flutter config --jdk-dir=...`.',
+        details: DoctorStrings.javaTooNewDetails(
+          activeMajor,
+          compatibleMajor: compatibleJdk?.major,
+          compatiblePath: compatibleJdk?.path,
+        ),
+        solutionGuidance: DoctorStrings.javaTooNewGuidance(
+          compatibleMajor: compatibleJdk?.major,
+        ),
         actionCommand: fixCmd ??
             (Platform.isWindows
                 ? 'winget install EclipseAdoptium.Temurin.17.JDK'
@@ -536,27 +598,26 @@ class DoctorAnalyzer {
     }
 
     if (compatibleJdk != null) {
-      return DoctorItem(
+      return DoctorItem.localized(
         id: 'java_jdk_lts',
-        title: 'Java / JDK Compatível (Gradle Android)',
+        title: DoctorStrings.javaJdkTitle,
         status: DoctorItemStatus.warning,
-        details: '• Java padrão não detectado no PATH.\n'
-            '• JDK ${compatibleJdk.major} encontrado no PC: ${compatibleJdk.path}',
-        solutionGuidance:
-            'Vincule o JDK já instalado ao Flutter para compilar APKs sem depender do PATH global.',
+        details: DoctorStrings.javaNotInPathButFoundDetails(
+          compatibleJdk.major,
+          compatibleJdk.path,
+        ),
+        solutionGuidance: DoctorStrings.javaNotInPathButFoundGuidance,
         actionCommand: 'flutter config --jdk-dir="${compatibleJdk.path}"',
         actionUrl: 'https://adoptium.net/',
       );
     }
 
-    return DoctorItem(
+    return DoctorItem.localized(
       id: 'java_jdk_lts',
-      title: 'Java / JDK Compatível (Gradle Android)',
+      title: DoctorStrings.javaJdkTitle,
       status: DoctorItemStatus.missing,
-      details:
-          '✗ Nenhum Java JDK 17/21 (LTS) detectado para builds Gradle/Android.',
-      solutionGuidance:
-          'Instale o OpenJDK 17 LTS (Temurin) ou Android Studio JBR para compilar apps Android.',
+      details: DoctorStrings.javaMissingDetails,
+      solutionGuidance: DoctorStrings.javaMissingGuidance,
       actionCommand: Platform.isWindows
           ? 'winget install EclipseAdoptium.Temurin.17.JDK'
           : null,
@@ -586,31 +647,29 @@ class DoctorAnalyzer {
     final ndkVersions = _listInstalledNdkVersions(sdkPath);
 
     if (ninjaVersion != null && ndkVersions.isNotEmpty) {
-      return DoctorItem(
+      return DoctorItem.localized(
         id: 'native_cpp_toolchain',
-        title: 'Toolchain Nativa C++ / NDK (Ninja & glslc)',
+        title: DoctorStrings.nativeToolchainTitle,
         status: DoctorItemStatus.healthy,
-        details: '• Ninja: $ninjaVersion\n'
-            '• Android NDK instalado: ${ndkVersions.join(", ")}\n'
-            '• Pronto para compilar bibliotecas nativas C++/CMake/Vulkan.',
+        details: DoctorStrings.nativeToolchainHealthyDetails(
+          ninjaVersion,
+          ndkVersions,
+        ),
       );
     }
 
-    final missingParts = <String>[
-      if (ninjaVersion == null) 'Ninja build tool',
-      if (ndkVersions.isEmpty) 'Android NDK (Side by side)',
-    ];
-
-    return DoctorItem(
+    return DoctorItem.localized(
       id: 'native_cpp_toolchain',
-      title: 'Toolchain Nativa C++ / NDK (Ninja & glslc)',
+      title: DoctorStrings.nativeToolchainTitle,
       status: DoctorItemStatus.warning,
-      details: '• Ninja: ${ninjaVersion ?? "não encontrado no PATH"}\n'
-          '• Android NDK: ${ndkVersions.isEmpty ? "nenhuma versão instalada em $sdkPath" : ndkVersions.join(", ")}\n'
-          '! Pendente para apps com C++/JNI/Vulkan: ${missingParts.join(" + ")}.',
-      solutionGuidance: ninjaVersion == null
-          ? 'Instale o Ninja (`winget install Ninja-build.Ninja`) e o Android NDK via SDK Manager caso o projeto utilize código nativo C++.'
-          : 'No Android Studio > SDK Manager > SDK Tools, marque "NDK (Side by side)" e "CMake" para habilitar builds C++/JNI.',
+      details: DoctorStrings.nativeToolchainPendingDetails(
+        ninjaVersion: ninjaVersion,
+        ndkVersions: ndkVersions,
+        sdkPath: sdkPath,
+      ),
+      solutionGuidance: DoctorStrings.nativeToolchainGuidance(
+        missingNinja: ninjaVersion == null,
+      ),
       actionCommand: ninjaVersion == null && Platform.isWindows
           ? 'winget install Ninja-build.Ninja'
           : null,
@@ -639,45 +698,43 @@ class DoctorAnalyzer {
             lines.where((l) => l.contains('unauthorized')).toList();
 
         if (authorized.isNotEmpty) {
-          return DoctorItem(
+          return DoctorItem.localized(
             id: 'adb_usb',
-            title: 'ADB & Celular USB (Deploy Android)',
+            title: DoctorStrings.adbUsbTitle,
             status: DoctorItemStatus.healthy,
-            details: '• ADB pronto: $adbExe\n'
-                '• ${authorized.length} dispositivo(s) autorizado(s): ${authorized.join(" | ")}',
+            details: DoctorStrings.adbAuthorizedDetails(adbExe, authorized),
           );
         }
 
         if (unauthorized.isNotEmpty) {
-          return DoctorItem(
+          return DoctorItem.localized(
             id: 'adb_usb',
-            title: 'ADB & Celular USB (Deploy Android)',
+            title: DoctorStrings.adbUsbTitle,
             status: DoctorItemStatus.warning,
-            details: '• ADB pronto em: $adbExe\n'
-                '! Dispositivo aguardando autorização na tela do celular: ${unauthorized.first}',
-            solutionGuidance:
-                'Desbloqueie o celular e toque em "Permitir depuração USB sempre neste computador".',
+            details: DoctorStrings.adbUnauthorizedDetails(
+              adbExe,
+              unauthorized.first,
+            ),
+            solutionGuidance: DoctorStrings.adbUnauthorizedGuidance,
             actionCommand: 'adb devices',
           );
         }
 
-        return DoctorItem(
+        return DoctorItem.localized(
           id: 'adb_usb',
-          title: 'ADB & Celular USB (Deploy Android)',
+          title: DoctorStrings.adbUsbTitle,
           status: DoctorItemStatus.healthy,
-          details: '• ADB pronto neste PC: $adbExe\n'
-              '• Nenhum celular conectado no momento (conecte via cabo USB com Depuração USB ativa quando quiser rodar no aparelho).',
+          details: DoctorStrings.adbReadyNoDeviceDetails(adbExe),
         );
       }
     } catch (_) {}
 
-    return DoctorItem(
+    return DoctorItem.localized(
       id: 'adb_usb',
-      title: 'ADB & Celular USB (Deploy Android)',
+      title: DoctorStrings.adbUsbTitle,
       status: DoctorItemStatus.warning,
-      details: '! Executável adb não encontrado no PATH nem no platform-tools.',
-      solutionGuidance:
-          'Instale Android SDK Platform-Tools no Android Studio ou via WinGet para instalar e depurar apps direto no celular.',
+      details: DoctorStrings.adbMissingDetails,
+      solutionGuidance: DoctorStrings.adbMissingGuidance,
       actionCommand:
           Platform.isWindows ? 'winget install Google.PlatformTools' : null,
       actionUrl: 'https://developer.android.com/tools/releases/platform-tools',
@@ -956,9 +1013,15 @@ class DoctorAnalyzer {
       return item;
     }
 
+    LocalizedText? localizedGuidance = item.localizedSolutionGuidance;
     String? solutionGuidance = item.solutionGuidance;
     String? actionCommand = item.actionCommand;
     String? actionUrl = item.actionUrl;
+
+    void setGuidance(LocalizedText guidance) {
+      localizedGuidance = guidance;
+      solutionGuidance = guidance.resolve();
+    }
 
     final titleLower = item.title.toLowerCase();
     final detailsLower = item.details.toLowerCase();
@@ -970,10 +1033,11 @@ class DoctorAnalyzer {
       final missingCmdlineTools =
           detailsLower.contains('cmdline-tools component is missing') ||
               detailsLower.contains('cmdline-tools');
-      solutionGuidance = missingCmdlineTools
-          ? '1) Instale "Android SDK Command-line Tools (latest)" em Android Studio > SDK Manager > SDK Tools.\n'
-              '2) Depois execute `flutter doctor --android-licenses` no terminal e aceite todos os termos.'
-          : 'Accept the Android SDK platform licenses by executing the license command in your terminal and accepting all terms.';
+      setGuidance(
+        missingCmdlineTools
+            ? DoctorStrings.guideAndroidCmdlineAndLicenses
+            : DoctorStrings.guideAndroidLicenses,
+      );
       actionCommand = 'flutter doctor --android-licenses';
       actionUrl ??= missingCmdlineTools
           ? 'https://developer.android.com/studio#command-line-tools-only'
@@ -985,61 +1049,51 @@ class DoctorAnalyzer {
           detailsLower.contains('android studio not installed') ||
           detailsLower.contains('android sdk not found') ||
           detailsLower.contains('install android studio')) {
-        solutionGuidance =
-            'Install Android Studio to configure the official Android SDK, Platform-Tools, and Virtual Device Emulators.';
+        setGuidance(DoctorStrings.guideInstallAndroidStudio);
         actionUrl ??= 'https://developer.android.com/studio';
         if (detailsLower.contains('flutter config --android-sdk')) {
           actionCommand = 'flutter config --android-sdk';
         }
       } else if (detailsLower.contains('cmdline-tools component is missing') ||
           detailsLower.contains('cmdline-tools')) {
-        solutionGuidance =
-            'Open Android Studio > SDK Manager > SDK Tools tab, check "Android SDK Command-line Tools (latest)", and click Apply.';
+        setGuidance(DoctorStrings.guideInstallCmdlineTools);
         actionUrl ??= 'https://developer.android.com/studio';
       }
     } else if (item.id == 'visual_studio' ||
         titleLower.contains('visual studio')) {
-      solutionGuidance =
-          'Install Visual Studio 2022 with the "Desktop development with C++" workload '
-          '(including MSVC v143 and Windows 10/11 SDK) to build native Windows desktop applications.';
+      setGuidance(DoctorStrings.guideVisualStudio);
       actionUrl ??= 'https://visualstudio.microsoft.com/downloads/';
       if (Platform.isWindows) {
         actionCommand ??=
             'winget install Microsoft.VisualStudio.2022.BuildTools';
       }
     } else if (item.id == 'chrome' || titleLower.contains('chrome')) {
-      solutionGuidance =
-          'Install Google Chrome to develop, debug, and preview Flutter Web applications.';
+      setGuidance(DoctorStrings.guideChrome);
       actionUrl ??= 'https://www.google.com/chrome/';
     } else if (item.id == 'cocoapods' ||
         titleLower.contains('cocoapods') ||
         detailsLower.contains('cocoapods not installed') ||
         detailsLower.contains('cocoapods')) {
-      solutionGuidance =
-          'Install CocoaPods to resolve iOS and macOS native pod dependencies.';
+      setGuidance(DoctorStrings.guideCocoaPods);
       actionCommand = 'sudo gem install cocoapods';
       actionUrl = 'https://guides.cocoapods.org/using/getting-started.html';
     } else if (item.id == 'xcode' || titleLower.contains('xcode')) {
-      solutionGuidance =
-          'Install Xcode from the Mac App Store and run initial command-line setup to support iOS and macOS development.';
+      setGuidance(DoctorStrings.guideXcode);
       actionUrl ??= 'https://developer.apple.com/xcode/';
       actionCommand ??=
           'sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer && sudo xcodebuild -runFirstLaunch';
     } else if (item.id == 'linux_toolchain' || titleLower.contains('linux')) {
-      solutionGuidance =
-          'Install required Linux build packages (clang, cmake, ninja-build, pkg-config, libgtk-3-dev).';
+      setGuidance(DoctorStrings.guideLinuxToolchain);
       actionCommand ??=
           'sudo apt-get install clang cmake ninja-build pkg-config libgtk-3-dev';
       actionUrl ??=
           'https://docs.flutter.dev/get-started/install/linux/desktop';
     } else if (item.id == 'connected_device' ||
         titleLower.contains('connected device')) {
-      solutionGuidance =
-          'Connect a physical device via USB with USB debugging enabled, or launch an emulator / desktop target.';
+      setGuidance(DoctorStrings.guideConnectedDevice);
       actionUrl ??= 'https://docs.flutter.dev/get-started/install';
     } else if (item.id == 'flutter' || item.id == 'flutter_sdk') {
-      solutionGuidance =
-          'Install the official Flutter SDK and configure system PATH environment variables.';
+      setGuidance(DoctorStrings.guideFlutterSdk);
       actionUrl ??= 'https://docs.flutter.dev/get-started/install';
       if (Platform.isWindows) {
         actionCommand ??= 'winget install Google.Flutter';
@@ -1062,6 +1116,7 @@ class DoctorAnalyzer {
 
     return item.copyWith(
       solutionGuidance: solutionGuidance,
+      localizedSolutionGuidance: localizedGuidance,
       actionCommand: actionCommand,
       actionUrl: actionUrl,
     );

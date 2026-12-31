@@ -302,13 +302,13 @@ class CheckoutScreen extends StatelessWidget {
       expect(prompt, contains('CheckoutScreen'));
       expect(prompt, contains('Finalização do Pedido'));
       expect(prompt, contains('SaaS'));
-      expect(prompt, contains('AuthGuard ativado'));
+      expect(prompt, contains('AuthGuard enabled'));
 
       // Assert navigation graph injection
       expect(prompt, contains('### App Navigation Graph & Available Routes:'));
       expect(prompt, contains('HomeScreen ("/home")'));
-      expect(prompt, contains('ProfileScreen ("/profile") [Protegida]'));
-      expect(prompt, contains('context.go() ou context.push()'));
+      expect(prompt, contains('ProfileScreen ("/profile") [Protected]'));
+      expect(prompt, contains('context.go() or context.push()'));
 
       // Assert user notes per component injection
       expect(
@@ -349,27 +349,27 @@ class CheckoutScreen extends StatelessWidget {
         preset: PresetType.saas,
       );
 
-      expect(prompt,
-          contains('Gere um widget Flutter completo, reativo e elegante'));
-      expect(prompt, contains('Card de Resumo Financeiro'));
-      expect(prompt, contains('Glass Card'));
-      expect(prompt,
-          contains('Contexto da Tela: Rota "/checkout" (CheckoutScreen)'));
-      expect(prompt, contains('Arquitetura do Projeto: SaaS'));
       expect(
           prompt,
           contains(
-              '### Instrução Comportamental do Usuário (Nota Específica):'));
+              'Generate a complete, reactive, and polished Flutter widget'));
+      expect(prompt, contains('Card de Resumo Financeiro'));
+      expect(prompt, contains('Glass Card'));
+      expect(prompt,
+          contains('Screen Context: Route "/checkout" (CheckoutScreen)'));
+      expect(prompt, contains('Project Architecture: SaaS'));
+      expect(
+          prompt, contains('### User Behavioral Instruction (Specific Note):'));
       expect(
           prompt,
           contains(
               'Gráfico em linha mini sparkline animado com percentual de crescimento em verde neon'));
-      expect(prompt, contains('Requisitos do Widget:'));
+      expect(prompt, contains('Widget Requirements:'));
       expect(prompt, contains('Obsidian Glass Design System'));
       expect(
           prompt,
           contains(
-              'Auto-contido: Deve ser um widget pronto para ser embutido'));
+              'Self-contained: Must be a standalone widget ready to embed'));
     });
   });
 

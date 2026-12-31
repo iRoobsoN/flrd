@@ -35,30 +35,70 @@ enum WizardStep {
   /// Título no idioma selecionado. Os campos const acima guardam o PT
   /// (tr() não pode entrar em argumento const de enum).
   String get localizedTitle => switch (this) {
-        WizardStep.project => tr('Identidade do App', 'App Identity'),
-        WizardStep.preset => tr('Preset de Arquitetura', 'Architecture Preset'),
-        WizardStep.navigation => tr('Estilo de Navegação', 'Navigation Style'),
-        WizardStep.theme => tr('Cores & Contraste', 'Colors & Contrast'),
-        WizardStep.permissions =>
-          tr('Permissões Nativas', 'Native Permissions'),
-        WizardStep.native =>
-          tr('Android, iOS & Revisão', 'Android, iOS & Review'),
+        WizardStep.project => tr(
+            'Identidade do App',
+            'App Identity',
+            'Identidad de la App',
+          ),
+        WizardStep.preset => tr(
+            'Preset de Arquitetura',
+            'Architecture Preset',
+            'Plantilla de Arquitectura',
+          ),
+        WizardStep.navigation => tr(
+            'Estilo de Navegação',
+            'Navigation Style',
+            'Estilo de Navegación',
+          ),
+        WizardStep.theme => tr(
+            'Cores & Contraste',
+            'Colors & Contrast',
+            'Colores y Contraste',
+          ),
+        WizardStep.permissions => tr(
+            'Permissões Nativas',
+            'Native Permissions',
+            'Permisos Nativos',
+          ),
+        WizardStep.native => tr(
+            'Android, iOS & Revisão',
+            'Android, iOS & Review',
+            'Android, iOS y Revisión',
+          ),
       };
 
   /// Subtítulo no idioma selecionado.
   String get localizedSubtitle => switch (this) {
-        WizardStep.project => tr('Nome, pacote e pasta de destino',
-            'Name, package and destination folder'),
-        WizardStep.preset => tr('Modelo técnico e exemplos de apps',
-            'Technical model and app examples'),
-        WizardStep.navigation =>
-          tr('Abas, menu lateral ou adaptativo', 'Tabs, side menu or adaptive'),
-        WizardStep.theme => tr('Paleta Material 3 e legibilidade',
-            'Material 3 palette and readability'),
-        WizardStep.permissions => tr('Câmera, GPS, galeria e alertas',
-            'Camera, GPS, gallery and alerts'),
-        WizardStep.native => tr('Versões mínimas e conferência final',
-            'Minimum versions and final check'),
+        WizardStep.project => tr(
+            'Nome, pacote e pasta de destino',
+            'Name, package and destination folder',
+            'Nombre, paquete y carpeta de destino',
+          ),
+        WizardStep.preset => tr(
+            'Modelo técnico e exemplos de apps',
+            'Technical model and app examples',
+            'Modelo técnico y ejemplos de apps',
+          ),
+        WizardStep.navigation => tr(
+            'Abas, menu lateral ou adaptativo',
+            'Tabs, side menu or adaptive',
+            'Pestañas, menú lateral o adaptativo',
+          ),
+        WizardStep.theme => tr(
+            'Paleta Material 3 e legibilidade',
+            'Material 3 palette and readability',
+            'Paleta Material 3 y legibilidad',
+          ),
+        WizardStep.permissions => tr(
+            'Câmera, GPS, galeria e alertas',
+            'Camera, GPS, gallery and alerts',
+            'Cámara, GPS, galería y alertas',
+          ),
+        WizardStep.native => tr(
+            'Versões mínimas e conferência final',
+            'Minimum versions and final check',
+            'Versiones mínimas y revisión final',
+          ),
       };
 }
 
@@ -129,8 +169,11 @@ class WizardState {
       if (orgError != null) return orgError;
 
       if (config.outputPath.trim().isEmpty) {
-        return tr('Selecione uma pasta de destino para criar o projeto.',
-            'Select a destination folder to create the project.');
+        return tr(
+          'Selecione uma pasta de destino para criar o projeto.',
+          'Select a destination folder to create the project.',
+          'Selecciona una carpeta de destino para crear el proyecto.',
+        );
       }
     }
     return null;

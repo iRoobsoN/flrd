@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../../../core/localization/app_strings.dart';
 import '../../wizard/models/project_config.dart';
 import '../../studio/domain/screen_material.dart';
 import '../../studio/domain/widget_variation.dart';
@@ -41,6 +42,14 @@ class GeminiAiService {
     AiSettingsState.geminiFlashModel,
     AiSettingsState.geminiProModel,
   ];
+
+  static String _activeOutputLanguageName() {
+    return tr(
+      'Portuguese (PT-BR)',
+      'English (US)',
+      'Spanish (ES)',
+    );
+  }
 
   /// Builds an ordered, deduplicated Gemini model cascade prioritizing [preferredModel].
   static List<String> buildModelCascade([
@@ -195,7 +204,12 @@ class GeminiAiService {
           if (item is Map<String, dynamic>) {
             results.add(WidgetVariation(
               id: item['id']?.toString() ?? 'var_${i + 1}',
-              title: item['title']?.toString() ?? 'Variação ${i + 1}',
+              title: item['title']?.toString() ??
+                  tr(
+                    'Variação ${i + 1}',
+                    'Variation ${i + 1}',
+                    'Variación ${i + 1}',
+                  ),
               styleTag: item['styleTag']?.toString() ??
                   (i == 0
                       ? 'Glassmorphism Card'
@@ -357,12 +371,15 @@ class GeminiAiService {
     // -------------------------------------------------------------------------
     if (isBounce) {
       return [
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_bounce_physics_1',
           title: 'Bouncing Physics Ball',
           styleTag: 'Physics Animation',
-          description:
-              'Bola que fica pingando com física vertical Curves.bounceOut e sombra sincronizada no chão.',
+          description: tr(
+            'Bola que fica pingando com física vertical Curves.bounceOut e sombra sincronizada no chão.',
+            'Bouncing ball with vertical Curves.bounceOut physics and synchronized ground shadow.',
+            'Pelota que rebota con física vertical Curves.bounceOut y sombra sincronizada en el suelo.',
+          ),
           techApproach:
               'CurvedAnimation(curve: Curves.bounceOut) + Ground Shadow',
           icon: Icons.sports_soccer_rounded,
@@ -451,12 +468,15 @@ class GeminiAiService {
   },
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_bounce_pulse_2',
           title: 'Glowing Pulse Sphere',
           styleTag: 'Neon Pulse Sphere',
-          description:
-              'Esfera com escala animada contínua, aura neon luminosa e visual futurista.',
+          description: tr(
+            'Esfera com escala animada contínua, aura neon luminosa e visual futurista.',
+            'Sphere with continuous animated scaling, glowing neon aura, and futuristic styling.',
+            'Esfera con escala animada continua, aura neón luminosa y estilo futurista.',
+          ),
           techApproach: 'TweenAnimationBuilder + Scale & Neon Aura',
           icon: Icons.blur_on_rounded,
           dartCode: '''TweenAnimationBuilder<double>(
@@ -520,12 +540,15 @@ class GeminiAiService {
   },
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_bounce_spring_3',
           title: 'Interactive Spring Ball',
           styleTag: 'Interactive Spring Ball',
-          description:
-              'Bola interativa que dispara salto elástico Curves.elasticOut ao toque do usuário.',
+          description: tr(
+            'Bola interativa que dispara salto elástico Curves.elasticOut ao toque do usuário.',
+            'Interactive ball that triggers an elastic Curves.elasticOut bounce on user tap.',
+            'Pelota interactiva que dispara un salto elástico Curves.elasticOut al toque del usuario.',
+          ),
           techApproach: 'Tap-to-Bounce + Curves.elasticOut Physics',
           icon: Icons.touch_app_rounded,
           dartCode: '''StatefulBuilder(
@@ -626,12 +649,15 @@ class GeminiAiService {
 
     if (isProfile) {
       return [
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_profile_glass',
           title: 'Glassmorphism Profile Card',
           styleTag: 'Glassmorphism Oval',
-          description:
-              'Card translúcido com CircleAvatar em glow border, saudação e status badge.',
+          description: tr(
+            'Card translúcido com CircleAvatar em borda luminosa, saudação e selo de status.',
+            'Translucent card with glowing CircleAvatar border, greeting, and status badge.',
+            'Tarjeta translúcida con CircleAvatar de borde luminoso, saludo e insignia de estado.',
+          ),
           techApproach: 'CircleAvatar + Glow + Row',
           icon: Icons.account_circle_rounded,
           dartCode: '''Container(
@@ -725,12 +751,15 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_profile_bento',
           title: 'Bento Grid Profile Tile',
           styleTag: 'Bento Grid Profile',
-          description:
-              'Tile modular com ClipRRect, moldura oval, indicador online e stat pill.',
+          description: tr(
+            'Bloco modular com ClipRRect, moldura oval, indicador online e métricas compactas.',
+            'Modular tile with ClipRRect, oval frame, online indicator, and stat pills.',
+            'Bloque modular con ClipRRect, marco ovalado, indicador en línea y métricas compactas.',
+          ),
           techApproach: 'ClipRRect + Bento Grid',
           icon: Icons.grid_view_rounded,
           dartCode: '''Container(
@@ -847,12 +876,19 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_profile_hero',
-          title: 'Hero Banner Boas-Vindas',
+          title: tr(
+            'Banner Hero de Boas-Vindas',
+            'Welcome Hero Banner',
+            'Banner Hero de Bienvenida',
+          ),
           styleTag: 'Hero Banner',
-          description:
-              'Banner com gradiente de destaque, moldura de avatar realçada e botão de ação.',
+          description: tr(
+            'Banner com gradiente de destaque, moldura de avatar realçada e botão de ação.',
+            'Accent gradient banner with highlighted avatar frame and action button.',
+            'Banner con degradado destacado, marco de avatar resaltado y botón de acción.',
+          ),
           techApproach: 'Gradient Container + Action Button',
           icon: Icons.view_carousel_rounded,
           dartCode: '''Container(
@@ -930,12 +966,19 @@ class GeminiAiService {
 
     if (isPayment) {
       return [
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_payment_1',
-          title: 'Pix Copia-e-Cola Card',
+          title: tr(
+            'Card Pix Copia e Cola',
+            'Pix Copy-and-Paste Card',
+            'Tarjeta Pix Copiar y Pegar',
+          ),
           styleTag: 'Glassmorphism Card',
-          description:
-              'Card translúcido com chave Pix Copia e Cola, badge instantâneo e taxa zero.',
+          description: tr(
+            'Card translúcido com chave Pix Copia e Cola, badge instantâneo e taxa zero.',
+            'Translucent card with Pix copy-and-paste key, instant badge, and zero fee.',
+            'Tarjeta translúcida con clave Pix para copiar y pegar, insignia instantánea y cero comisión.',
+          ),
           techApproach: 'CircleAvatar + Glow + Row',
           icon: Icons.pix_rounded,
           dartCode: '''Container(
@@ -974,12 +1017,19 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_payment_2',
-          title: 'Cartão de Crédito Radio Tile',
+          title: tr(
+            'Seletor de Cartão de Crédito',
+            'Credit Card Radio Tile',
+            'Selector de Tarjeta de Crédito',
+          ),
           styleTag: 'Hero Credit Card Tile',
-          description:
-              'Tile de seleção de cartão com bandeira, número mascarado e radio button selecionado.',
+          description: tr(
+            'Tile de seleção de cartão com bandeira, número mascarado e botão de seleção ativo.',
+            'Card selector tile with brand icon, masked number, and selected radio button.',
+            'Bloque selector de tarjeta con marca, número enmascarado y opción seleccionada.',
+          ),
           techApproach: 'RadioListTile + Chip EMV Badge',
           icon: Icons.credit_card_rounded,
           dartCode: '''Container(
@@ -1033,12 +1083,15 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_payment_3',
           title: 'Bento Payment Method Grid',
           styleTag: 'Bento Grid Tile',
-          description:
-              'Grid modular Bento Grid com opções Pix, Cartão e Boleto organizados visualmente.',
+          description: tr(
+            'Grade modular Bento Grid com opções Pix, Cartão e Boleto organizadas visualmente.',
+            'Modular Bento Grid with Pix, Card, and Bank Slip options arranged visually.',
+            'Cuadrícula modular Bento Grid con opciones Pix, Tarjeta y Boleto organizadas visualmente.',
+          ),
           techApproach: 'ClipRRect + Bento Grid',
           icon: Icons.grid_view_rounded,
           dartCode: '''Container(
@@ -1141,8 +1194,11 @@ class GeminiAiService {
           id: 'var_metrics_1',
           title: '$metricTitle KPI Card',
           styleTag: 'Glassmorphism KPI',
-          description:
-              'Card translúcido KPI com indicador de crescimento percentual e sparkline.',
+          description: tr(
+            'Card translúcido KPI com indicador de crescimento percentual e sparkline.',
+            'Translucent KPI card with percentage growth indicator and sparkline.',
+            'Tarjeta KPI translúcida con indicador de crecimiento porcentual y minigráfico.',
+          ),
           techApproach: 'CircleAvatar + Glow + Row',
           icon: Icons.trending_up_rounded,
           dartCode: '''Container(
@@ -1196,8 +1252,11 @@ class GeminiAiService {
           id: 'var_metrics_2',
           title: '$metricTitle Bento Tile',
           styleTag: 'Bento Grid Tile',
-          description:
-              'Grid Bento com 3 métricas-chave divididas em blocos modulares de alta legibilidade.',
+          description: tr(
+            'Grid Bento com 3 métricas-chave divididas em blocos modulares de alta legibilidade.',
+            'Bento Grid with 3 key metrics organized into high-legibility modular blocks.',
+            'Cuadrícula Bento con 3 métricas clave divididas en bloques modulares de alta legibilidad.',
+          ),
           techApproach: 'ClipRRect + Bento Grid',
           icon: Icons.bar_chart_rounded,
           dartCode: '''Container(
@@ -1274,8 +1333,11 @@ class GeminiAiService {
           id: 'var_metrics_3',
           title: 'Hero $metricTitle Banner',
           styleTag: 'Hero Action Banner',
-          description:
-              'Banner hero consolidado com gradiente e botão direto para download de relatórios.',
+          description: tr(
+            'Banner hero consolidado com gradiente e botão direto para download de relatórios.',
+            'Consolidated hero banner with gradient styling and direct report download button.',
+            'Banner hero consolidado con degradado y botón directo para descargar informes.',
+          ),
           techApproach: 'Gradient Container + Action Button',
           icon: Icons.insights_rounded,
           dartCode: '''Container(
@@ -1322,12 +1384,19 @@ class GeminiAiService {
 
     if (isSearch) {
       return [
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_search_1',
-          title: 'Barra de Busca Glassmorphism',
+          title: tr(
+            'Barra de Busca Glassmorphism',
+            'Glassmorphism Search Bar',
+            'Barra de Búsqueda Glassmorphism',
+          ),
           styleTag: 'Glassmorphism Card',
-          description:
-              'Barra de pesquisa em vidro escuro com ícone integrado e filtro rápido.',
+          description: tr(
+            'Barra de pesquisa em vidro escuro com ícone integrado e filtro rápido.',
+            'Dark glass search bar with integrated icon and quick filter.',
+            'Barra de búsqueda en cristal oscuro con ícono integrado y filtro rápido.',
+          ),
           techApproach: 'TextField + Glass Container',
           icon: Icons.search_rounded,
           dartCode: '''Container(
@@ -1357,12 +1426,19 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_search_2',
-          title: 'Bento Grid Filtros & Busca',
+          title: tr(
+            'Bento Grid de Filtros e Busca',
+            'Bento Grid Search & Filters',
+            'Bento Grid de Filtros y Búsqueda',
+          ),
           styleTag: 'Bento Grid Tile',
-          description:
-              'Grid modular com chips de categorias e contador de itens encontrados.',
+          description: tr(
+            'Grid modular com chips de categorias e contador de itens encontrados.',
+            'Modular grid with category chips and matching items counter.',
+            'Cuadrícula modular con chips de categorías y contador de elementos encontrados.',
+          ),
           techApproach: 'ClipRRect + Bento Grid',
           icon: Icons.tune_rounded,
           dartCode: '''Container(
@@ -1411,12 +1487,15 @@ class GeminiAiService {
   ),
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_search_3',
           title: 'Hero Search Action Banner',
           styleTag: 'Hero Action Banner',
-          description:
-              'Header dinâmico com campo amplo de busca, gradiente de destaque e tags de filtro.',
+          description: tr(
+            'Cabeçalho dinâmico com campo amplo de busca, gradiente de destaque e tags de filtro.',
+            'Dynamic header with wide search field, accent gradient, and filter tags.',
+            'Encabezado dinámico con campo amplio de búsqueda, degradado destacado y etiquetas de filtro.',
+          ),
           techApproach: 'Gradient Container + Action Button',
           icon: Icons.filter_list_rounded,
           dartCode: '''Container(
@@ -1459,12 +1538,15 @@ class GeminiAiService {
     // -------------------------------------------------------------------------
     if (isCounter) {
       return [
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_counter_1',
           title: 'Stepper Counter Glassmorphism',
           styleTag: 'Glassmorphism Stepper',
-          description:
-              'Contador interativo com botões de incremento/decremento e indicador de quantidade.',
+          description: tr(
+            'Contador interativo com botões de incremento/decremento e indicador de quantidade.',
+            'Interactive counter with increment/decrement buttons and quantity indicator.',
+            'Contador interactivo con botones de incremento/decremento e indicador de cantidad.',
+          ),
           techApproach: 'StatefulBuilder + Stepper Controls',
           icon: Icons.exposure_rounded,
           dartCode: '''StatefulBuilder(
@@ -1527,12 +1609,15 @@ class GeminiAiService {
   },
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_counter_2',
           title: 'Bento Goal Counter Tile',
           styleTag: 'Bento Grid Goal Counter',
-          description:
-              'Tile modular com meta numérica, barra de progresso calculada e botões de atalho (+1, +5).',
+          description: tr(
+            'Tile modular com meta numérica, barra de progresso calculada e botões de atalho (+1, +5).',
+            'Modular tile with numeric target, computed progress bar, and shortcut buttons (+1, +5).',
+            'Bloque modular con meta numérica, barra de progreso calculada y botones rápidos (+1, +5).',
+          ),
           techApproach: 'StatefulBuilder + Progress Bar',
           icon: Icons.sports_score_rounded,
           dartCode: '''StatefulBuilder(
@@ -1595,12 +1680,15 @@ class GeminiAiService {
   },
 )''',
         ),
-        const WidgetVariation(
+        WidgetVariation(
           id: 'var_counter_3',
           title: 'Hero Interactive Counter Banner',
           styleTag: 'Hero Action Counter',
-          description:
-              'Banner de destaque com contador em tempo real, gradiente dinâmico e controle de zerar.',
+          description: tr(
+            'Banner de destaque com contador em tempo real, gradiente dinâmico e controle de zerar.',
+            'Featured banner with real-time counter, dynamic gradient, and reset control.',
+            'Banner destacado con contador en tiempo real, degradado dinámico y control de reinicio.',
+          ),
           techApproach: 'StatefulBuilder + Hero Banner',
           icon: Icons.view_carousel_rounded,
           dartCode: '''StatefulBuilder(
@@ -1729,8 +1817,11 @@ class GeminiAiService {
         id: 'var_custom_1',
         title: '$smartTitle Glass Card',
         styleTag: 'Glassmorphism Card',
-        description:
-            'Card translúcido com borda sutil neon e layout refinado para $smartTitle.',
+        description: tr(
+          'Card translúcido com borda sutil neon e layout refinado para $smartTitle.',
+          'Translucent card with subtle neon border and refined layout for $smartTitle.',
+          'Tarjeta translúcida con borde neón sutil y diseño refinado para $smartTitle.',
+        ),
         techApproach: 'CircleAvatar + Glow + Row',
         icon: Icons.auto_awesome_rounded,
         dartCode: '''Container(
@@ -1769,8 +1860,11 @@ class GeminiAiService {
         id: 'var_custom_2',
         title: '$smartTitle Bento Tile',
         styleTag: 'Bento Grid Tile',
-        description:
-            'Layout modular Bento Grid com bordas arredondadas e organização compacta.',
+        description: tr(
+          'Layout modular Bento Grid com bordas arredondadas e organização compacta.',
+          'Modular Bento Grid layout with rounded corners and compact organization.',
+          'Diseño modular Bento Grid con bordes redondeados y organización compacta.',
+        ),
         techApproach: 'ClipRRect + Bento Grid',
         icon: Icons.grid_view_rounded,
         dartCode: '''Container(
@@ -1794,8 +1888,11 @@ class GeminiAiService {
         id: 'var_custom_3',
         title: '$smartTitle Hero Banner',
         styleTag: 'Hero Action Banner',
-        description:
-            'Banner imersivo com gradiente de alta energia e botão de ação interativo.',
+        description: tr(
+          'Banner imersivo com gradiente de alta energia e botão de ação interativo.',
+          'Immersive banner with vibrant gradient and interactive action button.',
+          'Banner inmersivo con degradado vibrante y botón de acción interactivo.',
+        ),
         techApproach: 'Gradient Container + Action Button',
         icon: Icons.view_carousel_rounded,
         dartCode: '''Container(
@@ -2335,8 +2432,10 @@ class _${screenClassName}State extends State<$screenClassName> {
   }
 
   static String _extractCleanDescription(String prompt, String displayTitle) {
-    final fluxoRegex =
-        RegExp(r'Descrição do fluxo:\s*([^\r\n]+)', caseSensitive: false);
+    final fluxoRegex = RegExp(
+      r'(?:Descrição do fluxo|Flow description|Descripción del flujo):\s*([^\r\n]+)',
+      caseSensitive: false,
+    );
     final match = fluxoRegex.firstMatch(prompt);
     if (match != null) {
       final desc = match.group(1)?.trim();
@@ -2345,14 +2444,21 @@ class _${screenClassName}State extends State<$screenClassName> {
       }
     }
     final trimmed = prompt.trim();
+    final lowerTrimmed = trimmed.toLowerCase();
     if (!trimmed.contains('\n') &&
         !trimmed.contains('###') &&
-        !trimmed.toLowerCase().contains('crie uma tela') &&
+        !lowerTrimmed.contains('crie uma tela') &&
+        !lowerTrimmed.contains('create a complete') &&
+        !lowerTrimmed.contains('crea una pantalla') &&
         trimmed.length <= 120 &&
         trimmed.isNotEmpty) {
       return trimmed;
     }
-    return '$displayTitle - Módulo interativo e responsivo';
+    return tr(
+      '$displayTitle - Módulo interativo e responsivo',
+      '$displayTitle - Interactive responsive module',
+      '$displayTitle - Módulo interactivo y responsivo',
+    );
   }
 
   static String _escape(String text) {
@@ -2371,16 +2477,16 @@ class _${screenClassName}State extends State<$screenClassName> {
 
         String? note;
         final noteMatch = RegExp(
-          r'\(Nota do Usu[aá]rio:\s*["“](.+?)["”]\)',
+          r'\((?:Nota do Usu[aá]rio|User Note|Nota del Usuario):\s*["“](.+?)["”]\)',
           caseSensitive: false,
         ).firstMatch(details);
         if (noteMatch != null) {
           note = noteMatch.group(1);
         }
 
-        String label = 'Componente';
+        String label = tr('Componente', 'Component', 'Componente');
         final labelMatch = RegExp(
-          r'(?:Título|Titulo|Label)?\s*["“](.+?)["”]',
+          r'(?:Título|Titulo|Title|Rótulo|Rotulo|Label|Etiqueta)?\s*["“](.+?)["”]',
           caseSensitive: false,
         ).firstMatch(details);
         if (labelMatch != null) {
@@ -2389,7 +2495,7 @@ class _${screenClassName}State extends State<$screenClassName> {
 
         String? hint;
         final hintMatch = RegExp(
-          r'placeholder\s*["“](.+?)["”]',
+          r'(?:placeholder|texto de ayuda)\s*["“](.+?)["”]',
           caseSensitive: false,
         ).firstMatch(details);
         if (hintMatch != null) {
@@ -2398,36 +2504,56 @@ class _${screenClassName}State extends State<$screenClassName> {
 
         ScreenMaterialType type = ScreenMaterialType.containerCard;
         if (category.contains('appbar') ||
-            category.contains('barra superior')) {
+            category.contains('barra superior') ||
+            category.contains('top bar')) {
           type = ScreenMaterialType.appBar;
         } else if (category.contains('header') ||
             category.contains('destaque') ||
+            category.contains('destacado') ||
             category.contains('título de destaque')) {
           type = ScreenMaterialType.headerText;
         } else if (category.contains('subtítulo') ||
-            category.contains('subtitulo')) {
+            category.contains('subtitulo') ||
+            category.contains('subtitle')) {
           type = ScreenMaterialType.subtitleText;
-        } else if (category.contains('senha')) {
+        } else if (category.contains('senha') ||
+            category.contains('password') ||
+            category.contains('contraseña') ||
+            category.contains('contrasena')) {
           type = ScreenMaterialType.passwordInput;
         } else if (category.contains('texto') ||
+            category.contains('text field') ||
             category.contains('input') ||
             category.contains('campo')) {
           type = ScreenMaterialType.textInput;
         } else if (category.contains('social')) {
           type = ScreenMaterialType.socialButton;
         } else if (category.contains('secundário') ||
-            category.contains('secundario')) {
+            category.contains('secundario') ||
+            category.contains('secondary')) {
           type = ScreenMaterialType.secondaryButton;
-        } else if (category.contains('botão') || category.contains('botao')) {
+        } else if (category.contains('botão') ||
+            category.contains('botao') ||
+            category.contains('botón') ||
+            category.contains('boton') ||
+            category.contains('button')) {
           type = ScreenMaterialType.primaryButton;
-        } else if (category.contains('switch')) {
+        } else if (category.contains('switch') ||
+            category.contains('interruptor')) {
           type = ScreenMaterialType.switchTile;
-        } else if (category.contains('checkbox')) {
+        } else if (category.contains('checkbox') ||
+            category.contains('casilla')) {
           type = ScreenMaterialType.checkboxTile;
-        } else if (category.contains('ícone') || category.contains('icone')) {
+        } else if (category.contains('ícone') ||
+            category.contains('icone') ||
+            category.contains('ícono') ||
+            category.contains('icono') ||
+            category.contains('icon')) {
           type = ScreenMaterialType.icon;
         } else if (category.contains('card') ||
-            category.contains('container')) {
+            category.contains('container') ||
+            category.contains('tarjeta') ||
+            category.contains('contenedor')) {
           type = ScreenMaterialType.containerCard;
         }
 
@@ -2957,17 +3083,25 @@ class _${className}State extends State<$className> {
     http.Client? client,
   }) async {
     if (!_hasValidApiKey(apiKey)) {
-      return const AiGenerationOutcome<AiExecutionPlan>(
+      return AiGenerationOutcome<AiExecutionPlan>(
         source: AiResultSource.unconfiguredKey,
-        errorMessage: 'Chave Gemini API (BYOK) não configurada.',
+        errorMessage: tr(
+          'Chave Gemini API (BYOK) não configurada.',
+          'Gemini API Key (BYOK) is not configured.',
+          'Clave de Gemini API (BYOK) no configurada.',
+        ),
       );
     }
 
     final trimmedPrompt = prompt.trim();
     if (trimmedPrompt.isEmpty) {
-      return const AiGenerationOutcome<AiExecutionPlan>(
+      return AiGenerationOutcome<AiExecutionPlan>(
         source: AiResultSource.error,
-        errorMessage: 'Descreva o widget antes de gerar o plano de execução.',
+        errorMessage: tr(
+          'Descreva o widget antes de gerar o plano de execução.',
+          'Describe the widget before generating the execution plan.',
+          'Describe el widget antes de generar el plan de ejecución.',
+        ),
       );
     }
 
@@ -2978,7 +3112,8 @@ class _${className}State extends State<$className> {
       userPlacementHint: userPlacementHint,
     );
 
-    const systemPrompt =
+    final outputLang = _activeOutputLanguageName();
+    final systemPrompt =
         'You are a Principal Flutter Architect. Analyze the user request, natural-language placement hint, and ProjectContextSnapshot BEFORE writing UI code. '
         'Output ONLY a single valid JSON object representing an AiExecutionPlan with exact keys:\n'
         '{\n'
@@ -2998,7 +3133,8 @@ class _${className}State extends State<$className> {
         'RULES:\n'
         '1. Use architectureType "statefulWidgetClass" whenever the widget needs Timer/clock ticks, animations, user tap/click interactions, style cycling, counters, or mutable state fields.\n'
         '2. Respect installed packages and Theme.of(context) vs AppColors rules from ProjectContextSnapshot strictly.\n'
-        '3. visualAnchorDescription and insertionAnchorHint MUST accurately reflect the user placement hint and the real widget tree in targetScreenSource. Anchor needle text must be unique in the screen, copied exactly, and must NOT include a trailing comma or semicolon.';
+        '3. visualAnchorDescription and insertionAnchorHint MUST accurately reflect the user placement hint and the real widget tree in targetScreenSource. Anchor needle text must be unique in the screen, copied exactly, and must NOT include a trailing comma or semicolon.\n'
+        '4. Write human-readable fields ("goalSummary", "interactions", "visualAnchorDescription") in $outputLang (keeping Dart identifiers, paths, and insertionAnchorHint prefixes intact).';
 
     final userPrompt = '''
 $grounding
@@ -3096,7 +3232,11 @@ $trimmedPrompt
     if (!_hasValidApiKey(apiKey)) {
       return AiGenerationOutcome<WidgetVariation>(
         source: AiResultSource.unconfiguredKey,
-        errorMessage: 'Chave Gemini API (BYOK) não configurada.',
+        errorMessage: tr(
+          'Chave Gemini API (BYOK) não configurada.',
+          'Gemini API Key (BYOK) is not configured.',
+          'Clave de Gemini API (BYOK) no configurada.',
+        ),
         plan: plan,
       );
     }
@@ -3109,6 +3249,7 @@ $trimmedPrompt
     );
     final planJson = const JsonEncoder.withIndent('  ').convert(plan.toJson());
     final widgetClassName = plan.sanitizedWidgetName;
+    final outputLang = _activeOutputLanguageName();
 
     final systemPrompt =
         'You are a Principal Flutter Engineer. Implement the approved AiExecutionPlan as a complete, compile-ready Flutter widget.\n'
@@ -3127,7 +3268,8 @@ $trimmedPrompt
         '1. When architectureType == "statefulWidgetClass", extractedWidgetCode MUST define a complete StatefulWidget named $widgetClassName and its State class, implementing every stateField and interaction, with proper initState/dispose cleanup (e.g. Timer?.cancel()).\n'
         '2. Respect Theme.of(context).colorScheme / textTheme vs AppColors rules strictly from ProjectContextSnapshot.\n'
         '3. Respect go_router vs Navigator rules and installed packages strictly.\n'
-        '4. Never output placeholder cards or generic static mockups.';
+        '4. Never output placeholder cards or generic static mockups.\n'
+        '5. Write "title", "styleTag", "description", and "techApproach" in $outputLang.';
 
     final userPrompt = '''
 $grounding
@@ -3201,17 +3343,25 @@ $originalPrompt
     http.Client? client,
   }) async {
     if (!_hasValidApiKey(apiKey)) {
-      return const AiGenerationOutcome<List<WidgetVariation>>(
+      return AiGenerationOutcome<List<WidgetVariation>>(
         source: AiResultSource.unconfiguredKey,
-        errorMessage: 'Chave Gemini API (BYOK) não configurada.',
+        errorMessage: tr(
+          'Chave Gemini API (BYOK) não configurada.',
+          'Gemini API Key (BYOK) is not configured.',
+          'Clave de Gemini API (BYOK) no configurada.',
+        ),
       );
     }
 
     final trimmedPrompt = prompt.trim();
     if (trimmedPrompt.isEmpty) {
-      return const AiGenerationOutcome<List<WidgetVariation>>(
+      return AiGenerationOutcome<List<WidgetVariation>>(
         source: AiResultSource.error,
-        errorMessage: 'Descreva o widget antes de gerar variações com IA.',
+        errorMessage: tr(
+          'Descreva o widget antes de gerar variações com IA.',
+          'Describe the widget before generating AI variations.',
+          'Describe el widget antes de generar variaciones con IA.',
+        ),
       );
     }
 
@@ -3233,7 +3383,11 @@ $originalPrompt
             : planOutcome.source,
         modelUsed: planOutcome.modelUsed,
         errorMessage: planOutcome.errorMessage ??
-            'Falha ao gerar o plano de execução do widget.',
+            tr(
+              'Falha ao gerar o plano de execução do widget.',
+              'Failed to generate the widget execution plan.',
+              'Error al generar el plan de ejecución del widget.',
+            ),
         plan: planOutcome.plan,
       );
     }
@@ -3247,6 +3401,7 @@ $originalPrompt
     );
     final planJson = const JsonEncoder.withIndent('  ').convert(plan.toJson());
     final widgetClassName = plan.sanitizedWidgetName;
+    final outputLang = _activeOutputLanguageName();
 
     final systemPrompt =
         'You are a Principal Flutter Engineer and UI Designer. '
@@ -3256,7 +3411,8 @@ $originalPrompt
         'STRICT RULES:\n'
         '1. When plan.architectureType == "statefulWidgetClass", EVERY variation MUST implement a complete compile-ready StatefulWidget named $widgetClassName (with State, initState/dispose, timers/listeners, and interactive tap handlers matching plan.stateFields and plan.interactions).\n'
         '2. Obey Theme.of(context) vs AppColors rules and go_router vs Navigator rules from ProjectContextSnapshot strictly.\n'
-        '3. Zero generic placeholder cards or unrequested mock text.';
+        '3. Zero generic placeholder cards or unrequested mock text.\n'
+        '4. Write "title", "styleTag", "description", and "techApproach" in $outputLang.';
 
     final userPrompt = '''
 $grounding
@@ -3328,17 +3484,25 @@ $trimmedPrompt
     http.Client? client,
   }) async {
     if (!_hasValidApiKey(apiKey)) {
-      return const AiGenerationOutcome<String>(
+      return AiGenerationOutcome<String>(
         source: AiResultSource.unconfiguredKey,
-        errorMessage: 'Chave Gemini API (BYOK) não configurada.',
+        errorMessage: tr(
+          'Chave Gemini API (BYOK) não configurada.',
+          'Gemini API Key (BYOK) is not configured.',
+          'Clave de Gemini API (BYOK) no configurada.',
+        ),
       );
     }
 
     final trimmedPrompt = prompt.trim();
     if (trimmedPrompt.isEmpty) {
-      return const AiGenerationOutcome<String>(
+      return AiGenerationOutcome<String>(
         source: AiResultSource.error,
-        errorMessage: 'Descreva a tela antes de gerar código com IA.',
+        errorMessage: tr(
+          'Descreva a tela antes de gerar código com IA.',
+          'Describe the screen before generating code with AI.',
+          'Describe la pantalla antes de generar código con IA.',
+        ),
       );
     }
 
@@ -3454,7 +3618,11 @@ $trimmedPrompt
 
           final rawText = _extractGeminiCandidateText(response);
           if (rawText == null || rawText.trim().isEmpty) {
-            lastErrorMessage = 'Resposta vazia retornada pelo modelo $modelId.';
+            lastErrorMessage = tr(
+              'Resposta vazia retornada pelo modelo $modelId.',
+              'Empty response returned by model $modelId.',
+              'Respuesta vacía devuelta por el modelo $modelId.',
+            );
             continue;
           }
 
@@ -3463,10 +3631,17 @@ $trimmedPrompt
             return (value: parsed, modelUsed: modelId, errorMessage: null);
           }
 
-          lastErrorMessage =
-              'Resposta do modelo $modelId não pôde ser interpretada no formato esperado.';
+          lastErrorMessage = tr(
+            'Resposta do modelo $modelId não pôde ser interpretada no formato esperado.',
+            'Response from model $modelId could not be parsed into the expected format.',
+            'La respuesta del modelo $modelId no pudo interpretarse en el formato esperado.',
+          );
         } catch (e) {
-          lastErrorMessage = 'Falha ao consultar o modelo $modelId: $e';
+          lastErrorMessage = tr(
+            'Falha ao consultar o modelo $modelId: $e',
+            'Failed to query model $modelId: $e',
+            'Error al consultar el modelo $modelId: $e',
+          );
         }
       }
     } finally {
@@ -3479,7 +3654,11 @@ $trimmedPrompt
       value: null,
       modelUsed: lastModelTried,
       errorMessage: lastErrorMessage ??
-          'Não foi possível obter resposta válida dos modelos Gemini.',
+          tr(
+            'Não foi possível obter resposta válida dos modelos Gemini.',
+            'Could not obtain a valid response from the Gemini models.',
+            'No se pudo obtener una respuesta válida de los modelos Gemini.',
+          ),
     );
   }
 
@@ -3505,15 +3684,31 @@ $trimmedPrompt
     }
 
     if (statusCode == 401 || statusCode == 403) {
-      return 'Autenticação recusada pela API Gemini (HTTP $statusCode, modelo $modelId)$apiDetail. Verifique sua chave API (BYOK).';
+      return tr(
+        'Autenticação recusada pela API Gemini (HTTP $statusCode, modelo $modelId)$apiDetail. Verifique sua chave API (BYOK).',
+        'Authentication rejected by Gemini API (HTTP $statusCode, model $modelId)$apiDetail. Check your API key (BYOK).',
+        'Autenticación rechazada por la API de Gemini (HTTP $statusCode, modelo $modelId)$apiDetail. Verifica tu clave API (BYOK).',
+      );
     }
     if (statusCode == 404) {
-      return 'Modelo Gemini "$modelId" indisponível ou não encontrado (HTTP 404)$apiDetail.';
+      return tr(
+        'Modelo Gemini "$modelId" indisponível ou não encontrado (HTTP 404)$apiDetail.',
+        'Gemini model "$modelId" is unavailable or not found (HTTP 404)$apiDetail.',
+        'El modelo Gemini "$modelId" no está disponible o no fue encontrado (HTTP 404)$apiDetail.',
+      );
     }
     if (statusCode == 429) {
-      return 'Cota ou limite de requisições atingido na API Gemini (HTTP 429, modelo $modelId)$apiDetail.';
+      return tr(
+        'Cota ou limite de requisições atingido na API Gemini (HTTP 429, modelo $modelId)$apiDetail.',
+        'Quota or rate limit reached on Gemini API (HTTP 429, model $modelId)$apiDetail.',
+        'Se alcanzó la cuota o el límite de solicitudes en la API de Gemini (HTTP 429, modelo $modelId)$apiDetail.',
+      );
     }
-    return 'Erro HTTP $statusCode na API Gemini (modelo $modelId)$apiDetail.';
+    return tr(
+      'Erro HTTP $statusCode na API Gemini (modelo $modelId)$apiDetail.',
+      'HTTP $statusCode error on Gemini API (model $modelId)$apiDetail.',
+      'Error HTTP $statusCode en la API de Gemini (modelo $modelId)$apiDetail.',
+    );
   }
 
   static String _buildProjectGroundingSection({
@@ -3862,10 +4057,13 @@ $trimmedPrompt
       styleTag: (styleTag != null && styleTag.isNotEmpty)
           ? styleTag
           : (index == 0
-              ? 'Primary Planned'
+              ? tr('Planejada Principal', 'Primary Planned',
+                  'Planificada Principal')
               : index == 1
-                  ? 'Compact Variant'
-                  : 'Expressive Variant'),
+                  ? tr('Variante Compacta', 'Compact Variant',
+                      'Variante Compacta')
+                  : tr('Variante Expressiva', 'Expressive Variant',
+                      'Variante Expresiva')),
       description: (description != null && description.isNotEmpty)
           ? description
           : plan.goalSummary,
@@ -3889,8 +4087,8 @@ $trimmedPrompt
 
   /// Analyzes an Android build, install, or runtime crash together with deep
   /// local project context (Dart, Kotlin/Java, C++/JNI, nested submodules such
-  /// as `ggml-vulkan.cpp`, and `.cxx/CMakeCache.txt`) and returns both a PT-BR
-  /// engineering diagnosis and verified, previewable [DiagnosticFilePatch] edits.
+  /// as `ggml-vulkan.cpp`, and `.cxx/CMakeCache.txt`) and returns both a
+  /// localized engineering diagnosis and verified, previewable [DiagnosticFilePatch] edits.
   static Future<AppFixAnalysisResult> analyzeAndBuildAppFix({
     required String projectPath,
     required String issueTitle,
@@ -3918,30 +4116,68 @@ $trimmedPrompt
     if (_hasValidApiKey(apiKey)) {
       final client = httpClient ?? http.Client();
       try {
-        const systemPrompt =
-            'Você é um engenheiro sênior topo de linha especialista em Flutter, Android NDK (C++/JNI), '
-            'Vulkan/Adreno GPU, Kotlin, Gradle/CMake e depuração mobile. '
-            'Analise os logs de erro/crash e os trechos reais dos arquivos enviados (incluindo submódulos nativos e caches CMake). '
-            'Responda EXCLUSIVAMENTE em Português (PT-BR), de forma cirúrgica e concreta:\n'
-            '1. **Causa Raiz Exata** (apontando arquivo, função, linha/símbolo e flags reais observadas)\n'
-            '2. **Por que o erro ocorreu**\n'
-            '3. **Correção Recomendada (Passo a Passo + Trecho Exato)**\n'
-            '4. **Validação rápida**\n'
-            'Se puder propor edições exatas nos trechos lidos, inclua ao final UM bloco fenced '
-            '```json\n{"patches":[{"relativePath":"caminho/relativo","description":"resumo curto","searchText":"trecho EXATO existente","replaceText":"novo trecho"}]}\n``` '
-            'usando somente `searchText` idêntico ao código enviado.';
+        final systemPrompt = tr(
+          'Você é um engenheiro sênior topo de linha especialista em Flutter, Android NDK (C++/JNI), '
+              'Vulkan/Adreno GPU, Kotlin, Gradle/CMake e depuração mobile. '
+              'Analise os logs de erro/crash e os trechos reais dos arquivos enviados (incluindo submódulos nativos e caches CMake). '
+              'Responda EXCLUSIVAMENTE em Português (PT-BR), de forma cirúrgica e concreta:\n'
+              '1. **Causa Raiz Exata** (apontando arquivo, função, linha/símbolo e flags reais observadas)\n'
+              '2. **Por que o erro ocorreu**\n'
+              '3. **Correção Recomendada (Passo a Passo + Trecho Exato)**\n'
+              '4. **Validação rápida**\n'
+              'Se puder propor edições exatas nos trechos lidos, inclua ao final UM bloco fenced '
+              '```json\n{"patches":[{"relativePath":"caminho/relativo","description":"resumo curto","searchText":"trecho EXATO existente","replaceText":"novo trecho"}]}\n``` '
+              'usando somente `searchText` idêntico ao código enviado.',
+          'You are a top-tier senior engineer specializing in Flutter, Android NDK (C++/JNI), '
+              'Vulkan/Adreno GPU, Kotlin, Gradle/CMake, and mobile debugging. '
+              'Analyze the error/crash logs and real project file snippets provided (including native submodules and CMake caches). '
+              'Respond EXCLUSIVELY in English (US), surgically and concretely:\n'
+              '1. **Exact Root Cause** (pointing out file, function, line/symbol, and observed flags)\n'
+              '2. **Why the Error Occurred**\n'
+              '3. **Recommended Fix (Step-by-Step + Exact Snippet)**\n'
+              '4. **Quick Verification**\n'
+              'If you can propose exact edits to the provided snippets, include at the end ONE fenced block '
+              '```json\n{"patches":[{"relativePath":"relative/path","description":"short summary","searchText":"EXACT existing snippet","replaceText":"new snippet"}]}\n``` '
+              'using only `searchText` identical to the supplied code.',
+          'Eres un ingeniero sénior de primer nivel especialista en Flutter, Android NDK (C++/JNI), '
+              'GPU Vulkan/Adreno, Kotlin, Gradle/CMake y depuración móvil. '
+              'Analiza los logs de error/crash y los fragmentos reales de los archivos enviados (incluyendo submódulos nativos y cachés CMake). '
+              'Responde EXCLUSIVAMENTE en Español, de forma quirúrgica y concreta:\n'
+              '1. **Causa Raíz Exacta** (señalando archivo, función, línea/símbolo y flags reales observadas)\n'
+              '2. **Por qué ocurrió el error**\n'
+              '3. **Corrección Recomendada (Paso a Paso + Fragmento Exacto)**\n'
+              '4. **Validación rápida**\n'
+              'Si puedes proponer ediciones exactas en los fragmentos leídos, incluye al final UN bloque fenced '
+              '```json\n{"patches":[{"relativePath":"ruta/relativa","description":"resumen corto","searchText":"fragmento EXACTO existente","replaceText":"nuevo fragmento"}]}\n``` '
+              'usando solo `searchText` idéntico al código enviado.',
+        );
 
         final locationInfo =
             (affectedLocation != null && affectedLocation.trim().isNotEmpty)
-                ? '\nLocal / Stack detectado: ${affectedLocation.trim()}'
+                ? tr(
+                    '\nLocal / Stack detectado: ${affectedLocation.trim()}',
+                    '\nDetected Location / Stack: ${affectedLocation.trim()}',
+                    '\nUbicación / Stack detectado: ${affectedLocation.trim()}',
+                  )
                 : '';
 
         final filesSection = projectContext.formattedContext.isNotEmpty
-            ? '\n\nArquivos locais relevantes do projeto:\n${projectContext.formattedContext}'
-            : '\n\n(Nenhum arquivo local adicional encontrado no caminho informado.)';
+            ? tr(
+                '\n\nArquivos locais relevantes do projeto:\n${projectContext.formattedContext}',
+                '\n\nRelevant local project files:\n${projectContext.formattedContext}',
+                '\n\nArchivos locales relevantes del proyecto:\n${projectContext.formattedContext}',
+              )
+            : tr(
+                '\n\n(Nenhum arquivo local adicional encontrado no caminho informado.)',
+                '\n\n(No additional local files found at the provided path.)',
+                '\n\n(No se encontraron archivos locales adicionales en la ruta indicada.)',
+              );
 
-        final userPrompt = 'Título do Diagnóstico: $issueTitle$locationInfo\n\n'
-            'Logs capturados:\n```\n$cappedLogs\n```$filesSection';
+        final userPrompt = tr(
+          'Título do Diagnóstico: $issueTitle$locationInfo\n\nLogs capturados:\n```\n$cappedLogs\n```$filesSection',
+          'Diagnostic Title: $issueTitle$locationInfo\n\nCaptured logs:\n```\n$cappedLogs\n```$filesSection',
+          'Título del Diagnóstico: $issueTitle$locationInfo\n\nLogs capturados:\n```\n$cappedLogs\n```$filesSection',
+        );
 
         final requestPayload = {
           'contents': [
@@ -4033,7 +4269,7 @@ $trimmedPrompt
 
   /// Analyzes an Android build, install, or runtime crash together with relevant
   /// local project files and returns a structured root-cause explanation and
-  /// concrete fix in Portuguese.
+  /// concrete fix in the active FLRD language.
   static Future<String> diagnoseAndSuggestAppFix({
     required String projectPath,
     required String issueTitle,
@@ -4054,7 +4290,7 @@ $trimmedPrompt
   }
 
   /// Generates a thorough offline engineering diagnosis and fix guide in
-  /// Portuguese when no Gemini API key is configured or when offline.
+  /// the active FLRD language when no Gemini API key is configured or when offline.
   static String synthesizeAppFixDiagnosis({
     required String issueTitle,
     required List<String> crashLogs,
@@ -4077,7 +4313,13 @@ $trimmedPrompt
   }
 
   static String _formatCappedCrashLogs(List<String> crashLogs) {
-    if (crashLogs.isEmpty) return '(sem logs capturados)';
+    if (crashLogs.isEmpty) {
+      return tr(
+        '(sem logs capturados)',
+        '(no logs captured)',
+        '(sin logs capturados)',
+      );
+    }
     final tail = crashLogs.length > 65
         ? crashLogs.sublist(crashLogs.length - 65)
         : crashLogs;
@@ -4111,8 +4353,11 @@ $trimmedPrompt
       return AiGenerationOutcome<NichePack>(
         data: fallbackPack,
         source: AiResultSource.offlineFallback,
-        errorMessage:
-            'API Key do Gemini não configurada; usando NichePack determinístico offline.',
+        errorMessage: tr(
+          'API Key do Gemini não configurada; usando NichePack determinístico offline.',
+          'Gemini API Key not configured; using deterministic offline NichePack.',
+          'Clave API de Gemini no configurada; usando NichePack determinístico sin conexión.',
+        ),
       );
     }
 

@@ -1,31 +1,42 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_strings.dart';
 import 'niche_pack_catalog.dart';
 
 /// Security / tenancy mode for generated Cloud Firestore Security Rules.
 enum FirebaseAuthMode {
-  demoSingleTenant(
-    id: 'demo_single_tenant',
-    label: 'MVP / Demo Single-Tenant',
-    description:
-        'Sync imediato APK <-> Web escopado ao tenantId sem tela de login obrigatória.',
-  ),
-  productionMultiTenant(
-    id: 'production_multi_tenant',
-    label: 'Produção Multi-Tenant (Auth)',
-    description:
-        'Exige Firebase Auth com custom claim tenantId e separa public_slots / booking_requests (LGPD).',
-  );
+  demoSingleTenant(id: 'demo_single_tenant'),
+  productionMultiTenant(id: 'production_multi_tenant');
 
   final String id;
-  final String label;
-  final String description;
 
-  const FirebaseAuthMode({
-    required this.id,
-    required this.label,
-    required this.description,
-  });
+  const FirebaseAuthMode({required this.id});
+
+  String get label => switch (this) {
+        FirebaseAuthMode.demoSingleTenant => tr(
+            'MVP / Demo Single-Tenant',
+            'MVP / Demo Single-Tenant',
+            'MVP / Demo Single-Tenant',
+          ),
+        FirebaseAuthMode.productionMultiTenant => tr(
+            'Produção Multi-Tenant (Auth)',
+            'Production Multi-Tenant (Auth)',
+            'Producción Multi-Tenant (Auth)',
+          ),
+      };
+
+  String get description => switch (this) {
+        FirebaseAuthMode.demoSingleTenant => tr(
+            'Sync imediato APK <-> Web escopado ao tenantId sem tela de login obrigatória.',
+            'Instant APK <-> Web sync scoped to tenantId without a mandatory login screen.',
+            'Sincronización inmediata APK <-> Web acotada al tenantId sin pantalla de inicio de sesión obligatoria.',
+          ),
+        FirebaseAuthMode.productionMultiTenant => tr(
+            'Exige Firebase Auth com custom claim tenantId e separa public_slots / booking_requests (LGPD).',
+            'Requires Firebase Auth with tenantId custom claim and separates public_slots / booking_requests (LGPD).',
+            'Requiere Firebase Auth con custom claim tenantId y separa public_slots / booking_requests (LGPD).',
+          ),
+      };
 
   static FirebaseAuthMode fromId(String? raw) {
     final normalized = raw?.trim().toLowerCase() ?? '';
@@ -40,39 +51,67 @@ enum FirebaseAuthMode {
 
 /// First-class SaaS tenancy level shown in the FLRD Wizard.
 enum TenancyModel {
-  localOffline(
-    id: 'local_offline',
-    label: '1. Local / Offline',
-    shortLabel: 'Offline Local',
-    description:
-        'Sem nuvem e sem login. Ideal para testar layout ou rodar 100% no aparelho.',
-  ),
-  singleTenant(
-    id: 'single_tenant',
-    label: '2. Single-Tenant (1 Empresa)',
-    shortLabel: 'Single-Tenant',
-    description:
-        'App dedicado para 1 negócio no Firestore (/tenants/{tenantId}) com link público /#/agendar.',
-  ),
-  multiTenantSaas(
-    id: 'multi_tenant_saas',
-    label: '3. Multi-Tenant SaaS (Várias Empresas)',
-    shortLabel: 'Multi-Tenant SaaS',
-    description:
-        'Auth + Onboarding de empresa + Workspace Switcher + RBAC + link /#/s/{slug}/agendar + Cloud Functions + Billing.',
-  );
+  localOffline(id: 'local_offline'),
+  singleTenant(id: 'single_tenant'),
+  multiTenantSaas(id: 'multi_tenant_saas');
 
   final String id;
-  final String label;
-  final String shortLabel;
-  final String description;
 
-  const TenancyModel({
-    required this.id,
-    required this.label,
-    required this.shortLabel,
-    required this.description,
-  });
+  const TenancyModel({required this.id});
+
+  String get label => switch (this) {
+        TenancyModel.localOffline => tr(
+            '1. Local / Offline',
+            '1. Local / Offline',
+            '1. Local / Offline',
+          ),
+        TenancyModel.singleTenant => tr(
+            '2. Single-Tenant (1 Empresa)',
+            '2. Single-Tenant (1 Business)',
+            '2. Single-Tenant (1 Empresa)',
+          ),
+        TenancyModel.multiTenantSaas => tr(
+            '3. Multi-Tenant SaaS (Várias Empresas)',
+            '3. Multi-Tenant SaaS (Multiple Businesses)',
+            '3. Multi-Tenant SaaS (Múltiples Empresas)',
+          ),
+      };
+
+  String get shortLabel => switch (this) {
+        TenancyModel.localOffline => tr(
+            'Offline Local',
+            'Local Offline',
+            'Offline Local',
+          ),
+        TenancyModel.singleTenant => tr(
+            'Single-Tenant',
+            'Single-Tenant',
+            'Single-Tenant',
+          ),
+        TenancyModel.multiTenantSaas => tr(
+            'Multi-Tenant SaaS',
+            'Multi-Tenant SaaS',
+            'Multi-Tenant SaaS',
+          ),
+      };
+
+  String get description => switch (this) {
+        TenancyModel.localOffline => tr(
+            'Sem nuvem e sem login. Ideal para testar layout ou rodar 100% no aparelho.',
+            'No cloud and no login. Ideal for testing layouts or running 100% on device.',
+            'Sin nube y sin inicio de sesión. Ideal para probar el diseño o funcionar 100% en el dispositivo.',
+          ),
+        TenancyModel.singleTenant => tr(
+            'App dedicado para 1 negócio no Firestore (/tenants/{tenantId}) com link público /#/agendar.',
+            'Dedicated app for 1 business on Firestore (/tenants/{tenantId}) with public /#/agendar link.',
+            'App dedicada para 1 negocio en Firestore (/tenants/{tenantId}) con enlace público /#/agendar.',
+          ),
+        TenancyModel.multiTenantSaas => tr(
+            'Auth + Onboarding de empresa + Workspace Switcher + RBAC + link /#/s/{slug}/agendar + Cloud Functions + Billing.',
+            'Auth + Business Onboarding + Workspace Switcher + RBAC + /#/s/{slug}/agendar link + Cloud Functions + Billing.',
+            'Auth + Onboarding de empresa + Workspace Switcher + RBAC + enlace /#/s/{slug}/agendar + Cloud Functions + Facturación.',
+          ),
+      };
 
   static TenancyModel fromId(String? raw) {
     final normalized = raw?.trim().toLowerCase() ?? '';
@@ -94,34 +133,49 @@ enum TenancyModel {
 
 /// Initial seed data strategy (completely separated from `minimalScaffold`!).
 enum SeedMode {
-  richDemo(
-    id: 'rich_demo',
-    label: 'Demo Completo',
-    description:
-        'Mantém 100% das telas + catálogo, clientes, agenda e caixa fictícios para testar na hora.',
-  ),
-  catalogOnly(
-    id: 'catalog_only',
-    label: 'Produção Limpo (só catálogo)',
-    description:
-        'Mantém 100% das telas e serviços do nicho, mas zera clientes, agenda e caixa fictícios.',
-  ),
-  emptyWorkspace(
-    id: 'empty_workspace',
-    label: 'Em Branco (0 registros)',
-    description:
-        'Mantém 100% das telas, menu e Firebase, porém com catálogo, clientes e caixa totalmente vazios.',
-  );
+  richDemo(id: 'rich_demo'),
+  catalogOnly(id: 'catalog_only'),
+  emptyWorkspace(id: 'empty_workspace');
 
   final String id;
-  final String label;
-  final String description;
 
-  const SeedMode({
-    required this.id,
-    required this.label,
-    required this.description,
-  });
+  const SeedMode({required this.id});
+
+  String get label => switch (this) {
+        SeedMode.richDemo => tr(
+            'Demo Completo',
+            'Full Demo',
+            'Demo Completa',
+          ),
+        SeedMode.catalogOnly => tr(
+            'Produção Limpo (só catálogo)',
+            'Clean Production (catalog only)',
+            'Producción Limpia (solo catálogo)',
+          ),
+        SeedMode.emptyWorkspace => tr(
+            'Em Branco (0 registros)',
+            'Blank (0 records)',
+            'En Blanco (0 registros)',
+          ),
+      };
+
+  String get description => switch (this) {
+        SeedMode.richDemo => tr(
+            'Mantém 100% das telas + catálogo, clientes, agenda e caixa fictícios para testar na hora.',
+            'Keeps 100% of screens + sample catalog, customers, schedule and cash register to test right away.',
+            'Mantiene el 100% de las pantallas + catálogo, clientes, agenda y caja ficticios para probar al instante.',
+          ),
+        SeedMode.catalogOnly => tr(
+            'Mantém 100% das telas e serviços do nicho, mas zera clientes, agenda e caixa fictícios.',
+            'Keeps 100% of screens and niche services, while clearing sample customers, schedule and cash register.',
+            'Mantiene el 100% de las pantallas y servicios del nicho, pero limpia clientes, agenda y caja ficticios.',
+          ),
+        SeedMode.emptyWorkspace => tr(
+            'Mantém 100% das telas, menu e Firebase, porém com catálogo, clientes e caixa totalmente vazios.',
+            'Keeps 100% of screens, menu and Firebase, with completely empty catalog, customers and cash register.',
+            'Mantiene el 100% de las pantallas, menú y Firebase, pero con catálogo, clientes y caja totalmente vacíos.',
+          ),
+      };
 
   static SeedMode fromId(String? raw) {
     final normalized = raw?.trim().toLowerCase() ?? '';
@@ -137,34 +191,49 @@ enum SeedMode {
 
 /// Payment gateway scaffold emitted inside `functions/` for Multi-Tenant SaaS.
 enum BillingGateway {
-  both(
-    id: 'both',
-    label: 'Asaas + Stripe',
-    description:
-        'Interface plugável com webhooks para Asaas (Pix/Boleto BR) e Stripe (Global).',
-  ),
-  asaas(
-    id: 'asaas',
-    label: 'Asaas (Brasil • Pix)',
-    description:
-        'Focado em assinaturas BR com Pix, boleto e cartão via webhook Asaas.',
-  ),
-  stripe(
-    id: 'stripe',
-    label: 'Stripe (Global)',
-    description:
-        'Assinaturas recorrentes com Checkout Sessions e assinatura HMAC Stripe.',
-  );
+  both(id: 'both'),
+  asaas(id: 'asaas'),
+  stripe(id: 'stripe');
 
   final String id;
-  final String label;
-  final String description;
 
-  const BillingGateway({
-    required this.id,
-    required this.label,
-    required this.description,
-  });
+  const BillingGateway({required this.id});
+
+  String get label => switch (this) {
+        BillingGateway.both => tr(
+            'Asaas + Stripe',
+            'Asaas + Stripe',
+            'Asaas + Stripe',
+          ),
+        BillingGateway.asaas => tr(
+            'Asaas (Brasil • Pix)',
+            'Asaas (Brazil • Pix)',
+            'Asaas (Brasil • Pix)',
+          ),
+        BillingGateway.stripe => tr(
+            'Stripe (Global)',
+            'Stripe (Global)',
+            'Stripe (Global)',
+          ),
+      };
+
+  String get description => switch (this) {
+        BillingGateway.both => tr(
+            'Interface plugável com webhooks para Asaas (Pix/Boleto BR) e Stripe (Global).',
+            'Pluggable interface with webhooks for Asaas (Pix/Boleto BR) and Stripe (Global).',
+            'Interfaz conectable con webhooks para Asaas (Pix/Boleto BR) y Stripe (Global).',
+          ),
+        BillingGateway.asaas => tr(
+            'Focado em assinaturas BR com Pix, boleto e cartão via webhook Asaas.',
+            'Focused on Brazil subscriptions with Pix, boleto and card via Asaas webhook.',
+            'Enfocado en suscripciones de Brasil con Pix, boleto y tarjeta vía webhook de Asaas.',
+          ),
+        BillingGateway.stripe => tr(
+            'Assinaturas recorrentes com Checkout Sessions e assinatura HMAC Stripe.',
+            'Recurring subscriptions with Checkout Sessions and Stripe HMAC signature.',
+            'Suscripciones recurrentes con Checkout Sessions y firma HMAC de Stripe.',
+          ),
+      };
 
   static BillingGateway fromId(String? raw) {
     final normalized = raw?.trim().toLowerCase() ?? '';
@@ -903,6 +972,39 @@ class NichePack {
     required this.seedCatalog,
     required this.seedCustomers,
   });
+
+  /// Localized display label for built-in niche packs shown in the FLRD UI.
+  /// Custom / AI-generated packs keep their user-supplied [nicheLabel].
+  String get localizedNicheLabel => switch (nicheId) {
+        'estetica' =>
+          tr('Estética & Spa', 'Aesthetics & Spa', 'Estética y Spa'),
+        'barbearia_premium' => tr(
+            'Barbearia & Visagismo',
+            'Barbershop & Grooming',
+            'Barbería y Visagismo',
+          ),
+        'odontologia' => tr(
+            'Odontologia & Clínica',
+            'Dentistry & Clinic',
+            'Odontología y Clínica',
+          ),
+        'petshop' => tr(
+            'Pet Shop & Banho & Tosa',
+            'Pet Shop & Grooming',
+            'Tienda de Mascotas y Peluquería',
+          ),
+        'personal' => tr(
+            'Personal & Pilates',
+            'Personal Trainer & Pilates',
+            'Entrenador Personal y Pilates',
+          ),
+        'psicologia' => tr(
+            'Psicologia & Terapia',
+            'Psychology & Therapy',
+            'Psicología y Terapia',
+          ),
+        _ => nicheLabel,
+      };
 
   /// All 6 curated built-in whitelabel niche packs.
   static const List<NichePack> builtInPacks = kBuiltInNichePacks;

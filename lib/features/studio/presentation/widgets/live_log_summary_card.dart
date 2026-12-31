@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../services/live_log_capture_service.dart';
 
 /// Resumão ao vivo dos warnings/erros capturados enquanto o app roda.
@@ -8,7 +10,7 @@ import '../../services/live_log_capture_service.dart';
 /// Cada item mostra severidade, título, contagem, primeira ocorrência e,
 /// quando o explicador/caçadora reconhecem o padrão, o caminho da solução
 /// dentro do FLRD (explicação e correção segura quando houver).
-class LiveLogSummaryCard extends StatelessWidget {
+class LiveLogSummaryCard extends ConsumerWidget {
   const LiveLogSummaryCard({
     super.key,
     required this.issues,
@@ -23,7 +25,8 @@ class LiveLogSummaryCard extends StatelessWidget {
   final VoidCallback? onClear;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     if (issues.isEmpty) return const SizedBox.shrink();
     final total = issues.fold<int>(0, (sum, i) => sum + i.count);
     return Card(
@@ -40,17 +43,21 @@ class LiveLogSummaryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     tr(
-                        'Captura ao vivo: ${issues.length} tipo(s), '
-                            '$total ocorrência(s)',
-                        'Live capture: ${issues.length} type(s), '
-                            '$total occurrence(s)'),
+                      'Captura ao vivo: ${issues.length} tipo(s), '
+                          '$total ocorrência(s)',
+                      'Live capture: ${issues.length} type(s), '
+                          '$total occurrence(s)',
+                      'Captura en vivo: ${issues.length} tipo(s), '
+                          '$total ocurrencia(s)',
+                    ),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 if (onClear != null)
                   IconButton(
                     icon: const Icon(Icons.clear_all, size: 18),
-                    tooltip: tr('Limpar captura', 'Clear capture'),
+                    tooltip: tr(
+                        'Limpar captura', 'Clear capture', 'Limpiar captura'),
                     onPressed: onClear,
                   ),
               ],
@@ -100,12 +107,16 @@ class LiveLogSummaryCard extends StatelessWidget {
                 ),
                 Text(
                   tr(
-                      'Primeira vez às $hh:$mm:$ss'
-                          '${issue.explanation != null ? ' • explicação disponível' : ''}'
-                          '${issue.hunted.isNotEmpty ? ' • caçadora reconheceu' : ''}',
-                      'First seen at $hh:$mm:$ss'
-                          '${issue.explanation != null ? ' • explanation available' : ''}'
-                          '${issue.hunted.isNotEmpty ? ' • hunter recognized it' : ''}'),
+                    'Primeira vez às $hh:$mm:$ss'
+                        '${issue.explanation != null ? ' • explicação disponível' : ''}'
+                        '${issue.hunted.isNotEmpty ? ' • caçadora reconheceu' : ''}',
+                    'First seen at $hh:$mm:$ss'
+                        '${issue.explanation != null ? ' • explanation available' : ''}'
+                        '${issue.hunted.isNotEmpty ? ' • hunter recognized it' : ''}',
+                    'Primera vez a las $hh:$mm:$ss'
+                        '${issue.explanation != null ? ' • explicación disponible' : ''}'
+                        '${issue.hunted.isNotEmpty ? ' • el cazador lo reconoció' : ''}',
+                  ),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -114,12 +125,12 @@ class LiveLogSummaryCard extends StatelessWidget {
           if (issue.explanation != null && onExplain != null)
             TextButton(
               onPressed: () => onExplain!(issue),
-              child: Text(tr('Explicar', 'Explain')),
+              child: Text(tr('Explicar', 'Explain', 'Explicar')),
             ),
           if (issue.hunted.isNotEmpty && onHunt != null)
             TextButton(
               onPressed: () => onHunt!(issue),
-              child: Text(tr('Corrigir', 'Fix')),
+              child: Text(tr('Corrigir', 'Fix', 'Corregir')),
             ),
         ],
       ),

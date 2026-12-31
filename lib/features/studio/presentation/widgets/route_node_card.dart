@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/route_node.dart';
 
@@ -38,8 +40,37 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
   bool? _localCollapsed;
 
   DateTime? _lastTapTime;
+  ProviderSubscription<AppLanguage>? _languageSub;
+  ProviderContainer? _boundContainer;
 
   bool get _isCollapsed => _localCollapsed ?? widget.node.isCollapsed;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+    if (container != null && !identical(container, _boundContainer)) {
+      _languageSub?.close();
+      _boundContainer = container;
+      _languageSub = container.listen<AppLanguage>(
+        appLanguageProvider,
+        (prev, next) {
+          if (mounted) setState(() {});
+        },
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _languageSub?.close();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(RouteNodeCard oldWidget) {
@@ -294,8 +325,10 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
         if (widget.isLiveOnDevice) ...[
           Tooltip(
             message: tr(
-                'Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
-                'Currently open on the connected device (indication only — you can edit other screens)'),
+              'Aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+              'Currently open on the connected device (indication only — you can edit other screens)',
+              'Abierta ahora en el dispositivo conectado (solo indicación — puedes editar otras pantallas)',
+            ),
             child: Container(
               key: ValueKey('live_device_badge_${node.id}'),
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -357,8 +390,10 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
             if (widget.isLiveOnDevice) ...[
               Tooltip(
                 message: tr(
-                    'Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
-                    'Screen currently open on the connected device (indication only — you can edit other screens)'),
+                  'Tela aberta agora no aparelho conectado (apenas indicação — você pode editar outras telas)',
+                  'Screen currently open on the connected device (indication only — you can edit other screens)',
+                  'Pantalla abierta ahora en el dispositivo conectado (solo indicación — puedes editar otras pantallas)',
+                ),
                 child: Container(
                   key: ValueKey('live_device_badge_${node.id}'),
                   padding: const EdgeInsets.symmetric(
@@ -383,7 +418,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        tr('No celular', 'On phone'),
+                        tr('No celular', 'On phone', 'En el móvil'),
                         style: const TextStyle(
                           color: AppColors.success,
                           fontSize: 8.5,
@@ -416,7 +451,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                     ),
                     const SizedBox(width: 3),
                     Text(
-                      tr('Gerada por IA', 'AI Gen'),
+                      tr('Gerada por IA', 'AI Gen', 'Generada por IA'),
                       style: const TextStyle(
                         color: AppColors.secondary,
                         fontSize: 9,
@@ -448,7 +483,7 @@ class _RouteNodeCardState extends State<RouteNodeCard> {
                     ),
                     const SizedBox(width: 3),
                     Text(
-                      tr('Protegida', 'Guard'),
+                      tr('Protegida', 'Guard', 'Protegida'),
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 9,

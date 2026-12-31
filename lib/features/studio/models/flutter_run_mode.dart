@@ -1,3 +1,5 @@
+import '../../../core/localization/app_strings.dart';
+
 /// Build mode used when FLRD launches a project on an Android device.
 ///
 /// Mirrors the `flutter run` modes. Only [debug] supports Hot Reload /
@@ -9,7 +11,7 @@ enum FlutterRunMode {
   profile,
   release;
 
-  /// Short English label shown in the run-mode selector.
+  /// Short label shown in the run-mode selector.
   String get label => switch (this) {
         FlutterRunMode.debug => 'Debug',
         FlutterRunMode.profile => 'Profile',
@@ -29,12 +31,22 @@ enum FlutterRunMode {
   /// Whether the VM Service (DevTools, live screen tracking) is available.
   bool get supportsVmService => this != FlutterRunMode.release;
 
-  /// One-line English explanation shown in the selector menu.
+  /// One-line explanation shown in the selector menu.
   String get description => switch (this) {
-        FlutterRunMode.debug => 'Hot Reload, DevTools and live screen tracking',
-        FlutterRunMode.profile =>
-          'Optimized build with VM Service for performance checks',
-        FlutterRunMode.release =>
-          'Store-like optimized build; use it to reproduce release crashes',
+        FlutterRunMode.debug => tr(
+            'Hot Reload, DevTools e rastreamento de tela ao vivo',
+            'Hot Reload, DevTools and live screen tracking',
+            'Hot Reload, DevTools y rastreo de pantalla en vivo',
+          ),
+        FlutterRunMode.profile => tr(
+            'Build otimizado com VM Service para análise de desempenho',
+            'Optimized build with VM Service for performance checks',
+            'Compilación optimizada con VM Service para pruebas de rendimiento',
+          ),
+        FlutterRunMode.release => tr(
+            'Build otimizado de loja; use para reproduzir crashes de release',
+            'Store-like optimized build; use it to reproduce release crashes',
+            'Compilación optimizada de tienda; úsala para reproducir fallos de release',
+          ),
       };
 }

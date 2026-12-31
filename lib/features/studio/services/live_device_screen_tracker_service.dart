@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/localization/app_strings.dart';
 import '../models/route_node.dart';
 
 /// Immutable snapshot describing which screen/widget is currently visible on
@@ -42,7 +43,7 @@ class LiveDeviceScreenSnapshot {
     }
     final r = routeName?.trim();
     if (r != null && r.isNotEmpty) return r;
-    return 'Tela ativa';
+    return tr('Tela ativa', 'Active screen', 'Pantalla activa');
   }
 
   LiveDeviceScreenSnapshot copyWith({

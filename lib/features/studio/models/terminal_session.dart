@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/localization/app_strings.dart';
 import 'connected_device.dart';
 
 /// Shell binary profile used when creating interactive persistent terminals.
@@ -132,11 +133,11 @@ class TerminalWorkspaceState {
   });
 
   factory TerminalWorkspaceState.initial() {
-    return const TerminalWorkspaceState(
+    return TerminalWorkspaceState(
       tabs: [
         TerminalTabSession(
           id: debugTabId,
-          title: 'Debug Android',
+          title: tr('Debug Android', 'Android Debug', 'Depuración Android'),
           kind: TerminalTabKind.androidDebug,
           profile: TerminalShellProfile.systemShell,
           workingDirectory: '',

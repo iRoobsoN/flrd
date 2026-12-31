@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:process_run/process_run.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../wizard/models/project_config.dart';
 import '../injectors/android_manifest_injector.dart';
 import '../injectors/ios_plist_injector.dart';
@@ -41,38 +42,77 @@ class ProjectGenerator {
     // 1. Pre-flight Validation
     final nameError = ProjectNameValidator.validate(config.projectName);
     if (nameError != null) {
-      onLog('❌ Invalid project name: $nameError');
+      onLog(tr(
+        '❌ Nome do projeto inválido: $nameError',
+        '❌ Invalid project name: $nameError',
+        '❌ Nombre del proyecto inválido: $nameError',
+      ));
       return false;
     }
 
     final orgError = OrgIdValidator.validate(config.orgId);
     if (orgError != null) {
-      onLog('❌ Invalid organization ID: $orgError');
+      onLog(tr(
+        '❌ Organization ID inválido: $orgError',
+        '❌ Invalid organization ID: $orgError',
+        '❌ ID de organización inválido: $orgError',
+      ));
       return false;
     }
 
     // Handling Browser / Web Sandbox Mode
     if (_kIsWeb) {
-      onLog('🌐 [Web Preview Mode]: Sandboxed browser environment detected.');
+      onLog(tr(
+        '🌐 [Modo Prévia Web]: Ambiente sandbox de navegador detectado.',
+        '🌐 [Web Preview Mode]: Sandboxed browser environment detected.',
+        '🌐 [Modo Vista Previa Web]: Entorno sandbox de navegador detectado.',
+      ));
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog(
-          '🔒 Browser security prevents direct host shell execution (flutter create).');
+      onLog(tr(
+        '🔒 A segurança do navegador impede a execução direta do shell local (flutter create).',
+        '🔒 Browser security prevents direct host shell execution (flutter create).',
+        '🔒 La seguridad del navegador impide ejecutar comandos de shell locales (flutter create).',
+      ));
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog(
-          '⚡ Validating recipe for: "${config.projectName}" (${config.orgId})');
+      onLog(tr(
+        '⚡ Validando receita para: "${config.projectName}" (${config.orgId})',
+        '⚡ Validating recipe for: "${config.projectName}" (${config.orgId})',
+        '⚡ Validando configuración para: "${config.projectName}" (${config.orgId})',
+      ));
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog('📦 Preset Stack: ${config.preset.name}');
-      onLog('🧭 Navigation Shell: ${config.navigationStyle.title}');
-      onLog(
-          '🛡️ Permissions: ${config.permissions.map((p) => p.name).join(", ")}');
+      onLog(tr(
+        '📦 Stack do Preset: ${config.preset.name}',
+        '📦 Preset Stack: ${config.preset.name}',
+        '📦 Stack de Plantilla: ${config.preset.name}',
+      ));
+      onLog(tr(
+        '🧭 Shell de Navegação: ${config.navigationStyle.localizedLabel}',
+        '🧭 Navigation Shell: ${config.navigationStyle.localizedLabel}',
+        '🧭 Navegación: ${config.navigationStyle.localizedLabel}',
+      ));
+      onLog(tr(
+        '🛡️ Permissões: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+        '🛡️ Permissions: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+        '🛡️ Permisos: ${config.permissions.map((p) => p.localizedName).join(", ")}',
+      ));
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog(
-          '🎨 Dynamic Theme: #${config.seedColor.toARGB32().toRadixString(16).padLeft(8, "0")} (WCAG AAA)');
+      onLog(tr(
+        '🎨 Tema Dinâmico: #${config.seedColor.toARGB32().toRadixString(16).padLeft(8, "0")} (WCAG AAA)',
+        '🎨 Dynamic Theme: #${config.seedColor.toARGB32().toRadixString(16).padLeft(8, "0")} (WCAG AAA)',
+        '🎨 Tema Dinámico: #${config.seedColor.toARGB32().toRadixString(16).padLeft(8, "0")} (WCAG AAA)',
+      ));
       await Future.delayed(const Duration(milliseconds: 500));
-      onLog('✅ Configuration validated successfully!');
+      onLog(tr(
+        '✅ Configuração validada com sucesso!',
+        '✅ Configuration validated successfully!',
+        '✅ ¡Configuración validada con éxito!',
+      ));
       onLog('');
-      onLog(
-          '💻 To scaffold this project directly onto your disk, run in terminal:');
+      onLog(tr(
+        '💻 Para gerar este projeto direto no disco, execute no terminal:',
+        '💻 To scaffold this project directly onto your disk, run in terminal:',
+        '💻 Para crear este proyecto directamente en tu disco, ejecuta en la terminal:',
+      ));
       onLog(
           '   dart run bin/flrd.dart create ${config.projectName} --preset=${_getPresetFlag(config.preset)}');
       return true;
@@ -91,13 +131,23 @@ class ProjectGenerator {
     if (!await parentDir.exists()) {
       try {
         await parentDir.create(recursive: true);
-        onLog('📁 Created parent directory: ${parentDir.path}');
+        onLog(tr(
+          '📁 Pasta pai criada: ${parentDir.path}',
+          '📁 Created parent directory: ${parentDir.path}',
+          '📁 Carpeta principal creada: ${parentDir.path}',
+        ));
       } on FileSystemException catch (e) {
-        onLog(
-            '❌ Failed to create parent directory "${parentDir.path}": ${e.message}');
+        onLog(tr(
+          '❌ Falha ao criar pasta pai "${parentDir.path}": ${e.message}',
+          '❌ Failed to create parent directory "${parentDir.path}": ${e.message}',
+          '❌ No se pudo crear la carpeta principal "${parentDir.path}": ${e.message}',
+        ));
         if (e.osError != null) {
-          onLog(
-              '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
+          onLog(tr(
+            '   Erro do sistema: ${e.osError!.message} (código ${e.osError!.errorCode})',
+            '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})',
+            '   Error del sistema: ${e.osError!.message} (código ${e.osError!.errorCode})',
+          ));
         }
         return false;
       }
@@ -109,11 +159,18 @@ class ProjectGenerator {
       try {
         final entries = await targetDir.list().toList();
         if (entries.isNotEmpty) {
-          onLog(
-              '⚠️ Target directory already exists and contains files: $targetPath');
+          onLog(tr(
+            '⚠️ A pasta de destino já existe e contém arquivos: $targetPath',
+            '⚠️ Target directory already exists and contains files: $targetPath',
+            '⚠️ La carpeta de destino ya existe y contiene archivos: $targetPath',
+          ));
         }
       } on FileSystemException catch (e) {
-        onLog('⚠️ Directory inspection notice: ${e.message}');
+        onLog(tr(
+          '⚠️ Aviso ao inspecionar pasta: ${e.message}',
+          '⚠️ Directory inspection notice: ${e.message}',
+          '⚠️ Aviso al inspeccionar la carpeta: ${e.message}',
+        ));
       }
     }
 
@@ -140,24 +197,37 @@ class ProjectGenerator {
         if (platforms.isNotEmpty) '--platforms=${platforms.join(",")}',
         targetPath,
       ];
-      onLog(
-        '🚀 Step 1/5: Running flutter create via host SDK'
-        '${platforms.isNotEmpty ? " (plataformas: ${platforms.join(", ")})" : ""}...',
-      );
+      final joinedPlatforms = platforms.join(', ');
+      onLog(tr(
+        '🚀 Etapa 1/5: Executando flutter create via SDK local${platforms.isNotEmpty ? " (plataformas: $joinedPlatforms)" : ""}...',
+        '🚀 Step 1/5: Running flutter create via host SDK${platforms.isNotEmpty ? " (platforms: $joinedPlatforms)" : ""}...',
+        '🚀 Paso 1/5: Ejecutando flutter create mediante el SDK local${platforms.isNotEmpty ? " (plataformas: $joinedPlatforms)" : ""}...',
+      ));
       final createRes = await runExecutableArguments('flutter', createArgs);
 
       if (createRes.exitCode != 0) {
         final err = createRes.stderr.toString().trim();
-        onLog(
-            '❌ flutter create failed: ${err.isNotEmpty ? err : createRes.stdout}');
+        final detail = err.isNotEmpty ? err : '${createRes.stdout}';
+        onLog(tr(
+          '❌ Falha no flutter create: $detail',
+          '❌ flutter create failed: $detail',
+          '❌ Error en flutter create: $detail',
+        ));
         return false;
       }
-      onLog('✅ Base Flutter project generated successfully.');
+      onLog(tr(
+        '✅ Projeto Flutter base gerado com sucesso.',
+        '✅ Base Flutter project generated successfully.',
+        '✅ Proyecto Flutter base generado con éxito.',
+      ));
 
       // Step 2: Injecting Native Permissions
       if (config.permissions.isNotEmpty) {
-        onLog(
-            '🛡️ Step 2/5: Injecting native permissions (AndroidManifest & Info.plist)...');
+        onLog(tr(
+          '🛡️ Etapa 2/5: Injetando permissões nativas (AndroidManifest & Info.plist)...',
+          '🛡️ Step 2/5: Injecting native permissions (AndroidManifest & Info.plist)...',
+          '🛡️ Paso 2/5: Inyectando permisos nativos (AndroidManifest e Info.plist)...',
+        ));
         await AndroidManifestInjector.injectPermissions(
           projectRoot: targetPath,
           permissions: config.permissions,
@@ -166,17 +236,28 @@ class ProjectGenerator {
           projectRoot: targetPath,
           permissions: config.permissions,
         );
-        onLog('✅ Native permissions safely injected.');
+        onLog(tr(
+          '✅ Permissões nativas injetadas com segurança.',
+          '✅ Native permissions safely injected.',
+          '✅ Permisos nativos inyectados de forma segura.',
+        ));
       }
 
       // Step 3: Resolving Dynamic Dependencies & Pubspec
       final packagesToAdd = config.resolvedPackagesForGenerator;
       if (packagesToAdd.isEmpty) {
-        onLog(
-            '📦 Step 3/5: Nenhuma dependência externa selecionada (esqueleto mínimo limpo).');
+        onLog(tr(
+          '📦 Etapa 3/5: Nenhuma dependência externa selecionada (esqueleto mínimo limpo).',
+          '📦 Step 3/5: No external dependencies selected (clean minimal skeleton).',
+          '📦 Paso 3/5: Sin dependencias externas seleccionadas (esqueleto mínimo limpio).',
+        ));
       } else {
-        onLog(
-            '📦 Step 3/5: Instalando dependências selecionadas (${packagesToAdd.join(", ")})...');
+        final joinedPkgs = packagesToAdd.join(', ');
+        onLog(tr(
+          '📦 Etapa 3/5: Instalando dependências selecionadas ($joinedPkgs)...',
+          '📦 Step 3/5: Installing selected dependencies ($joinedPkgs)...',
+          '📦 Paso 3/5: Instalando dependencias seleccionadas ($joinedPkgs)...',
+        ));
         bool pubSuccess = false;
         try {
           final pubRes = await runExecutableArguments(
@@ -186,14 +267,24 @@ class ProjectGenerator {
           );
           if (pubRes.exitCode == 0) {
             pubSuccess = true;
-            onLog('✅ Dependencies resolved and added.');
+            onLog(tr(
+              '✅ Dependências resolvidas e adicionadas.',
+              '✅ Dependencies resolved and added.',
+              '✅ Dependencias resueltas y agregadas.',
+            ));
           } else {
-            onLog(
-                '⚠️ flutter pub add exited with code ${pubRes.exitCode}. Falling back to PubspecInjector...');
+            onLog(tr(
+              '⚠️ flutter pub add retornou código ${pubRes.exitCode}. Usando PubspecInjector como fallback...',
+              '⚠️ flutter pub add exited with code ${pubRes.exitCode}. Falling back to PubspecInjector...',
+              '⚠️ flutter pub add finalizó con código ${pubRes.exitCode}. Usando PubspecInjector como respaldo...',
+            ));
           }
         } catch (e) {
-          onLog(
-              '⚠️ flutter pub add unavailable: $e. Falling back to PubspecInjector...');
+          onLog(tr(
+            '⚠️ flutter pub add indisponível: $e. Usando PubspecInjector como fallback...',
+            '⚠️ flutter pub add unavailable: $e. Falling back to PubspecInjector...',
+            '⚠️ flutter pub add no disponible: $e. Usando PubspecInjector como respaldo...',
+          ));
         }
 
         // Semantic YAML injection fallback
@@ -204,10 +295,17 @@ class ProjectGenerator {
             dependencies: depMap,
           );
           if (injected) {
-            onLog(
-                '✅ Dependencies injected into pubspec.yaml via semantic PubspecInjector.');
+            onLog(tr(
+              '✅ Dependências injetadas no pubspec.yaml via PubspecInjector semântico.',
+              '✅ Dependencies injected into pubspec.yaml via semantic PubspecInjector.',
+              '✅ Dependencias inyectadas en pubspec.yaml mediante PubspecInjector semántico.',
+            ));
           } else {
-            onLog('⚠️ Semantic PubspecInjector could not modify pubspec.yaml.');
+            onLog(tr(
+              '⚠️ O PubspecInjector semântico não conseguiu modificar o pubspec.yaml.',
+              '⚠️ Semantic PubspecInjector could not modify pubspec.yaml.',
+              '⚠️ PubspecInjector semántico no pudo modificar pubspec.yaml.',
+            ));
           }
         }
       }
@@ -221,50 +319,98 @@ class ProjectGenerator {
         final compileInfo = nativeResult.appliedCompileSdk != null
             ? ', compileSdk=${nativeResult.appliedCompileSdk} (auto)'
             : '';
-        onLog(
-          '🔧 Android Gradle atualizado: minSdk=${nativeResult.appliedMinSdk}'
-          '${nativeResult.appliedMultiDex ? ", multiDex=true" : ""}$compileInfo.',
-        );
+        onLog(tr(
+          '🔧 Android Gradle atualizado: minSdk=${nativeResult.appliedMinSdk}${nativeResult.appliedMultiDex ? ", multiDex=true" : ""}$compileInfo.',
+          '🔧 Android Gradle updated: minSdk=${nativeResult.appliedMinSdk}${nativeResult.appliedMultiDex ? ", multiDex=true" : ""}$compileInfo.',
+          '🔧 Android Gradle actualizado: minSdk=${nativeResult.appliedMinSdk}${nativeResult.appliedMultiDex ? ", multiDex=true" : ""}$compileInfo.',
+        ));
       }
       if (nativeResult.iosUpdated) {
-        onLog('🍎 iOS deployment target atualizado para ${config.iosTarget}.');
+        onLog(tr(
+          '🍎 Alvo de implantação iOS atualizado para ${config.iosTarget}.',
+          '🍎 iOS deployment target updated to ${config.iosTarget}.',
+          '🍎 Objetivo de despliegue iOS actualizado a ${config.iosTarget}.',
+        ));
       }
 
       // Step 4: Synthesize Lib & Theme
-      onLog('🎨 Step 4/5: Synthesizing project code & theme...');
+      onLog(tr(
+        '🎨 Etapa 4/5: Sintetizando código do projeto e tema...',
+        '🎨 Step 4/5: Synthesizing project code & theme...',
+        '🎨 Paso 4/5: Sintetizando código del proyecto y tema...',
+      ));
       await synthesizeProjectCode(targetPath, config);
       onLog(_buildStep4CompletionLog(config));
 
-      onLog('🎉 Step 5/5: FLRD scaffolding complete! Opening project...');
+      onLog(tr(
+        '🎉 Etapa 5/5: Scaffolding do FLRD concluído! Abrindo projeto...',
+        '🎉 Step 5/5: FLRD scaffolding complete! Opening project...',
+        '🎉 Paso 5/5: ¡Creación con FLRD completada! Abriendo proyecto...',
+      ));
       return true;
     } on FileSystemException catch (e) {
-      onLog('❌ File system error during scaffolding: ${e.message}');
-      if (e.path != null) onLog('   Path: ${e.path}');
-      if (e.osError != null) {
-        onLog(
-            '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})');
+      onLog(tr(
+        '❌ Erro de sistema de arquivos durante a geração: ${e.message}',
+        '❌ File system error during scaffolding: ${e.message}',
+        '❌ Error del sistema de archivos durante la generación: ${e.message}',
+      ));
+      if (e.path != null) {
+        onLog(tr('   Caminho: ${e.path}', '   Path: ${e.path}',
+            '   Ruta: ${e.path}'));
       }
-      onLog('💡 Verify disk write permissions and path availability.');
+      if (e.osError != null) {
+        onLog(tr(
+          '   Erro do sistema: ${e.osError!.message} (código ${e.osError!.errorCode})',
+          '   OS Error: ${e.osError!.message} (code ${e.osError!.errorCode})',
+          '   Error del sistema: ${e.osError!.message} (código ${e.osError!.errorCode})',
+        ));
+      }
+      onLog(tr(
+        '💡 Verifique permissões de escrita em disco e disponibilidade do caminho.',
+        '💡 Verify disk write permissions and path availability.',
+        '💡 Verifica los permisos de escritura en disco y la disponibilidad de la ruta.',
+      ));
       return false;
     } on ProcessException catch (e) {
       if (e.message.contains('cannot find') ||
           e.message.contains('not found')) {
-        onLog(
-            '⚠️ Flutter executable not found in system PATH: ${e.executable}');
-        onLog(
-            '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
+        onLog(tr(
+          '⚠️ Executável Flutter não encontrado no PATH do sistema: ${e.executable}',
+          '⚠️ Flutter executable not found in system PATH: ${e.executable}',
+          '⚠️ No se encontró el ejecutable de Flutter en el PATH del sistema: ${e.executable}',
+        ));
+        onLog(tr(
+          '💡 Baixe o Flutter SDK em: https://docs.flutter.dev/get-started/install',
+          '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install',
+          '💡 Descarga el Flutter SDK en: https://docs.flutter.dev/get-started/install',
+        ));
       } else {
-        onLog('❌ Process error (${e.executable}): ${e.message}');
+        onLog(tr(
+          '❌ Erro de processo (${e.executable}): ${e.message}',
+          '❌ Process error (${e.executable}): ${e.message}',
+          '❌ Error de proceso (${e.executable}): ${e.message}',
+        ));
       }
       return false;
     } catch (e) {
       if (e.toString().contains('cannot find') ||
           e.toString().contains('not found')) {
-        onLog('⚠️ Flutter executable not found in system PATH.');
-        onLog(
-            '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install');
+        onLog(tr(
+          '⚠️ Executável Flutter não encontrado no PATH do sistema.',
+          '⚠️ Flutter executable not found in system PATH.',
+          '⚠️ No se encontró el ejecutable de Flutter en el PATH del sistema.',
+        ));
+        onLog(tr(
+          '💡 Baixe o Flutter SDK em: https://docs.flutter.dev/get-started/install',
+          '💡 Download Flutter SDK at: https://docs.flutter.dev/get-started/install',
+          '💡 Descarga el Flutter SDK en: https://docs.flutter.dev/get-started/install',
+        ));
       } else {
-        onLog('❌ Unexpected error: $e');
+        onLog(tr(
+          '❌ Erro inesperado: $e',
+          '❌ Unexpected error: $e',
+          '❌ Error inesperado: $e',
+        ));
       }
       return false;
     }
@@ -272,17 +418,37 @@ class ProjectGenerator {
 
   static String _buildStep4CompletionLog(ProjectConfig config) {
     if (config.shouldSynthesizeMinimalApp) {
-      return '✅ Esqueleto mínimo gerado com navegação (${config.navigationStyle.ptLabel}) e tema configurado.';
+      return tr(
+        '✅ Esqueleto mínimo gerado com navegação (${config.navigationStyle.localizedLabel}) e tema configurado.',
+        '✅ Minimal skeleton generated with navigation (${config.navigationStyle.localizedLabel}) and configured theme.',
+        '✅ Esqueleto mínimo generado con navegación (${config.navigationStyle.localizedLabel}) y tema configurado.',
+      );
     }
     switch (config.preset) {
       case PresetType.saas:
-        return '✅ Preset SaaS gerado (Riverpod + GoRouter + Auth Guards).';
+        return tr(
+          '✅ Preset SaaS gerado (Riverpod + GoRouter + Auth Guards).',
+          '✅ SaaS preset generated (Riverpod + GoRouter + Auth Guards).',
+          '✅ Plantilla SaaS generada (Riverpod + GoRouter + Auth Guards).',
+        );
       case PresetType.cleanLite:
-        return '✅ Preset Clean-Lite gerado (BLoC + Dio + GetIt).';
+        return tr(
+          '✅ Preset Clean-Lite gerado (BLoC + Dio + GetIt).',
+          '✅ Clean-Lite preset generated (BLoC + Dio + GetIt).',
+          '✅ Plantilla Clean-Lite generada (BLoC + Dio + GetIt).',
+        );
       case PresetType.offline:
-        return '✅ Preset Offline-First gerado (SQLite + Provider + SharedPreferences).';
+        return tr(
+          '✅ Preset Offline-First gerado (SQLite + Provider + SharedPreferences).',
+          '✅ Offline-First preset generated (SQLite + Provider + SharedPreferences).',
+          '✅ Plantilla Offline-First generada (SQLite + Provider + SharedPreferences).',
+        );
       case PresetType.boutiqueService:
-        return '✅ Boutique Service OS gerado (${config.effectiveNichePack.nicheLabel} • ${config.firebaseConfig.tenancyModel.shortLabel} • dados: ${config.seedMode.label} • nav: ${config.navigationStyle.ptLabel}).';
+        return tr(
+          '✅ Boutique Service OS gerado (${config.effectiveNichePack.localizedNicheLabel} • ${config.firebaseConfig.tenancyModel.shortLabel} • dados: ${config.seedMode.label} • nav: ${config.navigationStyle.localizedLabel}).',
+          '✅ Boutique Service OS generated (${config.effectiveNichePack.localizedNicheLabel} • ${config.firebaseConfig.tenancyModel.shortLabel} • data: ${config.seedMode.label} • nav: ${config.navigationStyle.localizedLabel}).',
+          '✅ Boutique Service OS generado (${config.effectiveNichePack.localizedNicheLabel} • ${config.firebaseConfig.tenancyModel.shortLabel} • datos: ${config.seedMode.label} • nav: ${config.navigationStyle.localizedLabel}).',
+        );
     }
   }
 

@@ -130,8 +130,11 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                               _buildSectionTabButton(
                                 index: 1,
                                 title: strings.marketplaceTitle,
-                                badge: tr('Oficiais • $templatesCount kits',
-                                    'Official • $templatesCount kits'),
+                                badge: tr(
+                                  'Oficiais • $templatesCount kits',
+                                  'Official • $templatesCount kits',
+                                  'Oficiales • $templatesCount kits',
+                                ),
                                 icon: Icons.storefront_rounded,
                               ),
                             ],
@@ -301,8 +304,11 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    tr('FLRD STUDIO ${AppVersion.display} • ENGINE OPEN-SOURCE',
-                        'FLRD STUDIO ${AppVersion.display} • OPEN-SOURCE ENGINE'),
+                    tr(
+                      'FLRD STUDIO ${AppVersion.display} • ENGINE OPEN-SOURCE',
+                      'FLRD STUDIO ${AppVersion.display} • OPEN-SOURCE ENGINE',
+                      'FLRD STUDIO ${AppVersion.display} • MOTOR OPEN-SOURCE',
+                    ),
                     style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10,
@@ -636,8 +642,11 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               );
               AppToast.success(
                 context,
-                tr('Comando copiado: dart run bin/flrd.dart',
-                    'Command copied: dart run bin/flrd.dart'),
+                tr(
+                  'Comando copiado: dart run bin/flrd.dart',
+                  'Command copied: dart run bin/flrd.dart',
+                  'Comando copiado: dart run bin/flrd.dart',
+                ),
                 duration: const Duration(seconds: 2),
               );
             },
@@ -716,8 +725,11 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                             ref.read(projectsProvider).projects.length;
                         AppToast.info(
                           context,
-                          tr('Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.',
-                              'Scan complete: $count ${count == 1 ? "real Flutter project found" : "real Flutter projects found"} on this computer.'),
+                          tr(
+                            'Scan concluído: $count ${count == 1 ? "projeto Flutter real encontrado" : "projetos Flutter reais encontrados"} no computador.',
+                            'Scan complete: $count ${count == 1 ? "real Flutter project found" : "real Flutter projects found"} on this computer.',
+                            'Escaneo completado: $count ${count == 1 ? "proyecto Flutter real encontrado" : "proyectos Flutter reales encontrados"} en este equipo.',
+                          ),
                           duration: const Duration(seconds: 2),
                         );
                       }
@@ -738,7 +750,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                     ),
               label: Text(
                 isScanning
-                    ? tr('Escaneando...', 'Scanning...')
+                    ? tr('Escaneando...', 'Scanning...', 'Escaneando...')
                     : strings.scanProjects,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
@@ -1040,7 +1052,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 ),
               ),
               IconButton(
-                tooltip: tr('Fechar', 'Dismiss'),
+                tooltip: tr('Fechar', 'Dismiss', 'Cerrar'),
                 icon: const Icon(
                   Icons.close_rounded,
                   size: 18,

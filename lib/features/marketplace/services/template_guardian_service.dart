@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:path/path.dart' as p;
+import '../../../core/localization/app_strings.dart';
 import '../models/template_submission.dart';
 
 class TemplateGuardianService {
@@ -22,10 +23,16 @@ class TemplateGuardianService {
     final findings = <String>[];
 
     if (!await projectDir.exists()) {
-      return const SecurityAuditResult(
+      return SecurityAuditResult(
         hasLeakedSecrets: false,
-        flaggedFiles: [],
-        findings: ['Diretório do projeto não encontrado.'],
+        flaggedFiles: const [],
+        findings: [
+          tr(
+            'Diretório do projeto não encontrado.',
+            'Project directory not found.',
+            'Directorio del proyecto no encontrado.',
+          ),
+        ],
       );
     }
 
@@ -66,8 +73,13 @@ class TemplateGuardianService {
           if (forbiddenFilenames.contains(filename) ||
               forbiddenExtensions.contains(ext)) {
             flaggedFiles.add(p.relative(entity.path, from: projectDir.path));
-            findings
-                .add('Arquivo sensível não permitido encontrado: $filename');
+            findings.add(
+              tr(
+                'Arquivo sensível não permitido encontrado: $filename',
+                'Disallowed sensitive file found: $filename',
+                'Archivo sensible no permitido encontrado: $filename',
+              ),
+            );
           }
 
           // Scan Dart and Yaml files for hardcoded secrets
@@ -81,7 +93,12 @@ class TemplateGuardianService {
                     flaggedFiles.add(rel);
                   }
                   findings.add(
-                      'Potencial chave privada ou token detectado em: $rel');
+                    tr(
+                      'Potencial chave privada ou token detectado em: $rel',
+                      'Potential private key or token detected in: $rel',
+                      'Posible clave privada o token detectado en: $rel',
+                    ),
+                  );
                   break;
                 }
               }
@@ -92,7 +109,13 @@ class TemplateGuardianService {
         }
       }
     } catch (e) {
-      findings.add('Erro ao escanear diretório: $e');
+      findings.add(
+        tr(
+          'Erro ao escanear diretório: $e',
+          'Error scanning directory: $e',
+          'Error al escanear el directorio: $e',
+        ),
+      );
     }
 
     return SecurityAuditResult(
@@ -211,10 +234,16 @@ class TemplateGuardianService {
     if (!isPriceFloorMet) {
       final formattedPrice =
           (submission.priceUsd.isNaN || submission.priceUsd.isInfinite)
-              ? 'inválido'
+              ? tr('inválido', 'invalid', 'inválido')
               : '\$${submission.priceUsd.toStringAsFixed(2)}';
+      final tierLabel = submission.tier.label;
+      final minPrice = submission.tier.minimumPriceUsd.toStringAsFixed(2);
       errors.add(
-        'O preço ($formattedPrice) é inferior ao piso mínimo da categoria "${submission.tier.label}" (\$${submission.tier.minimumPriceUsd.toStringAsFixed(2)}). Para manter a integridade e evitar prostituição de mercado, ajuste o valor.',
+        tr(
+          'O preço ($formattedPrice) é inferior ao piso mínimo da categoria "$tierLabel" (\$$minPrice). Para manter a integridade e evitar prostituição de mercado, ajuste o valor.',
+          'The price ($formattedPrice) is below the minimum floor for the "$tierLabel" category (\$$minPrice). To maintain marketplace integrity and prevent undercutting, adjust the amount.',
+          'El precio ($formattedPrice) está por debajo del piso mínimo de la categoría "$tierLabel" (\$$minPrice). Para mantener la integridad y evitar la competencia desleal en el mercado, ajusta el valor.',
+        ),
       );
     }
 
@@ -225,14 +254,24 @@ class TemplateGuardianService {
       if (!security.isClean) {
         securityPassed = false;
         errors.add(
-            'Foram encontrados arquivos ou segredos sensíveis no projeto:');
+          tr(
+            'Foram encontrados arquivos ou segredos sensíveis no projeto:',
+            'Sensitive files or secrets were found in the project:',
+            'Se encontraron archivos o secretos sensibles en el proyecto:',
+          ),
+        );
         for (final finding in security.findings) {
           errors.add(' • $finding');
         }
       }
     } else {
       warnings.add(
-          'Diretório do projeto não informado para auditoria de arquivos sensíveis.');
+        tr(
+          'Diretório do projeto não informado para auditoria de arquivos sensíveis.',
+          'Project directory not provided for sensitive-file security audit.',
+          'No se proporcionó el directorio del proyecto para la auditoría de archivos sensibles.',
+        ),
+      );
     }
 
     // 3. Originality & Anti-Plagiarism AST Check
@@ -254,8 +293,13 @@ class TemplateGuardianService {
       if (!check.isOriginal) {
         originalityPassed = false;
         final simPercent = (highestSimilarity * 100).toStringAsFixed(1);
+        final maxSimPercent = (maxAllowedSimilarity * 100).toInt();
         errors.add(
-          'Rejeitado por similaridade estrutural: O código possui $simPercent% de similaridade com o template catalogado "$matchedTitle" (limite máximo permitido: ${(maxAllowedSimilarity * 100).toInt()}%). Obras derivadas sem alteração substancial não são permitidas.',
+          tr(
+            'Rejeitado por similaridade estrutural: O código possui $simPercent% de similaridade com o template catalogado "$matchedTitle" (limite máximo permitido: $maxSimPercent%). Obras derivadas sem alteração substancial não são permitidas.',
+            'Rejected due to structural similarity: The code has $simPercent% similarity with the cataloged template "$matchedTitle" (maximum allowed limit: $maxSimPercent%). Derivative works without substantial changes are not permitted.',
+            'Rechazado por similitud estructural: El código tiene un $simPercent% de similitud con la plantilla catalogada "$matchedTitle" (límite máximo permitido: $maxSimPercent%). No se permiten obras derivadas sin cambios sustanciales.',
+          ),
         );
       }
     }

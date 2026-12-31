@@ -6,7 +6,9 @@ import '../../../wizard/models/project_config.dart';
 import '../../../wizard/presentation/controllers/wizard_controller.dart';
 import '../../../wizard/presentation/wizard_screen.dart';
 import '../../models/marketplace_template.dart';
+import '../../providers/marketplace_provider.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 
 class TemplateDetailsModal extends ConsumerWidget {
   final MarketplaceTemplate template;
@@ -20,20 +22,24 @@ class TemplateDetailsModal extends ConsumerWidget {
     );
   }
 
-  void _installTemplate(BuildContext context, WidgetRef ref) {
-    final suggestedName = template.id.replaceAll('-', '_');
+  void _installTemplate(
+    BuildContext context,
+    WidgetRef ref,
+    MarketplaceTemplate activeTemplate,
+  ) {
+    final suggestedName = activeTemplate.id.replaceAll('-', '_');
     // Start from a clean ProjectConfig so prior `minimalScaffold` or
     // `excludedPackages` flags NEVER leak silently into a Marketplace template.
     final preservedOutputPath = ref.read(wizardProvider).config.outputPath;
     ref.read(wizardProvider.notifier).resetWizard(
           initialConfig: ProjectConfig(
             projectName: suggestedName,
-            orgId: 'com.app.${template.id.replaceAll('-', '')}',
+            orgId: 'com.app.${activeTemplate.id.replaceAll('-', '')}',
             outputPath: preservedOutputPath,
-            preset: template.preset,
-            navigationStyle: template.navigationStyle,
-            seedColor: template.accentColor,
-            nichePack: template.initialNichePack,
+            preset: activeTemplate.preset,
+            navigationStyle: activeTemplate.navigationStyle,
+            seedColor: activeTemplate.accentColor,
+            nichePack: activeTemplate.initialNichePack,
             minimalScaffold: false,
             seedMode: SeedMode.richDemo,
             useCustomSeedForBoutique: false,
@@ -48,16 +54,30 @@ class TemplateDetailsModal extends ConsumerWidget {
 
     AppToast.info(
       context,
-      tr('Blueprint "${template.title}" carregado no assistente. Escolha a pasta real para gerar o projeto no disco!',
-          'Blueprint "${template.title}" loaded in the wizard. Choose the real folder to generate the project on disk!'),
+      tr(
+        'Blueprint "${activeTemplate.title}" carregado no assistente. Escolha a pasta real para gerar o projeto no disco!',
+        'Blueprint "${activeTemplate.title}" loaded in the wizard. Choose the real folder to generate the project on disk!',
+        'Blueprint "${activeTemplate.title}" cargado en el asistente. ¡Elige la carpeta real para generar el proyecto en disco!',
+      ),
       duration: const Duration(seconds: 4),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = template;
-    final m = template.manifest;
+    ref.watch(appLanguageProvider);
+    final liveTemplate = ref
+        .watch(marketplaceProvider)
+        .templates
+        .where((item) => item.id == template.id)
+        .firstOrNull;
+    final t = liveTemplate != null
+        ? liveTemplate.copyWith(
+            isLocked: template.isLocked,
+            priceUsd: template.priceUsd,
+          )
+        : template;
+    final m = t.manifest;
 
     return AlertDialog(
       backgroundColor: AppColors.backgroundSecondary,
@@ -103,8 +123,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          tr('Criado por ${t.author} • Categoria: ${t.category}',
-                              'Created by ${t.author} • Category: ${t.category}'),
+                          tr(
+                            'Criado por ${t.author} • Categoria: ${t.localizedCategory}',
+                            'Created by ${t.author} • Category: ${t.localizedCategory}',
+                            'Creado por ${t.author} • Categoría: ${t.localizedCategory}',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -169,8 +192,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            tr('${t.rating} (${t.reviewsCount} avaliações)',
-                                '${t.rating} (${t.reviewsCount} reviews)'),
+                            tr(
+                              '${t.rating} (${t.reviewsCount} avaliações)',
+                              '${t.rating} (${t.reviewsCount} reviews)',
+                              '${t.rating} (${t.reviewsCount} reseñas)',
+                            ),
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12,
@@ -190,7 +216,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${t.downloadsCount} downloads',
+                            tr(
+                              '${t.downloadsCount} downloads',
+                              '${t.downloadsCount} downloads',
+                              '${t.downloadsCount} descargas',
+                            ),
                             style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
@@ -208,8 +238,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          tr('${t.screensCount} telas inclusas',
-                              '${t.screensCount} screens included'),
+                          tr(
+                            '${t.screensCount} telas inclusas',
+                            '${t.screensCount} screens included',
+                            '${t.screensCount} pantallas incluidas',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
@@ -254,8 +287,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          tr('Contrato de Consistência & Contexto do Template',
-                              'Template Consistency & Context Contract'),
+                          tr(
+                            'Contrato de Consistência & Contexto do Template',
+                            'Template Consistency & Context Contract',
+                            'Contrato de Consistencia y Contexto de la Plantilla',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13,
@@ -266,18 +302,29 @@ class TemplateDetailsModal extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     _buildBlueprintRow(
-                      '🎨 Design System:',
+                      tr(
+                        '🎨 Design System:',
+                        '🎨 Design System:',
+                        '🎨 Sistema de Diseño:',
+                      ),
                       m.designSystem,
                     ),
                     const SizedBox(height: 6),
                     _buildBlueprintRow(
-                      tr('🏗️ Gerenciamento de Estado:',
-                          '🏗️ State Management:'),
+                      tr(
+                        '🏗️ Gerenciamento de Estado:',
+                        '🏗️ State Management:',
+                        '🏗️ Gestión de Estado:',
+                      ),
                       m.stateManagement,
                     ),
                     const SizedBox(height: 6),
                     _buildBlueprintRow(
-                      tr('🗺️ Padrão de Rotas:', '🗺️ Routing Pattern:'),
+                      tr(
+                        '🗺️ Padrão de Rotas:',
+                        '🗺️ Routing Pattern:',
+                        '🗺️ Patrón de Rutas:',
+                      ),
                       m.routingPattern,
                     ),
                     const SizedBox(height: 10),
@@ -298,8 +345,11 @@ class TemplateDetailsModal extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              tr('Garantia Anti-Quebra: Toda nova tela criada ou gerada via IA consumirá este manifesto (.flrd/manifest.json) para manter 100% da identidade do template.',
-                                  'Anti-Breakage Guarantee: Every new screen created or generated via AI will consume this manifest (.flrd/manifest.json) to keep 100% of the template identity.'),
+                              tr(
+                                'Garantia Anti-Quebra: Toda nova tela criada ou gerada via IA consumirá este manifesto (.flrd/manifest.json) para manter 100% da identidade do template.',
+                                'Anti-Breakage Guarantee: Every new screen created or generated via AI will consume this manifest (.flrd/manifest.json) to keep 100% of the template identity.',
+                                'Garantía Antirrotura: Cada nueva pantalla creada o generada con IA consumirá este manifiesto (.flrd/manifest.json) para mantener el 100% de la identidad de la plantilla.',
+                              ),
                               style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 11,
@@ -317,8 +367,11 @@ class TemplateDetailsModal extends ConsumerWidget {
 
               // Included Screens
               Text(
-                tr('Telas e Módulos Inclusos no Template:',
-                    'Screens and Modules Included in the Template:'),
+                tr(
+                  'Telas e Módulos Inclusos no Template:',
+                  'Screens and Modules Included in the Template:',
+                  'Pantallas y Módulos Incluidos en la Plantilla:',
+                ),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -366,7 +419,11 @@ class TemplateDetailsModal extends ConsumerWidget {
 
               // Features
               Text(
-                tr('Principais Recursos do Pacote:', 'Key Package Features:'),
+                tr(
+                  'Principais Recursos do Pacote:',
+                  'Key Package Features:',
+                  'Principales Funciones del Paquete:',
+                ),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -406,7 +463,7 @@ class TemplateDetailsModal extends ConsumerWidget {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
-            tr('Fechar', 'Close'),
+            tr('Fechar', 'Close', 'Cerrar'),
             style: const TextStyle(color: AppColors.textMuted),
           ),
         ),
@@ -421,7 +478,7 @@ class TemplateDetailsModal extends ConsumerWidget {
             onPressed: null,
             icon: const Icon(Icons.lock_rounded, size: 16),
             label: Text(
-              tr('Em breve', 'Coming soon'),
+              tr('Em breve', 'Coming soon', 'Próximamente'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -435,11 +492,14 @@ class TemplateDetailsModal extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            onPressed: () => _installTemplate(context, ref),
+            onPressed: () => _installTemplate(context, ref, t),
             icon: const Icon(Icons.download_rounded, size: 16),
             label: Text(
-              tr('Usar este ponto de partida (Grátis)',
-                  'Use this starting point (Free)'),
+              tr(
+                'Usar este ponto de partida (Grátis)',
+                'Use this starting point (Free)',
+                'Usar este punto de partida (Gratis)',
+              ),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -457,14 +517,17 @@ class TemplateDetailsModal extends ConsumerWidget {
               Navigator.of(context).pop();
               AppToast.info(
                 context,
-                tr('Este modelo ainda não está à venda.',
-                    'This template is not for sale yet.'),
+                tr(
+                  'Este modelo ainda não está à venda.',
+                  'This template is not for sale yet.',
+                  'Esta plantilla aún no está a la venta.',
+                ),
                 duration: const Duration(seconds: 4),
               );
             },
             icon: const Icon(Icons.shopping_bag_rounded, size: 16),
             label: Text(
-              tr('Em breve', 'Coming soon'),
+              tr('Em breve', 'Coming soon', 'Próximamente'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

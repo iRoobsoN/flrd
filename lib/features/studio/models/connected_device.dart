@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/localization/app_strings.dart';
 
 /// Lifecycle states of a live Android device debug/run session.
 enum DeviceRunStatus {
@@ -421,14 +422,19 @@ class ConnectedAndroidDevice {
   factory ConnectedAndroidDevice.fromFlutterJson(Map<String, dynamic> json) {
     return ConnectedAndroidDevice(
       id: (json['id'] ?? '').toString().trim(),
-      name: (json['name'] ?? 'Android Device').toString().trim(),
+      name: (json['name'] ??
+              tr('Dispositivo Android', 'Android Device',
+                  'Dispositivo Android'))
+          .toString()
+          .trim(),
       targetPlatform: (json['targetPlatform'] ?? 'android').toString().trim(),
       sdk: (json['sdk'] ?? 'Android').toString().trim(),
       isEmulator: json['emulator'] == true,
     );
   }
 
-  String get displayLabel => isEmulator ? '$name (Emulador)' : name;
+  String get displayLabel =>
+      isEmulator ? '$name (${tr('Emulador', 'Emulator', 'Emulador')})' : name;
 
   @override
   bool operator ==(Object other) {

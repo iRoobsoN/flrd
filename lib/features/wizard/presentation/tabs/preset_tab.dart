@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -11,6 +12,7 @@ class PresetTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(wizardProvider);
     final notifier = ref.read(wizardProvider.notifier);
 
@@ -20,8 +22,11 @@ class PresetTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 2 • Preset de Arquitetura (Tipo de App)',
-                'Step 2 • Architecture Preset (App Type)'),
+            tr(
+              'Etapa 2 • Preset de Arquitetura (Tipo de App)',
+              'Step 2 • Architecture Preset (App Type)',
+              'Paso 2 • Plantilla de Arquitectura (Tipo de App)',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -30,8 +35,11 @@ class PresetTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.',
-                'Choose the foundation that best matches the kind of app you want to build. Everything comes with starter screens, navigation and packages already configured.'),
+            tr(
+              'Escolha a base que mais combina com o tipo de aplicativo que você quer construir. Tudo já vem com telas iniciais, navegação e pacotes configurados.',
+              'Choose the foundation that best matches the kind of app you want to build. Everything comes with starter screens, navigation and packages already configured.',
+              'Elige la base que mejor se adapte al tipo de aplicación que quieres construir. Todo viene con pantallas iniciales, navegación y paquetes ya configurados.',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -77,11 +85,12 @@ class PresetTab extends ConsumerWidget {
   }
 }
 
-class _PresetDecisionGuide extends StatelessWidget {
+class _PresetDecisionGuide extends ConsumerWidget {
   const _PresetDecisionGuide();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -100,8 +109,11 @@ class _PresetDecisionGuide extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  tr('Não sabe qual escolher? Guia rápido de 5 segundos:',
-                      'Not sure which to pick? 5-second quick guide:'),
+                  tr(
+                    'Não sabe qual escolher? Guia rápido de 5 segundos:',
+                    'Not sure which to pick? 5-second quick guide:',
+                    '¿No sabes cuál elegir? Guía rápida de 5 segundos:',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12.5,
@@ -118,24 +130,35 @@ class _PresetDecisionGuide extends StatelessWidget {
             children: [
               _GuideItem(
                 title: 'SaaS / Indie Hacker',
-                hint: tr('Seu app tem login e salva dados na nuvem (Supabase).',
-                    'Your app has login and saves data in the cloud (Supabase).'),
+                hint: tr(
+                  'Seu app tem login e salva dados na nuvem (Supabase).',
+                  'Your app has login and saves data in the cloud (Supabase).',
+                  'Tu app tiene inicio de sesión y guarda datos en la nube (Supabase).',
+                ),
               ),
               _GuideItem(
                 title: 'Clean-Lite Scalable',
-                hint: tr('Vai conectar numa API própria ou crescer com equipe.',
-                    'It will connect to your own API or grow with a team.'),
+                hint: tr(
+                  'Vai conectar numa API própria ou crescer com equipe.',
+                  'It will connect to your own API or grow with a team.',
+                  'Se conectará a tu propia API o crecerá con un equipo.',
+                ),
               ),
               _GuideItem(
                 title: 'Offline-First Utility',
-                hint: tr('Funciona direto no celular sem precisar de servidor.',
-                    'Works right on the phone with no server needed.'),
+                hint: tr(
+                  'Funciona direto no celular sem precisar de servidor.',
+                  'Works right on the phone with no server needed.',
+                  'Funciona directo en el celular sin necesidad de servidor.',
+                ),
               ),
               _GuideItem(
                 title: 'Boutique Service OS',
                 hint: tr(
-                    'Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).',
-                    'Scheduling, /#/agendar link, WhatsApp win-back and cash register (multi-niche).'),
+                  'Agendamento, link /#/agendar, retorno no Zap e caixa (multi-nicho).',
+                  'Scheduling, /#/agendar link, WhatsApp win-back and cash register (multi-niche).',
+                  'Citas, enlace /#/agendar, retorno por WhatsApp y caja (multi-nicho).',
+                ),
               ),
             ],
           ),
@@ -365,8 +388,11 @@ class _PresetCardState extends State<_PresetCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tr('Exemplos de apps para criar com este preset:',
-                                'Examples of apps to build with this preset:'),
+                            tr(
+                              'Exemplos de apps para criar com este preset:',
+                              'Examples of apps to build with this preset:',
+                              'Ejemplos de apps para crear con esta plantilla:',
+                            ),
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 11,
@@ -459,7 +485,11 @@ class _PresetCardState extends State<_PresetCard> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          tr('Pacotes incluídos:', 'Included packages:'),
+                          tr(
+                            'Pacotes incluídos:',
+                            'Included packages:',
+                            'Paquetes incluidos:',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 10.5,

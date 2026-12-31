@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart';
 import 'package:yaml/yaml.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../wizard/models/project_config.dart';
 import '../models/registered_project.dart';
 import '../../studio/models/route_node.dart';
@@ -49,7 +50,12 @@ class ProjectAnalyzerService {
     final pubspecFile = File(p.join(cleanPath, 'pubspec.yaml'));
     if (!await pubspecFile.exists()) {
       throw Exception(
-          'No pubspec.yaml found at "$cleanPath". Please specify a valid Flutter project root.');
+        tr(
+          'Nenhum pubspec.yaml encontrado em "$cleanPath". Informe a raiz de um projeto Flutter válido.',
+          'No pubspec.yaml found at "$cleanPath". Please specify a valid Flutter project root.',
+          'No se encontró pubspec.yaml en "$cleanPath". Especifica la raíz de un proyecto Flutter válido.',
+        ),
+      );
     }
 
     // 1. Parse pubspec.yaml
@@ -58,12 +64,23 @@ class ProjectAnalyzerService {
     try {
       yamlMap = loadYaml(pubspecContent);
     } catch (e) {
-      throw Exception('Failed to parse pubspec.yaml at "$cleanPath": $e');
+      throw Exception(
+        tr(
+          'Falha ao analisar pubspec.yaml em "$cleanPath": $e',
+          'Failed to parse pubspec.yaml at "$cleanPath": $e',
+          'Error al analizar pubspec.yaml en "$cleanPath": $e',
+        ),
+      );
     }
 
     if (yamlMap is! YamlMap) {
       throw Exception(
-          'Invalid pubspec.yaml structure at "$cleanPath". Expected a YAML map.');
+        tr(
+          'Estrutura inválida de pubspec.yaml em "$cleanPath". Esperado um mapa YAML.',
+          'Invalid pubspec.yaml structure at "$cleanPath". Expected a YAML map.',
+          'Estructura inválida de pubspec.yaml en "$cleanPath". Se esperaba un mapa YAML.',
+        ),
+      );
     }
 
     final rawName = yamlMap['name'];
@@ -330,14 +347,18 @@ class ProjectAnalyzerService {
     String projectPath,
     Set<DevicePermission> projectPermissions,
   ) async {
-    const rootNode = RouteNode(
+    final rootNode = RouteNode(
       id: 'root',
       path: '/',
-      title: 'Root / Entry',
-      subtitle: 'App initial route & shell navigation',
+      title: tr('Raiz / Entrada', 'Root / Entry', 'Raíz / Entrada'),
+      subtitle: tr(
+        'Rota inicial do app e navegação principal',
+        'App initial route & shell navigation',
+        'Ruta inicial de la app y navegación principal',
+      ),
       icon: Icons.alt_route_rounded,
       isProtected: false,
-      position: Offset(50, 220),
+      position: const Offset(50, 220),
       filePath: 'lib/main.dart',
       parentRouteId: null,
     );
@@ -430,8 +451,16 @@ class ProjectAnalyzerService {
     for (final c in candidates) {
       final sharedCount = countByFile[c.relPath] ?? 1;
       final subtitle = sharedCount > 1
-          ? 'Auto-detected in ${c.fileName}'
-          : 'Auto-detected route: ${c.title}';
+          ? tr(
+              'Detectada automaticamente em ${c.fileName}',
+              'Auto-detected in ${c.fileName}',
+              'Detectada automáticamente en ${c.fileName}',
+            )
+          : tr(
+              'Rota detectada automaticamente: ${c.title}',
+              'Auto-detected route: ${c.title}',
+              'Ruta detectada automáticamente: ${c.title}',
+            );
 
       final requiredPermissions = _detectScreenPermissionsFromSource(
         c.scopedSource,
@@ -802,7 +831,7 @@ class ProjectAnalyzerService {
       if (w.length == 1) return w.toUpperCase();
       return '${w[0].toUpperCase()}${w.substring(1)}';
     }).join('');
-    return formatted.isNotEmpty ? formatted : 'Screen';
+    return formatted.isNotEmpty ? formatted : tr('Tela', 'Screen', 'Pantalla');
   }
 
   static String _generateRoutePathForClass(String className) {
@@ -1100,7 +1129,11 @@ class ProjectAnalyzerService {
             })
         .toList();
     manifestData['aiPromptRules'] = manifestData['aiPromptRules'] ??
-        'Todas as novas telas devem respeitar o design system Obsidian Glass e a arquitetura ${preset.name}.';
+        tr(
+          'Todas as novas telas devem respeitar o design system Obsidian Glass e a arquitetura ${preset.name}.',
+          'All new screens must follow the Obsidian Glass design system and the ${preset.name} architecture.',
+          'Todas las pantallas nuevas deben respetar el sistema de diseño Obsidian Glass y la arquitectura ${preset.name}.',
+        );
     manifestData['lastAnalyzed'] = DateTime.now().toIso8601String();
 
     const encoder = JsonEncoder.withIndent('  ');

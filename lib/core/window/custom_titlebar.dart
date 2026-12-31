@@ -28,6 +28,7 @@ class CustomTitleBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLanguageProvider);
     final strings = ref.watch(appStringsProvider);
     final sdkStatus = ref.watch(flutterSdkProvider);
     final isDesktop =
@@ -129,11 +130,15 @@ class CustomTitleBar extends ConsumerWidget {
               child: Tooltip(
                 message: sdkStatus.isInstalled
                     ? tr(
-                        'Flutter SDK ativo (${sdkStatus.version ?? "Pronto"}). Clique para rodar o FLRD Doctor.',
-                        'Flutter SDK active (${sdkStatus.version ?? "Ready"}). Click to run FLRD Doctor.')
+                        'Flutter SDK ativo (${sdkStatus.localizedVersion(lang)}). Clique para rodar o FLRD Doctor.',
+                        'Flutter SDK active (${sdkStatus.localizedVersion(lang)}). Click to run FLRD Doctor.',
+                        'Flutter SDK activo (${sdkStatus.localizedVersion(lang)}). Haz clic para ejecutar FLRD Doctor.',
+                      )
                     : tr(
                         'Flutter SDK ausente no PATH. Clique para rodar o FLRD Doctor.',
-                        'Flutter SDK missing in PATH. Click to run FLRD Doctor.'),
+                        'Flutter SDK missing in PATH. Click to run FLRD Doctor.',
+                        'Flutter SDK ausente en el PATH. Haz clic para ejecutar FLRD Doctor.',
+                      ),
                 child: InkWell(
                   onTap: () => FlutterDoctorDialog.show(context),
                   borderRadius: BorderRadius.circular(12),
@@ -178,7 +183,7 @@ class CustomTitleBar extends ConsumerWidget {
                                 ? strings.flutterSdkChecking
                                 : (sdkStatus.isInstalled
                                     ? (sdkStatus.version != null
-                                        ? 'Flutter ${sdkStatus.version}'
+                                        ? 'Flutter ${sdkStatus.localizedVersion(lang)}'
                                         : strings.engineStatus)
                                     : strings.flutterSdkMissing),
                             style: TextStyle(
@@ -292,7 +297,9 @@ class CustomTitleBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Tooltip(
           message: tr(
-              'Entrar ou Criar Conta FLRD', 'Sign In or Create FLRD Account'),
+              'Entrar ou Criar Conta FLRD',
+              'Sign In or Create FLRD Account',
+              'Iniciar Sesión o Crear Cuenta FLRD'),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => UserAccountDialog.show(context),
@@ -313,7 +320,7 @@ class CustomTitleBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    tr('Entrar', 'Sign In'),
+                    tr('Entrar', 'Sign In', 'Iniciar Sesión'),
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11,
@@ -335,8 +342,11 @@ class CustomTitleBar extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Tooltip(
-        message: tr('${user.effectiveName} - Clique para ver o perfil',
-            '${user.effectiveName} - Click to view profile'),
+        message: tr(
+          '${user.effectiveName} - Clique para ver o perfil',
+          '${user.effectiveName} - Click to view profile',
+          '${user.effectiveName} - Haz clic para ver el perfil',
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => UserAccountDialog.show(context),

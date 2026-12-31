@@ -365,6 +365,8 @@ class FirebaseProjectService {
             'números e hífen, começando com letra.',
         'Invalid project ID: 6-30 characters, lowercase letters, '
             'digits and hyphens only, starting with a letter.',
+        'Project ID inválido: 6-30 caracteres, solo letras minúsculas, '
+            'números y guion, empezando por una letra.',
       );
     }
     return null;
@@ -376,12 +378,14 @@ class FirebaseProjectService {
       return tr(
         'Nome de exibição deve ter de 1 a 30 caracteres.',
         'Display name must be 1 to 30 characters.',
+        'El nombre visible debe tener entre 1 y 30 caracteres.',
       );
     }
     if (RegExp(r'[\x00-\x1F\x7F"\\]').hasMatch(name)) {
       return tr(
         'Nome de exibição não pode conter aspas nem caracteres de controle.',
         'Display name cannot contain quotes or control characters.',
+        'El nombre visible no puede contener comillas ni caracteres de control.',
       );
     }
     return null;
@@ -410,6 +414,7 @@ class FirebaseProjectService {
     return tr(
       'Região inválida. Exemplo válido: southamerica-east1.',
       'Invalid region. Valid example: southamerica-east1.',
+      'Región inválida. Ejemplo válido: southamerica-east1.',
     );
   }
 
@@ -419,6 +424,7 @@ class FirebaseProjectService {
       return tr(
         'Package Android inválido. Exemplo válido: com.empresa.app.',
         'Invalid Android package. Valid example: com.company.app.',
+        'Paquete Android inválido. Ejemplo válido: com.empresa.app.',
       );
     }
     return null;
@@ -435,6 +441,8 @@ class FirebaseProjectService {
             'Exemplo: app.empresa.com.br.',
         'Invalid domain. Use the host only, no https:// or path. '
             'Example: app.company.com.',
+        'Dominio inválido. Usa solo el host, sin https:// ni ruta. '
+            'Ejemplo: app.empresa.com.',
       );
     }
     return null;
@@ -455,12 +463,14 @@ class FirebaseProjectService {
       errors['platforms'] = tr(
         'Escolha pelo menos uma plataforma (Android ou Web).',
         'Pick at least one platform (Android or Web).',
+        'Elige al menos una plataforma (Android o Web).',
       );
     }
     if (options.services.isEmpty) {
       errors['services'] = tr(
         'Escolha pelo menos um serviço Firebase.',
         'Pick at least one Firebase service.',
+        'Elige al menos un servicio de Firebase.',
       );
     }
     return errors;
@@ -781,12 +791,18 @@ class FirebaseProjectService {
       FirebasePlanStep(
         id: 'check_firebase_cli',
         kind: FirebaseStepKind.readOnly,
-        title: () => tr('Verificar a Firebase CLI', 'Check the Firebase CLI'),
+        title: () => tr(
+          'Verificar a Firebase CLI',
+          'Check the Firebase CLI',
+          'Verificar la Firebase CLI',
+        ),
         description: () => tr(
           'Confirma se a Firebase CLI está instalada. Se faltar, instale com '
               'npm install -g firebase-tools.',
           'Checks whether the Firebase CLI is installed. If missing, install '
               'it with npm install -g firebase-tools.',
+          'Confirma si la Firebase CLI está instalada. Si falta, instálala con '
+              'npm install -g firebase-tools.',
         ),
         executable: firebaseExe,
         arguments: const ['--version'],
@@ -794,6 +810,7 @@ class FirebaseProjectService {
             ? () => tr(
                   'CLI já detectada nesta máquina.',
                   'CLI already detected on this machine.',
+                  'CLI ya detectada en este equipo.',
                 )
             : null,
       ),
@@ -806,12 +823,15 @@ class FirebaseProjectService {
         title: () => tr(
           'Entrar na conta Google (Firebase CLI)',
           'Sign in to Google (Firebase CLI)',
+          'Iniciar sesión en Google (Firebase CLI)',
         ),
         description: () => tr(
           'Abre o navegador para você autorizar a CLI na sua conta. '
               'Nenhuma senha passa pelo FLRD.',
           'Opens the browser so you can authorize the CLI on your account. '
               'No password goes through FLRD.',
+          'Abre el navegador para que autorices la CLI en tu cuenta. '
+              'Ninguna contraseña pasa por FLRD.',
         ),
         executable: firebaseExe,
         arguments: const ['login'],
@@ -819,6 +839,7 @@ class FirebaseProjectService {
             ? () => tr(
                   'Já existe conta logada na CLI.',
                   'An account is already signed in to the CLI.',
+                  'Ya hay una cuenta conectada en la CLI.',
                 )
             : null,
       ),
@@ -828,13 +849,18 @@ class FirebaseProjectService {
       FirebasePlanStep(
         id: 'list_projects',
         kind: FirebaseStepKind.readOnly,
-        title: () =>
-            tr('Listar projetos Firebase da conta', 'List Firebase projects'),
+        title: () => tr(
+          'Listar projetos Firebase da conta',
+          'List Firebase projects',
+          'Listar proyectos de Firebase de la cuenta',
+        ),
         description: () => tr(
           'Mostra os projetos existentes para confirmar se '
               '"$projectId" já existe antes de tentar criar.',
           'Lists existing projects to confirm whether "$projectId" already '
               'exists before trying to create it.',
+          'Muestra los proyectos existentes para confirmar si '
+              '"$projectId" ya existe antes de intentar crearlo.',
         ),
         executable: firebaseExe,
         arguments: const ['projects:list'],
@@ -848,6 +874,7 @@ class FirebaseProjectService {
         title: () => tr(
           'Criar o projeto Firebase "$projectId"',
           'Create the Firebase project "$projectId"',
+          'Crear el proyecto de Firebase "$projectId"',
         ),
         description: () => tr(
           'Cria o projeto no plano gratuito (Spark). Não ativa billing nem '
@@ -855,6 +882,8 @@ class FirebaseProjectService {
           'Creates the project on the free (Spark) plan. It does not enable '
               'billing or ask for a card. Skip this step if it already shows '
               'up in the list above.',
+          'Crea el proyecto en el plan gratuito (Spark). No activa facturación ni '
+              'pide tarjeta. Omite este paso si ya aparece en la lista anterior.',
         ),
         executable: firebaseExe,
         arguments: [
@@ -869,10 +898,12 @@ class FirebaseProjectService {
                 ? () => tr(
                       'Projeto já configurado localmente com este ID.',
                       'Project already configured locally with this ID.',
+                      'Proyecto ya configurado localmente con este ID.',
                     )
                 : () => tr(
                       'Pule se "$projectId" já existir na sua conta.',
                       'Skip if "$projectId" already exists on your account.',
+                      'Omite este paso si "$projectId" ya existe en tu cuenta.',
                     ),
       ),
     );
@@ -886,12 +917,15 @@ class FirebaseProjectService {
           title: () => tr(
             'Adicionar dependências Firebase ao pubspec',
             'Add Firebase dependencies to pubspec',
+            'Agregar dependencias de Firebase al pubspec',
           ),
           description: () => tr(
             'Instala só o que falta: ${missingPackages.join(', ')}. '
                 'Altera pubspec.yaml/pubspec.lock do projeto.',
             'Installs only what is missing: ${missingPackages.join(', ')}. '
                 'Changes the project pubspec.yaml/pubspec.lock.',
+            'Instala solo lo que falta: ${missingPackages.join(', ')}. '
+                'Modifica pubspec.yaml/pubspec.lock del proyecto.',
           ),
           executable: flutterExe,
           arguments: ['pub', 'add', ...missingPackages],
@@ -915,12 +949,15 @@ class FirebaseProjectService {
           title: () => tr(
             'Criar arquivos locais que faltam',
             'Create missing local files',
+            'Crear archivos locales faltantes',
           ),
           description: () => tr(
             'Cria apenas o que não existe: ${missingScaffold.join(', ')}. '
                 'Nunca sobrescreve arquivo existente nem suas rules.',
             'Creates only what does not exist: ${missingScaffold.join(', ')}. '
                 'Never overwrites an existing file or your rules.',
+            'Crea solo lo que no existe: ${missingScaffold.join(', ')}. '
+                'Nunca sobrescribe un archivo existente ni tus reglas.',
           ),
           internalAction: FirebaseInternalAction.scaffoldLocalFiles,
           requiresConfirmation: true,
@@ -937,6 +974,7 @@ class FirebaseProjectService {
         title: () => tr(
           'Registrar apps e gerar a configuração real',
           'Register apps and generate the real configuration',
+          'Registrar apps y generar la configuración real',
         ),
         description: () => tr(
           'O FlutterFire registra os apps (${options.platforms.map((e) => e.label).join(', ')}) '
@@ -945,6 +983,9 @@ class FirebaseProjectService {
           'FlutterFire registers the apps (${options.platforms.map((e) => e.label).join(', ')}) '
               'in the project and generates the real lib/firebase_options.dart, '
               'replacing the placeholder, plus google-services.json on Android.',
+          'FlutterFire registra las apps (${options.platforms.map((e) => e.label).join(', ')}) '
+              'en el proyecto y genera el lib/firebase_options.dart real, '
+              'reemplazando el marcador, además de google-services.json en Android.',
         ),
         executable: flutterfireExe,
         arguments: [
@@ -961,6 +1002,8 @@ class FirebaseProjectService {
                           'adicionar plataforma.',
                       'Real configuration already present; '
                           'run again only to add a platform.',
+                      'Configuración real ya presente; ejecuta de nuevo solo '
+                          'para agregar otra plataforma.',
                     )
                 : null,
       ),
@@ -974,12 +1017,15 @@ class FirebaseProjectService {
           title: () => tr(
             'Verificar bancos Firestore existentes',
             'Check existing Firestore databases',
+            'Verificar bases de datos Firestore existentes',
           ),
           description: () => tr(
             'Lista os bancos do projeto para não tentar criar o (default) '
                 'duas vezes.',
             'Lists the project databases so the (default) one is not created '
                 'twice.',
+            'Lista las bases de datos del proyecto para no intentar crear '
+                '(default) dos veces.',
           ),
           executable: firebaseExe,
           arguments: ['firestore:databases:list', '--project=$projectId'],
@@ -992,6 +1038,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Criar o banco Firestore em $region',
             'Create the Firestore database in $region',
+            'Crear la base de datos Firestore en $region',
           ),
           description: () => tr(
             'Cria o banco (default) na região $region. Atenção: a região do '
@@ -1000,6 +1047,9 @@ class FirebaseProjectService {
             'Creates the (default) database in $region. Warning: the '
                 'Firestore region is permanent and cannot be changed later. '
                 'Skip if the database already exists in the list above.',
+            'Crea la base (default) en la región $region. Aviso: la región de '
+                'Firestore es permanente y no puede cambiarse después. Omite '
+                'este paso si la base ya existe en la lista anterior.',
           ),
           executable: firebaseExe,
           arguments: [
@@ -1012,6 +1062,7 @@ class FirebaseProjectService {
           skipCondition: () => tr(
             'Pule se o banco (default) já existir.',
             'Skip if the (default) database already exists.',
+            'Omite este paso si la base (default) ya existe.',
           ),
         ),
       );
@@ -1025,6 +1076,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Ativar provedores de login no console',
             'Enable sign-in providers in the console',
+            'Activar proveedores de acceso en la consola',
           ),
           description: () => tr(
             'A CLI não ativa provedores de Auth. No console, abra '
@@ -1034,6 +1086,9 @@ class FirebaseProjectService {
                 'Authentication > Sign-in method and enable Email/Password '
                 '(and Google, if you will use it). Without this, sign-in '
                 'returns CONFIGURATION_NOT_FOUND.',
+            'La CLI no activa proveedores de Auth. En la consola, abre '
+                'Authentication > Sign-in method y activa Correo/Contraseña '
+                '(y Google, si lo usarás). Sin esto el acceso devuelve CONFIGURATION_NOT_FOUND.',
           ),
           consoleUrl: consoleUrl(projectId, 'authentication/providers'),
         ),
@@ -1048,6 +1103,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Ativar o Cloud Storage no console',
             'Enable Cloud Storage in the console',
+            'Activar Cloud Storage en la consola',
           ),
           description: () => tr(
             'O bucket padrão é criado ao ativar o Storage no console '
@@ -1056,6 +1112,9 @@ class FirebaseProjectService {
             'The default bucket is created when you enable Storage in the '
                 'console (Storage > Get started). Rules can then be deployed '
                 'via the CLI.',
+            'El bucket por defecto se crea al activar Storage en la consola '
+                '(Storage > Comenzar). Después las reglas pueden publicarse '
+                'desde la CLI.',
           ),
           consoleUrl: consoleUrl(projectId, 'storage'),
         ),
@@ -1070,12 +1129,15 @@ class FirebaseProjectService {
           title: () => tr(
             'Conferir o Cloud Messaging no console',
             'Review Cloud Messaging in the console',
+            'Revisar Cloud Messaging en la consola',
           ),
           description: () => tr(
             'O FCM já vem ativo no projeto; use o console para enviar uma '
                 'notificação de teste e conferir as credenciais da plataforma.',
             'FCM is already enabled on the project; use the console to send '
                 'a test notification and review platform credentials.',
+            'FCM ya viene activo en el proyecto; usa la consola para enviar una '
+                'notificación de prueba y revisar las credenciales de la plataforma.',
           ),
           consoleUrl: consoleUrl(projectId, 'messaging'),
         ),
@@ -1090,6 +1152,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Cloud Functions exige o plano Blaze',
             'Cloud Functions requires the Blaze plan',
+            'Cloud Functions requiere el plan Blaze',
           ),
           description: () => tr(
             'Functions só publica com billing ativo (Blaze, pague pelo uso). '
@@ -1101,6 +1164,10 @@ class FirebaseProjectService {
                 'billing, review the costs and decide. Without Blaze, skip '
                 'the Functions deploy and use Auth/Firestore/Hosting on the '
                 'free plan.',
+            'Functions solo se publica con facturación activa (Blaze, pago por '
+                'uso). FLRD nunca activa facturación por ti: abre Uso y facturación, '
+                'revisa los costos y decide. Sin Blaze, omite el despliegue de '
+                'Functions y usa Auth/Firestore/Hosting en el plan gratuito.',
           ),
           consoleUrl: consoleUrl(projectId, 'usage'),
           requiresBlaze: true,
@@ -1120,10 +1187,12 @@ class FirebaseProjectService {
         ? tr(
             'Dry-run ligado: valida sem publicar nada.',
             'Dry-run on: validates without publishing anything.',
+            'Dry-run activado: valida sin publicar nada.',
           )
         : tr(
             'Dry-run desligado: publica de verdade no projeto.',
             'Dry-run off: really publishes to the project.',
+            'Dry-run desactivado: publica de verdad en el proyecto.',
           );
 
     if (services.contains(FirebaseService.firestore) &&
@@ -1138,6 +1207,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Publicar rules e indexes do Firestore',
             'Deploy Firestore rules and indexes',
+            'Publicar reglas e índices de Firestore',
           ),
           description: () => tr(
             'Envia firestore.rules${diagnosis.firestoreIndexesExists ? ' e firestore.indexes.json' : ''} '
@@ -1145,6 +1215,8 @@ class FirebaseProjectService {
             'Sends the project firestore.rules'
                 '${diagnosis.firestoreIndexesExists ? ' and firestore.indexes.json' : ''}. '
                 '${deployNote()}',
+            'Envía firestore.rules${diagnosis.firestoreIndexesExists ? ' y firestore.indexes.json' : ''} '
+                'del proyecto. ${deployNote()}',
           ),
           executable: firebaseExe,
           arguments: deployArgs(only),
@@ -1159,10 +1231,15 @@ class FirebaseProjectService {
         FirebasePlanStep(
           id: 'deploy_storage_rules',
           kind: FirebaseStepKind.deploy,
-          title: () => tr('Publicar rules do Storage', 'Deploy Storage rules'),
+          title: () => tr(
+            'Publicar rules do Storage',
+            'Deploy Storage rules',
+            'Publicar reglas de Storage',
+          ),
           description: () => tr(
             'Envia storage.rules do projeto. ${deployNote()}',
             'Sends the project storage.rules. ${deployNote()}',
+            'Envía storage.rules del proyecto. ${deployNote()}',
           ),
           executable: firebaseExe,
           arguments: deployArgs('storage'),
@@ -1179,6 +1256,7 @@ class FirebaseProjectService {
           title: () => tr(
             'Publicar o Hosting (build/web)',
             'Deploy Hosting (build/web)',
+            'Publicar Hosting (build/web)',
           ),
           description: () => tr(
             'Publica a pasta ${diagnosis.hostingPublicDir ?? 'build/web'} em '
@@ -1186,6 +1264,9 @@ class FirebaseProjectService {
                 '${deployNote()}',
             'Publishes the ${diagnosis.hostingPublicDir ?? 'build/web'} folder '
                 'to https://$projectId.web.app. Run flutter build web first. '
+                '${deployNote()}',
+            'Publica la carpeta ${diagnosis.hostingPublicDir ?? 'build/web'} en '
+                'https://$projectId.web.app. Ejecuta flutter build web antes. '
                 '${deployNote()}',
           ),
           executable: firebaseExe,
@@ -1200,8 +1281,11 @@ class FirebaseProjectService {
           FirebasePlanStep(
             id: 'hosting_custom_domain_console',
             kind: FirebaseStepKind.consoleGuided,
-            title: () =>
-                tr('Conectar o domínio $domain', 'Connect the domain $domain'),
+            title: () => tr(
+              'Conectar o domínio $domain',
+              'Connect the domain $domain',
+              'Conectar el dominio $domain',
+            ),
             description: () => tr(
               'Domínio customizado é pelo console: Hosting > Adicionar '
                   'domínio personalizado, depois crie no seu DNS os registros '
@@ -1211,6 +1295,10 @@ class FirebaseProjectService {
                   'then create the TXT/A records Firebase shows in your DNS '
                   'and wait for the SSL certificate. FLRD does not change '
                   'your DNS.',
+              'El dominio personalizado se configura en la consola: Hosting > '
+                  'Agregar dominio personalizado, luego crea en tu DNS los '
+                  'registros TXT/A que muestre Firebase y espera el certificado '
+                  'SSL. FLRD no modifica tu DNS.',
             ),
             consoleUrl: consoleUrl(projectId, 'hosting'),
           ),
@@ -1223,12 +1311,18 @@ class FirebaseProjectService {
         FirebasePlanStep(
           id: 'deploy_functions',
           kind: FirebaseStepKind.deploy,
-          title: () => tr('Publicar Cloud Functions', 'Deploy Cloud Functions'),
+          title: () => tr(
+            'Publicar Cloud Functions',
+            'Deploy Cloud Functions',
+            'Publicar Cloud Functions',
+          ),
           description: () => tr(
             'Publica a pasta functions/. Exige Blaze ativo e pode gerar '
                 'custo pelo uso. ${deployNote()}',
             'Deploys the functions/ folder. Requires Blaze enabled and may '
                 'generate usage costs. ${deployNote()}',
+            'Publica la carpeta functions/. Requiere Blaze activo y puede '
+                'generar costos por uso. ${deployNote()}',
           ),
           executable: firebaseExe,
           arguments: deployArgs('functions'),
@@ -1261,6 +1355,7 @@ class FirebaseProjectService {
         output: tr(
           'Passo guiado pelo console: nada para executar aqui.',
           'Console-guided step: nothing to run here.',
+          'Paso guiado en la consola: nada que ejecutar aquí.',
         ),
       );
     }
@@ -1287,6 +1382,8 @@ class FirebaseProjectService {
               'Confira se a ferramenta está instalada e no PATH.',
           'Could not run "${step.executable}": ${e.message}. '
               'Check that the tool is installed and on PATH.',
+          'No se pudo ejecutar "${step.executable}": ${e.message}. '
+              'Verifica que la herramienta esté instalada y en el PATH.',
         ),
       );
     } catch (e) {
@@ -1387,11 +1484,13 @@ class FirebaseProjectService {
           tr(
             'Criados: ${created.join(', ')}.',
             'Created: ${created.join(', ')}.',
+            'Creados: ${created.join(', ')}.',
           ),
         if (skipped.isNotEmpty)
           tr(
             'Já existiam e foram preservados: ${skipped.join(', ')}.',
             'Already existed and were preserved: ${skipped.join(', ')}.',
+            'Ya existían y se conservaron: ${skipped.join(', ')}.',
           ),
       ].join('\n'),
     );

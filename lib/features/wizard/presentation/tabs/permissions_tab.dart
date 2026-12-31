@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/project_config.dart';
 import '../controllers/wizard_controller.dart';
@@ -10,6 +11,7 @@ class PermissionsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(wizardProvider);
     final notifier = ref.read(wizardProvider.notifier);
 
@@ -19,8 +21,11 @@ class PermissionsTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Etapa 5 • Permissões Nativas do Dispositivo',
-                'Step 5 • Native Device Permissions'),
+            tr(
+              'Etapa 5 • Permissões Nativas do Dispositivo',
+              'Step 5 • Native Device Permissions',
+              'Paso 5 • Permisos Nativos del Dispositivo',
+            ),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
@@ -29,8 +34,11 @@ class PermissionsTab extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.',
-                'Enable only what your app needs to use. FLRD injects the tags into AndroidManifest.xml, keys into the iOS Info.plist and a ready-made PermissionService.'),
+            tr(
+              'Ative apenas o que seu app precisa usar. O FLRD injeta as tags no AndroidManifest.xml, chaves no Info.plist do iOS e um PermissionService pronto.',
+              'Enable only what your app needs to use. FLRD injects the tags into AndroidManifest.xml, keys into the iOS Info.plist and a ready-made PermissionService.',
+              'Activa solo lo que tu app necesita usar. FLRD inyecta las etiquetas en AndroidManifest.xml, las claves en Info.plist de iOS y un PermissionService listo.',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,

@@ -22,9 +22,13 @@ class ProjectsGridView extends ConsumerWidget {
   Future<void> _openVsCode(BuildContext context, String path) async {
     if (kIsWeb) {
       AppToast.info(
-          context,
-          tr('Abra no terminal local: code "$path"',
-              'Open in your local terminal: code "$path"'));
+        context,
+        tr(
+          'Abra no terminal local: code "$path"',
+          'Open in your local terminal: code "$path"',
+          'Abre en tu terminal local: code "$path"',
+        ),
+      );
       return;
     }
     try {
@@ -149,7 +153,11 @@ class ProjectsGridView extends ConsumerWidget {
                     color: AppColors.secondary,
                   ),
                   label: Text(
-                    tr('Abrir Pasta do PC', 'Open Local Folder'),
+                    tr(
+                      'Abrir Pasta do PC',
+                      'Open Local Folder',
+                      'Abrir Carpeta Local',
+                    ),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -180,7 +188,11 @@ class ProjectsGridView extends ConsumerWidget {
                     color: AppColors.primary,
                   ),
                   label: Text(
-                    tr('Buscar no Computador', 'Scan Machine'),
+                    tr(
+                      'Buscar no Computador',
+                      'Scan Machine',
+                      'Escanear Equipo',
+                    ),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -214,6 +226,7 @@ class ProjectsGridView extends ConsumerWidget {
             final project = projects[index];
             return _ProjectCard(
               project: project,
+              strings: strings,
               onOpenStudio: () async {
                 var targetProject = project;
                 final navigator = Navigator.of(context);
@@ -225,8 +238,11 @@ class ProjectsGridView extends ConsumerWidget {
                   if (!context.mounted) return;
                   AppToast.error(
                     context,
-                    tr('Projeto real não encontrado em "${project.path}". Removido da lista.',
-                        'Real project not found at "${project.path}". Removed from the list.'),
+                    tr(
+                      'Projeto real não encontrado em "${project.path}". Removido da lista.',
+                      'Real project not found at "${project.path}". Removed from the list.',
+                      'Proyecto real no encontrado en "${project.path}". Eliminado de la lista.',
+                    ),
                   );
                   return;
                 }
@@ -259,8 +275,11 @@ class ProjectsGridView extends ConsumerWidget {
                 ref.read(projectsProvider.notifier).removeProject(project.id);
                 AppToast.info(
                   context,
-                  tr('Projeto "${project.name}" removido da lista do FLRD.',
-                      'Project "${project.name}" removed from the FLRD list.'),
+                  tr(
+                    'Projeto "${project.name}" removido da lista do FLRD.',
+                    'Project "${project.name}" removed from the FLRD list.',
+                    'Proyecto "${project.name}" eliminado de la lista de FLRD.',
+                  ),
                 );
               },
             );
@@ -273,6 +292,7 @@ class ProjectsGridView extends ConsumerWidget {
 
 class _ProjectCard extends StatefulWidget {
   final RegisteredProject project;
+  final AppStrings strings;
   final VoidCallback onOpenStudio;
   final VoidCallback onOpenVsCode;
   final VoidCallback onOpenDirectory;
@@ -280,6 +300,7 @@ class _ProjectCard extends StatefulWidget {
 
   const _ProjectCard({
     required this.project,
+    required this.strings,
     required this.onOpenStudio,
     required this.onOpenVsCode,
     required this.onOpenDirectory,
@@ -392,7 +413,11 @@ class _ProjectCardState extends State<_ProjectCard> {
                   ),
                   const SizedBox(width: 4),
                   Tooltip(
-                    message: tr('Remover da lista', 'Remove from list'),
+                    message: tr(
+                      'Remover da lista',
+                      'Remove from list',
+                      'Eliminar de la lista',
+                    ),
                     child: Material(
                       type: MaterialType.transparency,
                       child: InkWell(
@@ -449,7 +474,11 @@ class _ProjectCardState extends State<_ProjectCard> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          tr('${p.routeCount} Rotas', '${p.routeCount} Routes'),
+                          tr(
+                            '${p.routeCount} Rotas',
+                            '${p.routeCount} Routes',
+                            '${p.routeCount} Rutas',
+                          ),
                           style: const TextStyle(
                             color: AppColors.secondary,
                             fontSize: 10,
@@ -472,8 +501,11 @@ class _ProjectCardState extends State<_ProjectCard> {
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Text(
-                        tr('${p.permissions.length} Permissões',
-                            '${p.permissions.length} Permissions'),
+                        tr(
+                          '${p.permissions.length} Permissões',
+                          '${p.permissions.length} Permissions',
+                          '${p.permissions.length} Permisos',
+                        ),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10,
@@ -506,7 +538,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                       onPressed: widget.onOpenStudio,
                       icon: const Icon(Icons.alt_route_rounded, size: 13),
                       label: Text(
-                        tr('Fluxograma', 'Flowchart'),
+                        tr('Fluxograma', 'Flowchart', 'Diagrama'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -516,13 +548,13 @@ class _ProjectCardState extends State<_ProjectCard> {
                   ),
                   const SizedBox(width: 6),
                   IconButton(
-                    tooltip: tr('Abrir no VS Code', 'Open in VS Code'),
+                    tooltip: widget.strings.openVsCode,
                     icon: const Icon(Icons.code_rounded, size: 15),
                     color: AppColors.textSecondary,
                     onPressed: widget.onOpenVsCode,
                   ),
                   IconButton(
-                    tooltip: tr('Abrir Pasta', 'Open Folder'),
+                    tooltip: widget.strings.openFolder,
                     icon: const Icon(Icons.folder_open_rounded, size: 15),
                     color: AppColors.textSecondary,
                     onPressed: widget.onOpenDirectory,

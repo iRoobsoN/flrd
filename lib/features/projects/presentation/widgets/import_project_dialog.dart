@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../studio/presentation/app_studio_screen.dart';
 import '../../../studio/providers/studio_provider.dart';
 import '../../providers/projects_provider.dart';
 import '../../services/project_analyzer_service.dart';
-import '../../../../core/localization/app_strings.dart';
 
 /// Obsidian Glass dialog for analyzing and importing an existing Flutter project.
 class ImportProjectDialog extends ConsumerStatefulWidget {
@@ -46,16 +47,22 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
     if (kIsWeb) {
       AppToast.info(
         context,
-        tr('A seleção de pastas do sistema está disponível no aplicativo Desktop.',
-            'System folder selection is available in the Desktop app.'),
+        tr(
+          'A seleção de pastas do sistema está disponível no aplicativo para computador.',
+          'System folder selection is available in the Desktop app.',
+          'La selección de carpetas del sistema está disponible en la aplicación de escritorio.',
+        ),
       );
       return;
     }
 
     try {
       final selectedDirectory = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: tr('Selecione o diretório do projeto Flutter',
-            'Select the Flutter project directory'),
+        dialogTitle: tr(
+          'Selecione o diretório do projeto Flutter',
+          'Select the Flutter project directory',
+          'Selecciona el directorio del proyecto Flutter',
+        ),
       );
       if (selectedDirectory != null && selectedDirectory.isNotEmpty) {
         setState(() {
@@ -79,8 +86,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
     var path = _sanitizePath(_pathController.text);
     if (path.isEmpty) {
       setState(() {
-        _errorMessage = tr('Por favor, informe o caminho do projeto Flutter.',
-            'Please enter the Flutter project path.');
+        _errorMessage = tr(
+          'Por favor, informe o caminho do projeto Flutter.',
+          'Please enter the Flutter project path.',
+          'Por favor, ingresa la ruta del proyecto Flutter.',
+        );
       });
       return;
     }
@@ -93,8 +103,10 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
         } else {
           setState(() {
             _errorMessage = tr(
-                'O caminho especificado aponta para um arquivo. Selecione a pasta raiz do projeto.',
-                'The specified path points to a file. Select the project root folder.');
+              'O caminho especificado aponta para um arquivo. Selecione a pasta raiz do projeto.',
+              'The specified path points to a file. Select the project root folder.',
+              'La ruta especificada apunta a un archivo. Selecciona la carpeta raíz del proyecto.',
+            );
           });
           return;
         }
@@ -104,8 +116,10 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
       if (!dir.existsSync()) {
         setState(() {
           _errorMessage = tr(
-              'O diretório informado não foi encontrado: "$path"',
-              'The specified directory was not found: "$path"');
+            'O diretório informado não foi encontrado: "$path"',
+            'The specified directory was not found: "$path"',
+            'No se encontró el directorio especificado: "$path"',
+          );
         });
         return;
       }
@@ -114,8 +128,10 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
       if (!pubspec.existsSync()) {
         setState(() {
           _errorMessage = tr(
-              'Nenhum pubspec.yaml encontrado em "$path". Certifique-se de selecionar a raiz de um projeto Flutter válido.',
-              'No pubspec.yaml found in "$path". Make sure you select the root of a valid Flutter project.');
+            'Nenhum pubspec.yaml encontrado em "$path". Certifique-se de selecionar a raiz de um projeto Flutter válido.',
+            'No pubspec.yaml found in "$path". Make sure you select the root of a valid Flutter project.',
+            'No se encontró pubspec.yaml en "$path". Asegúrate de seleccionar la raíz de un proyecto Flutter válido.',
+          );
         });
         return;
       }
@@ -150,8 +166,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
       // Show success feedback
       AppToast.success(
         context,
-        tr('Projeto importado com sucesso! ${result.routeNodes.length} rotas mapeadas.',
-            'Project imported successfully! ${result.routeNodes.length} routes mapped.'),
+        tr(
+          'Projeto importado com sucesso! ${result.routeNodes.length} rotas mapeadas.',
+          'Project imported successfully! ${result.routeNodes.length} routes mapped.',
+          '¡Proyecto importado con éxito! ${result.routeNodes.length} rutas mapeadas.',
+        ),
         duration: const Duration(seconds: 4),
       );
     } catch (e) {
@@ -164,8 +183,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
 
       AppToast.error(
         context,
-        tr('Erro ao importar projeto: $cleanMessage',
-            'Error importing project: $cleanMessage'),
+        tr(
+          'Erro ao importar projeto: $cleanMessage',
+          'Error importing project: $cleanMessage',
+          'Error al importar el proyecto: $cleanMessage',
+        ),
         duration: const Duration(seconds: 4),
       );
     }
@@ -173,6 +195,7 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     return AlertDialog(
       backgroundColor: AppColors.backgroundSecondary,
       shape: RoundedRectangleBorder(
@@ -202,7 +225,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Importar Projeto Existente', 'Import Existing Project'),
+                  tr(
+                    'Importar Projeto Existente',
+                    'Import Existing Project',
+                    'Importar Proyecto Existente',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -210,8 +237,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                   ),
                 ),
                 Text(
-                  tr('Engenharia reversa de arquitetura, rotas e dependências',
-                      'Reverse engineering of architecture, routes, and dependencies'),
+                  tr(
+                    'Engenharia reversa de arquitetura, rotas e dependências',
+                    'Reverse engineering of architecture, routes, and dependencies',
+                    'Ingeniería inversa de arquitectura, rutas y dependencias',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -256,8 +286,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        tr('Selecione a pasta raiz do projeto Flutter (contendo pubspec.yaml). O FLRD analisará a arquitetura e extrairá o mapa de rotas interativo no Studio.',
-                            'Select the Flutter project root folder (containing pubspec.yaml). FLRD will analyze the architecture and extract the interactive route map in Studio.'),
+                        tr(
+                          'Selecione a pasta raiz do projeto Flutter (contendo pubspec.yaml). O FLRD analisará a arquitetura e extrairá o mapa de rotas interativo no Studio.',
+                          'Select the Flutter project root folder (containing pubspec.yaml). FLRD will analyze the architecture and extract the interactive route map in Studio.',
+                          'Selecciona la carpeta raíz del proyecto Flutter (que contenga pubspec.yaml). FLRD analizará la arquitectura y extraerá el mapa interactivo de rutas en Studio.',
+                        ),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
@@ -271,7 +304,7 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
               const SizedBox(height: 16),
 
               Text(
-                tr('Caminho do Projeto', 'Project Path'),
+                tr('Caminho do Projeto', 'Project Path', 'Ruta del Proyecto'),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12,
@@ -298,8 +331,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                         color: AppColors.secondary,
                       ),
                       decoration: InputDecoration(
-                        hintText:
-                            tr('C:/Projects/meu_app', 'C:/Projects/my_app'),
+                        hintText: tr(
+                          'C:/Projects/meu_app',
+                          'C:/Projects/my_app',
+                          'C:/Projects/mi_app',
+                        ),
                         hintStyle: const TextStyle(color: AppColors.textMuted),
                         filled: true,
                         fillColor: AppColors.surfaceCard,
@@ -335,7 +371,7 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                       Icons.drive_folder_upload_rounded,
                       size: 16,
                     ),
-                    label: Text(tr('Procurar', 'Browse')),
+                    label: Text(tr('Procurar', 'Browse', 'Explorar')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surfaceHover,
                       foregroundColor: AppColors.textPrimary,
@@ -356,7 +392,7 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
 
               // Shortcut Chips
               Text(
-                tr('Atalhos rápidos:', 'Quick shortcuts:'),
+                tr('Atalhos rápidos:', 'Quick shortcuts:', 'Accesos rápidos:'),
                 style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11,
@@ -388,7 +424,9 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                             ),
                   ),
                   ActionChip(
-                    label: const Text('Desktop'),
+                    label: Text(
+                      tr('Área de Trabalho', 'Desktop', 'Escritorio'),
+                    ),
                     avatar: const Icon(
                       Icons.desktop_windows_rounded,
                       size: 14,
@@ -410,7 +448,9 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                           },
                   ),
                   ActionChip(
-                    label: const Text('FLRD Workspace'),
+                    label: Text(
+                      tr('Espaço FLRD', 'FLRD Workspace', 'Espacio FLRD'),
+                    ),
                     avatar: const Icon(
                       Icons.code_rounded,
                       size: 14,
@@ -481,8 +521,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tr('Analisando dependências e rotas do projeto...',
-                                  'Analyzing project dependencies and routes...'),
+                              tr(
+                                'Analisando dependências e rotas do projeto...',
+                                'Analyzing project dependencies and routes...',
+                                'Analizando dependencias y rutas del proyecto...',
+                              ),
                               style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 12,
@@ -491,8 +534,11 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              tr('Lendo pubspec.yaml, permissões e componentes de tela...',
-                                  'Reading pubspec.yaml, permissions, and screen components...'),
+                              tr(
+                                'Lendo pubspec.yaml, permissões e componentes de tela...',
+                                'Reading pubspec.yaml, permissions, and screen components...',
+                                'Leyendo pubspec.yaml, permisos y componentes de pantalla...',
+                              ),
                               style: const TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 10,
@@ -549,7 +595,7 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
           child: Text(
-            tr('Cancelar', 'Cancel'),
+            tr('Cancelar', 'Cancel', 'Cancelar'),
             style: const TextStyle(color: AppColors.textMuted),
           ),
         ),
@@ -575,8 +621,12 @@ class _ImportProjectDialogState extends ConsumerState<ImportProjectDialog> {
               : const Icon(Icons.auto_awesome_rounded, size: 16),
           label: Text(
             _isLoading
-                ? tr('Analisando...', 'Analyzing...')
-                : tr('Analisar e Importar', 'Analyze and Import'),
+                ? tr('Analisando...', 'Analyzing...', 'Analizando...')
+                : tr(
+                    'Analisar e Importar',
+                    'Analyze and Import',
+                    'Analizar e Importar',
+                  ),
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),

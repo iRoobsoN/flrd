@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../wizard/models/project_config.dart';
 
 /// Descriptor for a common native permission across Android & iOS.
@@ -62,100 +63,175 @@ class ProjectPermissionsSnapshot {
 class NativePermissionsService {
   NativePermissionsService._();
 
-  static final List<NativePermissionDescriptor> commonPermissions = [
-    NativePermissionDescriptor(
-      id: 'camera',
-      name: DevicePermission.camera.name,
-      description: 'Acesso à câmera para fotos, vídeo e leitor QR.',
-      androidTag: DevicePermission.camera.androidTag,
-      iosKey: DevicePermission.camera.iosKey,
-      iosDefaultReason: DevicePermission.camera.iosDefaultReason,
-      icon: DevicePermission.camera.icon,
-      presetMapping: DevicePermission.camera,
-    ),
-    NativePermissionDescriptor(
-      id: 'photo_library',
-      name: DevicePermission.photoLibrary.name,
-      description: 'Selecionar fotos e imagens da galeria (Android 13+).',
-      androidTag: DevicePermission.photoLibrary.androidTag,
-      iosKey: DevicePermission.photoLibrary.iosKey,
-      iosDefaultReason: DevicePermission.photoLibrary.iosDefaultReason,
-      icon: DevicePermission.photoLibrary.icon,
-      presetMapping: DevicePermission.photoLibrary,
-    ),
-    NativePermissionDescriptor(
-      id: 'location',
-      name: DevicePermission.location.name,
-      description: 'Acesso à localização GPS precisa em primeiro plano.',
-      androidTag: DevicePermission.location.androidTag,
-      iosKey: DevicePermission.location.iosKey,
-      iosDefaultReason: DevicePermission.location.iosDefaultReason,
-      icon: DevicePermission.location.icon,
-      presetMapping: DevicePermission.location,
-    ),
-    NativePermissionDescriptor(
-      id: 'notifications',
-      name: DevicePermission.notifications.name,
-      description: 'Enviar notificações push e alertas (Android 13+).',
-      androidTag: DevicePermission.notifications.androidTag,
-      iosKey: DevicePermission.notifications.iosKey,
-      iosDefaultReason: DevicePermission.notifications.iosDefaultReason,
-      icon: DevicePermission.notifications.icon,
-      presetMapping: DevicePermission.notifications,
-    ),
-    NativePermissionDescriptor(
-      id: 'biometrics',
-      name: DevicePermission.biometrics.name,
-      description: 'Autenticação biométrica via digital ou Face ID.',
-      androidTag: DevicePermission.biometrics.androidTag,
-      iosKey: DevicePermission.biometrics.iosKey,
-      iosDefaultReason: DevicePermission.biometrics.iosDefaultReason,
-      icon: DevicePermission.biometrics.icon,
-      presetMapping: DevicePermission.biometrics,
-    ),
-    const NativePermissionDescriptor(
-      id: 'internet',
-      name: 'Internet (Rede)',
-      description: 'Acesso à internet para APIs REST, pub.dev e WebSockets.',
-      androidTag: 'android.permission.INTERNET',
-      icon: Icons.public_rounded,
-    ),
-    const NativePermissionDescriptor(
-      id: 'microphone',
-      name: 'Microfone / Áudio',
-      description: 'Captura de áudio, gravação de voz ou chamadas.',
-      androidTag: 'android.permission.RECORD_AUDIO',
-      iosKey: 'NSMicrophoneUsageDescription',
-      iosDefaultReason:
-          'Este app precisa acessar o microfone para gravar áudio.',
-      icon: Icons.mic_rounded,
-    ),
-    const NativePermissionDescriptor(
-      id: 'bluetooth',
-      name: 'Bluetooth (Android 12+)',
-      description: 'Conexão com dispositivos BLE, impressoras e acessórios.',
-      androidTag: 'android.permission.BLUETOOTH_CONNECT',
-      iosKey: 'NSBluetoothAlwaysUsageDescription',
-      iosDefaultReason:
-          'Este app usa Bluetooth para conectar dispositivos próximos.',
-      icon: Icons.bluetooth_rounded,
-    ),
-    const NativePermissionDescriptor(
-      id: 'media_video',
-      name: 'Vídeos da Galeria',
-      description: 'Leitura de arquivos de vídeo do aparelho (Android 13+).',
-      androidTag: 'android.permission.READ_MEDIA_VIDEO',
-      icon: Icons.video_library_rounded,
-    ),
-    const NativePermissionDescriptor(
-      id: 'foreground_service',
-      name: 'Serviço em Segundo Plano',
-      description:
-          'Execução contínua de geração/processamento sem pausa do OS.',
-      androidTag: 'android.permission.FOREGROUND_SERVICE',
-      icon: Icons.settings_applications_rounded,
-    ),
-  ];
+  static List<NativePermissionDescriptor> get commonPermissions => [
+        NativePermissionDescriptor(
+          id: 'camera',
+          name: DevicePermission.camera.localizedName,
+          description: tr(
+            'Acesso à câmera para fotos, vídeo e leitor QR.',
+            'Camera access for photos, video, and QR scanning.',
+            'Acceso a la cámara para fotos, video y lector QR.',
+          ),
+          androidTag: DevicePermission.camera.androidTag,
+          iosKey: DevicePermission.camera.iosKey,
+          iosDefaultReason: tr(
+            'Este app precisa acessar a câmera para escanear documentos ou tirar fotos.',
+            DevicePermission.camera.iosDefaultReason,
+            'Esta app necesita acceso a la cámara para escanear documentos o tomar fotos.',
+          ),
+          icon: DevicePermission.camera.icon,
+          presetMapping: DevicePermission.camera,
+        ),
+        NativePermissionDescriptor(
+          id: 'photo_library',
+          name: DevicePermission.photoLibrary.localizedName,
+          description: tr(
+            'Selecionar fotos e imagens da galeria (Android 13+).',
+            'Select photos and images from the gallery (Android 13+).',
+            'Seleccionar fotos e imágenes de la galería (Android 13+).',
+          ),
+          androidTag: DevicePermission.photoLibrary.androidTag,
+          iosKey: DevicePermission.photoLibrary.iosKey,
+          iosDefaultReason: tr(
+            'Este app precisa acessar sua galeria de fotos para enviar imagens ou mídia.',
+            DevicePermission.photoLibrary.iosDefaultReason,
+            'Esta app necesita acceso a tu galería de fotos para subir imágenes o archivos multimedia.',
+          ),
+          icon: DevicePermission.photoLibrary.icon,
+          presetMapping: DevicePermission.photoLibrary,
+        ),
+        NativePermissionDescriptor(
+          id: 'location',
+          name: DevicePermission.location.localizedName,
+          description: tr(
+            'Acesso à localização GPS precisa em primeiro plano.',
+            'Precise foreground GPS location access.',
+            'Acceso a la ubicación GPS precisa en primer plano.',
+          ),
+          androidTag: DevicePermission.location.androidTag,
+          iosKey: DevicePermission.location.iosKey,
+          iosDefaultReason: tr(
+            'Este app precisa acessar sua localização para oferecer recursos locais personalizados.',
+            DevicePermission.location.iosDefaultReason,
+            'Esta app necesita acceso a tu ubicación para ofrecer funciones locales personalizadas.',
+          ),
+          icon: DevicePermission.location.icon,
+          presetMapping: DevicePermission.location,
+        ),
+        NativePermissionDescriptor(
+          id: 'notifications',
+          name: DevicePermission.notifications.localizedName,
+          description: tr(
+            'Enviar notificações push e alertas (Android 13+).',
+            'Send push notifications and alerts (Android 13+).',
+            'Enviar notificaciones push y alertas (Android 13+).',
+          ),
+          androidTag: DevicePermission.notifications.androidTag,
+          iosKey: DevicePermission.notifications.iosKey,
+          iosDefaultReason: tr(
+            'Precisamos de permissão para enviar atualizações importantes e lembretes.',
+            DevicePermission.notifications.iosDefaultReason,
+            'Necesitamos permiso para enviarte actualizaciones importantes y recordatorios.',
+          ),
+          icon: DevicePermission.notifications.icon,
+          presetMapping: DevicePermission.notifications,
+        ),
+        NativePermissionDescriptor(
+          id: 'biometrics',
+          name: DevicePermission.biometrics.localizedName,
+          description: tr(
+            'Autenticação biométrica via digital ou Face ID.',
+            'Biometric authentication via fingerprint or Face ID.',
+            'Autenticación biométrica mediante huella digital o Face ID.',
+          ),
+          androidTag: DevicePermission.biometrics.androidTag,
+          iosKey: DevicePermission.biometrics.iosKey,
+          iosDefaultReason: tr(
+            'Usamos Face ID / Touch ID para autenticar você com segurança sem digitar senha.',
+            DevicePermission.biometrics.iosDefaultReason,
+            'Usamos Face ID / Touch ID para autenticarte de forma segura sin escribir tu contraseña.',
+          ),
+          icon: DevicePermission.biometrics.icon,
+          presetMapping: DevicePermission.biometrics,
+        ),
+        NativePermissionDescriptor(
+          id: 'internet',
+          name: tr('Internet (Rede)', 'Internet (Network)', 'Internet (Red)'),
+          description: tr(
+            'Acesso à internet para APIs REST, pub.dev e WebSockets.',
+            'Internet access for REST APIs, pub.dev, and WebSockets.',
+            'Acceso a internet para APIs REST, pub.dev y WebSockets.',
+          ),
+          androidTag: 'android.permission.INTERNET',
+          icon: Icons.public_rounded,
+        ),
+        NativePermissionDescriptor(
+          id: 'microphone',
+          name: tr(
+              'Microfone / Áudio', 'Microphone / Audio', 'Micrófono / Audio'),
+          description: tr(
+            'Captura de áudio, gravação de voz ou chamadas.',
+            'Audio capture, voice recording, or calls.',
+            'Captura de audio, grabación de voz o llamadas.',
+          ),
+          androidTag: 'android.permission.RECORD_AUDIO',
+          iosKey: 'NSMicrophoneUsageDescription',
+          iosDefaultReason: tr(
+            'Este app precisa acessar o microfone para gravar áudio.',
+            'This app needs microphone access to record audio.',
+            'Esta app necesita acceso al micrófono para grabar audio.',
+          ),
+          icon: Icons.mic_rounded,
+        ),
+        NativePermissionDescriptor(
+          id: 'bluetooth',
+          name: tr(
+            'Bluetooth (Android 12+)',
+            'Bluetooth (Android 12+)',
+            'Bluetooth (Android 12+)',
+          ),
+          description: tr(
+            'Conexão com dispositivos BLE, impressoras e acessórios.',
+            'Connect to BLE devices, printers, and accessories.',
+            'Conexión con dispositivos BLE, impresoras y accesorios.',
+          ),
+          androidTag: 'android.permission.BLUETOOTH_CONNECT',
+          iosKey: 'NSBluetoothAlwaysUsageDescription',
+          iosDefaultReason: tr(
+            'Este app usa Bluetooth para conectar dispositivos próximos.',
+            'This app uses Bluetooth to connect to nearby devices.',
+            'Esta app usa Bluetooth para conectarse con dispositivos cercanos.',
+          ),
+          icon: Icons.bluetooth_rounded,
+        ),
+        NativePermissionDescriptor(
+          id: 'media_video',
+          name:
+              tr('Vídeos da Galeria', 'Gallery Videos', 'Videos de la Galería'),
+          description: tr(
+            'Leitura de arquivos de vídeo do aparelho (Android 13+).',
+            'Read video files from the device (Android 13+).',
+            'Lectura de archivos de video del dispositivo (Android 13+).',
+          ),
+          androidTag: 'android.permission.READ_MEDIA_VIDEO',
+          icon: Icons.video_library_rounded,
+        ),
+        NativePermissionDescriptor(
+          id: 'foreground_service',
+          name: tr(
+            'Serviço em Segundo Plano',
+            'Foreground Service',
+            'Servicio en Primer Plano',
+          ),
+          description: tr(
+            'Execução contínua de geração/processamento sem pausa do OS.',
+            'Continuous task execution and processing without OS interruption.',
+            'Ejecución continua de tareas y procesamiento sin pausa del sistema operativo.',
+          ),
+          androidTag: 'android.permission.FOREGROUND_SERVICE',
+          icon: Icons.settings_applications_rounded,
+        ),
+      ];
 
   static String normalizeAndroidTag(String raw) {
     final cleaned = raw.trim();
@@ -187,10 +263,14 @@ class NativePermissionsService {
   /// Reads all real Android & iOS permissions currently present on disk.
   static ProjectPermissionsSnapshot readPermissions(String projectRoot) {
     if (kIsWeb || projectRoot.trim().isEmpty) {
-      return const ProjectPermissionsSnapshot(
+      return ProjectPermissionsSnapshot(
         hasAndroidManifest: false,
         hasIosPlist: false,
-        errorMessage: 'Projeto local indisponível.',
+        errorMessage: tr(
+          'Projeto local indisponível.',
+          'Local project unavailable.',
+          'Proyecto local no disponible.',
+        ),
       );
     }
 
@@ -215,7 +295,11 @@ class NativePermissionsService {
           }
         }
       } catch (e) {
-        errorMsg = 'Falha ao ler AndroidManifest.xml: $e';
+        errorMsg = tr(
+          'Falha ao ler AndroidManifest.xml: $e',
+          'Failed to read AndroidManifest.xml: $e',
+          'Error al leer AndroidManifest.xml: $e',
+        );
       }
     }
 
@@ -240,7 +324,12 @@ class NativePermissionsService {
           }
         }
       } catch (e) {
-        errorMsg = errorMsg ?? 'Falha ao ler Info.plist: $e';
+        errorMsg = errorMsg ??
+            tr(
+              'Falha ao ler Info.plist: $e',
+              'Failed to read Info.plist: $e',
+              'Error al leer Info.plist: $e',
+            );
       }
     }
 
@@ -282,7 +371,11 @@ class NativePermissionsService {
               projectRoot: projectRoot,
               iosKey: descriptor.iosKey!,
               reason: descriptor.iosDefaultReason ??
-                  'Required for ${descriptor.name} functionality.',
+                  tr(
+                    'Necessário para o recurso ${descriptor.name}.',
+                    'Required for ${descriptor.name} functionality.',
+                    'Necesario para la funcionalidad de ${descriptor.name}.',
+                  ),
             )
           : await removeIosPermission(
               projectRoot: projectRoot,

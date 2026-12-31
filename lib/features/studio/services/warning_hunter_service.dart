@@ -61,7 +61,7 @@ class WarningFix {
   final String afterLine;
 
   String get diffPreview =>
-      '- ${beforeLine.trim()}\n+ ${afterLine.isEmpty ? tr('(linha removida)', '(line removed)') : afterLine.trim()}';
+      '- ${beforeLine.trim()}\n+ ${afterLine.isEmpty ? tr('(linha removida)', '(line removed)', '(línea eliminada)') : afterLine.trim()}';
 }
 
 class WarningHuntResult {
@@ -99,78 +99,116 @@ class WarningHunterService {
           RegExp(r"'withOpacity' is deprecated"),
           'deprecated_member_use',
           tr(
-              'withOpacity está depreciado: ele perde precisão de cor. '
-                  'A correção é trocar por withValues(alpha: ...), que faz o mesmo '
-                  'sem o aviso e sem mudar o visual.',
-              'withOpacity is deprecated: it loses color precision. '
-                  'The fix is to switch to withValues(alpha: ...), which does the same '
-                  'without the warning and without changing the look.'),
+            'withOpacity está depreciado: ele perde precisão de cor. '
+                'A correção é trocar por withValues(alpha: ...), que faz o mesmo '
+                'sem o aviso e sem mudar o visual.',
+            'withOpacity is deprecated: it loses color precision. '
+                'The fix is to switch to withValues(alpha: ...), which does the same '
+                'without the warning and without changing the look.',
+            'withOpacity está obsoleto: pierde precisión de color. '
+                'La corrección es cambiarlo por withValues(alpha: ...), que hace lo mismo '
+                'sin el aviso y sin cambiar la apariencia.',
+          ),
         ),
         (
           RegExp(r'Publisher misconfiguration: no form\(s\) configured'),
           'ump_sem_formulario',
           tr(
-              'O AdMob/UMP não tem formulário de consentimento configurado para '
-                  'este app. Isso se corrige no painel do AdMob (Privacidade e '
-                  'mensagens), não no código — por isso a caçadora só explica.',
-              'AdMob/UMP has no consent form configured for '
-                  'this app. This is fixed in the AdMob console (Privacy and '
-                  'messages), not in code — so the hunter only explains it.'),
+            'O AdMob/UMP não tem formulário de consentimento configurado para '
+                'este app. Isso se corrige no painel do AdMob (Privacidade e '
+                'mensagens), não no código — por isso a caçadora só explica.',
+            'AdMob/UMP has no consent form configured for '
+                'this app. This is fixed in the AdMob console (Privacy and '
+                'messages), not in code — so the hunter only explains it.',
+            'AdMob/UMP no tiene ningún formulario de consentimiento configurado para '
+                'esta app. Esto se corrige en el panel de AdMob (Privacidad y '
+                'mensajes), no en el código — por eso el cazador solo lo explica.',
+          ),
         ),
       ];
 
   static Map<String, String> get _explanations => <String, String>{
         'unused_import': tr(
-            'Import que não é usado em lugar nenhum. Só pesa a compilação e '
-                'confunde quem lê. Correção segura: remover a linha.',
-            'Import that is not used anywhere. It only slows compilation and '
-                'confuses readers. Safe fix: remove the line.'),
+          'Import que não é usado em lugar nenhum. Só pesa a compilação e '
+              'confunde quem lê. Correção segura: remover a linha.',
+          'Import that is not used anywhere. It only slows compilation and '
+              'confuses readers. Safe fix: remove the line.',
+          'Import que no se usa en ningún lugar. Solo retrasa la compilación y '
+              'confunde a quien lee el código. Corrección segura: eliminar la línea.',
+        ),
         'unused_local_variable': tr(
-            'Variável criada e nunca lida. Pode ser resto de refatoração. '
-                'A caçadora só remove quando é uma declaração simples, sem '
-                'efeito colateral.',
-            'Variable created and never read. It may be leftover from a refactor. '
-                'The hunter only removes it when it is a simple declaration, with no '
-                'side effects.'),
+          'Variável criada e nunca lida. Pode ser resto de refatoração. '
+              'A caçadora só remove quando é uma declaração simples, sem '
+              'efeito colateral.',
+          'Variable created and never read. It may be leftover from a refactor. '
+              'The hunter only removes it when it is a simple declaration, with no '
+              'side effects.',
+          'Variable creada y nunca leída. Puede ser resto de una refactorización. '
+              'El cazador solo la elimina cuando es una declaración simple, sin '
+              'efectos secundarios.',
+        ),
         'unused_field': tr(
-            'Campo privado nunca lido. Remover pode afetar construtores, '
-                'então a caçadora explica e deixa a decisão para você.',
-            'Private field never read. Removing it may affect constructors, '
-                'so the hunter explains and leaves the decision to you.'),
+          'Campo privado nunca lido. Remover pode afetar construtores, '
+              'então a caçadora explica e deixa a decisão para você.',
+          'Private field never read. Removing it may affect constructors, '
+              'so the hunter explains and leaves the decision to you.',
+          'Campo privado nunca leído. Eliminarlo puede afectar constructores, '
+              'así que el cazador lo explica y deja la decisión en tus manos.',
+        ),
         'deprecated_member_use': tr(
-            'API depreciada: continua funcionando hoje, mas pode sumir numa '
-                'versão futura do Flutter. Corrigir agora evita quebra depois.',
-            'Deprecated API: it still works today, but may disappear in a '
-                'future Flutter version. Fixing now avoids breakage later.'),
+          'API depreciada: continua funcionando hoje, mas pode sumir numa '
+              'versão futura do Flutter. Corrigir agora evita quebra depois.',
+          'Deprecated API: it still works today, but may disappear in a '
+              'future Flutter version. Fixing now avoids breakage later.',
+          'API obsoleta: sigue funcionando hoy, pero puede desaparecer en una '
+              'versión futura de Flutter. Corregirlo ahora evita fallos después.',
+        ),
         'prefer_const_constructors': tr(
-            'Widget/objeto que pode ser const: o Flutter reaproveita a '
-                'instância e rebuilda menos. Correção segura quando o '
-                'construtor é simples.',
-            'Widget/object that can be const: Flutter reuses the '
-                'instance and rebuilds less. Safe fix when the '
-                'constructor is simple.'),
+          'Widget/objeto que pode ser const: o Flutter reaproveita a '
+              'instância e rebuilda menos. Correção segura quando o '
+              'construtor é simples.',
+          'Widget/object that can be const: Flutter reuses the '
+              'instance and rebuilds less. Safe fix when the '
+              'constructor is simple.',
+          'Widget/objeto que puede ser const: Flutter reutiliza la '
+              'instancia y reconstruye menos. Corrección segura cuando el '
+              'constructor es simple.',
+        ),
         'avoid_print': tr(
-            'print em produção vaza para o log do aparelho. O certo é '
-                'debugPrint (some em release) ou um logger.',
-            'print in production leaks into the device log. Use '
-                'debugPrint (gone in release) or a logger instead.'),
+          'print em produção vaza para o log do aparelho. O certo é '
+              'debugPrint (some em release) ou um logger.',
+          'print in production leaks into the device log. Use '
+              'debugPrint (gone in release) or a logger instead.',
+          'print en producción se filtra al log del dispositivo. Lo correcto es '
+              'usar debugPrint (desaparece en release) o un logger.',
+        ),
         'use_build_context_synchronously': tr(
-            'BuildContext usado depois de um await: a tela pode já ter '
-                'fechado. Corrigir exige checar mounted, o que muda o fluxo — '
-                'a caçadora só explica.',
-            'BuildContext used after an await: the screen may already have '
-                'closed. Fixing requires checking mounted, which changes the flow — '
-                'the hunter only explains it.'),
+          'BuildContext usado depois de um await: a tela pode já ter '
+              'fechado. Corrigir exige checar mounted, o que muda o fluxo — '
+              'a caçadora só explica.',
+          'BuildContext used after an await: the screen may already have '
+              'closed. Fixing requires checking mounted, which changes the flow — '
+              'the hunter only explains it.',
+          'BuildContext usado después de un await: la pantalla puede haberse '
+              'cerrado ya. Corregirlo requiere comprobar mounted, lo que cambia el flujo — '
+              'el cazador solo lo explica.',
+        ),
         'unnecessary_null_comparison': tr(
-            'Comparação com null que nunca é verdadeira/falsa. Remover '
-                'simplifica e evita esconder bug de tipagem.',
-            'Null comparison that is never true/false. Removing it '
-                'simplifies and avoids hiding a typing bug.'),
+          'Comparação com null que nunca é verdadeira/falsa. Remover '
+              'simplifica e evita esconder bug de tipagem.',
+          'Null comparison that is never true/false. Removing it '
+              'simplifies and avoids hiding a typing bug.',
+          'Comparación con null que nunca es verdadera/falsa. Eliminarla '
+              'simplifica el código y evita ocultar un error de tipado.',
+        ),
         'dead_code': tr(
-            'Código que nunca executa. Remover deixa o arquivo honesto, mas '
-                'vale conferir se não era intenção futura.',
-            'Code that never runs. Removing it keeps the file honest, but '
-                'check it was not meant for future use.'),
+          'Código que nunca executa. Remover deixa o arquivo honesto, mas '
+              'vale conferir se não era intenção futura.',
+          'Code that never runs. Removing it keeps the file honest, but '
+              'check it was not meant for future use.',
+          'Código que nunca se ejecuta. Eliminarlo mantiene el archivo limpio, pero '
+              'conviene comprobar que no estuviera pensado para uso futuro.',
+        ),
       };
 
   static const _fixableCodes = {
@@ -207,10 +245,13 @@ class WarningHunterService {
           severity: severity,
           explanationPtBr: _explanations[code] ??
               tr(
-                  'Warning do analisador ($code). A caçadora ainda não '
-                      'conhece uma correção automática segura para ele.',
-                  'Analyzer warning ($code). The hunter does not yet '
-                      'know a safe automatic fix for it.'),
+                'Warning do analisador ($code). A caçadora ainda não '
+                    'conhece uma correção automática segura para ele.',
+                'Analyzer warning ($code). The hunter does not yet '
+                    'know a safe automatic fix for it.',
+                'Aviso del analizador ($code). El cazador aún no '
+                    'conoce una corrección automática segura para él.',
+              ),
           fixable: _fixableCodes.contains(code),
         ));
         continue;
@@ -222,7 +263,8 @@ class WarningHunterService {
           result.add(HuntedWarning(
             code: code,
             message: line,
-            filePath: tr('(log de debug)', '(debug log)'),
+            filePath:
+                tr('(log de debug)', '(debug log)', '(log de depuración)'),
             line: 0,
             column: 0,
             severity: WarningSeverity.warning,

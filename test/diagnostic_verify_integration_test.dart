@@ -284,7 +284,7 @@ void main() {
         final matchingLogs = notifier.state.logs.where(
           (entry) =>
               entry.message ==
-              '✅ Verificação flutter analyze aprovada em 1 arquivo(s) Dart.',
+              '✅ flutter analyze check passed on 1 Dart file(s).',
         );
         expect(matchingLogs, hasLength(1));
         expect(matchingLogs.single.isSystem, isTrue);
@@ -338,14 +338,14 @@ void main() {
         expect(notifier.state.buildDiagnostic?.lastAppliedBackupDir, isNotNull);
 
         final errorLogs = notifier.state.logs.where(
-          (entry) => entry.message.contains('flutter analyze reportou'),
+          (entry) => entry.message.contains('flutter analyze reported'),
         );
         expect(errorLogs, hasLength(1));
         final errLog = errorLogs.single;
         expect(
           errLog.message,
           equals(
-            "⚠️ flutter analyze reportou 2 erro(s) após o patch: lib/core/theme/app_theme.dart:18: Undefined name 'brokenSymbolAfterPatch' — use Reverter Patches se necessário.",
+            "⚠️ flutter analyze reported 2 error(s) after patching: lib/core/theme/app_theme.dart:18: Undefined name 'brokenSymbolAfterPatch' — use Revert Patches if needed.",
           ),
         );
         expect(errLog.isError, isTrue);
@@ -429,7 +429,7 @@ void main() {
           notifier.state.logs.any(
             (e) =>
                 e.message ==
-                '✅ Verificação flutter analyze aprovada em 2 arquivo(s) Dart.',
+                '✅ flutter analyze check passed on 2 Dart file(s).',
           ),
           isTrue,
         );
@@ -562,7 +562,7 @@ void main() {
             (e) =>
                 e.isError &&
                 e.message ==
-                    "⚠️ flutter analyze reportou 1 erro(s) após o patch: lib/core/theme/app_theme.dart:12: Undefined name 'x'. — use Reverter Patches se necessário.",
+                    "⚠️ flutter analyze reported 1 error(s) after patching: lib/core/theme/app_theme.dart:12: Undefined name 'x'. — use Revert Patches if needed.",
           ),
           isTrue,
         );

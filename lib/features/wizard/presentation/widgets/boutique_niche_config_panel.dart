@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../ai/providers/ai_settings_provider.dart';
@@ -99,8 +100,11 @@ class _BoutiqueNicheConfigPanelState
     if (prompt.isEmpty) {
       AppToast.info(
         context,
-        tr('Digite o nicho desejado (ex.: "Estúdio de Tatuagem em SP").',
-            'Type the desired niche (e.g. "Tattoo Studio in SP").'),
+        tr(
+          'Digite o nicho desejado (ex.: "Estúdio de Tatuagem em SP").',
+          'Type the desired niche (e.g. "Tattoo Studio").',
+          'Escribe el nicho deseado (ej.: "Estudio de Tatuajes").',
+        ),
       );
       return;
     }
@@ -125,8 +129,11 @@ class _BoutiqueNicheConfigPanelState
       AppToast.error(
         context,
         outcome.errorMessage ??
-            tr('Não foi possível gerar o NichePack.',
-                'Could not generate the NichePack.'),
+            tr(
+              'Não foi possível gerar o NichePack.',
+              'Could not generate the NichePack.',
+              'No se pudo generar el NichePack.',
+            ),
       );
       return;
     }
@@ -136,17 +143,22 @@ class _BoutiqueNicheConfigPanelState
       context,
       outcome.isSuccess
           ? tr(
-              'Nicho "${pack.nicheLabel}" gerado via Gemini (${outcome.modelUsed}) com ${pack.seedCatalog.length} serviços!',
-              'Niche "${pack.nicheLabel}" generated via Gemini (${outcome.modelUsed}) with ${pack.seedCatalog.length} services!')
+              'Nicho "${pack.localizedNicheLabel}" gerado via Gemini (${outcome.modelUsed}) com ${pack.seedCatalog.length} serviços!',
+              'Niche "${pack.localizedNicheLabel}" generated via Gemini (${outcome.modelUsed}) with ${pack.seedCatalog.length} services!',
+              '¡Nicho "${pack.localizedNicheLabel}" generado vía Gemini (${outcome.modelUsed}) con ${pack.seedCatalog.length} servicios!',
+            )
           : tr(
-              'Nicho "${pack.nicheLabel}" montado no modo determinístico offline (${pack.seedCatalog.length} serviços editáveis).',
-              'Niche "${pack.nicheLabel}" built in offline deterministic mode (${pack.seedCatalog.length} editable services).'),
+              'Nicho "${pack.localizedNicheLabel}" montado no modo determinístico offline (${pack.seedCatalog.length} serviços editáveis).',
+              'Niche "${pack.localizedNicheLabel}" built in offline deterministic mode (${pack.seedCatalog.length} editable services).',
+              'Nicho "${pack.localizedNicheLabel}" creado en modo determinista offline (${pack.seedCatalog.length} servicios editables).',
+            ),
       duration: const Duration(seconds: 4),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final config = ref.watch(wizardProvider).config;
     final notifier = ref.read(wizardProvider.notifier);
     final activePack = config.effectiveNichePack;
@@ -189,8 +201,11 @@ class _BoutiqueNicheConfigPanelState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr('Manifesto de Nicho (NichePack Whitelabel)',
-                          'Niche Manifest (Whitelabel NichePack)'),
+                      tr(
+                        'Manifesto de Nicho (NichePack Whitelabel)',
+                        'Niche Manifest (Whitelabel NichePack)',
+                        'Manifiesto de Nicho (NichePack Whitelabel)',
+                      ),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
@@ -198,8 +213,11 @@ class _BoutiqueNicheConfigPanelState
                       ),
                     ),
                     Text(
-                      tr('Ativo: ${activePack.nicheLabel} • ${activePack.seedCatalog.length} serviços • rota pública #${activePack.vocabulary.normalizedPublicRoute}',
-                          'Active: ${activePack.nicheLabel} • ${activePack.seedCatalog.length} services • public route #${activePack.vocabulary.normalizedPublicRoute}'),
+                      tr(
+                        'Ativo: ${activePack.localizedNicheLabel} • ${activePack.seedCatalog.length} serviços • rota pública #${activePack.vocabulary.normalizedPublicRoute}',
+                        'Active: ${activePack.localizedNicheLabel} • ${activePack.seedCatalog.length} services • public route #${activePack.vocabulary.normalizedPublicRoute}',
+                        'Activo: ${activePack.localizedNicheLabel} • ${activePack.seedCatalog.length} servicios • ruta pública #${activePack.vocabulary.normalizedPublicRoute}',
+                      ),
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
@@ -214,7 +232,7 @@ class _BoutiqueNicheConfigPanelState
 
           // 6 curated niche chips
           Text(
-            tr('Nichos prontos:', 'Ready-made niches:'),
+            tr('Nichos prontos:', 'Ready-made niches:', 'Nichos listos:'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
@@ -269,7 +287,7 @@ class _BoutiqueNicheConfigPanelState
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        pack.nicheLabel,
+                        pack.localizedNicheLabel,
                         style: TextStyle(
                           color: selected
                               ? AppColors.textPrimary
@@ -289,8 +307,11 @@ class _BoutiqueNicheConfigPanelState
 
           // Custom niche generator (Gemini JSON or deterministic offline fallback)
           Text(
-            tr('Outro Nicho (Gerar NichePack JSON com IA / Offline):',
-                'Another Niche (Generate NichePack JSON with AI / Offline):'),
+            tr(
+              'Outro Nicho (Gerar NichePack JSON com IA / Offline):',
+              'Another Niche (Generate NichePack JSON with AI / Offline):',
+              'Otro Nicho (Generar NichePack JSON con IA / Offline):',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
@@ -312,8 +333,10 @@ class _BoutiqueNicheConfigPanelState
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: tr(
-                        'Ex.: Estúdio de Tatuagem em SP, Estética Automotiva...',
-                        'E.g. Tattoo Studio in SP, Auto Detailing...'),
+                      'Ex.: Estúdio de Tatuagem em SP, Estética Automotiva...',
+                      'E.g. Tattoo Studio, Auto Detailing...',
+                      'Ej.: Estudio de Tatuajes, Estética Automotriz...',
+                    ),
                     hintStyle: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12,
@@ -355,8 +378,8 @@ class _BoutiqueNicheConfigPanelState
                     : const Icon(Icons.auto_awesome_rounded, size: 15),
                 label: Text(
                   _isGeneratingNiche
-                      ? tr('Gerando...', 'Generating...')
-                      : tr('Gerar Nicho', 'Generate Niche'),
+                      ? tr('Gerando...', 'Generating...', 'Generando...')
+                      : tr('Gerar Nicho', 'Generate Niche', 'Generar Nicho'),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -375,17 +398,20 @@ class _BoutiqueNicheConfigPanelState
             runSpacing: 10,
             children: [
               _CompactField(
-                label: tr('Nome do Negócio', 'Business Name'),
+                label: tr(
+                    'Nome do Negócio', 'Business Name', 'Nombre del Negocio'),
                 controller: _businessNameCtrl,
                 onChanged: (_) => _updateBrandingOverride(),
               ),
               _CompactField(
-                label: tr('Profissional / Dono(a)', 'Professional / Owner'),
+                label: tr('Profissional / Dono(a)', 'Professional / Owner',
+                    'Profesional / Propietario(a)'),
                 controller: _ownerNameCtrl,
                 onChanged: (_) => _updateBrandingOverride(),
               ),
               _CompactField(
-                label: tr('Nome da Assistente IA', 'AI Assistant Name'),
+                label: tr('Nome da Assistente IA', 'AI Assistant Name',
+                    'Nombre del Asistente IA'),
                 controller: _assistantNameCtrl,
                 onChanged: (_) => _updateBrandingOverride(),
               ),
@@ -395,8 +421,11 @@ class _BoutiqueNicheConfigPanelState
 
           // 3-Tier Tenancy Model Selector (Local / Single-Tenant / Multi-Tenant SaaS)
           Text(
-            tr('Arquitetura de Tenancy (Single-Tenant vs Fábrica de SaaS Multi-Tenant):',
-                'Tenancy Architecture (Single-Tenant vs Multi-Tenant SaaS Factory):'),
+            tr(
+              'Arquitetura de Tenancy (Single-Tenant vs Fábrica de SaaS Multi-Tenant):',
+              'Tenancy Architecture (Single-Tenant vs Multi-Tenant SaaS Factory):',
+              'Arquitectura de Tenancy (Single-Tenant vs Fábrica SaaS Multi-Tenant):',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
@@ -488,10 +517,16 @@ class _BoutiqueNicheConfigPanelState
               children: [
                 _CompactField(
                   label: fb.isMultiTenantSaas
-                      ? tr('Slug / Tenant padrão (opcional)',
-                          'Default Slug / Tenant (optional)')
-                      : tr('Firestore tenantId (opcional)',
-                          'Firestore tenantId (optional)'),
+                      ? tr(
+                          'Slug / Tenant padrão (opcional)',
+                          'Default Slug / Tenant (optional)',
+                          'Slug / Tenant predeterminado (opcional)',
+                        )
+                      : tr(
+                          'Firestore tenantId (opcional)',
+                          'Firestore tenantId (optional)',
+                          'Firestore tenantId (opcional)',
+                        ),
                   hint: config.projectName,
                   controller: _tenantIdCtrl,
                   onChanged: (v) => notifier.updateConfig(
@@ -502,9 +537,13 @@ class _BoutiqueNicheConfigPanelState
                   ),
                 ),
                 _CompactField(
-                  label: tr('Firebase Project ID (opcional)',
-                      'Firebase Project ID (optional)'),
-                  hint: tr('ex.: meu-saas-prod', 'e.g. my-saas-prod'),
+                  label: tr(
+                    'Firebase Project ID (opcional)',
+                    'Firebase Project ID (optional)',
+                    'Firebase Project ID (opcional)',
+                  ),
+                  hint: tr('ex.: meu-saas-prod', 'e.g. my-saas-prod',
+                      'ej.: mi-saas-prod'),
                   controller: _firebaseProjectCtrl,
                   onChanged: (v) => notifier.updateConfig(
                     (c) => c.copyWith(
@@ -533,8 +572,11 @@ class _BoutiqueNicheConfigPanelState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('MÓDULOS MULTI-TENANT SAAS INCLUÍDOS',
-                        'INCLUDED MULTI-TENANT SAAS MODULES'),
+                    tr(
+                      'MÓDULOS MULTI-TENANT SAAS INCLUÍDOS',
+                      'INCLUDED MULTI-TENANT SAAS MODULES',
+                      'MÓDULOS MULTI-TENANT SAAS INCLUIDOS',
+                    ),
                     style: const TextStyle(
                       color: AppColors.secondary,
                       fontSize: 10.5,
@@ -544,8 +586,11 @@ class _BoutiqueNicheConfigPanelState
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    tr('Auth (Firebase Auth + fallback demo), Onboarding de empresa, Workspace Switcher, RBAC (owner/admin/staff), link público /#/s/{slug}/agendar com LGPD e espelhamento automático de public_slots.',
-                        'Auth (Firebase Auth + demo fallback), company Onboarding, Workspace Switcher, RBAC (owner/admin/staff), public /#/s/{slug}/agendar link with LGPD and automatic public_slots mirroring.'),
+                    tr(
+                      'Auth (Firebase Auth + fallback demo), Onboarding de empresa, Workspace Switcher, RBAC (owner/admin/staff), link público /#/s/{slug}/agendar com LGPD e espelhamento automático de public_slots.',
+                      'Auth (Firebase Auth + demo fallback), company Onboarding, Workspace Switcher, RBAC (owner/admin/staff), public /#/s/{slug}/agendar link with LGPD and automatic public_slots mirroring.',
+                      'Auth (Firebase Auth + respaldo demo), Onboarding de empresa, Selector de Workspace, RBAC (owner/admin/staff), enlace público /#/s/{slug}/agendar con privacidad y sincronización automática de public_slots.',
+                    ),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
@@ -569,8 +614,11 @@ class _BoutiqueNicheConfigPanelState
                         ),
                       ),
                       _InlineToggle(
-                        label: tr('Painel SuperAdmin (MRR & tenants)',
-                            'SuperAdmin Panel (MRR & tenants)'),
+                        label: tr(
+                          'Painel SuperAdmin (MRR & tenants)',
+                          'SuperAdmin Panel (MRR & tenants)',
+                          'Panel SuperAdmin (MRR y tenants)',
+                        ),
                         value: fb.includeSuperAdmin,
                         onChanged: (v) => notifier.updateConfig(
                           (c) => c.copyWith(
@@ -589,7 +637,8 @@ class _BoutiqueNicheConfigPanelState
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          tr('Gateway Billing:', 'Billing Gateway:'),
+                          tr('Gateway Billing:', 'Billing Gateway:',
+                              'Pasarela de Pagos:'),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
@@ -623,8 +672,11 @@ class _BoutiqueNicheConfigPanelState
 
           // SeedMode selector (decoupled from minimalScaffold!)
           Text(
-            tr('Dados Iniciais (mantém 100% das telas e menus):',
-                'Initial Data (keeps 100% of the screens and menus):'),
+            tr(
+              'Dados Iniciais (mantém 100% das telas e menus):',
+              'Initial Data (keeps 100% of the screens and menus):',
+              'Datos Iniciales (mantiene el 100% de las pantallas y menús):',
+            ),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
@@ -649,7 +701,11 @@ class _BoutiqueNicheConfigPanelState
               ),
               const SizedBox(width: 8),
               _InlineToggle(
-                label: tr('Voz Offline (R\$ 0)', 'Offline Voice (R\$ 0)'),
+                label: tr(
+                  'Voz Offline (R\$ 0)',
+                  'Offline Voice (\$0)',
+                  'Voz Sin Conexión (\$0)',
+                ),
                 value: config.includeOfflineVoicePack,
                 onChanged: (v) => notifier.updateConfig(
                   (c) => c.copyWith(includeOfflineVoicePack: v),

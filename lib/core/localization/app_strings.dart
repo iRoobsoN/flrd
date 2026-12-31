@@ -9,6 +9,47 @@ enum AppLanguage {
   const AppLanguage(this.label, this.code, this.flag);
 }
 
+/// Immutable text bundle storing Portuguese, English, and Spanish variants so
+/// cached models (e.g. FLRD Doctor diagnostics, SDK status) re-render cleanly
+/// whenever the active language changes without requiring a rescan.
+class LocalizedText {
+  final String pt;
+  final String en;
+  final String es;
+
+  const LocalizedText({
+    required this.pt,
+    required this.en,
+    required this.es,
+  });
+
+  const LocalizedText.same(String value)
+      : pt = value,
+        en = value,
+        es = value;
+
+  String resolve([AppLanguage? language]) =>
+      switch (language ?? AppStrings.current) {
+        AppLanguage.pt => pt,
+        AppLanguage.en => en,
+        AppLanguage.es => es,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LocalizedText &&
+          pt == other.pt &&
+          en == other.en &&
+          es == other.es;
+
+  @override
+  int get hashCode => Object.hash(pt, en, es);
+
+  @override
+  String toString() => resolve();
+}
+
 class AppStrings {
   final AppLanguage language;
   const AppStrings(this.language);
@@ -371,3 +412,11 @@ class AppStrings {
 /// Atalho global: traduz usando o idioma selecionado no seletor.
 String tr(String pt, String en, [String? es]) =>
     AppStrings(AppStrings.current).tr(pt, en, es);
+
+/// Traduz explicitamente para um [AppLanguage] específico, exigindo os 3 idiomas.
+String trFor(AppLanguage language, String pt, String en, String es) =>
+    switch (language) {
+      AppLanguage.pt => pt,
+      AppLanguage.en => en,
+      AppLanguage.es => es,
+    };

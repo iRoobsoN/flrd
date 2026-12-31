@@ -361,7 +361,7 @@ class TestLoginScreen extends StatelessWidget {
           ScreenMaterialCodeUpdater.generateAiEnhancePrompt(node, materials);
       expect(prompt, contains('/checkout'));
       expect(prompt, contains('Finalizar Pedido'));
-      expect(prompt, contains('AuthGuard ativado'));
+      expect(prompt, contains('AuthGuard enabled'));
       expect(prompt, contains('Camera'));
       expect(prompt, contains('Revisão do Pedido'));
       expect(prompt, contains('Total a Pagar'));
@@ -520,8 +520,8 @@ class TestLoginScreen extends StatelessWidget {
 
       expect(prompt, contains('App Navigation Graph & Available Routes:'));
       expect(prompt, contains('Configurações ("/settings")'));
-      expect(prompt, contains('Faturamento ("/billing") [Protegida]'));
-      expect(prompt, contains('Preset de Arquitetura: SaaS / Indie Hacker'));
+      expect(prompt, contains('Faturamento ("/billing") [Protected]'));
+      expect(prompt, contains('Architecture Preset: SaaS / Indie Hacker'));
       expect(
           prompt, contains('### User Component Notes & Behavioral Prompts:'));
       expect(
@@ -559,13 +559,11 @@ class TestLoginScreen extends StatelessWidget {
       expect(
           prompt,
           contains(
-              'Gere um widget Flutter completo, reativo e elegante para o componente "Notificações Push"'));
-      expect(prompt, contains('Contexto da Tela: Rota "/settings"'));
+              'Generate a complete, reactive, and polished Flutter widget for component "Notificações Push"'));
+      expect(prompt, contains('Screen Context: Route "/settings"'));
       expect(prompt, contains('Clean-Lite Scalable'));
       expect(
-          prompt,
-          contains(
-              '### Instrução Comportamental do Usuário (Nota Específica):'));
+          prompt, contains('### User Behavioral Instruction (Specific Note):'));
       expect(
           prompt,
           contains(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../controllers/wizard_controller.dart';
@@ -16,6 +17,7 @@ class BottomActionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(wizardProvider);
     final notifier = ref.read(wizardProvider.notifier);
     final isFirstStep = state.currentStep.index == 0;
@@ -38,7 +40,7 @@ class BottomActionBar extends ConsumerWidget {
               child: Row(
                 children: [
                   _Badge(
-                    label: tr('Etapa', 'Step'),
+                    label: tr('Etapa', 'Step', 'Paso'),
                     value:
                         '${state.currentStep.index + 1}/${WizardStep.values.length}',
                     icon: canGenerate
@@ -47,21 +49,21 @@ class BottomActionBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   _Badge(
-                    label: tr('Projeto', 'Project'),
+                    label: tr('Projeto', 'Project', 'Proyecto'),
                     value: state.config.projectName.isEmpty
-                        ? tr('sem_nome', 'unnamed')
+                        ? tr('sem_nome', 'unnamed', 'sin_nombre')
                         : state.config.projectName,
                     icon: Icons.folder_zip_rounded,
                   ),
                   const SizedBox(width: 8),
                   _Badge(
-                    label: 'Preset',
+                    label: tr('Preset', 'Preset', 'Plantilla'),
                     value: state.config.preset.name,
                     icon: state.config.preset.icon,
                   ),
                   const SizedBox(width: 8),
                   _Badge(
-                    label: 'Nav',
+                    label: tr('Navegação', 'Navigation', 'Navegación'),
                     value: state.config.navigationStyle.localizedLabel,
                     icon: state.config.navigationStyle.icon,
                   ),
@@ -75,8 +77,10 @@ class BottomActionBar extends ConsumerWidget {
           if (state.config.shouldSynthesizeMinimalApp) ...[
             Tooltip(
               message: tr(
-                  'ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.',
-                  'WARNING: Minimal Skeleton active — the preset screens will NOT be generated. Click to review.'),
+                'ATENÇÃO: Esqueleto Mínimo ativo — as telas do preset NÃO serão geradas. Clique para revisar.',
+                'WARNING: Minimal Skeleton active — the preset screens will NOT be generated. Click to review.',
+                'ATENCIÓN: Esqueleto Mínimo activo — las pantallas de la plantilla NO se generarán. Haz clic para revisar.',
+              ),
               child: InkWell(
                 key: const ValueKey('bottom_bar_minimal_warning_badge'),
                 borderRadius: BorderRadius.circular(6),
@@ -101,7 +105,8 @@ class BottomActionBar extends ConsumerWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        tr('ESQUELETO MÍNIMO', 'MINIMAL SKELETON'),
+                        tr('ESQUELETO MÍNIMO', 'MINIMAL SKELETON',
+                            'ESQUELETO MÍNIMO'),
                         style: const TextStyle(
                           color: AppColors.danger,
                           fontSize: 10.5,
@@ -117,14 +122,16 @@ class BottomActionBar extends ConsumerWidget {
           ],
           Tooltip(
             message: tr(
-                'Opções Avançadas (Opcional): revisar dependências antes de criar',
-                'Advanced Options (Optional): review dependencies before creating'),
+              'Opções Avançadas (Opcional): revisar dependências antes de criar',
+              'Advanced Options (Optional): review dependencies before creating',
+              'Opciones Avanzadas (Opcional): revisar dependencias antes de crear',
+            ),
             child: InkWell(
               key: const ValueKey('bottom_bar_deps_review_badge'),
               borderRadius: BorderRadius.circular(6),
               onTap: () => DependenciesReviewDialog.show(context),
               child: _Badge(
-                label: tr('Dependências', 'Dependencies'),
+                label: tr('Dependências', 'Dependencies', 'Dependencias'),
                 value:
                     '${state.config.resolvedPackagesForGenerator.length}${state.config.hasCustomDependencies ? "*" : ""}',
                 icon: Icons.tune_rounded,
@@ -139,7 +146,7 @@ class BottomActionBar extends ConsumerWidget {
               key: const ValueKey('wizard_back_button'),
               onPressed: () => notifier.previousStep(),
               icon: const Icon(Icons.arrow_back_rounded, size: 15),
-              label: Text(tr('Voltar', 'Back')),
+              label: Text(tr('Voltar', 'Back', 'Atrás')),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 padding:
@@ -160,7 +167,7 @@ class BottomActionBar extends ConsumerWidget {
                 }
               },
               icon: const Icon(Icons.arrow_forward_rounded, size: 15),
-              label: Text(tr('Continuar', 'Continue')),
+              label: Text(tr('Continuar', 'Continue', 'Continuar')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.surfaceHover,
                 foregroundColor: AppColors.textPrimary,
@@ -183,8 +190,11 @@ class BottomActionBar extends ConsumerWidget {
             onPressed: () {
               if (!canGenerate) {
                 final err = state.validateStep(WizardStep.project) ??
-                    tr('Defina nome, org e pasta de destino na Etapa 1 antes de criar.',
-                        'Set the name, org and destination folder in Step 1 before creating.');
+                    tr(
+                      'Defina nome, org e pasta de destino na Etapa 1 antes de criar.',
+                      'Set the name, org and destination folder in Step 1 before creating.',
+                      'Define el nombre, la org y la carpeta de destino en el Paso 1 antes de crear.',
+                    );
                 AppToast.info(context, err);
                 return;
               }
@@ -263,17 +273,23 @@ class _GenerateHeroButtonState extends State<_GenerateHeroButton> {
   @override
   Widget build(BuildContext context) {
     final label = widget.enabled
-        ? tr('Criar Projeto Flutter', 'Create Flutter Project')
-        : tr('Defina nome e pasta', 'Set name and folder');
+        ? tr('Criar Projeto Flutter', 'Create Flutter Project',
+            'Crear Proyecto Flutter')
+        : tr('Defina nome e pasta', 'Set name and folder',
+            'Define nombre y carpeta');
 
     return Tooltip(
       message: widget.enabled
           ? tr(
               'Fast-Track pronto! Clique para gerar agora ou personalize as demais etapas.',
-              'Fast-Track ready! Click to generate now or customize the other steps.')
+              'Fast-Track ready! Click to generate now or customize the other steps.',
+              '¡Fast-Track listo! Haz clic para generar ahora o personaliza los demás pasos.',
+            )
           : tr(
               'Preencha nome, org ID e pasta de destino na Etapa 1 para liberar.',
-              'Fill in the name, org ID and destination folder in Step 1 to unlock.'),
+              'Fill in the name, org ID and destination folder in Step 1 to unlock.',
+              'Completa el nombre, el ID de organización y la carpeta de destino en el Paso 1 para desbloquear.',
+            ),
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click

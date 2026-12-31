@@ -1,3 +1,4 @@
+import '../../../core/localization/app_strings.dart';
 import 'error_explainer_service.dart';
 import 'warning_hunter_service.dart';
 
@@ -18,7 +19,9 @@ class LiveLogIssue {
     required this.firstLine,
     required this.firstSeenAt,
     required this.context,
-  }) : lastSeenAt = firstSeenAt;
+    AppLanguage? language,
+  })  : lastSeenAt = firstSeenAt,
+        language = language ?? AppStrings.current;
 
   final String signature;
   final LiveLogSeverity severity;
@@ -32,6 +35,9 @@ class LiveLogIssue {
 
   int count = 1;
   DateTime lastSeenAt;
+
+  /// Idioma ativo quando [explanation] e [hunted] foram gerados.
+  AppLanguage language;
 
   /// Explicação do explicador de erros, quando há padrão conhecido.
   ErrorExplanation? explanation;
@@ -84,8 +90,25 @@ class LiveLogCaptureService {
     r'W/UserMessagingPlatform.*Metrics',
   );
 
+  /// Atualiza explicações e warnings cacheados para o idioma ativo atual.
+  void retranslate() {
+    for (final issue in _issues.values) {
+      _refreshTranslationsIfNeeded(issue);
+    }
+  }
+
+  void _refreshTranslationsIfNeeded(LiveLogIssue issue) {
+    final activeLanguage = AppStrings.current;
+    if (issue.language == activeLanguage) return;
+    final lines = [issue.firstLine, ...issue.context];
+    issue.explanation = _explainer.explain(lines);
+    issue.hunted = _hunter.parse(lines);
+    issue.language = activeLanguage;
+  }
+
   /// Resumão ao vivo: erros primeiro, depois mais repetidos.
   List<LiveLogIssue> get summary {
+    retranslate();
     final list = _issues.values.toList()
       ..sort((a, b) {
         final bySeverity = a.severity.index.compareTo(b.severity.index);
@@ -138,15 +161,18 @@ class LiveLogCaptureService {
     if (existing != null) {
       existing.count++;
       existing.lastSeenAt = at;
+      _refreshTranslationsIfNeeded(existing);
       return existing;
     }
 
+    final activeLanguage = AppStrings.current;
     final issue = LiveLogIssue(
       signature: signature,
       severity: severity,
       firstLine: line,
       firstSeenAt: at,
       context: [],
+      language: activeLanguage,
     );
     // Conecta ao explicador e à caçadora já no nascimento do item.
     issue.explanation = _explainer.explain([line]);
@@ -159,11 +185,16 @@ class LiveLogCaptureService {
 
   /// Reavalia explicação/caça com o contexto completo (stack já coletada).
   void enrich(LiveLogIssue issue) {
-    issue.explanation ??=
-        _explainer.explain([issue.firstLine, ...issue.context]);
-    if (issue.hunted.isEmpty) {
-      issue.hunted = _hunter.parse([issue.firstLine, ...issue.context]);
+    final activeLanguage = AppStrings.current;
+    final languageChanged = issue.language != activeLanguage;
+    final lines = [issue.firstLine, ...issue.context];
+    if (languageChanged || issue.explanation == null) {
+      issue.explanation = _explainer.explain(lines);
     }
+    if (languageChanged || issue.hunted.isEmpty) {
+      issue.hunted = _hunter.parse(lines);
+    }
+    issue.language = activeLanguage;
   }
 
   /// Assinatura estável: remove timestamp, prefixos de log e números

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../wizard/models/project_config.dart';
 import '../models/route_node.dart';
 
@@ -43,26 +44,38 @@ class StudioState {
 class StudioNotifier extends StateNotifier<StudioState> {
   StudioNotifier()
       : super(
-          const StudioState(
+          StudioState(
             nodes: [
               RouteNode(
                 id: 'root',
                 path: '/',
-                title: 'Splash & AuthGuard',
-                subtitle: 'Automatic redirection via GoRouter',
+                title: tr(
+                  'Splash e AuthGuard',
+                  'Splash & AuthGuard',
+                  'Splash y AuthGuard',
+                ),
+                subtitle: tr(
+                  'Redirecionamento automático via GoRouter',
+                  'Automatic redirection via GoRouter',
+                  'Redirección automática vía GoRouter',
+                ),
                 icon: Icons.alt_route_rounded,
                 isProtected: false,
-                position: Offset(50, 220),
+                position: const Offset(50, 220),
                 filePath: 'lib/core/router/app_router.dart',
               ),
               RouteNode(
                 id: 'login',
                 path: '/auth/login',
                 title: 'LoginScreen',
-                subtitle: 'Supabase / BLoC Authentication',
+                subtitle: tr(
+                  'Autenticação Supabase / BLoC',
+                  'Supabase / BLoC Authentication',
+                  'Autenticación Supabase / BLoC',
+                ),
                 icon: Icons.lock_outline_rounded,
                 isProtected: false,
-                position: Offset(380, 80),
+                position: const Offset(380, 80),
                 filePath: 'lib/features/auth/presentation/login_screen.dart',
                 parentRouteId: 'root',
               ),
@@ -70,10 +83,14 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 id: 'register',
                 path: '/auth/register',
                 title: 'RegisterScreen',
-                subtitle: 'New user onboarding & sign-up',
+                subtitle: tr(
+                  'Cadastro e onboarding de novos usuários',
+                  'New user onboarding & sign-up',
+                  'Registro e incorporación de nuevos usuarios',
+                ),
                 icon: Icons.person_add_alt_1_rounded,
                 isProtected: false,
-                position: Offset(710, 80),
+                position: const Offset(710, 80),
                 filePath: 'lib/features/auth/presentation/register_screen.dart',
                 parentRouteId: 'login',
               ),
@@ -81,10 +98,14 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 id: 'dashboard',
                 path: '/dashboard',
                 title: 'DashboardScreen',
-                subtitle: 'Shell navigation, metrics & stats',
+                subtitle: tr(
+                  'Navegação principal, métricas e estatísticas',
+                  'Shell navigation, metrics & stats',
+                  'Navegación principal, métricas y estadísticas',
+                ),
                 icon: Icons.space_dashboard_rounded,
                 isProtected: true,
-                position: Offset(380, 360),
+                position: const Offset(380, 360),
                 filePath:
                     'lib/features/dashboard/presentation/dashboard_screen.dart',
                 parentRouteId: 'root',
@@ -93,10 +114,14 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 id: 'explore',
                 path: '/explore',
                 title: 'ExploreScreen',
-                subtitle: 'Project catalog & community feed',
+                subtitle: tr(
+                  'Catálogo de projetos e feed da comunidade',
+                  'Project catalog & community feed',
+                  'Catálogo de proyectos y feed de la comunidad',
+                ),
                 icon: Icons.explore_rounded,
                 isProtected: true,
-                position: Offset(710, 270),
+                position: const Offset(710, 270),
                 filePath:
                     'lib/features/explore/presentation/explore_screen.dart',
                 parentRouteId: 'dashboard',
@@ -105,11 +130,15 @@ class StudioNotifier extends StateNotifier<StudioState> {
                 id: 'profile',
                 path: '/profile',
                 title: 'ProfileScreen',
-                subtitle: 'User account & device permissions',
+                subtitle: tr(
+                  'Conta do usuário e permissões do dispositivo',
+                  'User account & device permissions',
+                  'Cuenta de usuario y permisos del dispositivo',
+                ),
                 icon: Icons.account_circle_rounded,
                 isProtected: true,
-                requiredPermissions: [DevicePermission.camera],
-                position: Offset(710, 450),
+                requiredPermissions: const [DevicePermission.camera],
+                position: const Offset(710, 450),
                 filePath:
                     'lib/features/profile/presentation/profile_screen.dart',
                 parentRouteId: 'dashboard',

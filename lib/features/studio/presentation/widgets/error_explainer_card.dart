@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../services/error_explainer_service.dart';
 
-/// Card do explicador de erros: mostra, em pt-BR, o que é o erro, onde
+/// Card do explicador de erros: mostra, no idioma ativo, o que é o erro, onde
 /// está, a causa provável e como corrigir. O log cru continua no terminal,
 /// abaixo do card.
 class ErrorExplainerCard extends StatelessWidget {
@@ -29,6 +30,12 @@ class ErrorExplainerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return LanguageReactiveBuilder(
+      builder: (context) => _buildCard(context),
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
     final e = explanation;
     return Container(
       key: const ValueKey('error_explainer_card'),
@@ -89,9 +96,11 @@ class ErrorExplainerCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          _section(tr('Onde está', 'Where it is'), e.onde),
-          _section(tr('Causa provável', 'Likely cause'), e.causaProvavel),
-          _section(tr('Como corrigir', 'How to fix'), e.comoCorrigir),
+          _section(tr('Onde está', 'Where it is', 'Dónde está'), e.onde),
+          _section(tr('Causa provável', 'Likely cause', 'Causa probable'),
+              e.causaProvavel),
+          _section(tr('Como corrigir', 'How to fix', 'Cómo corregir'),
+              e.comoCorrigir),
           if (e.hasAutoFix && onApplyFix != null) ...[
             const SizedBox(height: 6),
             Container(
@@ -116,7 +125,13 @@ class ErrorExplainerCard extends StatelessWidget {
                 key: const ValueKey('error_explainer_apply_fix_button'),
                 onPressed: onApplyFix,
                 icon: const Icon(Icons.build_rounded, size: 14),
-                label: Text(tr('Aplicar correção', 'Apply fix')),
+                label: Text(
+                  tr(
+                    'Aplicar correção',
+                    'Apply fix',
+                    'Aplicar solución',
+                  ),
+                ),
               ),
             ),
           ],
@@ -144,7 +159,8 @@ class ErrorExplainerCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 IconButton(
-                  tooltip: tr('Copiar comando', 'Copy command'),
+                  tooltip:
+                      tr('Copiar comando', 'Copy command', 'Copiar comando'),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.copy_rounded, size: 14),
                   onPressed: () => Clipboard.setData(
@@ -153,7 +169,8 @@ class ErrorExplainerCard extends StatelessWidget {
                 if (onRunCommand != null)
                   FilledButton.tonal(
                     onPressed: () => onRunCommand!(e.comandoSugerido!),
-                    child: Text(tr('Rodar no terminal', 'Run in terminal')),
+                    child: Text(tr('Rodar no terminal', 'Run in terminal',
+                        'Ejecutar en terminal')),
                   ),
               ],
             ),
@@ -161,8 +178,10 @@ class ErrorExplainerCard extends StatelessWidget {
           if (e.trechoDoLog != null) ...[
             const SizedBox(height: 6),
             Text(
-              tr('Trecho do log: ${e.trechoDoLog}',
-                  'Log excerpt: ${e.trechoDoLog}'),
+              tr(
+                  'Trecho do log: ${e.trechoDoLog}',
+                  'Log excerpt: ${e.trechoDoLog}',
+                  'Fragmento del log: ${e.trechoDoLog}'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

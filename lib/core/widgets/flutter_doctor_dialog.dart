@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
 import '../localization/app_strings.dart';
+import '../localization/doctor_strings.dart';
 import '../localization/language_provider.dart';
 import '../services/flutter_doctor_service.dart';
 import 'app_toast.dart';
@@ -116,10 +117,11 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
   }
 
   Future<void> _openUrl(String url) async {
+    final ds = DoctorStrings(ref.read(appLanguageProvider));
     final uri = Uri.tryParse(url);
     if (uri == null) {
       if (!mounted) return;
-      AppToast.error(context, tr('Link inválido: $url', 'Invalid link: $url'));
+      AppToast.error(context, ds.invalidLinkError(url));
       return;
     }
 
@@ -128,15 +130,11 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (!mounted) return;
-        AppToast.error(
-            context,
-            tr('Não foi possível abrir o link: $url',
-                'Could not open link: $url'));
+        AppToast.error(context, ds.cannotOpenLinkError(url));
       }
     } catch (e) {
       if (!mounted) return;
-      AppToast.error(
-          context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
+      AppToast.error(context, ds.openLinkExceptionError(e));
     }
   }
 
@@ -145,35 +143,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     final report = ref.watch(flutterDoctorProvider);
     final strings = ref.watch(appStringsProvider);
     final lang = ref.watch(appLanguageProvider);
-    final isPt = lang == AppLanguage.pt;
-    final isEs = lang == AppLanguage.es;
-
-    // Localized helper strings
-    final readyLabel = isPt
-        ? 'Componentes Prontos'
-        : (isEs ? 'Componentes Listos' : 'Components Ready');
-    final scanningLabel = isPt
-        ? 'Escaneando ambiente...'
-        : (isEs ? 'Escaneando entorno...' : 'Scanning environment...');
-    final scanningBtnLabel =
-        isPt ? 'Escaneando...' : (isEs ? 'Escaneando...' : 'Scanning...');
-    final expandAllLabel =
-        isPt ? 'Expandir Todos' : (isEs ? 'Expandir Todo' : 'Expand All');
-    final collapseAllLabel =
-        isPt ? 'Recolher Todos' : (isEs ? 'Contraer Todo' : 'Collapse All');
-    final filterAllLabel = isPt ? 'Todos' : (isEs ? 'Todos' : 'All');
-    final filterIssuesLabel =
-        isPt ? 'Atenção' : (isEs ? 'Atención' : 'Needs Attention');
-    final filterHealthyLabel = isPt ? 'Prontos' : (isEs ? 'Listos' : 'Healthy');
-    final rawLogLabel = isPt
-        ? 'Log do flutter doctor'
-        : (isEs ? 'Registro de flutter doctor' : 'flutter doctor Output');
-    final copyLogLabel =
-        isPt ? 'Copiar Log' : (isEs ? 'Copiar Registro' : 'Copy Log');
-    final logCopiedLabel = isPt
-        ? 'Log do terminal copiado!'
-        : (isEs ? '¡Registro copiado!' : 'Terminal log copied!');
-    final closeLabel = isPt ? 'Fechar' : (isEs ? 'Cerrar' : 'Close');
+    final ds = DoctorStrings(lang);
 
     // Auto-sync expansion on scan completion
     if (!_initializedExpansion &&
@@ -222,8 +192,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 context: context,
                 report: report,
                 strings: strings,
-                readyLabel: readyLabel,
-                scanningLabel: scanningLabel,
+                ds: ds,
               ),
 
               const Divider(height: 1, color: AppColors.borderSubtle),
@@ -232,12 +201,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               _buildToolbar(
                 report: report,
                 strings: strings,
-                scanningBtnLabel: scanningBtnLabel,
-                expandAllLabel: expandAllLabel,
-                collapseAllLabel: collapseAllLabel,
-                filterAllLabel: filterAllLabel,
-                filterIssuesLabel: filterIssuesLabel,
-                filterHealthyLabel: filterHealthyLabel,
+                ds: ds,
               ),
 
               const Divider(height: 1, color: AppColors.borderSubtle),
@@ -249,9 +213,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   report: report,
                   items: filteredItems,
                   strings: strings,
-                  isPt: isPt,
-                  isEs: isEs,
-                  scanningLabel: scanningLabel,
+                  ds: ds,
+                  lang: lang,
                 ),
               ),
 
@@ -261,9 +224,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 const Divider(height: 1, color: AppColors.borderSubtle),
                 _buildRawOutputSection(
                   rawOutput: report.rawOutput!,
-                  rawLogLabel: rawLogLabel,
-                  copyLogLabel: copyLogLabel,
-                  logCopiedLabel: logCopiedLabel,
+                  ds: ds,
                 ),
               ],
 
@@ -273,7 +234,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               _buildFooter(
                 context: context,
                 report: report,
-                closeLabel: closeLabel,
+                ds: ds,
+                lang: lang,
               ),
             ],
           ),
@@ -286,8 +248,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     required BuildContext context,
     required DoctorReport report,
     required AppStrings strings,
-    required String readyLabel,
-    required String scanningLabel,
+    required DoctorStrings ds,
   }) {
     final healthScore = report.healthScore;
     final scorePercentage = report.scorePercentage;
@@ -352,7 +313,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                     const SizedBox(height: 2),
                     Text(
                       isScanning
-                          ? scanningLabel
+                          ? ds.scanningLabel
                           : (report.isAllHealthy
                               ? strings.doctorAllGreen
                               : strings.doctorIssuesFound),
@@ -374,7 +335,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 icon: const Icon(Icons.close_rounded, size: 20),
                 color: AppColors.textMuted,
                 splashRadius: 18,
-                tooltip: tr('Fechar', 'Close'),
+                tooltip: ds.closeLabel,
               ),
             ],
           ),
@@ -410,7 +371,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              '${report.healthyCount}/${report.totalCount} $readyLabel - $scorePercentage%',
+                              '${report.healthyCount}/${report.totalCount} ${ds.readyLabel} - $scorePercentage%',
                               style: TextStyle(
                                 color: progressColor,
                                 fontSize: 13,
@@ -449,7 +410,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              tr('Escaneando', 'Scanning'),
+                              ds.scanningBadge,
                               style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 10,
@@ -561,12 +522,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
   Widget _buildToolbar({
     required DoctorReport report,
     required AppStrings strings,
-    required String scanningBtnLabel,
-    required String expandAllLabel,
-    required String collapseAllLabel,
-    required String filterAllLabel,
-    required String filterIssuesLabel,
-    required String filterHealthyLabel,
+    required DoctorStrings ds,
   }) {
     final isScanning = report.isScanning;
     final allExpanded = report.items.isNotEmpty &&
@@ -581,7 +537,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          // "Re-escanear Agora" Button
+          // Rescan Button
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor:
@@ -604,7 +560,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   )
                 : const Icon(Icons.refresh_rounded, size: 14),
             label: Text(
-              isScanning ? scanningBtnLabel : strings.doctorRescan,
+              isScanning ? ds.scanningBtnLabel : strings.doctorRescan,
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
@@ -623,20 +579,20 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildFilterButton(
-                    label: '$filterAllLabel (${report.totalCount})',
+                    label: '${ds.filterAllLabel} (${report.totalCount})',
                     isSelected: _filter == null,
                     onTap: () => setState(() => _filter = null),
                   ),
                   if (report.warningCount + report.missingCount > 0)
                     _buildFilterButton(
                       label:
-                          '$filterIssuesLabel (${report.warningCount + report.missingCount})',
+                          '${ds.filterIssuesLabel} (${report.warningCount + report.missingCount})',
                       isSelected: _filter == 'issues',
                       color: AppColors.warning,
                       onTap: () => setState(() => _filter = 'issues'),
                     ),
                   _buildFilterButton(
-                    label: '$filterHealthyLabel (${report.healthyCount})',
+                    label: '${ds.filterHealthyLabel} (${report.healthyCount})',
                     isSelected: _filter == 'healthy',
                     color: AppColors.success,
                     onTap: () => setState(() => _filter = 'healthy'),
@@ -668,7 +624,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 color: AppColors.textSecondary,
               ),
               label: Text(
-                allExpanded ? collapseAllLabel : expandAllLabel,
+                allExpanded ? ds.collapseAllLabel : ds.expandAllLabel,
                 style: const TextStyle(fontSize: 11),
               ),
             ),
@@ -723,9 +679,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     required DoctorReport report,
     required List<DoctorItem> items,
     required AppStrings strings,
-    required bool isPt,
-    required bool isEs,
-    required String scanningLabel,
+    required DoctorStrings ds,
+    required AppLanguage lang,
   }) {
     // 1. Initial scanning state with no parsed items yet
     if (report.isScanning && report.items.isEmpty) {
@@ -745,7 +700,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               ),
               const SizedBox(height: 16),
               Text(
-                scanningLabel,
+                ds.scanningLabel,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
@@ -782,11 +737,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               ),
               const SizedBox(height: 12),
               Text(
-                _filter != null
-                    ? (isPt
-                        ? 'Nenhum componente com esse filtro.'
-                        : 'No components match filter.')
-                    : (isPt ? 'Nenhum item detectado.' : 'No items detected.'),
+                _filter != null ? ds.emptyFilterLabel : ds.emptyItemsLabel,
                 style:
                     const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
@@ -811,8 +762,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               report: report,
               readyItems: readyItems,
               pendingItems: pendingItems,
-              isPt: isPt,
-              isEs: isEs,
+              ds: ds,
+              lang: lang,
             ),
             const SizedBox(height: 10),
           ],
@@ -822,11 +773,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 key: const ValueKey('doctor_ready_section_header'),
                 icon: Icons.verified_rounded,
                 color: AppColors.success,
-                title: isPt
-                    ? 'Já Configurados no PC (${readyItems.length})'
-                    : (isEs
-                        ? 'Ya Configurados en el PC (${readyItems.length})'
-                        : 'Already Configured on PC (${readyItems.length})'),
+                title: ds.readySectionHeader(readyItems.length),
               ),
               const SizedBox(height: 6),
               for (int i = 0; i < readyItems.length; i++) ...[
@@ -836,8 +783,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   item: readyItems[i],
                   isExpanded: _expandedItemIds.contains(readyItems[i].id),
                   strings: strings,
-                  isPt: isPt,
-                  isEs: isEs,
+                  ds: ds,
+                  lang: lang,
                 ),
               ],
               if (pendingItems.isNotEmpty) const SizedBox(height: 10),
@@ -849,11 +796,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 color: pendingItems.any((i) => i.isMissing)
                     ? AppColors.danger
                     : AppColors.warning,
-                title: isPt
-                    ? 'Pendências Sinalizadas (${pendingItems.length})'
-                    : (isEs
-                        ? 'Pendientes por Configurar (${pendingItems.length})'
-                        : 'Pending Configuration (${pendingItems.length})'),
+                title: ds.pendingSectionHeader(pendingItems.length),
               ),
               const SizedBox(height: 6),
               for (int i = 0; i < pendingItems.length; i++) ...[
@@ -863,8 +806,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   item: pendingItems[i],
                   isExpanded: _expandedItemIds.contains(pendingItems[i].id),
                   strings: strings,
-                  isPt: isPt,
-                  isEs: isEs,
+                  ds: ds,
+                  lang: lang,
                 ),
               ],
             ],
@@ -876,8 +819,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                 item: items[i],
                 isExpanded: _expandedItemIds.contains(items[i].id),
                 strings: strings,
-                isPt: isPt,
-                isEs: isEs,
+                ds: ds,
+                lang: lang,
               ),
             ],
           ],
@@ -886,7 +829,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     );
   }
 
-  String _shortSummaryLabel(DoctorItem item) {
+  String _shortSummaryLabel(
+      DoctorItem item, DoctorStrings ds, AppLanguage lang) {
     switch (item.id) {
       case 'flutter':
       case 'flutter_sdk':
@@ -902,9 +846,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
       case 'chrome':
         return 'Chrome Web';
       case 'connected_device':
-        return tr('Dispositivos', 'Devices');
+        return ds.shortLabelDevices;
       case 'network_resources':
-        return tr('Rede / Internet', 'Network / Internet');
+        return ds.shortLabelNetwork;
       case 'git_cli':
         return 'Git';
       case 'java_jdk_lts':
@@ -914,8 +858,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
       case 'adb_usb':
         return 'ADB / USB';
       default:
-        final cut = item.title.split(RegExp(r'\s*[\(\-–]')).first.trim();
-        return cut.isNotEmpty ? cut : item.title;
+        final resolvedTitle = item.titleFor(lang);
+        final cut = resolvedTitle.split(RegExp(r'\s*[\(\-–]')).first.trim();
+        return cut.isNotEmpty ? cut : resolvedTitle;
     }
   }
 
@@ -923,24 +868,12 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     required DoctorReport report,
     required List<DoctorItem> readyItems,
     required List<DoctorItem> pendingItems,
-    required bool isPt,
-    required bool isEs,
+    required DoctorStrings ds,
+    required AppLanguage lang,
   }) {
-    final doneHeader = isPt
-        ? 'Já feitos neste PC (${readyItems.length})'
-        : (isEs
-            ? 'Ya listos en este PC (${readyItems.length})'
-            : 'Done on PC (${readyItems.length})');
-    final pendingHeader = isPt
-        ? 'Pendentes para atenção (${pendingItems.length})'
-        : (isEs
-            ? 'Pendientes (${pendingItems.length})'
-            : 'Pending (${pendingItems.length})');
-    final allClearText = isPt
-        ? 'Nenhuma pendência neste PC — pronto para build!'
-        : (isEs
-            ? 'Sin pendientes — ¡listo para compilar!'
-            : 'All clear on this PC — ready to build!');
+    final doneHeader = ds.overviewDoneHeader(readyItems.length);
+    final pendingHeader = ds.overviewPendingHeader(pendingItems.length);
+    final allClearText = ds.overviewAllClear;
 
     return Container(
       key: const ValueKey('doctor_pc_overview_card'),
@@ -968,7 +901,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
               ),
               if (readyItems.isEmpty)
                 Text(
-                  isPt ? 'nenhum ainda' : 'none yet',
+                  ds.overviewNoneYet,
                   style: const TextStyle(
                       color: AppColors.textMuted, fontSize: 10.5),
                 )
@@ -992,7 +925,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                           vertical: 2.5,
                         ),
                         child: Text(
-                          '✓ ${_shortSummaryLabel(item)}',
+                          '✓ ${_shortSummaryLabel(item, ds, lang)}',
                           style: const TextStyle(
                             color: AppColors.success,
                             fontSize: 10,
@@ -1066,7 +999,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                           vertical: 2.5,
                         ),
                         child: Text(
-                          '${item.isMissing ? "✗" : "!"} ${_shortSummaryLabel(item)}',
+                          '${item.isMissing ? "✗" : "!"} ${_shortSummaryLabel(item, ds, lang)}',
                           style: TextStyle(
                             color: item.isMissing
                                 ? AppColors.danger
@@ -1123,8 +1056,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     required DoctorItem item,
     required bool isExpanded,
     required AppStrings strings,
-    required bool isPt,
-    required bool isEs,
+    required DoctorStrings ds,
+    required AppLanguage lang,
   }) {
     Color statusColor;
     IconData statusIcon;
@@ -1134,22 +1067,26 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
       case DoctorItemStatus.healthy:
         statusColor = AppColors.success;
         statusIcon = Icons.check_circle_rounded;
-        statusBadgeLabel = isPt ? 'Pronto' : (isEs ? 'Listo' : 'Ready');
+        statusBadgeLabel = ds.statusReady;
         break;
       case DoctorItemStatus.warning:
         statusColor = AppColors.warning;
         statusIcon = Icons.warning_amber_rounded;
-        statusBadgeLabel = isPt ? 'Aviso' : (isEs ? 'Aviso' : 'Warning');
+        statusBadgeLabel = ds.statusWarning;
         break;
       case DoctorItemStatus.missing:
         statusColor = AppColors.danger;
         statusIcon = Icons.cancel_rounded;
-        statusBadgeLabel = isPt ? 'Faltando' : (isEs ? 'Faltante' : 'Missing');
+        statusBadgeLabel = ds.statusMissing;
         break;
     }
 
+    final resolvedTitle = item.titleFor(lang);
+    final resolvedDetails = item.detailsFor(lang);
+    final resolvedGuidance = item.solutionGuidanceFor(lang);
+
     // First line for preview
-    final firstDetailLine = item.details.split('\n').firstWhere(
+    final firstDetailLine = resolvedDetails.split('\n').firstWhere(
           (line) => line.trim().isNotEmpty,
           orElse: () => '',
         );
@@ -1217,7 +1154,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.title,
+                          resolvedTitle,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13,
@@ -1264,7 +1201,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            isPt ? 'Ação' : 'Action',
+                            ds.actionBadge,
                             style: const TextStyle(
                               color: AppColors.secondary,
                               fontSize: 9,
@@ -1307,7 +1244,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       border: Border.all(color: AppColors.borderSubtle),
                     ),
                     child: SelectableText(
-                      item.details,
+                      resolvedDetails,
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,
@@ -1318,8 +1255,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   ),
 
                   // Solution Guidance Box (if provided)
-                  if (item.solutionGuidance != null &&
-                      item.solutionGuidance!.trim().isNotEmpty) ...[
+                  if (resolvedGuidance != null &&
+                      resolvedGuidance.trim().isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -1341,11 +1278,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                isPt
-                                    ? 'Solução Recomendada'
-                                    : (isEs
-                                        ? 'Solución Recomendada'
-                                        : 'Recommended Solution'),
+                                ds.recommendedSolution,
                                 style: const TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 11,
@@ -1356,7 +1289,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                           ),
                           const SizedBox(height: 6),
                           SelectableText(
-                            item.solutionGuidance!,
+                            resolvedGuidance,
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 11,
@@ -1375,8 +1308,6 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       context: context,
                       item: item,
                       strings: strings,
-                      isPt: isPt,
-                      isEs: isEs,
                     ),
                   ],
                 ],
@@ -1392,8 +1323,6 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
     required BuildContext context,
     required DoctorItem item,
     required AppStrings strings,
-    required bool isPt,
-    required bool isEs,
   }) {
     final hasCommand =
         item.actionCommand != null && item.actionCommand!.trim().isNotEmpty;
@@ -1489,9 +1418,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
 
   Widget _buildRawOutputSection({
     required String rawOutput,
-    required String rawLogLabel,
-    required String copyLogLabel,
-    required String logCopiedLabel,
+    required DoctorStrings ds,
   }) {
     return Container(
       color: AppColors.surface,
@@ -1508,7 +1435,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       size: 14, color: AppColors.textMuted),
                   const SizedBox(width: 8),
                   Text(
-                    rawLogLabel,
+                    ds.rawLogLabel,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
@@ -1518,7 +1445,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                   const Spacer(),
                   if (_showRawLog)
                     InkWell(
-                      onTap: () => _copyToClipboard(rawOutput, logCopiedLabel),
+                      onTap: () =>
+                          _copyToClipboard(rawOutput, ds.logCopiedLabel),
                       borderRadius: BorderRadius.circular(4),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -1530,7 +1458,7 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                                 size: 11, color: AppColors.secondary),
                             const SizedBox(width: 4),
                             Text(
-                              copyLogLabel,
+                              ds.copyLogLabel,
                               style: const TextStyle(
                                 color: AppColors.secondary,
                                 fontSize: 10,
@@ -1583,19 +1511,9 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
   Widget _buildFooter({
     required BuildContext context,
     required DoctorReport report,
-    required String closeLabel,
+    required DoctorStrings ds,
+    required AppLanguage lang,
   }) {
-    final lang = ref.read(appLanguageProvider);
-    final isPt = lang == AppLanguage.pt;
-    final checklistLabel = isPt
-        ? 'Copiar Checklist'
-        : (lang == AppLanguage.es ? 'Copiar Lista' : 'Copy Checklist');
-    final checklistCopiedMsg = isPt
-        ? 'Checklist (prontos + pendentes) copiado!'
-        : (lang == AppLanguage.es
-            ? '¡Lista de verificación copiada!'
-            : 'PC checklist copied to clipboard!');
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: const BoxDecoration(
@@ -1632,11 +1550,11 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                         borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: () => _copyToClipboard(
-                    report.toChecklistMarkdown(pt: isPt),
-                    checklistCopiedMsg,
+                    report.toChecklistMarkdown(language: lang),
+                    ds.checklistCopiedMsg,
                   ),
                   icon: const Icon(Icons.checklist_rounded, size: 13),
-                  label: Text(checklistLabel,
+                  label: Text(ds.copyChecklistLabel,
                       style: const TextStyle(fontSize: 11)),
                 ),
                 const SizedBox(width: 8),
@@ -1652,7 +1570,8 @@ class _FlutterDoctorDialogState extends ConsumerState<FlutterDoctorDialog> {
                       borderRadius: BorderRadius.circular(8)),
                 ),
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(closeLabel, style: const TextStyle(fontSize: 11)),
+                child:
+                    Text(ds.closeLabel, style: const TextStyle(fontSize: 11)),
               ),
             ],
           ),

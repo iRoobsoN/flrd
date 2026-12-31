@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../../../core/localization/app_strings.dart';
 import '../../ai/services/gemini_ai_service.dart';
 import '../models/connected_device.dart';
 import '../models/terminal_session.dart';
@@ -115,7 +116,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       lines: [
         TerminalLine(
           timestamp: DateTime.now(),
-          text: 'Terminal ${effectiveProfile.label} iniciado em: $effectiveDir',
+          text: tr(
+            'Terminal ${effectiveProfile.label} iniciado em: $effectiveDir',
+            '${effectiveProfile.label} terminal started in: $effectiveDir',
+            'Terminal ${effectiveProfile.label} iniciada en: $effectiveDir',
+          ),
           isSystem: true,
         ),
       ],
@@ -144,7 +149,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       );
       _appendLine(
         tabId,
-        'Terminal interativo disponível apenas no FLRD Desktop (Windows/macOS/Linux).',
+        tr(
+          'Terminal interativo disponível apenas no FLRD Desktop (Windows/macOS/Linux).',
+          'Interactive terminal is only available on FLRD Desktop (Windows/macOS/Linux).',
+          'La terminal interactiva solo está disponible en FLRD Desktop (Windows/macOS/Linux).',
+        ),
         isError: true,
       );
       return false;
@@ -203,7 +212,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
         );
         _appendLine(
           tabId,
-          '⏹️ Shell encerrado (código $code). O terminal permanece aberto — envie outro comando ou clique em Reiniciar.',
+          tr(
+            '⏹️ Shell encerrado (código $code). O terminal permanece aberto — envie outro comando ou clique em Reiniciar.',
+            '⏹️ Shell exited (code $code). Terminal remains open — send another command or click Restart.',
+            '⏹️ Shell finalizado (código $code). La terminal permanece abierta — envía otro comando o haz clic en Reiniciar.',
+          ),
           isSystem: true,
           isError: code != 0,
         );
@@ -224,7 +237,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
       );
       _appendLine(
         tabId,
-        '❌ Falha ao iniciar shell (${tab.profile.label}): $e',
+        tr(
+          '❌ Falha ao iniciar shell (${tab.profile.label}): $e',
+          '❌ Failed to start shell (${tab.profile.label}): $e',
+          '❌ Error al iniciar el shell (${tab.profile.label}): $e',
+        ),
         isError: true,
       );
       return false;
@@ -274,7 +291,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     } catch (e) {
       _appendLine(
         tabId,
-        '⚠️ Não foi possível enviar o comando para o shell: $e',
+        tr(
+          '⚠️ Não foi possível enviar o comando para o shell: $e',
+          '⚠️ Could not send command to shell: $e',
+          '⚠️ No se pudo enviar el comando al shell: $e',
+        ),
         isError: true,
       );
     }
@@ -294,7 +315,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
 
     _appendLine(
       tabId,
-      '🔄 Reiniciando terminal ${tab.title}...',
+      tr(
+        '🔄 Reiniciando terminal ${tab.title}...',
+        '🔄 Restarting terminal ${tab.title}...',
+        '🔄 Reiniciando terminal ${tab.title}...',
+      ),
       isSystem: true,
     );
     await _spawnShellForTab(tabId);
@@ -410,7 +435,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
           (t) => t.copyWith(
             diagnostic: currentDiag.copyWith(
               isGeneratingAiFix: false,
-              aiFixError: 'Falha ao analisar erro com IA: $e',
+              aiFixError: tr(
+                'Falha ao analisar erro com IA: $e',
+                'Failed to analyze error with AI: $e',
+                'Error al analizar el fallo con IA: $e',
+              ),
             ),
           ),
         );
@@ -427,9 +456,13 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     final tab = _findTab(tabId);
     final diagnostic = tab?.diagnostic;
     if (tab == null || diagnostic == null) {
-      return const AppPatchApplyResult(
+      return AppPatchApplyResult(
         appliedCount: 0,
-        errorMessage: 'Nenhum diagnóstico ativo nesta aba.',
+        errorMessage: tr(
+          'Nenhum diagnóstico ativo nesta aba.',
+          'No active diagnostic in this tab.',
+          'No hay ningún diagnóstico activo en esta pestaña.',
+        ),
       );
     }
 
@@ -443,7 +476,7 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     if (!result.isSuccess) {
       _appendLine(
         tabId,
-        '❌ ${result.errorMessage ?? "Falha ao aplicar patches."}',
+        '❌ ${result.errorMessage ?? tr('Falha ao aplicar patches.', 'Failed to apply patches.', 'Error al aplicar los parches.')}',
         isError: true,
       );
       return result;
@@ -452,7 +485,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     for (final file in result.modifiedFiles) {
       _appendLine(
         tabId,
-        '✅ Correção aplicada em: $file',
+        tr(
+          '✅ Correção aplicada em: $file',
+          '✅ Fix applied to: $file',
+          '✅ Corrección aplicada en: $file',
+        ),
         isSystem: true,
         isResolution: true,
       );
@@ -460,7 +497,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     if (result.backupDir != null) {
       _appendLine(
         tabId,
-        '💾 Backup salvo em: ${result.backupDir}',
+        tr(
+          '💾 Backup salvo em: ${result.backupDir}',
+          '💾 Backup saved to: ${result.backupDir}',
+          '💾 Copia de seguridad guardada en: ${result.backupDir}',
+        ),
         isSystem: true,
         isResolution: true,
       );
@@ -468,7 +509,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
     if (result.clearedCxxCache) {
       _appendLine(
         tabId,
-        '🧹 Cache nativo .cxx limpo para garantir recompilação.',
+        tr(
+          '🧹 Cache nativo .cxx limpo para garantir recompilação.',
+          '🧹 Native .cxx cache cleared to ensure recompilation.',
+          '🧹 Caché nativa .cxx limpiada para asegurar la recompilación.',
+        ),
         isSystem: true,
         isResolution: true,
       );
@@ -483,7 +528,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
         diagnostic: diagnostic.copyWith(
           suggestedPatches: remaining,
           lastAppliedBackupDir: result.backupDir,
-          appliedFixSummary: 'Aplicado em: ${result.modifiedFiles.join(", ")}',
+          appliedFixSummary: tr(
+            'Aplicado em: ${result.modifiedFiles.join(", ")}',
+            'Applied to: ${result.modifiedFiles.join(", ")}',
+            'Aplicado en: ${result.modifiedFiles.join(", ")}',
+          ),
         ),
       ),
     );
@@ -503,7 +552,11 @@ class TerminalNotifier extends StateNotifier<TerminalWorkspaceState> {
 
     _appendLine(
       tabId,
-      '↩️ Backup restaurado em: ${restored.join(", ")}',
+      tr(
+        '↩️ Backup restaurado em: ${restored.join(", ")}',
+        '↩️ Backup restored to: ${restored.join(", ")}',
+        '↩️ Copia de seguridad restaurada en: ${restored.join(", ")}',
+      ),
       isSystem: true,
       isResolution: true,
     );

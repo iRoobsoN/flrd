@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../../../core/localization/app_strings.dart';
 import '../models/terminal_session.dart';
 import 'android_device_runner_service.dart';
 
@@ -129,7 +130,11 @@ class TerminalShellService {
   }) async {
     if (kIsWeb) {
       throw UnsupportedError(
-        'O terminal interativo requer o aplicativo Desktop (Windows/macOS/Linux).',
+        tr(
+          'O terminal interativo requer o aplicativo Desktop (Windows/macOS/Linux).',
+          'The interactive terminal requires the Desktop app (Windows/macOS/Linux).',
+          'La terminal interactiva requiere la aplicación de escritorio (Windows/macOS/Linux).',
+        ),
       );
     }
 

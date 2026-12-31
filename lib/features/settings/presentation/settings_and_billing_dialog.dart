@@ -9,6 +9,7 @@ import '../../ai/providers/ai_settings_provider.dart';
 import '../../auth/presentation/user_account_dialog.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 
 /// Modal dialog providing centralized settings for Gemini AI API keys,
 /// FLRD settings: AI configuration, honest plan status, and support options.
@@ -72,13 +73,17 @@ class _SettingsAndBillingDialogState
         if (!mounted) return;
         AppToast.error(
             context,
-            tr('Não foi possível abrir o link: $url',
-                'Could not open the link: $url'));
+            tr(
+                'Não foi possível abrir o link: $url',
+                'Could not open the link: $url',
+                'No se pudo abrir el enlace: $url'));
       }
     } catch (e) {
       if (!mounted) return;
       AppToast.error(
-          context, tr('Erro ao abrir link: $e', 'Error opening link: $e'));
+          context,
+          tr('Erro ao abrir link: $e', 'Error opening link: $e',
+              'Error al abrir el enlace: $e'));
     }
   }
 
@@ -86,8 +91,10 @@ class _SettingsAndBillingDialogState
     Clipboard.setData(const ClipboardData(text: MonetizationConfig.pixKey));
     AppToast.success(
       context,
-      tr('Chave Pix copiada com sucesso: ${MonetizationConfig.pixKey}',
-          'Pix key copied successfully: ${MonetizationConfig.pixKey}'),
+      tr(
+          'Chave Pix copiada com sucesso: ${MonetizationConfig.pixKey}',
+          'Pix key copied successfully: ${MonetizationConfig.pixKey}',
+          'Clave Pix copiada con éxito: ${MonetizationConfig.pixKey}'),
       duration: const Duration(seconds: 3),
     );
   }
@@ -98,16 +105,21 @@ class _SettingsAndBillingDialogState
     AppToast.success(
       context,
       key.isEmpty
-          ? tr('Chave de API removida. Usando o gerador sintético padrão.',
-              'API key removed. Using standard synthetic generator.')
-          : tr('Chave de API do Gemini salva com sucesso!',
-              'Gemini API Key saved successfully!'),
+          ? tr(
+              'Chave de API removida. Usando o gerador sintético padrão.',
+              'API key removed. Using standard synthetic generator.',
+              'Clave de API eliminada. Usando el generador sintético predeterminado.')
+          : tr(
+              'Chave de API do Gemini salva com sucesso!',
+              'Gemini API Key saved successfully!',
+              '¡Clave de API de Gemini guardada con éxito!'),
       duration: const Duration(seconds: 2),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final aiSettings = ref.watch(aiSettingsProvider);
 
     return Dialog(
@@ -180,7 +192,8 @@ class _SettingsAndBillingDialogState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Configurações & Assinatura', 'Settings & Billing'),
+                  tr('Configurações & Assinatura', 'Settings & Billing',
+                      'Configuración y Facturación'),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
@@ -189,8 +202,10 @@ class _SettingsAndBillingDialogState
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  tr('Gerencie chaves de IA, assinaturas FLRD e apoios ao projeto',
-                      'Manage AI keys, FLRD subscriptions, and project sponsorships'),
+                  tr(
+                      'Gerencie chaves de IA, assinaturas FLRD e apoios ao projeto',
+                      'Manage AI keys, FLRD subscriptions, and project sponsorships',
+                      'Gestiona claves de IA, suscripciones de FLRD y patrocinios del proyecto'),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -200,7 +215,7 @@ class _SettingsAndBillingDialogState
             ),
           ),
           IconButton(
-            tooltip: tr('Fechar', 'Close'),
+            tooltip: tr('Fechar', 'Close', 'Cerrar'),
             icon: const Icon(Icons.close_rounded,
                 size: 18, color: AppColors.textMuted),
             splashRadius: 18,
@@ -226,16 +241,18 @@ class _SettingsAndBillingDialogState
         tabs: [
           Tab(
             icon: const Icon(Icons.psychology_rounded, size: 16),
-            text: tr(
-                'Inteligência Artificial (IA)', 'Artificial Intelligence (AI)'),
+            text: tr('Inteligência Artificial (IA)',
+                'Artificial Intelligence (AI)', 'Inteligencia Artificial (IA)'),
           ),
           Tab(
             icon: const Icon(Icons.workspace_premium_rounded, size: 16),
-            text: tr('Plano & Assinatura', 'Plan & Billing'),
+            text: tr(
+                'Plano & Assinatura', 'Plan & Billing', 'Plan y Facturación'),
           ),
           Tab(
             icon: const Icon(Icons.favorite_rounded, size: 16),
-            text: tr('Apoiar o Projeto', 'Support Project'),
+            text:
+                tr('Apoiar o Projeto', 'Support Project', 'Apoyar el Proyecto'),
           ),
         ],
       ),
@@ -270,8 +287,10 @@ class _SettingsAndBillingDialogState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        tr('Use Sua Própria Chave (BYOK) — Google Gemini',
-                            'Bring Your Own Key (BYOK) — Google Gemini'),
+                        tr(
+                            'Use Sua Própria Chave (BYOK) — Google Gemini',
+                            'Bring Your Own Key (BYOK) — Google Gemini',
+                            'Usa tu Propia Clave (BYOK) — Google Gemini'),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
@@ -280,8 +299,10 @@ class _SettingsAndBillingDialogState
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Informe sua chave pessoal de API do Google Gemini para sintetizar telas Flutter complexas direto na sua máquina, com latência zero.',
-                            'Enter your personal Google Gemini API key to synthesize complex Flutter screens directly on your machine with zero latency.'),
+                        tr(
+                            'Informe sua chave pessoal de API do Google Gemini para sintetizar telas Flutter complexas direto na sua máquina, com latência zero.',
+                            'Enter your personal Google Gemini API key to synthesize complex Flutter screens directly on your machine with zero latency.',
+                            'Ingresa tu clave personal de API de Google Gemini para sintetizar pantallas Flutter complejas directamente en tu equipo, sin latencia.'),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -324,10 +345,12 @@ class _SettingsAndBillingDialogState
                                     aiSettings.hasApiKey
                                         ? tr(
                                             'Chave de API Configurada & Pronta',
-                                            'API Key Configured & Ready')
+                                            'API Key Configured & Ready',
+                                            'Clave de API Configurada y Lista')
                                         : tr(
                                             'Nenhuma chave ativa (modo offline alternativo)',
-                                            'No active key (Offline fallback mode)'),
+                                            'No active key (Offline fallback mode)',
+                                            'Ninguna clave activa (modo sin conexión alternativo)'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -353,8 +376,10 @@ class _SettingsAndBillingDialogState
 
           // Google Gemini API Key Input
           Text(
-            tr('Chave de API do Gemini (Google AI Studio)',
-                'Gemini API Key (Google AI Studio)'),
+            tr(
+                'Chave de API do Gemini (Google AI Studio)',
+                'Gemini API Key (Google AI Studio)',
+                'Clave de API de Gemini (Google AI Studio)'),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
@@ -391,8 +416,8 @@ class _SettingsAndBillingDialogState
                     onPressed: () =>
                         setState(() => _obscureApiKey = !_obscureApiKey),
                     tooltip: _obscureApiKey
-                        ? tr('Mostrar Chave', 'Show Key')
-                        : tr('Ocultar Chave', 'Hide Key'),
+                        ? tr('Mostrar Chave', 'Show Key', 'Mostrar Clave')
+                        : tr('Ocultar Chave', 'Hide Key', 'Ocultar Clave'),
                   ),
                   if (_apiKeyController.text.isNotEmpty)
                     IconButton(
@@ -404,7 +429,7 @@ class _SettingsAndBillingDialogState
                         });
                         ref.read(aiSettingsProvider.notifier).clearApiKey();
                       },
-                      tooltip: tr('Limpar', 'Clear'),
+                      tooltip: tr('Limpar', 'Clear', 'Limpiar'),
                     ),
                 ],
               ),
@@ -443,7 +468,9 @@ class _SettingsAndBillingDialogState
                 ),
                 onPressed: _saveApiKey,
                 icon: const Icon(Icons.save_rounded, size: 15),
-                label: Text(tr('Salvar Chave de API', 'Save API Key'),
+                label: Text(
+                    tr('Salvar Chave de API', 'Save API Key',
+                        'Guardar Clave de API'),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 12)),
               ),
@@ -460,8 +487,10 @@ class _SettingsAndBillingDialogState
                 icon: const Icon(Icons.open_in_new_rounded,
                     size: 14, color: AppColors.secondary),
                 label: Text(
-                    tr('Obter Chave Grátis no Google AI Studio',
-                        'Get Free Key at Google AI Studio'),
+                    tr(
+                        'Obter Chave Grátis no Google AI Studio',
+                        'Get Free Key at Google AI Studio',
+                        'Obtener Clave Gratis en Google AI Studio'),
                     style: const TextStyle(fontSize: 12)),
               ),
             ],
@@ -470,7 +499,7 @@ class _SettingsAndBillingDialogState
 
           // Gemini Model Selector
           Text(
-            tr('Modelo Gemini', 'Gemini Model'),
+            tr('Modelo Gemini', 'Gemini Model', 'Modelo Gemini'),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
@@ -488,7 +517,8 @@ class _SettingsAndBillingDialogState
                     title: 'Gemini 2.5 Flash',
                     subtitle: tr(
                         'Rápido e eficiente para iterar UIs e widgets rapidamente',
-                        'Fast & efficient for rapid UI & widget iteration'),
+                        'Fast & efficient for rapid UI & widget iteration',
+                        'Rápido y eficiente para iterar interfaces y widgets rápidamente'),
                     icon: Icons.bolt_rounded,
                     isSelected: aiSettings.selectedModel ==
                         AiSettingsState.geminiFlashModel,
@@ -504,7 +534,8 @@ class _SettingsAndBillingDialogState
                     title: 'Gemini 2.5 Pro',
                     subtitle: tr(
                         'Raciocínio mais profundo para telas e arquitetura complexas',
-                        'Deeper reasoning for complex screens & architecture'),
+                        'Deeper reasoning for complex screens & architecture',
+                        'Razonamiento más profundo para pantallas y arquitecturas complejas'),
                     icon: Icons.auto_awesome_rounded,
                     isSelected: aiSettings.selectedModel ==
                         AiSettingsState.geminiProModel,
@@ -534,8 +565,10 @@ class _SettingsAndBillingDialogState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Sua chave de API BYOK e o modelo Gemini selecionado ficam salvos localmente em ~/.flrd/ai_settings.json no seu dispositivo e nunca são compartilhados com servidores de terceiros.',
-                        'Your BYOK API key and selected Gemini model are stored locally in ~/.flrd/ai_settings.json on your device and never shared with third-party servers.'),
+                    tr(
+                        'Sua chave de API BYOK e o modelo Gemini selecionado ficam salvos localmente em ~/.flrd/ai_settings.json no seu dispositivo e nunca são compartilhados com servidores de terceiros.',
+                        'Your BYOK API key and selected Gemini model are stored locally in ~/.flrd/ai_settings.json on your device and never shared with third-party servers.',
+                        'Tu clave de API BYOK y el modelo Gemini seleccionado se guardan localmente en ~/.flrd/ai_settings.json en tu dispositivo y nunca se comparten con servidores de terceros.'),
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11,
@@ -676,8 +709,8 @@ class _SettingsAndBillingDialogState
                       child: Text(
                         user != null
                             ? user.email
-                            : tr(
-                                'Conta Não Conectada', 'Account Not Connected'),
+                            : tr('Conta Não Conectada', 'Account Not Connected',
+                                'Cuenta No Conectada'),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
@@ -691,11 +724,16 @@ class _SettingsAndBillingDialogState
                 const SizedBox(height: 3),
                 Text(
                   user != null
-                      ? tr('Conta da comunidade ativa',
-                          'Community account active')
+                      ? tr(
+                          'Conta da comunidade ativa',
+                          'Community account active',
+                          'Cuenta de la comunidad activa',
+                        )
                       : tr(
                           'Conta opcional: só adiciona sua identidade na comunidade. O FLRD funciona inteiro sem ela.',
-                          'Optional account: it only adds your community identity. FLRD works fully without it.'),
+                          'Optional account: it only adds your community identity. FLRD works fully without it.',
+                          'Cuenta opcional: solo agrega tu identidad en la comunidad. FLRD funciona completo sin ella.',
+                        ),
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
@@ -721,8 +759,9 @@ class _SettingsAndBillingDialogState
             ),
             label: Text(
               user != null
-                  ? tr('Gerenciar Conta', 'Manage Account')
-                  : tr('Conectar Conta', 'Connect Account'),
+                  ? tr(
+                      'Gerenciar Conta', 'Manage Account', 'Administrar Cuenta')
+                  : tr('Conectar Conta', 'Connect Account', 'Conectar Cuenta'),
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
@@ -758,8 +797,11 @@ class _SettingsAndBillingDialogState
                         color: AppColors.success, size: 22),
                     const SizedBox(width: 10),
                     Text(
-                      tr('FLRD é gratuito e open source',
-                          'FLRD is free and open source'),
+                      tr(
+                        'FLRD é gratuito e open source',
+                        'FLRD is free and open source',
+                        'FLRD es gratuito y open source',
+                      ),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 16,
@@ -771,16 +813,22 @@ class _SettingsAndBillingDialogState
                 const SizedBox(height: 10),
                 Text(
                   tr(
-                      'Não há planos pagos nem assinatura por enquanto. '
-                          'Todos os recursos funcionam sem conta; a conta só '
-                          'adiciona sua identidade na comunidade (número, '
-                          'badges e ups). Se um dia houver plano pago, ele '
-                          'aparece aqui de verdade.',
-                      'There are no paid plans or subscriptions yet. '
-                          'Every feature works without an account; the account '
-                          'only adds your community identity (number, badges '
-                          'and ups). If a paid plan ever exists, it will show '
-                          'up here for real.'),
+                    'Não há planos pagos nem assinatura por enquanto. '
+                        'Todos os recursos funcionam sem conta; a conta só '
+                        'adiciona sua identidade na comunidade (número, '
+                        'badges e ups). Se um dia houver plano pago, ele '
+                        'aparece aqui de verdade.',
+                    'There are no paid plans or subscriptions yet. '
+                        'Every feature works without an account; the account '
+                        'only adds your community identity (number, badges '
+                        'and ups). If a paid plan ever exists, it will show '
+                        'up here for real.',
+                    'No hay planes pagos ni suscripciones por ahora. '
+                        'Todos los recursos funcionan sin cuenta; la cuenta '
+                        'solo agrega tu identidad en la comunidad (número, '
+                        'insignias y ups). Si algún día existe un plan pago, '
+                        'aparecerá aquí de verdad.',
+                  ),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
@@ -803,8 +851,10 @@ class _SettingsAndBillingDialogState
         children: [
           // Open source description
           Text(
-            tr('Apoie o Desenvolvimento Independente',
-                'Support Independent Development'),
+            tr(
+                'Apoie o Desenvolvimento Independente',
+                'Support Independent Development',
+                'Apoya el Desarrollo Independiente'),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
@@ -813,8 +863,10 @@ class _SettingsAndBillingDialogState
           ),
           const SizedBox(height: 6),
           Text(
-            tr('O FLRD é um projeto independente de código aberto desenvolvido por Robson David (@iRoobsoN) para acelerar a criação de aplicações Flutter profissionais. Seu apoio financia o desenvolvimento de novos templates, presets arquiteturais e melhorias contínuas.',
-                'FLRD is an independent open-source project developed by Robson David (@iRoobsoN) to accelerate the creation of professional Flutter applications. Your support funds the development of new templates, architectural presets, and continuous improvements.'),
+            tr(
+                'O FLRD é um projeto independente de código aberto desenvolvido por Robson David (@iRoobsoN) para acelerar a criação de aplicações Flutter profissionais. Seu apoio financia o desenvolvimento de novos templates, presets arquiteturais e melhorias contínuas.',
+                'FLRD is an independent open-source project developed by Robson David (@iRoobsoN) to accelerate the creation of professional Flutter applications. Your support funds the development of new templates, architectural presets, and continuous improvements.',
+                'FLRD es un proyecto independiente de código abierto desarrollado por Robson David (@iRoobsoN) para acelerar la creación de aplicaciones Flutter profesionales. Tu apoyo financia el desarrollo de nuevas plantillas, presets arquitectónicos y mejoras continuas.'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -844,7 +896,7 @@ class _SettingsAndBillingDialogState
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        tr('PIX (Brasil)', 'PIX (Brazil)'),
+                        tr('PIX (Brasil)', 'PIX (Brazil)', 'PIX (Brasil)'),
                         style: const TextStyle(
                           color: AppColors.success,
                           fontSize: 10,
@@ -867,7 +919,7 @@ class _SettingsAndBillingDialogState
                       onPressed: () => _copyPixKey(context),
                       icon: const Icon(Icons.copy_rounded, size: 13),
                       label: Text(
-                        tr('Copiar Chave', 'Copy Key'),
+                        tr('Copiar Chave', 'Copy Key', 'Copiar Clave'),
                         style: const TextStyle(
                             fontSize: 11, fontWeight: FontWeight.bold),
                       ),
@@ -922,8 +974,10 @@ class _SettingsAndBillingDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          tr('Apoie internacionalmente com cartão de crédito via PayPal.',
-                              'Support internationally with a credit card via PayPal.'),
+                          tr(
+                              'Apoie internacionalmente com cartão de crédito via PayPal.',
+                              'Support internationally with a credit card via PayPal.',
+                              'Apoya internacionalmente con tarjeta de crédito a través de PayPal.'),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
@@ -976,8 +1030,11 @@ class _SettingsAndBillingDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          tr('Apoio mensal recorrente através da plataforma oficial do GitHub.',
-                              'Recurring monthly support through the official GitHub platform.'),
+                          tr(
+                            'Apoio mensal recorrente através da plataforma oficial do GitHub.',
+                            'Recurring monthly support through the official GitHub platform.',
+                            'Apoyo mensual recurrente a través de la plataforma oficial de GitHub.',
+                          ),
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
@@ -1013,7 +1070,9 @@ class _SettingsAndBillingDialogState
             ),
             onPressed: () => _openUrl('https://github.com/iRoobsoN/flrd'),
             icon: const Icon(Icons.star_rounded, size: 16, color: Colors.amber),
-            label: Text(tr('Dar Estrela no GitHub', 'Star on GitHub'),
+            label: Text(
+                tr('Dar Estrela no GitHub', 'Star on GitHub',
+                    'Dar Estrella en GitHub'),
                 style: const TextStyle(fontSize: 11)),
           ),
           ElevatedButton(
@@ -1027,7 +1086,7 @@ class _SettingsAndBillingDialogState
                   borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(tr('Fechar', 'Close'),
+            child: Text(tr('Fechar', 'Close', 'Cerrar'),
                 style: const TextStyle(fontSize: 12)),
           ),
         ],

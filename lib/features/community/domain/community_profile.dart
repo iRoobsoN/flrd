@@ -33,13 +33,31 @@ enum SeniorityBadge {
       };
 
   String get label => switch (this) {
-        SeniorityBadge.founder => tr('🏛️ Fundador', '🏛️ Founder'),
-        SeniorityBadge.honoraryFounder =>
-          tr('🏛️ Fundador Honorário', '🏛️ Honorary Founder'),
-        SeniorityBadge.earlyBuilder =>
-          tr('🚀 Early Builder', '🚀 Early Builder'),
-        SeniorityBadge.pioneer => tr('🧭 Pioneiro', '🧭 Pioneer'),
-        SeniorityBadge.member => tr('🌱 Membro', '🌱 Member'),
+        SeniorityBadge.founder => tr(
+            '🏛️ Fundador',
+            '🏛️ Founder',
+            '🏛️ Fundador',
+          ),
+        SeniorityBadge.honoraryFounder => tr(
+            '🏛️ Fundador Honorário',
+            '🏛️ Honorary Founder',
+            '🏛️ Fundador Honorario',
+          ),
+        SeniorityBadge.earlyBuilder => tr(
+            '🚀 Early Builder',
+            '🚀 Early Builder',
+            '🚀 Early Builder',
+          ),
+        SeniorityBadge.pioneer => tr(
+            '🧭 Pioneiro',
+            '🧭 Pioneer',
+            '🧭 Pionero',
+          ),
+        SeniorityBadge.member => tr(
+            '🌱 Membro',
+            '🌱 Member',
+            '🌱 Miembro',
+          ),
       };
 }
 
@@ -66,11 +84,13 @@ enum ContributionTier {
   }
 
   String get label => switch (this) {
-        ContributionTier.bronze => tr('🥉 Bronze', '🥉 Bronze'),
-        ContributionTier.silver => tr('🥈 Prata', '🥈 Silver'),
-        ContributionTier.gold => tr('🥇 Ouro', '🥇 Gold'),
-        ContributionTier.platinum => tr('💠 Platina', '💠 Platinum'),
-        ContributionTier.diamond => tr('💎 Diamante', '💎 Diamond'),
+        ContributionTier.bronze => tr('🥉 Bronze', '🥉 Bronze', '🥉 Bronce'),
+        ContributionTier.silver => tr('🥈 Prata', '🥈 Silver', '🥈 Plata'),
+        ContributionTier.gold => tr('🥇 Ouro', '🥇 Gold', '🥇 Oro'),
+        ContributionTier.platinum =>
+          tr('💠 Platina', '💠 Platinum', '💠 Platino'),
+        ContributionTier.diamond =>
+          tr('💎 Diamante', '💎 Diamond', '💎 Diamante'),
       };
 
   /// Points still needed for the next tier, or null at the top.
@@ -152,11 +172,27 @@ class CommunityProfile {
       'Nov',
       'Dec',
     ];
+    const esMonths = [
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
+    ];
     final pt = ptMonths[createdAt.month - 1];
     final en = enMonths[createdAt.month - 1];
+    final es = esMonths[createdAt.month - 1];
     return tr(
       'Membro #$memberNumber · desde $pt/${createdAt.year}',
       'Member #$memberNumber · since $en ${createdAt.year}',
+      'Miembro #$memberNumber · desde $es/${createdAt.year}',
     );
   }
 

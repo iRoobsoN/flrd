@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../models/marketplace_template.dart';
 import 'template_details_modal.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/language_provider.dart';
 
-class TemplateCard extends StatefulWidget {
+class TemplateCard extends ConsumerStatefulWidget {
   final MarketplaceTemplate template;
 
   const TemplateCard({super.key, required this.template});
 
   @override
-  State<TemplateCard> createState() => _TemplateCardState();
+  ConsumerState<TemplateCard> createState() => _TemplateCardState();
 }
 
-class _TemplateCardState extends State<TemplateCard> {
+class _TemplateCardState extends ConsumerState<TemplateCard> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
     final t = widget.template;
 
     return MouseRegion(
@@ -71,7 +74,7 @@ class _TemplateCardState extends State<TemplateCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t.category.toUpperCase(),
+                          t.localizedCategory.toUpperCase(),
                           style: TextStyle(
                             color: t.accentColor,
                             fontSize: 10,
@@ -203,7 +206,11 @@ class _TemplateCardState extends State<TemplateCard> {
                     const SizedBox(width: 8),
                   ],
                   Text(
-                    tr('${t.screensCount} telas', '${t.screensCount} screens'),
+                    tr(
+                      '${t.screensCount} telas',
+                      '${t.screensCount} screens',
+                      '${t.screensCount} pantallas',
+                    ),
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11,
@@ -212,8 +219,9 @@ class _TemplateCardState extends State<TemplateCard> {
                   const Spacer(),
                   Text(
                     t.isLocked
-                        ? tr('🔒 Em breve', '🔒 Coming soon')
-                        : tr('Ver Detalhes →', 'View Details →'),
+                        ? tr('🔒 Em breve', '🔒 Coming soon', '🔒 Próximamente')
+                        : tr('Ver Detalhes →', 'View Details →',
+                            'Ver Detalles →'),
                     style: TextStyle(
                       color: t.accentColor,
                       fontSize: 11,

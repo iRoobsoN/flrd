@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../providers/marketplace_provider.dart';
 import 'widgets/template_card.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 
 class MarketplaceView extends ConsumerWidget {
   const MarketplaceView({super.key});
@@ -18,6 +19,7 @@ class MarketplaceView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appLanguageProvider);
     final state = ref.watch(marketplaceProvider);
     final notifier = ref.read(marketplaceProvider.notifier);
     final templates = state.filteredTemplates;
@@ -61,7 +63,11 @@ class MarketplaceView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr('Modelos Oficiais do FLRD', 'Official FLRD Templates'),
+                      tr(
+                        'Modelos Oficiais do FLRD',
+                        'Official FLRD Templates',
+                        'Plantillas Oficiales de FLRD',
+                      ),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
@@ -70,8 +76,11 @@ class MarketplaceView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      tr('Pontos de partida oficiais e simples, um para cada situação. Em breve à venda.',
-                          'Simple official starting points, one for each situation. Coming soon for purchase.'),
+                      tr(
+                        'Pontos de partida oficiais e simples, um para cada situação. Em breve à venda.',
+                        'Simple official starting points, one for each situation. Coming soon for purchase.',
+                        'Puntos de partida oficiales y simples, uno para cada situación. Próximamente a la venta.',
+                      ),
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,
@@ -99,8 +108,10 @@ class MarketplaceView extends ConsumerWidget {
                   ),
                   decoration: InputDecoration(
                     hintText: tr(
-                        'Buscar por nome, tag ou tech (ex.: SaaS, BLoC, Offline)...',
-                        'Search by name, tag, or tech (e.g. SaaS, BLoC, Offline)...'),
+                      'Buscar por nome, tag ou tech (ex.: SaaS, BLoC, Offline)...',
+                      'Search by name, tag, or tech (e.g. SaaS, BLoC, Offline)...',
+                      'Buscar por nombre, etiqueta o tecnología (ej.: SaaS, BLoC, Offline)...',
+                    ),
                     hintStyle: const TextStyle(
                         color: AppColors.textMuted, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded,
@@ -130,9 +141,12 @@ class MarketplaceView extends ConsumerWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
                   label: Text(switch (category) {
-                    'All' => tr('Todos', 'All'),
-                    'Whitelabel' =>
-                      tr('Negócio de Serviço', 'Service Business'),
+                    'All' => tr('Todos', 'All', 'Todos'),
+                    'Whitelabel' => tr(
+                        'Negócio de Serviço',
+                        'Service Business',
+                        'Negocio de Servicios',
+                      ),
                     _ => category,
                   }),
                   selected: isSelected,
@@ -172,8 +186,11 @@ class MarketplaceView extends ConsumerWidget {
             ),
             child: Center(
               child: Text(
-                tr('Nenhum template encontrado para os filtros selecionados.',
-                    'No templates found for the selected filters.'),
+                tr(
+                  'Nenhum template encontrado para os filtros selecionados.',
+                  'No templates found for the selected filters.',
+                  'No se encontraron plantillas para los filtros seleccionados.',
+                ),
                 style:
                     const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
