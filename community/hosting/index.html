@@ -3,134 +3,1698 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FLRD Community</title>
-<meta name="description" content="Perfil público de membro da comunidade FLRD. Qual seu ID do FLRD?">
+<meta name="theme-color" content="#080c14">
+<title>FLRD Community — Perfil Público</title>
+<meta name="description" content="Perfil público opcional de membros da comunidade FLRD (Flutter Rapid Deployment). Consulte seu ID, selos de antiguidade, nível e projetos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background:#0b0f14; color:#e6edf3; min-height:100vh;
-         display:flex; flex-direction:column; align-items:center; padding:32px 16px; }
-  header { text-align:center; margin-bottom:24px; }
-  header h1 { margin:0; font-size:28px; letter-spacing:.5px; }
-  header p { margin:6px 0 0; color:#8b98a5; }
-  form { display:flex; gap:8px; margin-bottom:24px; }
-  input { background:#12181f; border:1px solid #26313c; color:#e6edf3; border-radius:10px;
-          padding:10px 14px; font-size:16px; width:180px; }
-  button { background:#1f6feb; border:0; color:#fff; border-radius:10px;
-           padding:10px 18px; font-size:16px; cursor:pointer; }
-  button:hover { background:#388bfd; }
-  .card { background:#12181f; border:1px solid #26313c; border-radius:16px;
-          padding:28px; width:100%; max-width:420px; text-align:center; }
-  .avatar { width:88px; height:88px; border-radius:50%; margin:0 auto 12px;
-            background:#1f6feb; display:flex; align-items:center; justify-content:center;
-            font-size:36px; font-weight:700; overflow:hidden; }
-  .avatar img { width:100%; height:100%; object-fit:cover; }
-  .number { font-size:44px; font-weight:800; line-height:1; }
-  .name { font-size:20px; margin-top:6px; }
-  .since { color:#8b98a5; margin-top:4px; }
-  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 4px; }
-  .badge { background:#1a232e; border:1px solid #2d3a47; border-radius:999px; padding:6px 12px; font-size:14px; }
-  .stats { display:flex; justify-content:center; gap:28px; margin-top:18px; }
-  .stat b { display:block; font-size:22px; }
-  .stat span { color:#8b98a5; font-size:13px; }
-  .links { margin-top:18px; display:flex; flex-direction:column; gap:8px; }
-  .links a { color:#58a6ff; text-decoration:none; word-break:break-all; }
-  .muted { color:#8b98a5; }
-  footer { margin-top:28px; color:#5b6b7a; font-size:13px; text-align:center; }
+  :root {
+    color-scheme: dark;
+    --bg-canvas: #080c14;
+    --bg-surface: #0f1623;
+    --bg-elevated: #151f30;
+    --bg-input: #0b111c;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-deep: #0284c7;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 0 20px 44px;
+    background-image:
+      radial-gradient(ellipse 68% 42% at 50% -6%, rgba(56, 189, 248, 0.11), transparent 70%),
+      radial-gradient(ellipse 46% 36% at 88% 12%, rgba(245, 158, 11, 0.05), transparent 70%);
+  }
+
+  /* Subtle tactile surface grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 0;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 660px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 0 18px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #38bdf8, #0284c7);
+    color: #08101c;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.24);
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .lang-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-btn[aria-pressed="true"] {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .repo-link:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  /* Hero & Search */
+  .hero {
+    padding: 34px 0 24px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(26px, 4.8vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text-primary);
+  }
+
+  .hero-lead {
+    margin: 10px auto 0;
+    max-width: 490px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .search-form {
+    margin: 22px auto 0;
+    max-width: 410px;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .search-field {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-prefix {
+    position: absolute;
+    left: 14px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 32px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .search-field input::placeholder {
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .search-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+
+  .search-submit {
+    height: 46px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9);
+    color: #06101c;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 120ms ease, filter 150ms ease;
+    white-space: nowrap;
+  }
+
+  .search-submit:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .search-submit:active {
+    transform: translateY(0);
+  }
+
+  .quick-ids {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .quick-chip {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .quick-chip:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  /* Main Stage */
+  main#out {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Profile Card (Tier-Adaptive Metallic Obsidian) */
+  .profile-card {
+    --tier-accent: #38bdf8;
+    --tier-accent-soft: rgba(56, 189, 248, 0.14);
+    --tier-wash-a: rgba(56, 189, 248, 0.18);
+    --tier-wash-b: rgba(2, 132, 199, 0.06);
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    animation: cardReveal 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .profile-card[data-theme="founder"] {
+    --tier-accent: #f59e0b;
+    --tier-accent-soft: rgba(245, 158, 11, 0.15);
+    --tier-wash-a: rgba(245, 158, 11, 0.20);
+    --tier-wash-b: rgba(217, 119, 6, 0.06);
+  }
+
+  .profile-card[data-theme="diamond"] {
+    --tier-accent: #38bdf8;
+    --tier-accent-soft: rgba(56, 189, 248, 0.16);
+    --tier-wash-a: rgba(56, 189, 248, 0.22);
+    --tier-wash-b: rgba(14, 165, 233, 0.07);
+  }
+
+  .profile-card[data-theme="platinum"] {
+    --tier-accent: #2dd4bf;
+    --tier-accent-soft: rgba(45, 212, 191, 0.15);
+    --tier-wash-a: rgba(45, 212, 191, 0.18);
+    --tier-wash-b: rgba(13, 148, 136, 0.06);
+  }
+
+  .profile-card[data-theme="gold"] {
+    --tier-accent: #fbbf24;
+    --tier-accent-soft: rgba(251, 191, 36, 0.15);
+    --tier-wash-a: rgba(251, 191, 36, 0.18);
+    --tier-wash-b: rgba(217, 119, 6, 0.06);
+  }
+
+  .profile-card[data-theme="silver"] {
+    --tier-accent: #cbd5e1;
+    --tier-accent-soft: rgba(203, 213, 225, 0.14);
+    --tier-wash-a: rgba(203, 213, 225, 0.14);
+    --tier-wash-b: rgba(148, 163, 184, 0.05);
+  }
+
+  .profile-card[data-theme="bronze"] {
+    --tier-accent: #e08b63;
+    --tier-accent-soft: rgba(224, 139, 99, 0.15);
+    --tier-wash-a: rgba(224, 139, 99, 0.17);
+    --tier-wash-b: rgba(180, 83, 9, 0.05);
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-banner {
+    position: relative;
+    padding: 20px 26px 0;
+    background: linear-gradient(135deg, var(--tier-wash-a), var(--tier-wash-b) 56%, transparent 100%);
+  }
+
+  .card-banner-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .id-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tier-accent);
+  }
+
+  .share-btn {
+    border: 1px solid var(--border-subtle);
+    background: rgba(8, 12, 20, 0.56);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .share-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: rgba(21, 31, 48, 0.9);
+  }
+
+  .share-btn[data-copied="true"] {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  .card-body {
+    padding: 22px 26px 26px;
+  }
+
+  /* Identity Header Row */
+  .identity-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .avatar-ring {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(140deg, var(--tier-accent), rgba(255, 255, 255, 0.14));
+    flex-shrink: 0;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 3px solid var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .avatar-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .identity-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .member-number-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .member-number {
+    font-family: var(--font-mono);
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--tier-accent);
+  }
+
+  .member-name {
+    margin: 6px 0 0;
+    font-size: clamp(19px, 3vw, 23px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .member-since {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .age-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--tier-accent);
+    background: var(--tier-accent-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Dividers & Section Labels */
+  .section-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin: 22px 0;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+  }
+
+  /* Badges & Insignias */
+  .badges-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    transition: transform 140ms ease, border-color 140ms ease;
+  }
+
+  .insignia:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+
+  .insignia-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: var(--badge-soft, var(--tier-accent-soft));
+    color: var(--badge-color, var(--tier-accent));
+    flex-shrink: 0;
+  }
+
+  .insignia[data-tone="founder"] { --badge-color: #f59e0b; --badge-soft: rgba(245, 158, 11, 0.16); }
+  .insignia[data-tone="early"] { --badge-color: #38bdf8; --badge-soft: rgba(56, 189, 248, 0.16); }
+  .insignia[data-tone="pioneer"] { --badge-color: #2dd4bf; --badge-soft: rgba(45, 212, 191, 0.16); }
+  .insignia[data-tone="member"] { --badge-color: #34d399; --badge-soft: rgba(52, 211, 153, 0.15); }
+  .insignia[data-tone="contributor"] { --badge-color: #fb923c; --badge-soft: rgba(251, 146, 60, 0.16); }
+  .insignia[data-tone="team"] { --badge-color: #fbbf24; --badge-soft: rgba(251, 191, 36, 0.18); }
+  .insignia[data-tone="tier"] { --badge-color: var(--tier-accent); --badge-soft: var(--tier-accent-soft); }
+
+  /* Tier Progression Bar */
+  .tier-progress {
+    margin-top: 16px;
+  }
+
+  .tier-progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+
+  .tier-progress-title {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .tier-progress-next {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--tier-accent);
+    font-weight: 700;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-input);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--tier-accent), rgba(255, 255, 255, 0.85));
+    transition: width 320ms ease;
+  }
+
+  /* Flat Typographic Stats Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  /* Links & Projects */
+  .links-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 100%;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+
+  .link-pill:hover {
+    border-color: var(--border-strong);
+    background: #1b273b;
+    transform: translateY(-1px);
+  }
+
+  .link-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .link-pill svg {
+    color: var(--tier-accent);
+    flex-shrink: 0;
+  }
+
+  /* State Cards (Welcome / Reserved / Not Found / Error) */
+  .state-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 34px 26px;
+    text-align: center;
+    animation: cardReveal 220ms ease;
+  }
+
+  .state-crest {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent);
+  }
+
+  .state-crest.reserved {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.25);
+  }
+
+  .state-number {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+  }
+
+  .state-number.reserved {
+    color: #f59e0b;
+  }
+
+  .state-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .state-copy {
+    margin: 8px auto 0;
+    max-width: 440px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .tier-legend {
+    margin: 22px auto 0;
+    max-width: 500px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .legend-item code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* Loading Skeleton */
+  .skeleton-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+  }
+
+  .skel-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .skel {
+    background: linear-gradient(90deg, var(--bg-elevated) 25%, #1d2a40 50%, var(--bg-elevated) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s ease-in-out infinite;
+    border-radius: 8px;
+  }
+
+  .skel-avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .skel-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .skel-pills {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Optional Note & Footer */
+  .optional-note {
+    margin-top: 24px;
+    padding: 13px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 22, 35, 0.72);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .optional-note svg {
+    color: #34d399;
+    flex-shrink: 0;
+  }
+
+  footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  footer a:hover {
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 560px) {
+    body {
+      padding: 0 14px 32px;
+    }
+
+    .topbar {
+      padding: 14px 0;
+    }
+
+    .repo-link span {
+      display: none;
+    }
+
+    .hero {
+      padding: 24px 0 18px;
+    }
+
+    .search-form {
+      flex-direction: column;
+    }
+
+    .search-submit {
+      width: 100%;
+    }
+
+    .card-banner {
+      padding: 16px 18px 0;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .identity-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .avatar-ring {
+      width: 72px;
+      height: 72px;
+    }
+
+    .stats-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+    }
+
+    footer {
+      justify-content: center;
+      text-align: center;
+    }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>⚡ FLRD Community</h1>
-  <p>Qual seu ID do FLRD?</p>
-</header>
-<form id="search">
-  <input id="q" inputmode="numeric" placeholder="Ex.: 135" aria-label="Número do membro">
-  <button type="submit">Buscar</button>
-</form>
-<main id="out"><p class="muted">Digite um número de membro para ver o perfil.</p></main>
-<footer>FLRD — Flutter Rapid Deployment · perfil público da comunidade</footer>
+  <div class="shell">
+    <nav class="topbar" aria-label="Navegação principal">
+      <a class="brand" href="/" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">FLRD</span>
+          <span class="brand-sub" data-i18n="brandSub">Community</span>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn" data-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+        <a class="repo-link" href="https://github.com/iRoobsoN/flrd" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.18-.02-2.14-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <h1 data-i18n="heroTitle">Qual é o seu ID do FLRD?</h1>
+      <p class="hero-lead" data-i18n="heroLead">
+        Consulte qualquer perfil público da comunidade pelo número de membro — selos de antiguidade, nível de contribuição, ups e projetos Flutter.
+      </p>
+
+      <form id="search" class="search-form" novalidate>
+        <div class="search-field">
+          <span class="search-prefix" aria-hidden="true">#</span>
+          <input
+            id="q"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            placeholder="Ex.: 1 ou 100"
+            aria-label="Número do membro"
+          >
+        </div>
+        <button id="search-btn" type="submit" class="search-submit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span data-i18n="searchBtn">Buscar</span>
+        </button>
+      </form>
+
+      <div class="quick-ids">
+        <span data-i18n="tryLabel">Experimente:</span>
+        <button type="button" class="quick-chip" data-member="1">#1</button>
+        <button type="button" class="quick-chip" data-member="100">#100</button>
+      </div>
+    </header>
+
+    <main id="out" aria-live="polite"></main>
+
+    <aside class="optional-note" aria-label="Nota sobre opcionalidade">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+      <span data-i18n="optionalNote">
+        A comunidade é 100% opcional — o FLRD Desktop funciona integralmente sem conta, login ou perfil público.
+      </span>
+    </aside>
+
+    <footer>
+      <span data-i18n="footerCopy">FLRD — Flutter Rapid Deployment · Vitrine pública da comunidade</span>
+      <a href="https://github.com/iRoobsoN/flrd/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="downloadApp">Baixar FLRD Desktop</a>
+    </footer>
+  </div>
+
 <script>
 const PROJECT = 'flrd-community';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const BADGES = {
-  founder: '🏛️ Fundador', honorary_founder: '🏛️ Fundador Honorário',
-  early_builder: '🚀 Early Builder', pioneer: '🧭 Pioneiro', member: '🌱 Membro',
-  contributor: '🛠️ Contribuidor', team: '⭐ Equipe'
+
+const I18N = {
+  pt: {
+    htmlLang: 'pt-BR',
+    pageTitle: 'FLRD Community — Perfil Público',
+    brandSub: 'Comunidade',
+    heroTitle: 'Qual é o seu ID do FLRD?',
+    heroLead: 'Consulte qualquer perfil público da comunidade pelo número de membro — selos de antiguidade, nível de contribuição, ups e projetos Flutter.',
+    searchPlaceholder: 'Ex.: 1 ou 100',
+    searchAria: 'Número do membro',
+    searchBtn: 'Buscar',
+    tryLabel: 'Experimente:',
+    optionalNote: 'A comunidade é 100% opcional — o FLRD Desktop funciona integralmente sem conta, login ou perfil público.',
+    footerCopy: 'FLRD — Flutter Rapid Deployment · Vitrine pública da comunidade',
+    downloadApp: 'Baixar FLRD Desktop',
+    welcomeTitle: 'Digite um número de membro para explorar',
+    welcomeCopy: 'Cada integrante opcional recebe um ID sequencial definitivo no FLRD. Os selos acompanham sua antiguidade e contribuição real na comunidade.',
+    legendFounder: '#1 Fundador',
+    legendReserved: '#2–99 Reservados',
+    legendEarly: '#100–1000 Early Builder',
+    legendPioneer: '#1001–10000 Pioneiro',
+    memberIdLabel: 'FLRD MEMBER ID',
+    copyLink: 'Copiar link',
+    copied: 'Link copiado!',
+    memberSince: (m, y) => `Membro desde ${m}/${y}`,
+    ageYears: (n) => n === 1 ? '1 ano' : `${n} anos`,
+    insigniasTitle: 'Insígnias & Selos',
+    tierProgress: (name) => `Progressão · ${name}`,
+    tierMax: 'Nível máximo atingido',
+    tierNext: (pts, next) => `faltam ${pts} pts para ${next}`,
+    statUps: 'Ups recebidos',
+    statPoints: 'Pontos',
+    statTier: 'Nível atual',
+    linksTitle: 'Links & Projetos',
+    reservedTitle: 'Número Reservado',
+    reservedCopy: 'Os números de #2 a #99 são reservados pela equipe do FLRD e concedidos manualmente como reconhecimento a membros que contribuem com a comunidade.',
+    notFoundTitle: 'Nenhum membro com esse ID ainda',
+    notFoundCopy: 'Esse número ainda não foi reivindicado na comunidade FLRD. Confira o número digitado ou tente outro ID.',
+    errorTitle: 'Não foi possível carregar este perfil',
+    errorCopy: 'O serviço público da comunidade não respondeu agora. Tente novamente em alguns instantes.',
+    invalidCopy: 'Informe um número de membro válido maior que zero (ex.: 1 ou 100).',
+    months: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+    badges: {
+      founder: 'Fundador',
+      honorary_founder: 'Fundador Honorário',
+      early_builder: 'Early Builder',
+      pioneer: 'Pioneiro',
+      member: 'Membro',
+      contributor: 'Contribuidor',
+      team: 'Equipe FLRD'
+    },
+    tiers: [
+      { min: 10000, key: 'diamond', name: 'Diamante' },
+      { min: 2000,  key: 'platinum', name: 'Platina' },
+      { min: 500,   key: 'gold', name: 'Ouro' },
+      { min: 100,   key: 'silver', name: 'Prata' },
+      { min: 0,     key: 'bronze', name: 'Bronze' }
+    ]
+  },
+  en: {
+    htmlLang: 'en',
+    pageTitle: 'FLRD Community — Public Profile',
+    brandSub: 'Community',
+    heroTitle: 'What is your FLRD ID?',
+    heroLead: 'Look up any public community profile by member number — seniority badges, contribution tier, ups, and Flutter projects.',
+    searchPlaceholder: 'e.g. 1 or 100',
+    searchAria: 'Member number',
+    searchBtn: 'Search',
+    tryLabel: 'Try:',
+    optionalNote: 'The community is 100% optional — FLRD Desktop works completely without an account, sign-in, or public profile.',
+    footerCopy: 'FLRD — Flutter Rapid Deployment · Public community showcase',
+    downloadApp: 'Download FLRD Desktop',
+    welcomeTitle: 'Enter a member number to explore',
+    welcomeCopy: 'Every opt-in member receives a permanent sequential FLRD ID. Badges reflect seniority and sustained community contributions.',
+    legendFounder: '#1 Founder',
+    legendReserved: '#2–99 Reserved',
+    legendEarly: '#100–1000 Early Builder',
+    legendPioneer: '#1001–10000 Pioneer',
+    memberIdLabel: 'FLRD MEMBER ID',
+    copyLink: 'Copy link',
+    copied: 'Link copied!',
+    memberSince: (m, y) => `Member since ${m} ${y}`,
+    ageYears: (n) => n === 1 ? '1 year' : `${n} years`,
+    insigniasTitle: 'Badges & Insignias',
+    tierProgress: (name) => `Tier progress · ${name}`,
+    tierMax: 'Top tier reached',
+    tierNext: (pts, next) => `${pts} pts to ${next}`,
+    statUps: 'Ups received',
+    statPoints: 'Points',
+    statTier: 'Current tier',
+    linksTitle: 'Links & Projects',
+    reservedTitle: 'Reserved Number',
+    reservedCopy: 'Numbers #2 through #99 are reserved by the FLRD team and granted manually as recognition to valued community members.',
+    notFoundTitle: 'No member with this ID yet',
+    notFoundCopy: 'This number has not been claimed in the FLRD community yet. Double-check the ID or try another number.',
+    errorTitle: 'Could not load this profile',
+    errorCopy: 'The public community service did not respond right now. Please try again in a moment.',
+    invalidCopy: 'Enter a valid member number greater than zero (e.g. 1 or 100).',
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    badges: {
+      founder: 'Founder',
+      honorary_founder: 'Honorary Founder',
+      early_builder: 'Early Builder',
+      pioneer: 'Pioneer',
+      member: 'Member',
+      contributor: 'Contributor',
+      team: 'FLRD Team'
+    },
+    tiers: [
+      { min: 10000, key: 'diamond', name: 'Diamond' },
+      { min: 2000,  key: 'platinum', name: 'Platinum' },
+      { min: 500,   key: 'gold', name: 'Gold' },
+      { min: 100,   key: 'silver', name: 'Silver' },
+      { min: 0,     key: 'bronze', name: 'Bronze' }
+    ]
+  },
+  es: {
+    htmlLang: 'es',
+    pageTitle: 'FLRD Community — Perfil Público',
+    brandSub: 'Comunidad',
+    heroTitle: '¿Cuál es tu ID de FLRD?',
+    heroLead: 'Consulta cualquier perfil público de la comunidad por número de miembro — insignias de antigüedad, nivel de contribución, ups y proyectos Flutter.',
+    searchPlaceholder: 'Ej.: 1 o 100',
+    searchAria: 'Número de miembro',
+    searchBtn: 'Buscar',
+    tryLabel: 'Prueba:',
+    optionalNote: 'La comunidad es 100% opcional — FLRD Desktop funciona por completo sin cuenta, inicio de sesión ni perfil público.',
+    footerCopy: 'FLRD — Flutter Rapid Deployment · Vitrina pública de la comunidad',
+    downloadApp: 'Descargar FLRD Desktop',
+    welcomeTitle: 'Ingresa un número de miembro para explorar',
+    welcomeCopy: 'Cada miembro opcional recibe un ID secuencial definitivo en FLRD. Las insignias reflejan tu antigüedad y contribución real en la comunidad.',
+    legendFounder: '#1 Fundador',
+    legendReserved: '#2–99 Reservados',
+    legendEarly: '#100–1000 Early Builder',
+    legendPioneer: '#1001–10000 Pionero',
+    memberIdLabel: 'FLRD MEMBER ID',
+    copyLink: 'Copiar enlace',
+    copied: '¡Enlace copiado!',
+    memberSince: (m, y) => `Miembro desde ${m}/${y}`,
+    ageYears: (n) => n === 1 ? '1 año' : `${n} años`,
+    insigniasTitle: 'Insignias y Sellos',
+    tierProgress: (name) => `Progreso · ${name}`,
+    tierMax: 'Nivel máximo alcanzado',
+    tierNext: (pts, next) => `faltan ${pts} pts para ${next}`,
+    statUps: 'Ups recibidos',
+    statPoints: 'Puntos',
+    statTier: 'Nivel actual',
+    linksTitle: 'Enlaces y Proyectos',
+    reservedTitle: 'Número Reservado',
+    reservedCopy: 'Los números del #2 al #99 están reservados por el equipo de FLRD y se conceden manualmente como reconocimiento a miembros valiosos de la comunidad.',
+    notFoundTitle: 'Aún no hay ningún miembro con este ID',
+    notFoundCopy: 'Este número todavía no ha sido reclamado en la comunidad FLRD. Verifica el número o prueba con otro ID.',
+    errorTitle: 'No se pudo cargar este perfil',
+    errorCopy: 'El servicio público de la comunidad no respondió en este momento. Inténtalo de nuevo en unos instantes.',
+    invalidCopy: 'Ingresa un número de miembro válido mayor que cero (ej.: 1 o 100).',
+    months: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    badges: {
+      founder: 'Fundador',
+      honorary_founder: 'Fundador Honorario',
+      early_builder: 'Early Builder',
+      pioneer: 'Pionero',
+      member: 'Miembro',
+      contributor: 'Contribuidor',
+      team: 'Equipo FLRD'
+    },
+    tiers: [
+      { min: 10000, key: 'diamond', name: 'Diamante' },
+      { min: 2000,  key: 'platinum', name: 'Platino' },
+      { min: 500,   key: 'gold', name: 'Oro' },
+      { min: 100,   key: 'silver', name: 'Plata' },
+      { min: 0,     key: 'bronze', name: 'Bronce' }
+    ]
+  }
 };
-const TIERS = [[10000,'💠 Diamante'],[2000,'💠 Platina'],[500,'🥇 Ouro'],[100,'🥈 Prata'],[0,'🥉 Bronze']];
-const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const BADGE_META = {
+  founder: {
+    tone: 'founder',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="m4 17 2-11 6 5 6-5 2 11z"/></svg>'
+  },
+  honorary_founder: {
+    tone: 'founder',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="m4 17 2-11 6 5 6-5 2 11z"/></svg>'
+  },
+  early_builder: {
+    tone: 'early',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>'
+  },
+  pioneer: {
+    tone: 'pioneer',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
+  },
+  member: {
+    tone: 'member',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>'
+  },
+  contributor: {
+    tone: 'contributor',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+  },
+  team: {
+    tone: 'team',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+  },
+  tier: {
+    tone: 'tier',
+    svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>'
+  }
+};
+
+const ICON_GITHUB = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.18-.02-2.14-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
+const ICON_GLOBE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+const ICON_REPO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+const ICON_LINK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[c]));
+
 const val = f => f?.stringValue ?? (f?.integerValue !== undefined ? Number(f.integerValue) : undefined);
 
+function safeUrl(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function getInitials(name) {
+  const parts = String(name || 'FL').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return (parts[0] || 'FL').slice(0, 2).toUpperCase();
+}
+
+function accountAgeYears(created) {
+  if (!created) return 0;
+  const now = new Date();
+  let years = now.getFullYear() - created.getFullYear();
+  const passed = now.getMonth() > created.getMonth() ||
+    (now.getMonth() === created.getMonth() && now.getDate() >= created.getDate());
+  if (!passed) years--;
+  return years > 0 ? years : 0;
+}
+
+function detectLanguage() {
+  try {
+    const saved = localStorage.getItem('flrd_community_lang');
+    if (saved && I18N[saved]) return saved;
+  } catch (_) {}
+  const nav = (navigator.language || 'pt').toLowerCase();
+  if (nav.startsWith('pt')) return 'pt';
+  if (nav.startsWith('es')) return 'es';
+  return 'en';
+}
+
+let currentLang = detectLanguage();
+let currentView = { kind: 'welcome' };
+let activeRequestId = 0;
+
+function t() {
+  return I18N[currentLang] || I18N.pt;
+}
+
+function applyStaticTranslations() {
+  const dict = t();
+  document.documentElement.lang = dict.htmlLang;
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const key = el.getAttribute('data-i18n');
+    if (typeof dict[key] === 'string') {
+      el.textContent = dict[key];
+    }
+  }
+  const input = document.getElementById('q');
+  input.placeholder = dict.searchPlaceholder;
+  input.setAttribute('aria-label', dict.searchAria);
+  for (const btn of document.querySelectorAll('.lang-btn')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+  }
+  if (currentView.kind !== 'profile') {
+    document.title = dict.pageTitle;
+  }
+}
+
+function renderWelcome() {
+  const dict = t();
+  currentView = { kind: 'welcome' };
+  document.title = dict.pageTitle;
+  document.getElementById('out').innerHTML = `
+    <section class="state-card">
+      <div class="state-crest" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <h2 class="state-title">${esc(dict.welcomeTitle)}</h2>
+      <p class="state-copy">${esc(dict.welcomeCopy)}</p>
+      <div class="tier-legend">
+        <span class="legend-item"><code>#1</code> ${esc(dict.badges.founder)}</span>
+        <span class="legend-item"><code>#2–99</code> ${esc(dict.reservedTitle)}</span>
+        <span class="legend-item"><code>#100–1000</code> ${esc(dict.badges.early_builder)}</span>
+        <span class="legend-item"><code>#1001+</code> ${esc(dict.badges.pioneer)}</span>
+      </div>
+    </section>`;
+}
+
+function renderSkeleton() {
+  document.getElementById('out').innerHTML = `
+    <section class="skeleton-card" aria-busy="true">
+      <div class="skel-row">
+        <div class="skel skel-avatar"></div>
+        <div class="skel-lines">
+          <div class="skel" style="height:26px; width:120px;"></div>
+          <div class="skel" style="height:18px; width:210px;"></div>
+          <div class="skel" style="height:13px; width:160px;"></div>
+        </div>
+      </div>
+      <div class="skel-pills">
+        <div class="skel" style="height:36px; width:130px; border-radius:12px;"></div>
+        <div class="skel" style="height:36px; width:110px; border-radius:12px;"></div>
+        <div class="skel" style="height:36px; width:100px; border-radius:12px;"></div>
+      </div>
+    </section>`;
+}
+
+function renderState(kind, number) {
+  const dict = t();
+  currentView = { kind, number };
+  const isReserved = kind === 'reserved';
+  const title = isReserved
+    ? dict.reservedTitle
+    : (kind === 'error' ? dict.errorTitle : (kind === 'invalid' ? dict.welcomeTitle : dict.notFoundTitle));
+  const copy = isReserved
+    ? dict.reservedCopy
+    : (kind === 'error' ? dict.errorCopy : (kind === 'invalid' ? dict.invalidCopy : dict.notFoundCopy));
+
+  document.title = number ? `#${number} · ${dict.pageTitle}` : dict.pageTitle;
+  document.getElementById('out').innerHTML = `
+    <section class="state-card">
+      <div class="state-crest ${isReserved ? 'reserved' : ''}" aria-hidden="true">
+        ${isReserved
+          ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="m4 17 2-11 6 5 6-5 2 11z"/></svg>'
+          : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'}
+      </div>
+      ${number ? `<div class="state-number ${isReserved ? 'reserved' : ''}">#${esc(number)}</div>` : ''}
+      <h2 class="state-title">${esc(title)}</h2>
+      <p class="state-copy">${esc(copy)}</p>
+    </section>`;
+}
+
+function renderProfile(data) {
+  const dict = t();
+  currentView = { kind: 'profile', data };
+
+  const { number, name, photoUrl, points, badges, created, ups, githubUrl, siteUrl, projects } = data;
+  const tiers = dict.tiers;
+  const tierIdx = tiers.findIndex(item => points >= item.min);
+  const currentTier = tiers[tierIdx >= 0 ? tierIdx : tiers.length - 1];
+  const nextTier = tierIdx > 0 ? tiers[tierIdx - 1] : null;
+
+  const isFounder = number <= 99 || badges.includes('founder') || badges.includes('honorary_founder');
+  const cardTheme = isFounder ? 'founder' : currentTier.key;
+
+  let progressPct = 100;
+  let nextLabel = dict.tierMax;
+  if (nextTier) {
+    const span = Math.max(1, nextTier.min - currentTier.min);
+    const done = Math.max(0, points - currentTier.min);
+    progressPct = Math.min(100, Math.max(4, Math.round((done / span) * 100)));
+    const remaining = Math.max(0, nextTier.min - points).toLocaleString(dict.htmlLang);
+    nextLabel = dict.tierNext(remaining, nextTier.name);
+  }
+
+  const years = accountAgeYears(created);
+  const initials = getInitials(name);
+  const safePhoto = safeUrl(photoUrl);
+
+  const badgeHtml = [
+    ...badges.map(id => {
+      const meta = BADGE_META[id] || BADGE_META.member;
+      const label = dict.badges[id] || id;
+      return `<span class="insignia" data-tone="${esc(meta.tone)}"><span class="insignia-icon" aria-hidden="true">${meta.svg}</span><span>${esc(label)}</span></span>`;
+    }),
+    `<span class="insignia" data-tone="tier"><span class="insignia-icon" aria-hidden="true">${BADGE_META.tier.svg}</span><span>${esc(currentTier.name)}</span></span>`
+  ].join('');
+
+  const linkItems = [];
+  const cleanGithub = safeUrl(githubUrl);
+  if (cleanGithub) {
+    const ghHandle = cleanGithub.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/$/, '');
+    linkItems.push(`<a class="link-pill" href="${esc(cleanGithub)}" target="_blank" rel="noopener noreferrer">${ICON_GITHUB}<span>${esc(ghHandle || 'GitHub')}</span></a>`);
+  }
+  const cleanSite = safeUrl(siteUrl);
+  if (cleanSite) {
+    const host = cleanSite.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+    linkItems.push(`<a class="link-pill" href="${esc(cleanSite)}" target="_blank" rel="noopener noreferrer">${ICON_GLOBE}<span>${esc(host)}</span></a>`);
+  }
+  for (const rawProj of projects) {
+    const cleanProj = safeUrl(rawProj);
+    if (!cleanProj) continue;
+    const label = cleanProj.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+    linkItems.push(`<a class="link-pill" href="${esc(cleanProj)}" target="_blank" rel="noopener noreferrer">${ICON_REPO}<span>${esc(label)}</span></a>`);
+  }
+
+  document.title = `#${number} ${name} · FLRD Community`;
+  document.getElementById('out').innerHTML = `
+    <article class="profile-card" data-theme="${esc(cardTheme)}">
+      <div class="card-banner">
+        <div class="card-banner-bar">
+          <span class="id-tag">${esc(dict.memberIdLabel)}</span>
+          <button type="button" id="share-profile-btn" class="share-btn">
+            ${ICON_LINK}
+            <span>${esc(dict.copyLink)}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="identity-row">
+          <div class="avatar-ring">
+            <div class="avatar-inner" id="avatar-box">
+              ${safePhoto
+                ? `<img src="${esc(safePhoto)}" alt="${esc(name)}" id="avatar-img">`
+                : `<span>${esc(initials)}</span>`}
+            </div>
+          </div>
+          <div class="identity-meta">
+            <div class="member-number-line">
+              <span class="member-number">#${esc(number)}</span>
+            </div>
+            <h2 class="member-name">${esc(name)}</h2>
+            ${created ? `
+              <div class="member-since">
+                <span>${esc(dict.memberSince(dict.months[created.getMonth()], created.getFullYear()))}</span>
+                ${years > 0 ? `<span class="age-pill">${esc(dict.ageYears(years))}</span>` : ''}
+              </div>` : ''}
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <section aria-label="${esc(dict.insigniasTitle)}">
+          <h3 class="section-label">${esc(dict.insigniasTitle)}</h3>
+          <div class="badges-grid">${badgeHtml}</div>
+
+          <div class="tier-progress">
+            <div class="tier-progress-head">
+              <span class="tier-progress-title">${esc(dict.tierProgress(currentTier.name))}</span>
+              <span class="tier-progress-next">${esc(nextLabel)}</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" style="width:${progressPct}%"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <section class="stats-row" aria-label="Estatísticas do membro">
+          <div class="stat-item">
+            <span class="stat-value">${esc(ups.toLocaleString(dict.htmlLang))}</span>
+            <span class="stat-label">${esc(dict.statUps)}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${esc(points.toLocaleString(dict.htmlLang))}</span>
+            <span class="stat-label">${esc(dict.statPoints)}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" style="color:var(--tier-accent)">${esc(currentTier.name)}</span>
+            <span class="stat-label">${esc(dict.statTier)}</span>
+          </div>
+        </section>
+
+        ${linkItems.length ? `
+          <div class="section-divider"></div>
+          <section aria-label="${esc(dict.linksTitle)}">
+            <h3 class="section-label">${esc(dict.linksTitle)}</h3>
+            <div class="links-list">${linkItems.join('')}</div>
+          </section>` : ''}
+      </div>
+    </article>`;
+
+  const img = document.getElementById('avatar-img');
+  if (img) {
+    img.addEventListener('error', () => {
+      const box = document.getElementById('avatar-box');
+      if (box) box.innerHTML = `<span>${esc(initials)}</span>`;
+    });
+  }
+
+  const shareBtn = document.getElementById('share-profile-btn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const url = `${location.origin}/u/${number}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        shareBtn.setAttribute('data-copied', 'true');
+        shareBtn.querySelector('span').textContent = t().copied;
+        setTimeout(() => {
+          shareBtn.removeAttribute('data-copied');
+          if (shareBtn.querySelector('span')) {
+            shareBtn.querySelector('span').textContent = t().copyLink;
+          }
+        }, 2000);
+      } catch (_) {
+        window.prompt(t().copyLink, url);
+      }
+    });
+  }
+}
+
 async function runQuery(collection, field, value) {
-  const r = await fetch(`${BASE}:runQuery`, {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({structuredQuery: {
-      from: [{collectionId: collection}],
-      where: {fieldFilter: {field: {fieldPath: field}, op: 'EQUAL',
-        value: typeof value === 'number' ? {integerValue: String(value)} : {stringValue: value}}},
-      limit: 500
-    }})
+  const response = await fetch(`${BASE}:runQuery`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: collection }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: field },
+            op: 'EQUAL',
+            value: typeof value === 'number'
+              ? { integerValue: String(value) }
+              : { stringValue: value }
+          }
+        },
+        limit: 500
+      }
+    })
   });
-  if (!r.ok) throw new Error('query ' + r.status);
-  const rows = await r.json();
-  return rows.filter(x => x.document).map(x => x.document);
+  if (!response.ok) throw new Error('query ' + response.status);
+  const rows = await response.json();
+  return rows.filter(item => item.document).map(item => item.document);
 }
 
 async function show(number) {
-  const out = document.getElementById('out');
-  out.innerHTML = '<p class="muted">Carregando…</p>';
+  const requestId = ++activeRequestId;
+  renderSkeleton();
   try {
     const docs = await runQuery('publicProfiles', 'memberNumber', number);
+    if (requestId !== activeRequestId) return;
     if (!docs.length) {
-      out.innerHTML = `<div class="card"><div class="number">#${esc(number)}</div>
-        <p class="muted">${number >= 2 && number <= 99
-          ? 'Número reservado. Ainda sem dono — concedido a membros valiosos da comunidade.'
-          : 'Nenhum membro com esse número ainda.'}</p></div>`;
+      renderState(number >= 2 && number <= 99 ? 'reserved' : 'notFound', number);
       return;
     }
-    const doc = docs[0], f = doc.fields || {};
+
+    const doc = docs[0];
+    const f = doc.fields || {};
     const uid = doc.name.split('/').pop();
-    const name = val(f.displayName) || 'FLRD Developer';
-    const points = val(f.points) || 0;
-    const badges = (f.badges?.arrayValue?.values || []).map(v => v.stringValue);
-    const created = f.createdAt?.timestampValue ? new Date(f.createdAt.timestampValue) : null;
-    const tier = TIERS.find(([min]) => points >= min)[1];
     let ups = 0;
-    try { ups = (await runQuery('ups', 'targetUid', uid)).length; } catch (_) {}
-    const links = [];
-    if (val(f.githubUrl)) links.push(`<a href="${esc(val(f.githubUrl))}" rel="noopener">GitHub</a>`);
-    if (val(f.siteUrl)) links.push(`<a href="${esc(val(f.siteUrl))}" rel="noopener">Site</a>`);
-    const projects = (f.projects?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean);
-    for (const p of projects) links.push(`<a href="${esc(p)}" rel="noopener">${esc(p.replace('https://github.com/',''))}</a>`);
-    out.innerHTML = `<div class="card">
-      <div class="avatar">${val(f.photoUrl) ? `<img src="${esc(val(f.photoUrl))}" alt="">` : esc(name.slice(0,1).toUpperCase())}</div>
-      <div class="number">#${esc(number)}</div>
-      <div class="name">${esc(name)}</div>
-      ${created ? `<div class="since">membro desde ${MONTHS[created.getMonth()]}/${created.getFullYear()}</div>` : ''}
-      <div class="badges">${badges.map(b => `<span class="badge">${esc(BADGES[b] || b)}</span>`).join('')}
-        <span class="badge">${esc(tier)}</span></div>
-      <div class="stats">
-        <div class="stat"><b>${ups}</b><span>ups recebidos</span></div>
-        <div class="stat"><b>${points}</b><span>pontos</span></div>
-      </div>
-      ${links.length ? `<div class="links">${links.join('')}</div>` : ''}
-    </div>`;
-    document.title = `#${number} ${name} · FLRD Community`;
-  } catch (e) {
-    out.innerHTML = '<p class="muted">Não consegui carregar esse perfil agora. Tenta de novo em instantes.</p>';
+    try {
+      ups = (await runQuery('ups', 'targetUid', uid)).length;
+    } catch (_) {}
+    if (requestId !== activeRequestId) return;
+
+    renderProfile({
+      number,
+      uid,
+      name: val(f.displayName) || 'FLRD Developer',
+      photoUrl: val(f.photoUrl) || null,
+      points: Number(val(f.points) || 0),
+      badges: (f.badges?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean),
+      created: f.createdAt?.timestampValue ? new Date(f.createdAt.timestampValue) : null,
+      ups,
+      githubUrl: val(f.githubUrl) || null,
+      siteUrl: val(f.siteUrl) || null,
+      projects: (f.projects?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean)
+    });
+  } catch (_) {
+    if (requestId !== activeRequestId) return;
+    renderState('error', number);
   }
+}
+
+function navigateToMember(number, pushHistory = true) {
+  document.getElementById('q').value = String(number);
+  if (pushHistory && location.pathname !== `/u/${number}`) {
+    try {
+      history.pushState({ number }, '', `/u/${number}`);
+    } catch (_) {}
+  }
+  show(number);
+}
+
+function parseMemberFromLocation() {
+  const pathMatch = location.pathname.match(/^\/u\/(\d+)\/?$/);
+  if (pathMatch) return parseInt(pathMatch[1], 10);
+  const queryVal = new URLSearchParams(location.search).get('u');
+  if (queryVal && /^\d+$/.test(queryVal)) return parseInt(queryVal, 10);
+  return null;
 }
 
 document.getElementById('search').addEventListener('submit', e => {
   e.preventDefault();
-  const n = parseInt(document.getElementById('q').value, 10);
-  if (n > 0) { history.pushState(null, '', '/u/' + n); show(n); }
+  const raw = document.getElementById('q').value.replace(/[^\d]/g, '');
+  const n = parseInt(raw, 10);
+  if (n > 0) {
+    navigateToMember(n, true);
+  } else {
+    renderState('invalid', null);
+  }
 });
-const m = location.pathname.match(/^\/u\/(\d+)\/?$/);
-if (m) { document.getElementById('q').value = m[1]; show(parseInt(m[1], 10)); }
+
+document.getElementById('brand-home').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('q').value = '';
+  try {
+    if (location.pathname !== '/') history.pushState({}, '', '/');
+  } catch (_) {}
+  renderWelcome();
+});
+
+for (const chip of document.querySelectorAll('.quick-chip')) {
+  chip.addEventListener('click', () => {
+    const n = parseInt(chip.dataset.member, 10);
+    if (n > 0) navigateToMember(n, true);
+  });
+}
+
+for (const btn of document.querySelectorAll('.lang-btn')) {
+  btn.addEventListener('click', () => {
+    const next = btn.dataset.lang;
+    if (!I18N[next] || next === currentLang) return;
+    currentLang = next;
+    try { localStorage.setItem('flrd_community_lang', next); } catch (_) {}
+    applyStaticTranslations();
+    if (currentView.kind === 'profile') {
+      renderProfile(currentView.data);
+    } else if (currentView.kind === 'welcome') {
+      renderWelcome();
+    } else {
+      renderState(currentView.kind, currentView.number);
+    }
+  });
+}
+
+window.addEventListener('popstate', () => {
+  const n = parseMemberFromLocation();
+  if (n && n > 0) {
+    document.getElementById('q').value = String(n);
+    show(n);
+  } else {
+    document.getElementById('q').value = '';
+    renderWelcome();
+  }
+});
+
+applyStaticTranslations();
+const initialMember = parseMemberFromLocation();
+if (initialMember && initialMember > 0) {
+  document.getElementById('q').value = String(initialMember);
+  show(initialMember);
+} else {
+  renderWelcome();
+}
 </script>
 </body>
 </html>
